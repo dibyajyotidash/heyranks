@@ -507,7 +507,7 @@ document.getElementById('scan').addEventListener('submit',async e=>{
     out.innerHTML='<div class="scan-sub" style="color:#b91c1c">That looks like a social, maps or app store page. The free scan checks your own website, so please enter its address (like yourbusiness.com).</div>';
     document.getElementById('url').focus();return;
   }
-  out.innerHTML='<div class="scan-load">Scanning '+esc(v)+'… checking SEO, AI crawler access, schema and speed (usually 30–60 seconds, including Google's speed test)</div>';
+  out.innerHTML='<div class="scan-load">Scanning '+esc(v)+'… checking SEO, AI crawler access, schema and speed (usually 30–60 seconds, including the Google speed test)</div>';
   btn.disabled=true;
   try{
     // Give up after 90s (Google's speed test can take 40-60s) so the button can't stay stuck if the scanner hangs.
