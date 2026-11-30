@@ -340,7 +340,7 @@ function renderAudit() {
   clearTimeout(auditPoll);
   if (!paid) {
     box.innerHTML = `<div class="card-head"><div><h2>Full-site audit</h2><p>Up to 50 pages, every issue with evidence and a fix, competitor comparison and a 30-day plan.</p></div><span class="badge">180-Day Pass</span></div>
-      <a href="#account" class="btn primary sm">Upgrade for $10</a>`;
+      <a href="#account" class="btn primary sm">Upgrade for ₹849</a>`;
     return;
   }
   if (!a || a.status === "failed" || a.status === "cancelled") {
@@ -569,7 +569,8 @@ async function renderPlan() {
     return url ? `${esc(url)}${url.includes("?") ? "&" : "?"}prefilled_email=${encodeURIComponent(me.email)}`
       : `mailto:hello@dexosoftsolutions.com?subject=${encodeURIComponent(`Upgrade ${me.email} to ${plan}`)}`;
   };
-  const price = plan => HR.money(config.plans?.[plan]?.price ?? 0, config.currency || "USD");
+  // Shown in INR: that is what Cashfree charges (cashfree_price is in paise).
+  const price = plan => { const p = config.plans?.[plan]; return p?.cashfree_price != null ? HR.money(p.cashfree_price, "INR") : HR.money(p?.price ?? 0, config.currency || "USD"); };
   const p = me.plan_active;
   document.getElementById("plan-card").innerHTML = `
     <div class="card-head"><div><h2>Plan</h2><p>${p === "free" ? "Free forever. Upgrade any time." : p === "lifetime" ? "Paid once. Reports for life." : `Active until ${date(me.plan_expires_at)}`}</p></div><span class="badge ${p === "free" ? "" : "good"}">${esc(me.plan_label)}</span></div>

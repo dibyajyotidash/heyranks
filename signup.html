@@ -57,7 +57,7 @@
           <div class="hint">Optional.</div>
         </div>
         <button class="btn primary block" id="submit">Create account →</button>
-        <p class="hint" style="text-align:center;margin-top:10px">By signing up you agree to our <a href="/terms">Terms</a> and <a href="/privacy">Privacy policy</a>.</p>
+        <p class="hint" style="text-align:center;margin-top:10px">By signing up you agree to our <a href="/terms">Terms &amp; Conditions</a>, <a href="/refund">Refunds &amp; Cancellations</a> and <a href="/privacy">Privacy policy</a>.</p>
       </form>
       <p class="auth-foot">Already have an account? <a href="/login">Log in</a></p>
     </div>
@@ -67,7 +67,7 @@
 const { api, esc } = HR;
 const params = new URLSearchParams(location.search);
 const plan = params.get("plan") === "180day" ? "180day" : null;
-const PLAN_NAMES = { "180day": "180-Day Pass ($10)" };
+const PLAN_NAMES = { "180day": "180-Day Pass (₹849)" };
 const msg = document.getElementById("msg");
 const say = text => { msg.innerHTML = text ? `<div class="alert error">${esc(text)}</div>` : ""; };
 

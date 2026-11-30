@@ -1,6 +1,6 @@
 # HeyRanks
 
-> HeyRanks checks a small business's website for the technical basics that Google and AI assistants rely on, explains each problem in plain English, and gives copy-paste code to fix it. Paid plans rescan every Monday and email a report with up to 5 prioritised fixes. It costs $10 one-time for 180 days (26 weekly reports), with no auto-renewal.
+> HeyRanks checks a small business's website for the technical basics that Google and AI assistants rely on, explains each problem in plain English, and gives copy-paste code to fix it. Paid plans rescan every Monday and email a report with up to 5 prioritised fixes. It costs ₹849 (approx. US$10) one-time for 180 days (26 weekly reports), with no auto-renewal.
 
 HeyRanks is a product of DexoSoft Solutions, based in Bhubaneswar, Odisha, India. It suits local businesses (clinics, restaurants, salons, real estate, coaching), e-commerce brands, freelancers and marketing agencies.
 
@@ -11,7 +11,7 @@ HeyRanks is a product of DexoSoft Solutions, based in Bhubaneswar, Odisha, India
 - Email authentication: SPF, DMARC, DKIM and MX on the real email domain
 - Speed (Google Lighthouse) and simple conversion signals (calls to action, contact details, trust signals, analytics)
 
-## The $10 full audit
+## The ₹849 full audit
 - Crawls up to 50 pages: broken links, redirect chains, duplicate titles and content, canonicals, thin pages, orphan pages
 - Mobile and desktop Lighthouse scores and real-user Core Web Vitals when available
 - Comparison with competitor websites the customer chooses
