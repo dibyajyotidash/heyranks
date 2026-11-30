@@ -46,6 +46,7 @@
   <div id="denied" class="card empty-state hidden"><h2>Admins only</h2><p>Your account doesn't have admin access. Admins are set with ADMIN_EMAILS (after confirming the email) or by another admin.</p><a class="btn" href="/dashboard">Go to my dashboard</a></div>
 
   <div id="app" class="hidden">
+    <div id="setup-warn"></div>
     <div class="page-head">
       <div><h1 id="view-title">Business overview</h1><p class="muted small" id="as-of">Live from the database</p></div>
       <div class="tabs" role="tablist" id="views" aria-label="Admin views">
@@ -141,6 +142,19 @@
 
 <script>
 const { api, esc, fmt, compact, money, date, ago, toast, barChart } = HR;
+
+// Setup check: shout when nobody can pay or when marketing tags are missing.
+api("config").then(c => {
+  const warn = [];
+  if (!c.cashfree && !(c.payment_links || {})["180day"])
+    warn.push("<b>Payments are OFF.</b> Nobody can buy the 180-Day Pass: set CASHFREE_APP_ID, CASHFREE_SECRET_KEY and CASHFREE_ENV=production (or PAYMENT_LINK_180DAY) in Vercel → Settings → Environment Variables, then redeploy.");
+  else if (c.cashfree && c.cashfree.mode !== "production")
+    warn.push("<b>Cashfree is in sandbox mode.</b> Real customers can't pay until CASHFREE_ENV=production.");
+  const a = c.analytics || {};
+  if (!a.ga4 && !a.meta_pixel)
+    warn.push("Marketing tracking is off: set GA4_MEASUREMENT_ID and/or META_PIXEL_ID in Vercel to measure ads and conversions.");
+  document.getElementById("setup-warn").innerHTML = warn.map(w => `<div class="alert error">${w}</div>`).join("");
+}).catch(() => {});
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
 const PLAN_LABEL = { free: "Free", "180day": "180-Day Pass", lifetime: "Lifetime" };
 let days = Number(store.get("hr-admin-days")) || 30, demo = store.get("hr-admin-demo") === "1";

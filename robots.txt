@@ -20,4 +20,4 @@ Allow: /
 User-agent: Google-Extended
 Allow: /
 
-Sitemap: https://heyranks.com/sitemap.xml
+Sitemap: https://www.heyranks.com/sitemap.xml
