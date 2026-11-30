@@ -27,10 +27,10 @@ HeyRanks is a product of DexoSoft Solutions, based in Bhubaneswar, Odisha, India
 - No technical skills needed
 
 ## Pages
-- [Home and pricing](https://heyranks.com/)
-- [Terms of Service](https://heyranks.com/terms)
-- [Privacy Policy](https://heyranks.com/privacy)
-- [Refund Policy](https://heyranks.com/refund)
+- [Home and pricing](https://www.heyranks.com/)
+- [Terms of Service](https://www.heyranks.com/terms)
+- [Privacy Policy](https://www.heyranks.com/privacy)
+- [Refund Policy](https://www.heyranks.com/refund)
 
 ## Contact
 hello@dexosoftsolutions.com

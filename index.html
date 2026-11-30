@@ -5,20 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>HeyRanks — Weekly website SEO & AI-readiness reports for $10</title>
 <meta name="description" content="Enter your website. Get a plain-English check of the SEO basics and AI-crawler access that Google and AI assistants rely on, with code to fix each problem. Weekly reports, $10 for 180 days.">
-<link rel="canonical" href="https://heyranks.com/">
+<link rel="canonical" href="https://www.heyranks.com/">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://heyranks.com/">
+<meta property="og:url" content="https://www.heyranks.com/">
 <meta property="og:title" content="HeyRanks: get your website ready for Google and AI search, $10 for 180 days">
 <meta property="og:description" content="Weekly plain-English website checks with up to 5 fixes, each with code to copy.">
-<meta property="og:image" content="https://heyranks.com/og.png">
+<meta property="og:image" content="https://www.heyranks.com/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="HeyRanks: get your website ready for Google and AI search. Weekly website check with up to 5 fixes, $10 for 180 days">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://heyranks.com/og.png">
+<meta name="twitter:image" content="https://www.heyranks.com/og.png">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
- {"@type":"Organization","name":"HeyRanks","url":"https://heyranks.com","email":"hello@dexosoftsolutions.com","telephone":"+91-7325883395",
+ {"@type":"Organization","name":"HeyRanks","url":"https://www.heyranks.com","email":"hello@dexosoftsolutions.com","telephone":"+91-7325883395",
   "parentOrganization":{"@type":"Organization","name":"DexoSoft Solutions","identifier":{"@type":"PropertyValue","propertyID":"Udyam Registration Number","value":"UDYAM-OD-19-0169974"},"address":{"@type":"PostalAddress","addressLocality":"Bhubaneswar","addressRegion":"Odisha","addressCountry":"IN"}}},
  {"@type":"SoftwareApplication","name":"HeyRanks","applicationCategory":"BusinessApplication","operatingSystem":"Web",
   "description":"Weekly website SEO health and AI-crawler readiness reports for small businesses.",
@@ -258,7 +258,7 @@ footer a:hover{color:var(--ink)}
 <header class="hero">
   <div class="wrap">
     <div class="mono">Website health · AI-crawler readiness · every week</div>
-    <h1>Get your website ready for Google <em>and</em> <span class="rot" id="rot">ChatGPT</span></h1>
+    <h1>Get your website ready for Google <em>and</em> AI search</h1>
     <p class="lead">Enter your website. We check the technical basics that Google and AI assistants rely on, explain each problem in plain English, and give you the code to fix it. Paid plans rescan every Monday and email you what changed.</p>
 
     <form class="search" id="scan">
@@ -281,7 +281,7 @@ footer a:hover{color:var(--ink)}
         <li><b>✅ Up to 5 fixes a week</b>Most important first, each with code to copy</li>
       </ul>
       </template>
-      <a href="#pricing" style="margin-top:18px" class="btn primary">Get my weekly report for $10 →</a>
+      <a href="#pricing" style="margin-top:18px" class="btn" id="paycta">Or get weekly reports for $10 →</a>
     </div>
 
     <div class="trust"><span>26 weekly reports</span><span>Cancel-free, no auto-renewal</span><span>30-day money-back guarantee</span></div>
@@ -416,7 +416,7 @@ footer a:hover{color:var(--ink)}
         <div class="amt">$0</div>
         <div class="per">one-time snapshot</div>
         <ul>
-          <li>One homepage check (50+ checks)</li>
+          <li>One homepage check (40 checks)</li>
           <li>AI-crawler access included</li>
           <li>Top 3 issues to fix</li>
           <li>Results on screen, usually in under a minute</li>
@@ -438,19 +438,6 @@ footer a:hover{color:var(--ink)}
       </div>
     </div>
     <div class="guarantee">🛡️ <span><b>30-day money-back guarantee.</b> If the first 4 reports don't help you, we refund you in full.</span></div>
-  </div>
-</section>
-
-<section id="referral" style="padding-top:0">
-  <div class="wrap">
-    <div class="refer">
-      <div>
-        <div class="mono" style="color:var(--ink)">Refer & earn</div>
-        <h2>Invite 3 friends, get 180 days free</h2>
-        <p>Every business owner you know needs this. Share your link, and when 3 of them sign up, your next 180 days are on us.</p>
-      </div>
-      <a href="mailto:hello@dexosoftsolutions.com?subject=HeyRanks%20referral%20link" class="btn primary">Get my referral link</a>
-    </div>
   </div>
 </section>
 
@@ -500,10 +487,6 @@ footer a:hover{color:var(--ink)}
 </footer>
 
 <script>
-const ais=["ChatGPT","Gemini","Claude","Perplexity"];let i=0;
-// Respect reduced-motion settings: keep the first name still instead of rotating.
-if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
-  setInterval(()=>{i=(i+1)%ais.length;document.getElementById('rot').textContent=ais[i]},2200);
 
 // Hosts the free scan can't analyse (profiles and store pages): scanning them would score the platform, not the business.
 const PROFILE_HOSTS=/(^|\.)(instagram\.com|facebook\.com|fb\.com|linkedin\.com|x\.com|twitter\.com|youtube\.com|tiktok\.com|wa\.me|whatsapp\.com|g\.page|maps\.app\.goo\.gl|play\.google\.com|apps\.apple\.com)$/i;
@@ -546,7 +529,10 @@ document.getElementById('scan').addEventListener('submit',async e=>{
       ${d.top_issues.map((x,i)=>`<div class="task"><i class="${x.severity==='critical'||x.severity==='high'?'p1':'p2'}">${i+1}</i><div><b>${esc(x.label)}</b> <span style="color:var(--muted);font-size:.8rem">${esc(SEVL[x.severity]||'')} · ${esc(x.category||'')}</span><br>${esc(x.fix)}</div></div>`).join('')}
       ${d.more_issues?`<div class="scan-sub" style="margin-top:10px">+ ${d.more_issues} more issue${d.more_issues>1?'s':''} on your homepage, each with a fix.</div>`:''}
       <div class="scan-premium"><b>The $10 full audit goes further:</b> up to 50 pages crawled (broken links, redirects, duplicates, thin pages, canonicals), mobile and desktop Lighthouse speed tests (mobile counts toward the score), comparison with the competitors you choose, a step-by-step fix for every issue with evidence, and a 30-day plan.</div>
-      <div class="scan-sub" style="margin-top:12px"><a href="/signup?website=${encodeURIComponent(d.site)}" style="color:var(--accent-ink);font-weight:600">Create a free account</a> to save this scan, see every fix and track your score over time.</div>`;
+      <a class="btn primary" style="margin-top:16px" href="/signup?website=${encodeURIComponent(d.site)}" onclick="window.hrEvent&&hrEvent('generate_lead',{method:'free_scan'})">Save my report free and see all ${d.top_issues.length+d.more_issues} fixes →</a>
+      <div class="scan-sub" style="margin-top:8px">Free account, no card. We'll keep this scan and track your score over time.</div>`;
+    if(d.coverage<40) out.insertAdjacentHTML('afterbegin',`<div class="scan-alert"><b>We could only read ${d.coverage}% of the checks.</b> Your site may be down, have an HTTPS problem, or block scanners, so this score is incomplete. Fix the alerts below and scan again.</div>`);
+    window.hrEvent&&hrEvent('scan_completed',{score:d.score});
   }catch(err){
     // Always say the scan didn't work, then show what the weekly report covers.
     const msg=err.name==='AbortError'?'The scan took too long. Please try again in a minute.'

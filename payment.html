@@ -41,6 +41,13 @@ async function poll(tries = 0) {
     const r = await api(`checkout/${encodeURIComponent(orderId)}`);
     if (r.status === "paid") {
       const u = r.user;
+      try {
+        // Count each order once, even if the visitor reloads this page.
+        if (window.hrEvent && !sessionStorage.getItem("hr_paid_" + orderId)) {
+          sessionStorage.setItem("hr_paid_" + orderId, "1");
+          hrEvent("purchase", { transaction_id: orderId, value: 849, currency: "INR", plan: r.plan });
+        }
+      } catch {}
       return show("🎉", `You're on the ${u.plan_label}!`,
         u.plan_active === "lifetime" ? "Weekly reports for life. Your first one arrives next Monday."
           : `Your weekly reports run until ${date(u.plan_expires_at)}. The first one arrives next Monday.`,
@@ -69,5 +76,6 @@ $("actions").addEventListener("click", async e => {
 });
 poll();
 </script>
+<script src="/assets/track.js" defer></script>
 </body>
 </html>

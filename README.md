@@ -147,6 +147,9 @@ audit while one is running joins it.
 | `CASHFREE_ENV` | yes (payments) | `sandbox` for test keys, `production` for live keys |
 | `CASHFREE_WEBHOOK_SECRET` | optional | Webhook signing secret, if different from the secret key |
 | `PAYMENT_LINK_180DAY`, `PAYMENT_LINK_LIFETIME` | optional | Fallback payment links, used only when Cashfree isn't configured |
+| `GA4_MEASUREMENT_ID` | optional | Google Analytics 4 id (`G-…`). Loaded by `assets/track.js` with conversion events `scan_completed`, `generate_lead`, `sign_up`, `begin_checkout`, `purchase` |
+| `GOOGLE_ADS_ID` | optional | Google Ads tag (`AW-…`), loaded alongside GA4 |
+| `META_PIXEL_ID` | optional | Meta (Facebook/Instagram) Pixel id; the same events are sent as Lead, CompleteRegistration, InitiateCheckout, Purchase |
 | `STRIPE_SECRET` / `RAZORPAY_SECRET` / `LEMONSQUEEZY_SECRET` | optional | Signing secrets for other providers' webhooks. Unsigned webhooks are rejected |
 | `CURRENCY` | optional | Main currency in the admin revenue view (default `INR`) |
 | `ANTHROPIC_API_KEY` | recommended | Claude: executive summary, content suggestions, sentiment, and Claude as an AI-visibility provider. Without it, summaries are written from the findings and those sections say "not configured" |

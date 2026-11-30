@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Create your account — HeyRanks</title>
 <meta name="description" content="Create your HeyRanks account to check your website's SEO basics and AI-crawler readiness every week.">
-<link rel="canonical" href="https://heyranks.com/signup">
+<link rel="canonical" href="https://www.heyranks.com/signup">
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230f1720'/%3E%3Cpath d='M4 18 L9 12 L13 15 L20 6' stroke='%23d9f99d' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -119,6 +119,8 @@ document.getElementById("form").addEventListener("submit", async e => {
   btn.disabled = true; btn.textContent = "Creating your account…"; say("");
   try {
     await api("auth/signup", { method: "POST", body });
+    if (window.hrEvent) { hrEvent("sign_up", { method: "email", plan: plan || "free" }); if (plan) hrEvent("begin_checkout", { plan }); }
+    await new Promise(r => setTimeout(r, 300)); // let the conversion tags send before leaving the page
     btn.textContent = plan ? "Opening secure payment…" : "Setting up your dashboard…";
     try {
       await continueToPayment(body.email);
