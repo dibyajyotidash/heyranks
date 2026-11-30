@@ -36,7 +36,7 @@
       <p class="sub" id="plan-note">Takes 60 seconds. No card needed.</p>
       <div id="msg" role="alert"></div>
       <form id="form" novalidate>
-        <div class="field"><label for="name">Your name</label><input id="name" autocomplete="name" placeholder="Priya Sharma"></div>
+        <div class="field"><label for="name">Your name <span class="hint" style="display:inline">(optional)</span></label><input id="name" autocomplete="name" placeholder="Priya Sharma"></div>
         <div class="field"><label for="email">Email *</label><input id="email" type="email" autocomplete="email" required placeholder="you@business.com"></div>
         <div class="field">
           <label for="password">Password *</label>
@@ -49,12 +49,12 @@
           <div class="hint">We'll scan it as soon as you're in. You can add it later too.</div>
         </div>
         <div class="field">
-          <label for="kw1">Keywords your customers search for</label>
+          <details><summary style="cursor:pointer;font-weight:600">+ Add keywords your customers search for (optional)</summary>
           <div class="grid cols-2" style="gap:8px">
             <input class="input kw" id="kw1" placeholder="dentist near me">
             <input class="input kw" id="kw2" aria-label="Second keyword (optional)" placeholder="teeth cleaning cost">
           </div>
-          <div class="hint">Optional.</div>
+          <div class="hint">We'll track how you show up for these. You can add them later too.</div></details>
         </div>
         <button class="btn primary block" id="submit">Create account →</button>
         <p class="hint" style="text-align:center;margin-top:10px">By signing up you agree to our <a href="/terms">Terms &amp; Conditions</a>, <a href="/refund">Refunds &amp; Cancellations</a> and <a href="/privacy">Privacy policy</a>.</p>
