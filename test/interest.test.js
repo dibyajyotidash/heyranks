@@ -63,3 +63,12 @@ test("survey answers: only known options are stored, comments are optional, admi
   assert.equal(a.objections.comments.length, 1);
   assert.equal(a.objections.comments[0].comment, "I have no time");
 });
+
+test("platform detection recognises common website builders", async () => {
+  const { detectPlatform } = await import("../lib/crawler.js");
+  assert.equal(detectPlatform('<link href="/wp-content/themes/x/style.css">'), "WordPress");
+  assert.equal(detectPlatform('<script src="https://cdn.shopify.com/s/x.js"></script>'), "Shopify");
+  assert.equal(detectPlatform("<html></html>", { "X-Wix-Request-Id": "1" }), "Wix");
+  assert.equal(detectPlatform('<script src="/_next/static/chunks/a.js"></script>'), "Next.js");
+  assert.equal(detectPlatform("<html><body>hand made</body></html>"), null);
+});
