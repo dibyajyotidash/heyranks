@@ -27,7 +27,7 @@ test("normalize rejects empty, dotless and private hosts", () => {
   assert.throws(() => normalize("localhost"), /look like a website/);
   for (const h of ["127.0.0.1", "10.1.2.3", "172.16.0.1", "172.31.255.1", "192.168.1.1", "169.254.169.254",
                    "100.64.0.1", "0.0.0.0", "[::1]", "printer.local", "api.internal", "foo.localhost"]) {
-    assert.throws(() => normalize(h), /Invalid host|look like/, h);
+    assert.throws(() => normalize(h), /private network|look like/, h);
   }
 });
 
@@ -39,7 +39,7 @@ test("public addresses are allowed", () => {
 test("IPv6 forms that wrap a private IPv4 are caught after URL parsing rewrites them", () => {
   // new URL() turns [::ffff:127.0.0.1] into [::ffff:7f00:1]; both spellings must be rejected.
   for (const h of ["[::ffff:127.0.0.1]", "[::ffff:169.254.169.254]", "[64:ff9b::127.0.0.1]", "[::127.0.0.1]"]) {
-    assert.throws(() => normalize(h), /Invalid host/, h);
+    assert.throws(() => normalize(h), /private network/, h);
   }
   for (const h of ["::ffff:7f00:1", "::ffff:a9fe:a9fe", "64:ff9b::a00:1", "::ffff:c0a8:101"]) assert.equal(isPrivateAddress(h), true, h);
   assert.equal(isPrivateAddress("::ffff:808:808"), false, "8.8.8.8 wrapped in IPv6 is public");

@@ -32,7 +32,7 @@
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: Inter, system-ui, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.55; -webkit-font-smoothing: antialiased; min-height: 100vh; }
+body { font-family: system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; background: var(--bg); color: var(--ink); line-height: 1.55; -webkit-font-smoothing: antialiased; min-height: 100vh; }
 a { color: inherit; }
 button, input, select, textarea { font: inherit; color: inherit; }
 h1, h2 { font-family: Fraunces, Georgia, serif; letter-spacing: -.02em; line-height: 1.15; }
@@ -179,7 +179,7 @@ tbody tr.clickable:hover, tbody tr[aria-selected="true"] { background: var(--sur
 .fix details { margin-top: 10px; }
 .fix summary { cursor: pointer; font-size: .82rem; font-weight: 600; color: var(--series); }
 .code { position: relative; margin-top: 8px; background: var(--code-bg); border-radius: 10px; padding: 12px 14px; }
-.code pre { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .76rem; color: var(--code-ink); white-space: pre-wrap; word-break: break-word; line-height: 1.55; padding-right: 56px; }
+.code pre { font-family: ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size: .76rem; color: var(--code-ink); white-space: pre-wrap; word-break: break-word; line-height: 1.55; padding-right: 56px; }
 .code button { position: absolute; top: 8px; right: 8px; background: rgba(255, 255, 255, .1); color: #fff; border: 0; border-radius: 6px; font-size: .72rem; padding: 4px 8px; cursor: pointer; }
 .check-list { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px 16px; font-size: .86rem; color: var(--ink-2); }
 .check-list li::before { content: "✓ "; color: var(--good); font-weight: 700; }
@@ -300,10 +300,10 @@ td.wrap, th.wrap { white-space: normal; }
 .kv-list .warn { color: var(--warn); }
 
 /* ─── dashboard journey (dashboard.html "Your plan") ─── */
-.eyebrow { font: 600 .72rem/1.2 "JetBrains Mono", ui-monospace, monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+.eyebrow { font: 600 .72rem/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
 .jr-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
 .jr-head h1 { font-size: clamp(1.8rem, 4.5vw, 2.6rem); overflow-wrap: anywhere; }
-.jr-sub { font: 500 .85rem/1.4 "JetBrains Mono", ui-monospace, monospace; color: var(--muted); margin-top: 6px; }
+.jr-sub { font: 500 .85rem/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; color: var(--muted); margin-top: 6px; }
 .jr-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
 .jr-actions .row { justify-content: flex-end; }
 .jr-actions .small a { color: var(--muted); }
@@ -321,8 +321,8 @@ td.wrap, th.wrap { white-space: normal; }
 .ring b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .ring.locked b { font-size: 1rem; color: var(--faint); }
 .jr-timeline { display: flex; gap: 8px; overflow-x: auto; padding: 10px; margin-top: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); scrollbar-width: thin; }
-.cp { flex: none; display: flex; flex-direction: column; gap: 1px; padding: 7px 14px; border-radius: 12px; border: 0; background: var(--surface-2); color: var(--ink-2); font: 500 .8rem/1.3 "JetBrains Mono", ui-monospace, monospace; text-decoration: none; text-align: left; }
-.cp small { font: 500 .72rem/1.3 Inter, system-ui, sans-serif; color: var(--muted); }
+.cp { flex: none; display: flex; flex-direction: column; gap: 1px; padding: 7px 14px; border-radius: 12px; border: 0; background: var(--surface-2); color: var(--ink-2); font: 500 .8rem/1.3 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; text-decoration: none; text-align: left; }
+.cp small { font: 500 .72rem/1.3 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; color: var(--muted); }
 .cp.current { background: var(--ink); color: var(--bg); }
 .cp.current small { color: var(--faint); }
 .cp.upcoming { background: none; color: var(--faint); border: 1px dashed var(--line); }
@@ -384,7 +384,7 @@ a.cp:hover { outline: 2px solid var(--line); }
 .jr-list li { margin-top: 8px; font-size: .9rem; color: var(--ink-2); }
 .am-row { display: grid; grid-template-columns: 150px minmax(0, 1fr) minmax(0, 1fr); gap: 16px; padding: 14px 0; border-top: 1px solid var(--line-2); }
 .am-who small { display: block; color: var(--muted); font-size: .74rem; word-break: break-all; margin-top: 2px; }
-.am-k { display: block; font: 600 .66rem/1.2 "JetBrains Mono", ui-monospace, monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.am-k { display: block; font: 600 .66rem/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
 .am-ans { margin-top: 8px; }
 .am-ans summary { cursor: pointer; font-size: .82rem; font-weight: 600; color: var(--series); }
 .am-ans blockquote { border-left: 3px solid var(--line); padding-left: 10px; margin-top: 6px; font-size: .84rem; color: var(--ink-2); white-space: pre-wrap; max-height: 280px; overflow: auto; }
@@ -392,7 +392,7 @@ a.cp:hover { outline: 2px solid var(--line); }
 .alt-list li { display: flex; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line-2); }
 .alt-list li:first-child { border-top: 0; }
 .alt-list a { color: var(--muted); }
-.alt-n { font: 500 .75rem "JetBrains Mono", ui-monospace, monospace; color: var(--faint); margin-top: 3px; }
+.alt-n { font: 500 .75rem ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; color: var(--faint); margin-top: 3px; }
 .fi-helps { font-size: .8rem !important; color: var(--muted) !important; margin-top: 4px; }
 .fi-helps b { font-weight: 600; font-size: .8rem; }
 .jr-feed-list { list-style: none; }
@@ -400,7 +400,7 @@ a.cp:hover { outline: 2px solid var(--line); }
 .rd .ok { color: var(--good); } .rd .no { color: var(--warn); }
 .cal { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
 .cal-row { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 10px; align-items: center; }
-.cal-m { font: 500 .72rem "JetBrains Mono", ui-monospace, monospace; color: var(--muted); }
+.cal-m { font: 500 .72rem ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; color: var(--muted); }
 .cal-days { display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); gap: 3px; }
 .cal-d { aspect-ratio: 1; border-radius: 5px; display: grid; place-items: center; font-size: .62rem; font-variant-numeric: tabular-nums; position: relative; font-style: normal; }
 .cal-d.past { background: var(--line-2); color: var(--muted); }
@@ -428,7 +428,7 @@ a.cp:hover { outline: 2px solid var(--line); }
   body.print-summary #print-report { display: block !important; }
   .pr-page { break-after: page; color: #0f1720; }
   .pr-page:last-child { break-after: auto; }
-  .pr-head { display: flex; justify-content: space-between; font: 600 7.5pt "JetBrains Mono", monospace; letter-spacing: .14em; text-transform: uppercase; color: #64748b; margin-bottom: 10mm; }
+  .pr-head { display: flex; justify-content: space-between; font: 600 7.5pt ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; letter-spacing: .14em; text-transform: uppercase; color: #64748b; margin-bottom: 10mm; }
   .pr-page h1 { font-family: Fraunces, Georgia, serif; font-size: 24pt; line-height: 1.15; margin-bottom: 5mm; }
   .pr-page h2 { font-family: Fraunces, Georgia, serif; font-size: 14pt; margin: 7mm 0 2.5mm; }
   .pr-page h3 { font-size: 11pt; }
@@ -440,14 +440,14 @@ a.cp:hover { outline: 2px solid var(--line); }
   .pr-cover-main { margin: auto 0; }
   .pr-cover h1 { color: #fff; font-size: 40pt; margin: 3mm 0 2mm; }
   .pr-cover p { color: #cbd5e1; }
-  .pr-k, .pr-mono { font-family: "JetBrains Mono", monospace; font-size: 9pt !important; letter-spacing: .06em; }
+  .pr-k, .pr-mono { font-family: ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size: 9pt !important; letter-spacing: .06em; }
   .pr-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6mm; margin-top: 14mm; }
   .pr-stat { border-left: 1px solid #334155; padding-left: 4mm; }
   .pr-stat b { display: block; font-size: 26pt; color: #fff; }
   .pr-stat small { font-size: 12pt; color: #94a3b8; }
-  .pr-stat span { font: 600 7pt "JetBrains Mono", monospace; letter-spacing: .12em; text-transform: uppercase; color: #94a3b8; }
+  .pr-stat span { font: 600 7pt ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; letter-spacing: .12em; text-transform: uppercase; color: #94a3b8; }
   .pr-tl { display: flex; justify-content: space-between; border-top: 1px solid #334155; padding-top: 4mm; }
-  .pr-tl span { font: 8pt "JetBrains Mono", monospace; color: #94a3b8; display: flex; flex-direction: column; gap: 1mm; }
+  .pr-tl span { font: 8pt ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; color: #94a3b8; display: flex; flex-direction: column; gap: 1mm; }
   .pr-tl i { width: 3mm; height: 3mm; border-radius: 50%; border: 1px solid #94a3b8; }
   .pr-tl .current, .pr-tl .done { color: #fff; }
   .pr-tl .current i, .pr-tl .done i { background: #d9f99d; border-color: #d9f99d; }
@@ -461,7 +461,7 @@ a.cp:hover { outline: 2px solid var(--line); }
   .pr-task > b { font-size: 18pt; }
   .pr-chips { display: flex; gap: 2mm; flex-wrap: wrap; }
   .pr-chips span { border: 1px solid #cbd5e1; border-radius: 99px; padding: 1mm 3mm; font-size: 8.5pt; }
-  .pr-code { background: #f1f5f9; border-left: 2px solid #0f1720; padding: 4mm; font: 8.5pt/1.5 "JetBrains Mono", monospace; white-space: pre-wrap; word-break: break-word; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .pr-code { background: #f1f5f9; border-left: 2px solid #0f1720; padding: 4mm; font: 8.5pt/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; white-space: pre-wrap; word-break: break-word; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .pr-note { background: #f1f5f9; border-radius: 3mm; padding: 4mm; margin-top: 8mm; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .pr-log { list-style: none; padding: 0 !important; }
   .pr-log li { border-top: 1px solid #e5e7eb; padding: 2mm 0; }

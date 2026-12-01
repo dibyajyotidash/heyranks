@@ -19,7 +19,7 @@
   const track = (name, params) => { try { window.hrEvent && window.hrEvent(name, params || {}); } catch {} };
 
   const css = `
-.hri{position:fixed;left:12px;right:12px;bottom:80px;z-index:9998;display:flex;align-items:center;gap:8px;padding:8px 4px 8px 14px;background:#fff;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 12px 32px rgba(15,23,32,.2);font:13px/1.4 Inter,system-ui,sans-serif;color:#0f1720}
+.hri{position:fixed;left:12px;right:12px;bottom:80px;z-index:9998;display:flex;align-items:center;gap:8px;padding:8px 4px 8px 14px;background:#fff;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 12px 32px rgba(15,23,32,.2);font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:#0f1720}
 .hri-t{flex:1;min-width:0}
 .hri-h{display:block;font-size:14px}
 .hri-t span{color:#475569}
