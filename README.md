@@ -37,6 +37,7 @@ reset links are printed in the terminal instead.
 | `lib/plans.js` | Plans, prices and granting a plan (shared by the API and the daily job) |
 | `lib/analytics.js` | Visitor analytics: records page views, builds the Admin → Visitors report |
 | `assets/track.js` | Page-view tracker included on the public pages (no cookies) |
+| `manifest.webmanifest`, `sw.js`, `offline.html`, `assets/pwa.js`, `assets/icons/`, `apple-touch-icon.png` | Phone app (PWA) for Android and iOS: see "Mobile app" below |
 | `lib/core.js` | Email templates, saving scans, the daily job |
 | `lib/scan.js` | Homepage scan: collects site-wide evidence in parallel and scores it |
 | `lib/audit.js` | Full-site audit job: resumable crawl, link checks, data modules, AI analysts, findings, re-checks |
@@ -240,6 +241,29 @@ Unlike market_forecast_web, it's private by design:
 
 Bots, headless browsers and admins aren't counted. The public pages load `assets/track.js`; the
 dashboard and admin pages aren't tracked.
+
+## Mobile app (Android and iOS)
+
+HeyRanks is installable as a Progressive Web App: it opens full-screen from the home screen, with its own
+icon, and starts on `/dashboard`. There's no separate codebase: every deploy updates the app.
+
+- **Android (Chrome, Edge, Samsung Internet):** the browser offers "Install app". On the dashboard and report
+  pages, phones also get a one-time "Get the HeyRanks app" banner with an Install button.
+- **iPhone / iPad (Safari):** Share → Add to Home Screen. The same banner shows these steps, since Safari has
+  no install prompt.
+- **Offline:** `sw.js` always loads pages from the network (never a stale score or price) and shows
+  `offline.html` only when there's no connection. It never touches `/api` or other sites. Bump `CACHE` in
+  `sw.js` when `offline.html` changes.
+- **iOS login:** a home-screen app on iOS has its own cookies, separate from Safari, so an email login link
+  logs people into Safari, not the app. Inside the iOS app, the login page hides "Email me a login link" and
+  asks for the password instead ("Forgot password?" sets one).
+- **Icons** are drawn from the logo: `assets/icons/icon-192.png` and `icon-512.png` (rounded),
+  `maskable-512.png` (full-bleed, for Android's icon shapes) and `apple-touch-icon.png` (180 px, for iOS).
+
+To list it in the Google Play Store later, wrap the same site as a Trusted Web Activity (for example with
+PWABuilder or Bubblewrap). That needs a Play Console account and an `/.well-known/assetlinks.json` file.
+Selling the ₹849 pass inside a store app may fall under Google Play's and Apple's in-app billing rules, so
+check them before listing.
 
 ## Deploy on Cloudflare Pages (+ D1)
 

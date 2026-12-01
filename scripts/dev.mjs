@@ -15,9 +15,10 @@ const { d1 } = await import("../lib/db.js");
 
 const ROOT = resolve(".");
 const PORT = Number(process.env.PORT) || 8787;
-const PUBLIC = /^\/($|assets\/|[\w-]+(\.(html|txt|xml|css|ico|png|jpe?g|svg|webp))?$)/i;
+const PUBLIC = /^\/($|assets\/|sw\.js$|manifest\.webmanifest$|[\w-]+(\.(html|txt|xml|css|ico|png|jpe?g|svg|webp))?$)/i;
 const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".txt": "text/plain",
-  ".xml": "application/xml", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".webp": "image/webp" };
+  ".xml": "application/xml", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".webp": "image/webp",
+  ".webmanifest": "application/manifest+json" };
 
 const readBody = req => new Promise((ok, fail) => {
   const chunks = [];

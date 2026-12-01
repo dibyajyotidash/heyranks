@@ -3,6 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0f1720">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="HeyRanks">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script src="/assets/pwa.js" defer></script>
 <title>Log in — HeyRanks</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230f1720'/%3E%3Cpath d='M4 18 L9 12 L13 15 L20 6' stroke='%23d9f99d' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -50,9 +58,9 @@
         <button class="btn primary block" id="submit">Log in</button>
       </form>
 
-      <div class="or">or</div>
+      <div class="or" id="magic-or">or</div>
       <button class="btn ghost block" id="magic">Email me a login link</button>
-      <p class="hint" style="text-align:center;margin-top:8px">No password needed. We'll email you a link that logs you in.</p>
+      <p class="hint" id="magic-hint" style="text-align:center;margin-top:8px">No password needed. We'll email you a link that logs you in.</p>
 
       <p class="auth-foot">New to HeyRanks? <a href="/signup">Create a free account</a></p>
     </div>
@@ -72,6 +80,13 @@ document.querySelectorAll("[data-toggle]").forEach(b => b.addEventListener("clic
   i.type = i.type === "password" ? "text" : "password";
   b.textContent = i.type === "password" ? "Show" : "Hide";
 }));
+
+// In an iPhone/iPad home-screen app, email links open in Safari, whose login the app can't see.
+if (navigator.standalone === true) {
+  document.getElementById("magic").classList.add("hidden");
+  document.getElementById("magic-or").classList.add("hidden");
+  document.getElementById("magic-hint").textContent = "In the app, log in with your password. Email login links open in Safari, not here. No password yet? Tap “Forgot password?” to set one.";
+}
 
 // Already logged in? Go straight on.
 fetch("/api/me", { credentials: "same-origin" }).then(r => { if (r.ok && !params.get("magic")) location.replace(next); });
