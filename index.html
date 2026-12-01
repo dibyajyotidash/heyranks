@@ -23,7 +23,7 @@
  {"@type":"SoftwareApplication","name":"HeyRanks","applicationCategory":"BusinessApplication","operatingSystem":"Web",
   "description":"Free AI recommendation check and 180 days of weekly fixes that help ChatGPT, Gemini and Claude recommend small businesses.",
   "offers":[{"@type":"Offer","name":"180-Day Pass","price":"849","priceCurrency":"INR"}]},
- {"@type":"FAQPage","mainEntity":[{"@type": "Question", "name": "How does the free AI check work?", "acceptedAnswer": {"@type": "Answer", "text": "We read your homepage to understand what you do and where, then ask an AI assistant (Claude) the question a customer would ask, without showing it your website. You see exactly who it recommends and whether you're one of them. Different assistants and days can give different answers, so treat it as a snapshot."}}, {"@type": "Question", "name": "Can you guarantee AI will recommend me?", "acceptedAnswer": {"@type": "Answer", "text": "Nobody can honestly guarantee what an AI will say. What we guarantee is our fee: if an AI assistant still doesn't name you for your main customer question at the end of your 180 days, you get a full refund."}}, {"@type": "Question", "name": "How do I claim the refund?", "acceptedAnswer": {"@type": "Answer", "text": "Within 14 days after your 180 days end, email hello@dexosoftsolutions.com from your account's address. We run the same AI check; if you're not named, we refund the full ₹849 to your original payment method within 5–10 business days."}}, {"@type": "Question", "name": "Do I need technical skills?", "acceptedAnswer": {"@type": "Answer", "text": "No. Every fix is explained in plain language, with the exact code or text to paste. If you have a web developer, just forward them the Monday email."}}, {"@type": "Question", "name": "Will it renew automatically?", "acceptedAnswer": {"@type": "Answer", "text": "No. The 180-Day Pass is a one-time payment. When it ends, you choose whether to buy again. We never charge you without asking."}}, {"@type": "Question", "name": "Which AI assistants does it help with?", "acceptedAnswer": {"@type": "Answer", "text": "The fixes make your business easier for every AI assistant to understand, including ChatGPT, Gemini, Claude and Perplexity: clear business details, structured data, crawler access and an llms.txt summary. Our free check asks Claude."}}]}
+ {"@type":"FAQPage","mainEntity":[{"@type": "Question", "name": "How does the free AI check work?", "acceptedAnswer": {"@type": "Answer", "text": "We read your homepage to understand what you do and where, then ask an AI assistant (Claude) the question a customer would ask, three separate times, without showing it your website. You see who it recommends, how many of the answers name you, and exactly how we asked. Claude answers from what it already knows, without searching the web, and other assistants and days can give different answers, so treat it as a signal, not a verdict."}}, {"@type": "Question", "name": "Can you guarantee AI will recommend me?", "acceptedAnswer": {"@type": "Answer", "text": "Nobody can honestly guarantee what an AI will say. What we guarantee is our fee: if an AI assistant still doesn't name you for your main customer question at the end of your 180 days, you get a full refund."}}, {"@type": "Question", "name": "How do I claim the refund?", "acceptedAnswer": {"@type": "Answer", "text": "Within 14 days after your 180 days end, email hello@dexosoftsolutions.com from your account's address. We run the same AI check; if you're not named, we refund the full ₹849 to your original payment method within 5–10 business days."}}, {"@type": "Question", "name": "Do I need technical skills?", "acceptedAnswer": {"@type": "Answer", "text": "No. Every fix is explained in plain language, with the exact code or text to paste. If you have a web developer, just forward them the Monday email."}}, {"@type": "Question", "name": "Will it renew automatically?", "acceptedAnswer": {"@type": "Answer", "text": "No. The 180-Day Pass is a one-time payment. When it ends, you choose whether to buy again. We never charge you without asking."}}, {"@type": "Question", "name": "Which AI assistants does it help with?", "acceptedAnswer": {"@type": "Answer", "text": "The fixes make your business easier for every AI assistant to understand, including ChatGPT, Gemini, Claude and Perplexity: clear business details, structured data, crawler access and an llms.txt summary. Our free check asks Claude."}}]}
 ]}
 </script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230f1720'/%3E%3Cpath d='M4 18 L9 12 L13 15 L20 6' stroke='%23d9f99d' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -111,6 +111,16 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:6
 .ai-box li.you{font-weight:700;color:#15803d}
 .ai-box .verdict{font-weight:700;margin:8px 0;font-size:.95rem}
 .ai-box .verdict.no{color:#b91c1c}.ai-box .verdict.yes{color:#15803d}
+.ai-box .verdict.mid{color:#b45309}
+/* "How this was measured": undo the FAQ and preview-card styles it would otherwise inherit */
+.preview .ai-how{margin:8px 0;padding:0;border:0;font-size:.85rem;color:var(--ink2)}
+.preview .ai-how summary{font-size:.88rem;font-weight:600;min-height:36px;justify-content:flex-start;gap:6px;color:var(--ink)}
+.preview .ai-how summary::after{content:none}
+.preview .ai-how summary::before{content:"▸";color:var(--muted)}
+.preview .ai-how[open] summary::before{content:"▾"}
+.preview .ai-how ul{display:block;list-style:disc;margin:4px 0 0 18px;padding:0}
+.preview .ai-how li{background:none;border-radius:0;padding:0;margin:4px 0;font-size:.85rem}
+.preview .ai-how li b{display:inline}
 .ai-box .fine{font-size:.75rem;color:var(--muted);margin-top:8px}
 .scan-premium{background:#ecfccb;border-radius:12px;padding:12px 14px;font-size:.86rem;margin-top:14px;color:#1f2937}
 .preview .btn{display:inline-flex}
@@ -503,7 +513,7 @@ footer a:hover{color:var(--ink)}
   <div class="wrap">
     <div class="sec-head"><div class="mono">FAQ</div><h2>Questions, answered</h2></div>
     <div class="faq">
-      <details open><summary>How does the free AI check work?</summary><p>We read your homepage to understand what you do and where, then ask an AI assistant (Claude) the question a customer would ask, without showing it your website. You see exactly who it recommends and whether you're one of them. Different assistants and days can give different answers, so treat it as a snapshot.</p></details>
+      <details open><summary>How does the free AI check work?</summary><p>We read your homepage to understand what you do and where, then ask an AI assistant (Claude) the question a customer would ask, three separate times, without showing it your website. You see who it recommends, how many of the answers name you, and exactly how we asked. Claude answers from what it already knows, without searching the web, and other assistants and days can give different answers, so treat it as a signal, not a verdict.</p></details>
       <details><summary>Can you guarantee AI will recommend me?</summary><p>Nobody can honestly guarantee what an AI will say. What we guarantee is our fee: if an AI assistant still doesn't name you for your main customer question at the end of your 180 days, you get a full refund.</p></details>
       <details><summary>How do I claim the refund?</summary><p>Within 14 days after your 180 days end, email hello@dexosoftsolutions.com from your account's address. We run the same AI check; if you're not named, we refund the full ₹849 to your original payment method within 5–10 business days.</p></details>
       <details><summary>Do I need technical skills?</summary><p>No. Every fix is explained in plain language, with the exact code or text to paste. If you have a web developer, just forward them the Monday email.</p></details>
@@ -610,26 +620,42 @@ document.getElementById('scan').addEventListener('submit',async e=>{
 // Note: text in this function uses template literals only, so apostrophes can't break the script.
 async function aiCheck(id,site,out){
   const box=document.createElement('div');box.className='ai-box';
-  box.innerHTML=`<h4>🤖 Would an AI assistant recommend ${esc(site)}?</h4><div class="scan-sub">Asking an AI assistant the question your customers ask… (about 10–20 seconds)</div>`;
+  box.innerHTML=`<h4>🤖 Would an AI assistant recommend ${esc(site)}?</h4><div class="scan-sub">Asking an AI assistant the question your customers ask, a few times over… (about 15–30 seconds)</div>`;
   const premium=out.querySelector('.scan-premium'); premium?out.insertBefore(box,premium):out.appendChild(box);
   try{
     const r=await fetch('/api/scan/ai',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({scan_id:id})});
     const a=await r.json().catch(()=>null);
     if(!r.ok||!a||!a.question){box.innerHTML=`<h4>🤖 Would an AI assistant recommend you?</h4><div class="scan-sub">${esc(a?.error||`We couldn't run the AI check this time.`)} Your weekly report checks this for you.</div>`;return}
-    const list=(a.recommendations||[]).map(x=>`<li class="${x.is_you?'you':''}">${esc(x.name)}${x.website?` <span class="scan-sub">(${esc(x.website)})</span>`:''}${x.is_you?' ← you':''}</li>`).join('');
-    const pos=(a.recommendations||[]).findIndex(x=>x.is_you)+1;
-    const verdict=a.mentioned
-      ?`<div class="verdict yes">✓ Good news: the AI named you${pos?` (#${pos} of ${a.recommendations.length})`:''}. Keep it that way: competitors are working on this too.</div>`
-      :(a.recommendations||[]).length
-        ?`<div class="verdict no">✗ You were not mentioned. When customers ask this, the AI sends them to the businesses above instead.</div>`
-        :`<div class="verdict no">✗ The AI couldn't name any business for this question yet. Whoever makes their website clearest to AI first gets recommended.</div>`;
+    // Several independent answers to the same question: report how often each business was named, never a
+    // verdict from one reply. Older cached results (one answer, no counts) still display.
+    const n=a.samples||1, hit=a.mentioned_in??(a.mentioned?1:0), many=n>1;
+    const list=(a.recommendations||[]).map(x=>`<li class="${x.is_you?'you':''}">${esc(x.name)}${x.website?` <span class="scan-sub">(${esc(x.website)})</span>`:''}${many?` <span class="scan-sub">· named in ${x.count||1} of ${n}</span>`:''}${x.is_you?' ← you':''}</li>`).join('');
+    const ans=many?`${n} answers`:`one answer`;
+    const verdict=hit===n
+      ?`<div class="verdict yes">✓ The AI named you in ${many?`all ${n} answers`:`its answer`}. A strong start. Answers change over time, so keep checking.</div>`
+      :hit>0
+        ?`<div class="verdict mid">◐ The AI named you in ${hit} of ${n} answers. You're on its radar, but not reliably yet.</div>`
+        :(a.recommendations||[]).length
+          ?`<div class="verdict no">✗ The AI didn't name you in ${many?`any of the ${n} answers`:`this answer`}. It named the businesses above instead.</div>`
+          :`<div class="verdict no">✗ The AI couldn't name any business for this question in ${ans}.</div>`;
+    const when=new Date(a.checked_at||Date.now()).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+    const raw=(a.answers||[]).map((l,i)=>`<li><b>Answer ${i+1}:</b> ${l.length?l.map(r=>esc(r.name)+(r.is_you?' (you)':'')).join(', '):'no specific businesses named'}</li>`).join('');
     box.innerHTML=`<h4>🤖 Would an AI assistant recommend ${esc(a.brand||site)}?</h4>
-      <div class="q">We asked: “${esc(a.question)}”</div>
+      <div class="q">We asked: “${esc(a.question)}”${many?` (${n} times, separately)`:''}</div>
       ${list?`<ol>${list}</ol>`:''}${verdict}
+      <details class="ai-how"><summary>How this was measured</summary><ul>
+        <li><b>Question:</b> “${esc(a.question)}”</li>
+        <li><b>Assistant:</b> ${esc(a.model||'Claude')} (Anthropic), via its API on ${esc(when)}</li>
+        <li><b>Location:</b> ${a.city?`the question names ${esc(a.city)}; the AI was not given any other location`:`no city in the question; the AI was not given a location`}</li>
+        <li><b>Sources:</b> none. This assistant answered from what it already knows, without searching the web, so it cited no pages.</li>
+        <li><b>Repeats:</b> ${many?`asked ${n} times; each answer is separate`:`asked once`}.</li>
+        ${raw?`<li><b>Each answer:</b><ul>${raw}</ul></li>`:''}
+        <li><b>Uncertainty:</b> this is a small sample from one assistant on one day. ChatGPT, Gemini, AI search with live web results, other wordings and other days can give different answers. Treat it as a signal, not a verdict.</li>
+      </ul></details>
       <div class="scan-sub">The 180-Day Pass shows you exactly what to fix so AI assistants understand and recommend your business, and re-checks what AI says about you every month so you can see when it starts working. Full refund if AI still doesn't name you at day 180.</div>
       <a class="btn primary" style="margin-top:10px" href="/signup?plan=180day&website=${encodeURIComponent(site)}" onclick="window.hrEvent&&hrEvent('begin_checkout',{source:'ai_check'})">Get my AI visibility fixes, ₹849 for 180 days →</a>
-      <div class="fine">Answer from ${esc(a.model||'an AI assistant')}, ${new Date(a.checked_at||Date.now()).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}. Different assistants and days can give different answers; no one can guarantee an AI will recommend a business.</div>`;
-    window.hrEvent&&hrEvent('ai_check',{mentioned:!!a.mentioned});
+      <div class="fine">Answers from ${esc(a.model||'an AI assistant')}, ${esc(when)}. No one can guarantee an AI will recommend a business.</div>`;
+    window.hrEvent&&hrEvent('ai_check',{mentioned:!!a.mentioned,mentioned_in:hit,samples:n});
   }catch{box.innerHTML=`<h4>🤖 Would an AI assistant recommend you?</h4><div class="scan-sub">We couldn't run the AI check this time. Your weekly report checks this for you.</div>`}
 }
 

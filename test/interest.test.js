@@ -72,3 +72,32 @@ test("platform detection recognises common website builders", async () => {
   assert.equal(detectPlatform('<script src="/_next/static/chunks/a.js"></script>'), "Next.js");
   assert.equal(detectPlatform("<html><body>hand made</body></html>"), null);
 });
+
+test("free AI check asks the question several times and counts how often the business is named", async () => {
+  const { aiRecommendationCheck } = await import("../lib/ai.js");
+  const replies = [
+    { business_name: "Sunrise Dental", business_type: "dental clinic", city: "Bhubaneswar", customer_question: "Best dental clinics in Bhubaneswar?" },
+    { recommendations: [{ name: "Smile Dental", website: "smiledental.com" }, { name: "Sunrise Dental", website: "sunrisedental.in" }] },
+    { recommendations: [{ name: "Smile Dental", website: "https://www.smiledental.com/" }] },
+    { recommendations: [{ name: "Care Dental", website: "" }, { name: "Smile Dental", website: "" }] },
+  ];
+  const realFetch = globalThis.fetch;
+  let i = 0;
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    model: "claude-test", stop_reason: "end_turn", usage: { input_tokens: 10, output_tokens: 10 },
+    content: [{ type: "text", text: JSON.stringify(replies[i++]) }],
+  }), { status: 200, headers: { "content-type": "application/json" } });
+  try {
+    const r = await aiRecommendationCheck({ ANTHROPIC_API_KEY: "k", FREE_AI_SAMPLES: "3" }, { host: "sunrisedental.in", title: "Sunrise Dental" });
+    assert.equal(r.status, "ok");
+    assert.equal(r.samples, 3);
+    assert.equal(r.mentioned_in, 1);
+    assert.equal(r.mentioned, true);
+    assert.equal(r.grounded, false);
+    assert.equal(r.answers.length, 3);
+    // Smile Dental is named in all 3 answers (matched by website, then by name) and listed first.
+    assert.equal(r.recommendations[0].name, "Smile Dental");
+    assert.equal(r.recommendations[0].count, 3);
+    assert.equal(r.recommendations.find(x => x.is_you).count, 1);
+  } finally { globalThis.fetch = realFetch; }
+});
