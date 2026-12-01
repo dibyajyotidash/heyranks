@@ -305,6 +305,8 @@ section[id],#scan{scroll-margin-top:84px}
 footer{padding:56px 0 40px;color:var(--muted);font-size:.88rem}
 footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:20px;border-top:1px solid var(--line);padding-top:32px}
 footer .links{display:flex;gap:22px;flex-wrap:wrap}
+/* The partners strip sits right above the footer: no second rule or empty gap between them */
+.family+footer{padding-top:28px}.family+footer .wrap{border-top:0;padding-top:0}
 footer a:hover{color:var(--ink)}
 .nowrap{white-space:nowrap}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -364,19 +366,6 @@ footer a:hover{color:var(--ink)}
     <div class="trust"><span>Free AI check</span><span>26 weekly reports</span><span>Full refund if AI doesn't name you</span></div>
   </div>
 </header>
-
-<!-- Our own products and our clients: real, linkable businesses that agreed to be shown. Logos load from each site. -->
-<div class="family" aria-label="Our partners">
-  <div class="wrap">
-    <div class="family-label">Our partners</div>
-    <div class="family-track"><div class="family-row">
-      <a href="https://www.dexosoftsolutions.com/" target="_blank" rel="noopener"><img src="https://www.dexosoftsolutions.com/favicon.ico" alt="" width="22" height="22" loading="lazy" decoding="async" onerror="this.remove()">DexoSoft Solutions</a>
-      <a href="https://www.futuregain.in/" target="_blank" rel="noopener"><img src="https://www.futuregain.in/icons/icon-48x48.png" alt="" width="22" height="22" loading="lazy" decoding="async" onerror="this.remove()">FutureGain</a>
-      <a href="https://surprava.com/" target="_blank" rel="noopener" class="logo-only"><img src="https://surprava.com/wp-content/uploads/2025/08/logo-new.png" alt="Surprava" height="28" loading="lazy" decoding="async" onerror="this.replaceWith(this.alt)"></a>
-      <a href="https://www.rlsassociates.in/" target="_blank" rel="noopener" class="logo-only"><img src="https://www.rlsassociates.in/assets/img/logo.png" alt="RLS Associates" height="24" loading="lazy" decoding="async" onerror="this.replaceWith(this.alt)"></a>
-    </div></div>
-  </div>
-</div>
 
 <!-- Real counts from the database. Stays hidden until there's enough activity to be worth showing. -->
 <div class="live" id="live" hidden>
@@ -587,6 +576,19 @@ footer a:hover{color:var(--ink)}
   </div>
 </section>
 </main>
+
+<!-- Our own products and our clients: real, linkable businesses that agreed to be shown. Logos load from each site. -->
+<div class="family" aria-label="Our partners">
+  <div class="wrap">
+    <div class="family-label">Our partners</div>
+    <div class="family-track"><div class="family-row">
+      <a href="https://www.dexosoftsolutions.com/" target="_blank" rel="noopener"><img src="https://www.dexosoftsolutions.com/favicon.ico" alt="" width="22" height="22" loading="lazy" decoding="async" onerror="this.remove()">DexoSoft Solutions</a>
+      <a href="https://www.futuregain.in/" target="_blank" rel="noopener"><img src="https://www.futuregain.in/icons/icon-48x48.png" alt="" width="22" height="22" loading="lazy" decoding="async" onerror="this.remove()">FutureGain</a>
+      <a href="https://surprava.com/" target="_blank" rel="noopener" class="logo-only"><img src="https://surprava.com/wp-content/uploads/2025/08/logo-new.png" alt="Surprava" height="28" loading="lazy" decoding="async" onerror="this.replaceWith(this.alt)"></a>
+      <a href="https://www.rlsassociates.in/" target="_blank" rel="noopener" class="logo-only"><img src="https://www.rlsassociates.in/assets/img/logo.png" alt="RLS Associates" height="24" loading="lazy" decoding="async" onerror="this.replaceWith(this.alt)"></a>
+    </div></div>
+  </div>
+</div>
 
 <footer>
   <div class="wrap">
