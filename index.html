@@ -560,6 +560,15 @@ document.getElementById('scan').addEventListener('submit',async e=>{
       d=await r.json().catch(()=>null);
     }finally{clearTimeout(timer)}
     if(!r.ok||!d) throw new Error(d?.error||"We couldn't finish the scan right now. Please try again in a minute.");
+    if(d.blocked){
+      // The site blocks bots, so there's no health score, but the AI check still runs from the domain name.
+      out.innerHTML=`<div class="scan-alert"><b>We couldn't read ${esc(d.site)}'s pages.</b> ${esc(d.message)}</div>
+        <div class="scan-premium"><b>What we can still check:</b> whether AI assistants recommend you. Many big sites block crawlers, and blocking them can also stop AI tools from reading your site.</div>
+        <a class="btn primary" style="margin-top:16px" href="/signup?website=${encodeURIComponent(d.site)}" onclick="window.hrEvent&&hrEvent('generate_lead',{method:'free_scan_blocked'})">Get the full report free →</a>`;
+      window.hrEvent&&hrEvent('scan_blocked',{site:d.site});
+      if(d.ai_check&&d.scan_id) aiCheck(d.scan_id,d.site,out);
+      return;
+    }
     const tone=s=>s===null||s===undefined?'#94a3b8':s>=75?'#16a34a':s>=45?'#d97706':'#dc2626';
     const SEVL={critical:'Critical',high:'High',medium:'Medium',low:'Low'};
     const alerts=(d.alerts||[]).map(a=>`<div class="scan-alert"><b>${esc(SEVL[a.severity]||'Alert')}: ${esc(a.title)}.</b> ${esc(a.detected)}</div>`).join('');
