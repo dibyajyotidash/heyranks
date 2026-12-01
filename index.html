@@ -214,7 +214,10 @@ section{padding:96px 0}
 
 .faq{max-width:780px}
 details{border-bottom:1px solid var(--line);padding:22px 0}
-summary{cursor:pointer;font-weight:600;font-size:1.08rem;list-style:none;display:flex;justify-content:space-between;gap:20px}
+summary{cursor:pointer;font-weight:600;font-size:1.08rem;list-style:none;display:flex;justify-content:space-between;gap:20px;min-height:44px;align-items:center}
+/* Phone tap targets: at least 44px tall */
+@media(max-width:780px){.nav-links .keep{display:inline-flex;align-items:center;min-height:44px;padding:0 6px}}
+
 summary::after{content:"+";font-size:1.5rem;line-height:1;color:var(--accent);transition:.2s}
 details[open] summary::after{transform:rotate(45deg)}
 details p{margin-top:12px;color:var(--ink2)}
@@ -263,7 +266,7 @@ details p{margin-top:12px;color:var(--ink2)}
 .survey-more input{flex:1;font:inherit;padding:10px 14px;border:1px solid var(--line);border-radius:999px}
 .survey-more .btn{padding:10px 18px}
 .survey-done{color:#15803d;font-weight:600}
-.survey-x{position:absolute;top:8px;right:12px;border:0;background:none;font-size:1.3rem;cursor:pointer;color:var(--muted)}
+.survey-x{position:absolute;top:2px;right:4px;width:44px;height:44px;border:0;background:none;font-size:1.3rem;cursor:pointer;color:var(--muted)}
 .exit{position:fixed;inset:0;z-index:10001;display:flex;align-items:center;justify-content:center;padding:16px}
 .exit-bg{position:absolute;inset:0;background:rgba(15,23,32,.6)}
 .exit-box{position:relative;max-width:440px;width:100%;background:#fff;border-radius:20px;padding:28px;box-shadow:0 30px 80px rgba(0,0,0,.35)}
@@ -540,7 +543,7 @@ document.getElementById('scan').addEventListener('submit',async e=>{
   e.preventDefault();
   const raw=document.getElementById('url').value.trim().replace(/^https?:\/\//i,'');
   const v=raw.replace(/[\/?#].*$/,'').toLowerCase();
-  if(!v){document.getElementById('url').focus();return}
+  if(!v){document.getElementById('scanres').innerHTML=`<div class="scan-sub" role="alert" style="color:#b91c1c">Please enter your website address, like yourbusiness.com.</div>`;document.getElementById('preview').classList.add('show');document.getElementById('url').focus();return}
   document.getElementById('dom').textContent=v;
   const p=document.getElementById('preview'),out=document.getElementById('scanres'),btn=e.submitter||e.target.querySelector('button');
   const smooth=matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
@@ -560,15 +563,32 @@ document.getElementById('scan').addEventListener('submit',async e=>{
       d=await r.json().catch(()=>null);
     }finally{clearTimeout(timer)}
     if(!r.ok||!d) throw new Error(d?.error||"We couldn't finish the scan right now. Please try again in a minute.");
+    if(d.blocked){
+      // The site blocks bots, so there's no health score, but the AI check still runs from the domain name.
+      out.innerHTML=`<div class="scan-alert"><b>We couldn't read ${esc(d.site)}'s pages.</b> ${esc(d.message)}</div>
+        <div class="scan-premium"><b>What we can still check:</b> whether AI assistants recommend you. Many big sites block crawlers, and blocking them can also stop AI tools from reading your site.</div>
+        <a class="btn primary" style="margin-top:16px" href="/signup?website=${encodeURIComponent(d.site)}" onclick="window.hrEvent&&hrEvent('generate_lead',{method:'free_scan_blocked'})">Get the full report free →</a>`;
+      window.hrEvent&&hrEvent('scan_blocked',{site:d.site});
+      if(d.ai_check&&d.scan_id) aiCheck(d.scan_id,d.site,out);
+      return;
+    }
     const tone=s=>s===null||s===undefined?'#94a3b8':s>=75?'#16a34a':s>=45?'#d97706':'#dc2626';
     const SEVL={critical:'Critical',high:'High',medium:'Medium',low:'Low'};
     const alerts=(d.alerts||[]).map(a=>`<div class="scan-alert"><b>${esc(SEVL[a.severity]||'Alert')}: ${esc(a.title)}.</b> ${esc(a.detected)}</div>`).join('');
     const cats=(d.categories||[]).map(c=>`<div class="scan-cat"><span>${esc(c.label)}</span><b style="color:${tone(c.score)}">${c.score??'n/a'}</b></div>`).join('');
     const em=d.email?`<div class="scan-sub" style="margin-top:12px">Email for <b>${esc(d.email.domain)}</b>: SPF ${d.email.spf?'✓':'✗'} · DMARC ${d.email.dmarc?'✓':'✗'} · DKIM ${d.email.dkim?'✓':'not confirmed'}${d.email.provider?` · ${esc(d.email.provider)}`:''}</div>`:'';
     const dom=d.domain&&d.domain.days_left!==null?`<div class="scan-sub">Domain registered until ${esc(new Date(d.domain.expires).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}))} (${d.domain.days_left} days)</div>`:'';
+    // Platform-specific pointer: where this site's owner actually makes the fixes.
+    const PLAT={WordPress:`Most fixes are settings in Yoast or Rank Math (Yoast SEO → Tools → File editor for robots.txt). No coding needed.`,
+      Shopify:`Robots rules go in your theme's robots.txt.liquid; titles and descriptions under Online Store → Preferences.`,
+      Wix:`Fixes are in Marketing &amp; SEO → SEO Settings (robots.txt editor and structured data markup).`,
+      Squarespace:`Fixes are in Settings → SEO and Code Injection.`,Webflow:`Fixes are in Site settings → SEO and Custom code.`,
+      Framer:`Fixes are in Site Settings → General (SEO) and Custom Code.`,Blogger:`Fixes are in Settings → Crawlers and indexing.`,
+      'Next.js':`Your developer can paste the ready-made code from the report (app/robots.ts, metadata and JSON-LD).`};
+    const plat=d.platform?`<div class="scan-sub" style="margin-top:10px">🧩 Built with <b>${esc(d.platform)}</b>. ${PLAT[d.platform]||''}</div>`:'';
     out.innerHTML=`<div class="scan-score"><b style="color:${tone(d.score)}">${d.score}</b><span>/100 homepage health${d.capped?' (capped by a critical issue)':''}</span></div>
       <div class="scan-sub">${d.passed.length} checks passed · ${d.top_issues.length+d.more_issues} need work · ${d.coverage}% of checks could be measured</div>
-      ${alerts}<div class="scan-cats">${cats}</div>${em}${dom}
+      ${alerts}<div class="scan-cats">${cats}</div>${plat}${em}${dom}
       ${d.top_issues.map((x,i)=>`<div class="task"><i class="${x.severity==='critical'||x.severity==='high'?'p1':'p2'}">${i+1}</i><div><b>${esc(x.label)}</b> <span style="color:var(--muted);font-size:.8rem">${esc(SEVL[x.severity]||'')} · ${esc(x.category||'')}</span><br>${esc(x.fix)}</div></div>`).join('')}
       ${d.more_issues?`<div class="scan-sub" style="margin-top:10px">+ ${d.more_issues} more issue${d.more_issues>1?'s':''} on your homepage, each with a fix.</div>`:''}
       <div class="scan-premium"><b>The ₹849 full audit goes further:</b> up to 50 pages crawled (broken links, redirects, duplicates, thin pages, canonicals), mobile and desktop Lighthouse speed tests (mobile counts toward the score), comparison with the competitors you choose, a step-by-step fix for every issue with evidence, and a 30-day plan.</div>
