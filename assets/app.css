@@ -467,3 +467,7 @@ a.cp:hover { outline: 2px solid var(--line); }
   .pr-log li { border-top: 1px solid #e5e7eb; padding: 2mm 0; }
   .print-report .alt-list li { break-inside: avoid; }
 }
+
+/* "Continue with Google" (login and signup): Google's light button style in both themes */
+.btn.google { background: #fff; color: #1f1f1f; border: 1px solid #747775; gap: 10px; }
+.btn.google:hover { background: #f8fafd; color: #1f1f1f; }
