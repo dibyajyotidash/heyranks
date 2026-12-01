@@ -79,6 +79,10 @@
           <tbody id="v-scans"></tbody>
         </table></div>
       </div>
+      <div class="grid cols-2 vgrid">
+        <div class="card"><div class="card-head"><div><h2>Why visitors don't buy yet</h2><p id="v-obj-sub">Answers to "What's holding you back?" under the homepage pricing</p></div></div><div id="v-objections"></div></div>
+        <div class="card"><div class="card-head"><div><h2>In their own words</h2><p>Latest written comments from that question</p></div></div><div id="v-obj-comments"></div></div>
+      </div>
       <div class="grid cols-3 vgrid">
         <div class="card"><div class="card-head"><div><h2>Top pages</h2><p>By page views</p></div></div><div id="v-pages"></div></div>
         <div class="card"><div class="card-head"><div><h2>Where they come from</h2><p>Referring websites</p></div></div><div id="v-referrers"></div></div>
@@ -356,6 +360,15 @@ async function loadVisitors() {
     <div class="rank-row"><span class="rank-label">${name}</span><span class="num">${fmt(n)}${i ? ` <small>(${pct(n, steps[i - 1][1])} of previous step)</small>` : ""}</span></div>
     <div class="rank-bar"><div style="width:${f.visitors ? Math.max(n ? 2 : 0, (n / f.visitors) * 100).toFixed(1) : 0}%"></div></div></div>`).join("");
 
+  const OBJ = { too_expensive: "The price is too high for me", need_proof: "I want proof it works first", unsure_ai_matters: "Not sure AI search matters for my business",
+    want_done_for_you: "I'd rather someone did the fixes for me", missing_feature: "It doesn't have something I need", just_exploring: "Just exploring for now" };
+  const ob = a.objections || { counts: [], comments: [] };
+  const obTotal = ob.counts.reduce((t, r) => t + r.n, 0);
+  document.getElementById("v-obj-sub").textContent = `${fmt(obTotal)} answers in the last ${label} to "What's holding you back?"`;
+  rankList("v-objections", ob.counts.map(r => ({ ...r, visits: r.n, visitors: r.n, label: OBJ[r.label] || r.label })), r => r.label, "No answers yet. The question appears under the pricing on the homepage.");
+  document.getElementById("v-obj-comments").innerHTML = ob.comments.length
+    ? ob.comments.map(c => `<div class="rank"><div class="rank-row"><span class="rank-label">“${esc(c.comment)}”</span></div><div class="small muted">${esc(OBJ[c.answer] || c.answer)} · ${ago(c.created_at)}</div></div>`).join("")
+    : `<p class="muted small">No written comments yet.</p>`;
   rankList("v-pages", a.pages);
   rankList("v-referrers", a.referrers, r => r.label || "Direct / unknown");
   rankList("v-utm", a.utm, r => r.label, "No tagged campaign links yet. Add ?utm_source=… to links you share.");

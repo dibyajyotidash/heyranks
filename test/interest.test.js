@@ -52,3 +52,14 @@ test("visitor analytics counts free scans in the funnel and lists scanned sites"
   assert.equal(a.free_scans[0].hostname, "cafe.example");
   assert.equal(a.free_scans[0].times, 2);
 });
+
+test("survey answers: only known options are stored, comments are optional, admin counts them", async () => {
+  assert.equal((await call("POST", "feedback", { source: "objection", answer: "free money" })).status, 400);
+  assert.equal((await call("POST", "feedback", { source: "nope", answer: "too_expensive" })).status, 400);
+  assert.equal((await call("POST", "feedback", { source: "objection", answer: "too_expensive" })).status, 200);
+  assert.equal((await call("POST", "feedback", { source: "objection", answer: "want_done_for_you", comment: "I have no time", page: "/" })).status, 200);
+  const a = await visitorAnalytics(env.DB, 7);
+  assert.deepEqual(a.objections.counts.map(r => r.label).sort(), ["too_expensive", "want_done_for_you"]);
+  assert.equal(a.objections.comments.length, 1);
+  assert.equal(a.objections.comments[0].comment, "I have no time");
+});
