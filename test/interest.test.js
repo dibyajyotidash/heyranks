@@ -76,7 +76,7 @@ test("platform detection recognises common website builders", async () => {
 test("free AI check asks the question several times and counts how often the business is named", async () => {
   const { aiRecommendationCheck } = await import("../lib/ai.js");
   const replies = [
-    { business_name: "Sunrise Dental", business_type: "dental clinic", city: "Bhubaneswar", customer_question: "Best dental clinics in Bhubaneswar?" },
+    { business_name: "Sunrise Dental", business_type: "dental clinic", city: "Bhubaneswar", country: "India", customer_question: "Best dental clinics in Bhubaneswar?" },
     { recommendations: [{ name: "Smile Dental", website: "smiledental.com" }, { name: "Sunrise Dental", website: "sunrisedental.in" }] },
     { recommendations: [{ name: "Smile Dental", website: "https://www.smiledental.com/" }] },
     { recommendations: [{ name: "Care Dental", website: "" }, { name: "Smile Dental", website: "" }] },
@@ -99,5 +99,29 @@ test("free AI check asks the question several times and counts how often the bus
     assert.equal(r.recommendations[0].name, "Smile Dental");
     assert.equal(r.recommendations[0].count, 3);
     assert.equal(r.recommendations.find(x => x.is_you).count, 1);
+  } finally { globalThis.fetch = realFetch; }
+});
+
+test("country hint comes from country-code domains only", async () => {
+  const { countryFromHost } = await import("../lib/ai.js");
+  assert.equal(countryFromHost("rlsassociates.in"), "India");
+  assert.equal(countryFromHost("shop.example.co.in"), "India");
+  assert.equal(countryFromHost("example.co.uk"), "United Kingdom");
+  assert.equal(countryFromHost("bookmyshow.com"), null);
+});
+
+test("a homepage that refuses us (403) is reported straight away, without waiting for the other checks", async () => {
+  const { collectSite } = await import("../lib/scan.js");
+  const realFetch = globalThis.fetch;
+  const started = Date.now();
+  globalThis.fetch = async (url) => {
+    if (String(url).includes("pagespeedonline") || String(url).includes("rdap")) await new Promise(r => setTimeout(r, 5000));
+    return new Response("Forbidden", { status: 403, headers: { "content-type": "text/html" } });
+  };
+  try {
+    const r = await collectSite("93.184.215.14", {}, { tls: async () => null }); // a public IP: no DNS lookup needed
+    assert.equal(r?.unreachable, true);
+    assert.match(r.message, /HTTP 403/);
+    assert.ok(Date.now() - started < 4000, "should not wait for the speed test");
   } finally { globalThis.fetch = realFetch; }
 });

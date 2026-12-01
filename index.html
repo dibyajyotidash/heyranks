@@ -657,7 +657,7 @@ async function aiCheck(id,site,out){
       <details class="ai-how"><summary>How this was measured</summary><ul>
         <li><b>Question:</b> “${esc(a.question)}”</li>
         <li><b>Assistant:</b> ${esc(a.model||'Claude')} (Anthropic), via its API on ${esc(when)}</li>
-        <li><b>Location:</b> ${a.city?`the question names ${esc(a.city)}; the AI was not given any other location`:`no city in the question; the AI was not given a location`}</li>
+        <li><b>Location:</b> ${a.city||a.country?`the question names ${esc(a.city||a.country)}; the AI was not given any other location`:`no place in the question; the AI was not given a location`}</li>
         <li><b>Sources:</b> none. This assistant answered from what it already knows, without searching the web, so it cited no pages.</li>
         <li><b>Repeats:</b> ${many?`asked ${n} times; each answer is separate`:`asked once`}.</li>
         ${raw?`<li><b>Each answer:</b><ul>${raw}</ul></li>`:''}
