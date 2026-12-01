@@ -263,7 +263,8 @@ async function boot() {
     // Came from a paid "Start" button but checkout couldn't open: point at the Plan card instead of dropping the choice.
     toast(`Your account is ready. Finish upgrading to the ${picked} below.`);
     setTimeout(() => document.getElementById("plan-card")?.scrollIntoView({ block: "center" }), 300);
-  } else if (q.get("welcome")) toast("Welcome to HeyRanks! Check your inbox to confirm your email.");
+  } else if (q.get("welcome") === "google") toast("Welcome to HeyRanks! You're signed in with Google.");
+  else if (q.get("welcome")) toast("Welcome to HeyRanks! Check your inbox to confirm your email.");
   if (q.get("welcome") || q.get("plan")) history.replaceState(null, "", location.pathname + location.hash);
 }
 

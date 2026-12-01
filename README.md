@@ -142,6 +142,7 @@ audit while one is running joins it.
 | `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` | Vercel | Database (added by the Turso integration) |
 | `RESEND_API_KEY` | yes | Email (reports, login links, resets) |
 | `ADMIN_EMAILS` | yes | Comma-separated. These users become admins once they confirm their email |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | optional | "Continue with Google" on login and signup (see *Sign in with Google*). The button only shows when both are set |
 | `SITE_URL` | yes | `https://heyranks.com`. Used for links in emails and payment return URLs. Without it, links use `https://heyranks.com` (never the request's Host header) |
 | `FREE_SCANS_PER_HOUR` | optional | Site-wide cap on free homepage scans (default 300), on top of 10 per visitor per hour |
 | `CRON_SECRET` | Vercel | Protects `/api/cron` (Vercel sends it automatically). Also signs audit continuations (with `SITE_URL`) |
@@ -213,6 +214,28 @@ sessions, tokens and old audit data (crawled pages after 45 days, audits and fin
 
 After deploying, check that query strings reach the API through the `/api/:route*` rewrite (for example,
 `/dashboard` → Monthly tab shows monthly rows).
+
+## Sign in with Google
+
+"Continue with Google" on `/login` and `/signup` uses Google's OAuth 2.0 code flow with PKCE (`googleStart` and
+`googleCallback` in `lib/api.js`). A random state in a 10-minute HttpOnly cookie must match on the way back,
+so nobody can log a visitor into someone else's account. Only Google-verified email addresses are accepted.
+Accounts are found by Google's account id, else by email: a confirmed account is linked and keeps its password;
+an account that was opened with that email but never confirmed loses its password and other logins, because
+Google has just proved who owns the address. New accounts start confirmed, with the website from the signup
+form if one was typed. On an iPhone/iPad home-screen app the button is hidden (Google's page would open in
+Safari, whose login the app can't see).
+
+To switch it on:
+1. [Google Cloud console](https://console.cloud.google.com/) → APIs & Services → **OAuth consent screen**:
+   External, app name HeyRanks, support email, authorised domain `heyranks.com`, scopes `openid`, `email`,
+   `profile` only, then **Publish app** (these basic scopes need no Google review).
+2. **Credentials → Create credentials → OAuth client ID → Web application.** Authorised redirect URI:
+   `https://www.heyranks.com/api/auth/google/callback` (add `http://localhost:8787/api/auth/google/callback` for `npm run dev`).
+3. In Vercel set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `SITE_URL=https://www.heyranks.com` (the callback
+   address is built from `SITE_URL` and must match step 2 exactly), then redeploy.
+
+Vercel preview deployments use their own address, so Google sign-in only works there if you add that address too.
 
 ## Admin access
 
