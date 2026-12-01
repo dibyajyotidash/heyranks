@@ -209,4 +209,6 @@
 
   // For tests: the answer engine without the page.
   window.__hrSupportAnswer = answer;
+  // The dashboard's "Ask a question" button opens this chat.
+  window.hrOpenChat = open;
 })();

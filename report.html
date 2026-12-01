@@ -51,7 +51,7 @@
 <script>
 const { api, esc, fmt, date, ago, toast, lineChart } = HR;
 const q = new URLSearchParams(location.search);
-let me, R = null, auditId = q.get("audit"), siteId = q.get("site"), pollTimer = null;
+let me, R = null, auditId = q.get("audit"), siteId = q.get("site"), pollTimer = null, printPending = q.get("print") === "1";
 
 const SEV = { critical: ["badge sev-critical", "Critical"], high: ["badge bad", "High"], medium: ["badge warn", "Medium"], low: ["badge", "Low"], info: ["badge", "Info"] };
 const sevBadge = s => `<span class="${SEV[s]?.[0] || "badge"}">${SEV[s]?.[1] || esc(s)}</span>`;
@@ -86,10 +86,14 @@ async function load() {
   siteId = data.audit.site_id;
   document.getElementById("tb-host").textContent = data.audit.hostname;
   document.title = `${data.audit.hostname} report — HeyRanks`;
-  if (q.get("audit") !== auditId) history.replaceState(null, "", `/report?audit=${encodeURIComponent(auditId)}${location.hash}`);
+  if (q.get("audit") !== auditId || q.has("print")) history.replaceState(null, "", `/report?audit=${encodeURIComponent(auditId)}${location.hash}`);
   loadHistory();
   const a = data.audit;
-  if (a.status === "complete") { R = data; setState(""); render(); return; }
+  if (a.status === "complete") {
+    R = data; setState(""); render();
+    if (printPending) { printPending = false; setTimeout(() => window.print(), 600); } // the dashboard's "Download PDF"
+    return;
+  }
   if (a.status === "queued" || a.status === "running") return showProgress(a);
   if (a.status === "failed") {
     setState(`<div class="card empty-state"><h2>The audit didn't finish</h2><p>${esc(a.error || "Something went wrong.")}</p><button class="btn primary" id="start">Try again</button></div>`);

@@ -1,0 +1,261 @@
+// Dashboard journey (lib/journey.js) and the daily up-check (lib/uptime.js). No network: fetch is passed in.
+import { test, before } from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync, mkdirSync } from "node:fs";
+import { join } from "node:path";
+
+mkdirSync(".data", { recursive: true });
+const dir = mkdtempSync(join(process.cwd(), ".data", "test-journey-"));
+process.env.TURSO_DATABASE_URL = `file:${join(dir, "j.db").replace(/\\/g, "/")}`;
+const { d1 } = await import("../lib/db.js");
+const { ensureSchema } = await import("../lib/schema.js");
+const J = await import("../lib/journey.js");
+const { checkUp, runUptimeChecks, downReason } = await import("../lib/uptime.js");
+
+const DAY = 864e5;
+const NOW = Date.parse("2026-12-01T10:00:00.000Z");
+const iso = t => new Date(t).toISOString();
+const db = d1(process.env);
+
+before(() => ensureSchema(db));
+
+// ─── plan window ──────────────────────────────────────────────────────────────
+
+test("plan day: one 180-day pass, back-to-back passes, lifetime, free and expired", () => {
+  const site = { created_at: "2026-10-01T00:00:00.000Z" };
+  const one = J.journeyWindow({ plan: "180day", plan_expires_at: iso(NOW + 153 * DAY) }, site, NOW);
+  assert.equal(one.plan, "180day");
+  assert.equal(one.total, 180);
+  assert.equal(one.day, 28, "27 days in → day 28");
+
+  // Renewed on day 170: the new 180 days stack on the old end, and the count carries on.
+  const stacked = J.journeyWindow({ plan: "180day", plan_expires_at: iso(NOW + 190 * DAY) }, site, NOW);
+  assert.equal(stacked.total, 360);
+  assert.equal(stacked.day, 171);
+
+  const life = J.journeyWindow({ plan: "lifetime" }, site, NOW);
+  assert.equal(life.total, null);
+  assert.equal(life.day, 62);
+
+  assert.equal(J.journeyWindow({ plan: "free" }, site, NOW).plan, "free");
+  assert.equal(J.journeyWindow({ plan: "180day", plan_expires_at: iso(NOW - DAY) }, site, NOW).plan, "free", "an expired pass is Free");
+});
+
+test("checkpoints: six for a 180-day pass, each with the last audit inside it", () => {
+  const win = J.journeyWindow({ plan: "180day", plan_expires_at: iso(NOW + 130 * DAY) }, {}, NOW); // day 51
+  const start = Date.parse(win.start);
+  const audits = [
+    { id: "a1", score: 50, finished_at: iso(start + 2 * DAY), score_version: 2 },
+    { id: "a2", score: 58, finished_at: iso(start + 20 * DAY), score_version: 2 },
+    { id: "a3", score: 66, finished_at: iso(start + 40 * DAY), score_version: 2 },
+  ];
+  const cps = J.checkpoints(win, audits, NOW);
+  assert.equal(cps.length, 6);
+  assert.deepEqual(cps.map(c => c.status), ["done", "current", "upcoming", "upcoming", "upcoming", "upcoming"]);
+  assert.deepEqual(cps.map(c => c.day), [1, 31, 61, 91, 121, 151]);
+  assert.equal(cps[0].audit_id, "a2", "the month's last audit");
+  assert.equal(cps[0].audits, 2);
+  assert.equal(cps[1].score, 66);
+  assert.equal(cps[1].change, 8);
+  assert.equal(cps[2].score, null);
+
+  // A new scoring method in between: no change is shown across it.
+  const mixed = J.checkpoints(win, [{ ...audits[0], score_version: 1 }, audits[2]], NOW);
+  assert.equal(mixed[1].change, null);
+  assert.deepEqual(J.checkpoints({ plan: "free" }, audits, NOW), []);
+});
+
+test("next cron run is the next 06:00 UTC", () => {
+  assert.equal(J.nextCronRun(Date.parse("2026-12-01T05:00:00Z")), "2026-12-01T06:00:00.000Z");
+  assert.equal(J.nextCronRun(Date.parse("2026-12-01T06:00:00Z")), "2026-12-02T06:00:00.000Z");
+  assert.equal(J.nextCronRun(Date.parse("2026-12-31T23:00:00Z")), "2027-01-01T06:00:00.000Z");
+});
+
+// ─── tasks ────────────────────────────────────────────────────────────────────
+
+test("task labels: where the work happens, and short times", () => {
+  assert.equal(J.whereLabel("email", "DNS access"), "Domain settings");
+  assert.equal(J.whereLabel("security", "Developer or hosting panel"), "Hosting settings");
+  assert.equal(J.whereLabel("onpage", "Website editor or developer"), "On your website");
+  assert.equal(J.whereLabel("competitors", ""), "Outside your website");
+  assert.equal(J.shortTime("15–30 minutes"), "~15–30 min");
+  assert.equal(J.shortTime("1–3 hours"), "~1–3 h");
+  assert.equal(J.shortTime(null), null);
+});
+
+test("audit tasks: analyst priorities first, then the roadmap, then severity; ignored and info left out", () => {
+  const row = (fingerprint, check_id, category, severity) => ({ id: fingerprint, fingerprint, check_id, category, severity, title: `T ${fingerprint}`, subject: null, data: JSON.stringify({ items: [{ url: "https://x.com/a" }] }) });
+  const findings = [
+    row("dmarc_missing", "dmarc_missing", "email", "high"),
+    row("broken_links", "broken_links", "technical", "high"),
+    row("meta_desc_missing", "meta_desc_missing", "onpage", "medium"),
+    row("orphan_pages", "orphan_pages", "technical", "low"),
+    row("some_info", "some_info", "technical", "info"),
+  ];
+  const summary = {
+    top_priorities: [{ fingerprint: "meta_desc_missing", why_first: "Every page lacks one." }],
+    roadmap: [{ week: 1, tasks: [{ fingerprint: "broken_links", outcome: "Crawlable." }] }, { week: 2, tasks: [] }],
+  };
+  const statuses = [{ fingerprint: "orphan_pages", status: "ignored" }, { fingerprint: "broken_links", status: "done", verified_at: "2026-11-30T00:00:00Z", verified_result: JSON.stringify({ passing: true }) }];
+  const tasks = J.auditTasks({ summary, findings, statuses, ctx: { host: "x.com", org: "x.com", origin: "https://x.com" } });
+  assert.deepEqual(tasks.map(t => t.fingerprint), ["meta_desc_missing", "broken_links", "dmarc_missing"]);
+  assert.equal(tasks[0].why, "Every page lacks one.");
+  assert.equal(tasks[1].progress, "done");
+  assert.equal(tasks[1].verified.passing, true);
+  assert.deepEqual(tasks[1].affected, ["https://x.com/a"]);
+  assert.equal(tasks[2].progress, "open");
+});
+
+test("scan tasks: worst first, with the copy-paste fix", () => {
+  const scan = { issues: JSON.stringify([{ id: "og", label: "Social preview", w: 5, fix: "Add og tags" }, { id: "spf", label: "SPF record", w: 15, fix: "Add SPF" }]), details: null };
+  const t = J.scanTasks(scan, "x.com");
+  assert.deepEqual(t.map(x => x.fingerprint), ["scan:spf", "scan:og"]);
+  assert.equal(t[0].where, "Domain settings");
+  assert.equal(t[0].severity, "high");
+  assert.deepEqual(J.scanTasks(null, "x.com"), []);
+});
+
+// ─── AI rings ─────────────────────────────────────────────────────────────────
+
+test("'AI knows you' doesn't count answers that say they don't know", () => {
+  assert.equal(J.knowsBrand("FutureGain is an Indian AI-powered stock research platform offering swing-trade ideas."), true);
+  for (const no of [
+    "I don't have specific information about FutureGain (futuregain.in). It may be a small company.",
+    "I'm not familiar with Example Dental. You could check their website for details about services.",
+    "There is no reliable information about this business in the sources I was trained on, sorry.",
+    "Short.",
+  ]) assert.equal(J.knowsBrand(no), false, no);
+});
+
+test("AI rings from an audit, and from the free check", () => {
+  const mod = { status: "ok", fetched_at: "2026-11-30T00:00:00Z", data: {
+    providers: [{ provider: "anthropic", label: "Claude", answered: 4, mentioned: 1 }, { provider: "openai", label: "ChatGPT (OpenAI API)", answered: 4, mentioned: 0 }],
+    results: [
+      { provider: "anthropic", brand_question: true, answer: "Example Dental is a family dental clinic in Bhubaneswar offering implants." },
+      { provider: "openai", brand_question: true, answer: "I don't have information about Example Dental (example.com) in my training data." },
+    ],
+    questions: [{ question: "Best dentist?", brand_question: false, answered: 2, mentions: 1, competitors_mentioned: ["rival.com"] }, { question: "What do you know", brand_question: true, answered: 2 }],
+  } };
+  const ai = J.aiFromAudit(mod);
+  assert.deepEqual([ai.knows.yes, ai.knows.of], [1, 2]);
+  assert.deepEqual(ai.knows.providers.map(p => p.label), ["Claude", "ChatGPT"]);
+  assert.deepEqual([ai.recommends.yes, ai.recommends.of, ai.recommends.named_in, ai.recommends.answers], [1, 2, 1, 8]);
+  assert.equal(ai.questions.length, 1, "the brand question isn't a recommendation question");
+  assert.equal(J.aiFromAudit({ status: "unavailable", message: "Not switched on." }).knows, null);
+
+  const free = J.aiFromFreeCheck({ created_at: "2026-11-29T00:00:00Z", ai: JSON.stringify({ status: "ok", samples: 3, mentioned_in: 0, question: "Best cinema app in India?", recommendations: [{ name: "Rival", is_you: false }] }) });
+  assert.deepEqual([free.recommends.yes, free.recommends.of, free.recommends.answers], [0, 1, 3]);
+  assert.equal(free.knows, null);
+  assert.equal(J.aiFromFreeCheck({ ai: JSON.stringify({ status: "error" }) }), null);
+});
+
+// ─── work log ─────────────────────────────────────────────────────────────────
+
+test("work log: what's next first, then real work newest first", () => {
+  const win = { plan: "180day" };
+  const feed = J.buildFeed({
+    win, now: NOW,
+    audits: [{ id: "a1", kind: "weekly", score: 64, created_at: "2026-11-28T06:00:00.000Z", finished_at: "2026-11-28T06:04:00.000Z", pages: 12,
+      counts: JSON.stringify({ critical: 0, high: 2, medium: 3, low: 1, info: 4 }), resolved: 2, new_count: 1,
+      ai_status: "ok", ai_reused: 0, ai_providers: JSON.stringify([{ label: "Claude", answered: 4, mentioned: 1 }, { label: "ChatGPT (OpenAI API)", answered: 4, mentioned: 0 }]) }],
+    scans: [{ kind: "weekly", score: 70, created_at: "2026-11-30T06:00:00.000Z", v: 2 }, { kind: "first", score: 62, created_at: "2026-11-23T06:00:00.000Z", v: 2 }],
+    statuses: [{ title: "Broken links", status: "done", verified_at: "2026-11-29T00:00:00Z", verified_result: JSON.stringify({ passing: true }) },
+      { title: "No DMARC", status: "done", updated_at: "2026-11-27T00:00:00Z" }, { title: "Ignored one", status: "ignored", updated_at: "2026-11-27T00:00:00Z" }],
+    uptime: { latest: { up: 1, status: 200, ms: 420, checked_at: "2026-12-01T06:00:10.000Z" }, days: 9, down: 1 },
+  });
+  assert.deepEqual(feed.slice(0, 2).map(f => [f.state, f.title]), [["next", "Next weekly full audit"], ["next", "Next daily site check"]]);
+  assert.equal(feed[0].at, "2026-12-05T06:00:00.000Z", "the first daily run 6 days after the last audit was created");
+  const titles = feed.slice(2).map(f => f.title);
+  assert.deepEqual(titles, ["Daily site check", "Weekly homepage scan", "Checked your fix: Broken links", "Weekly full audit", "AI answers check", "You marked a fix done: No DMARC", "First homepage scan"]);
+  const text = Object.fromEntries(feed.map(f => [f.title, f.text]));
+  assert.equal(text["Daily site check"], "9 days checked. Latest: your site is up (answered in 0.4 s). It was down on 1 day.");
+  assert.equal(text["Weekly homepage scan"], "Homepage score 70/100 (+8).");
+  assert.equal(text["Weekly full audit"], "Score 64/100. 12 pages checked, 6 problems open. 2 fixed and 1 new since the previous audit.");
+  assert.equal(text["AI answers check"], "Asked Claude, ChatGPT what they'd recommend: you were named in 1 of 8 answers.");
+  assert.equal(feed.find(f => f.title === "Weekly full audit").href, "/report?audit=a1");
+
+  const same = J.buildFeed({ win, now: NOW, audits: [{ id: "a2", kind: "premium", score: 64, created_at: iso(NOW), finished_at: iso(NOW), pages: 1, counts: "{}", resolved: 0, new_count: 0 }] });
+  assert.equal(same.find(f => f.title === "Full audit").text, "Score 64/100. 1 page checked, 0 problems open. No change since the previous audit.");
+
+  const running = J.buildFeed({ win, now: NOW, current: { status: "running", stage: "crawl", pages_crawled: 7, page_limit: 50, created_at: iso(NOW) } });
+  assert.equal(running[0].title, "Full audit running now");
+  assert.match(running[0].text, /^Crawling your pages \(7 of up to 50 pages\)/);
+
+  const down = J.buildFeed({ win, now: NOW, uptime: { latest: { up: 0, status: null, error: "timeout", checked_at: iso(NOW) }, days: 3, down: 1 } });
+  assert.equal(down.find(f => f.title === "Daily site check").state, "warn");
+  assert.match(down.find(f => f.title === "Daily site check").text, /didn't answer within 10 seconds/);
+
+  const free = J.buildFeed({ win: { plan: "free" }, now: NOW, scans: [{ kind: "first", score: 50, created_at: iso(NOW), v: 2 }] });
+  assert.deepEqual(free.map(f => f.title), ["First homepage scan"], "Free plans get no up-check or weekly audit");
+});
+
+// ─── daily up-check ───────────────────────────────────────────────────────────
+
+const answer = list => {
+  const calls = [];
+  const fetchImpl = async url => { calls.push(url); const r = list.shift(); return typeof r === "number" ? { status: r, ok: r < 400 } : { status: 0, ok: false, error: r }; };
+  return { fetchImpl, calls, wait: async () => {} };
+};
+
+test("up-check: any answer below 500 is up, failures are retried once", async () => {
+  assert.equal((await checkUp("x.com", answer([200]))).up, true);
+  assert.equal((await checkUp("x.com", answer([403]))).up, true, "bot protection means the site is there");
+  const blip = answer([503, 200]);
+  assert.equal((await checkUp("x.com", blip)).up, true);
+  assert.equal(blip.calls.length, 2);
+  const down = await checkUp("x.com", answer([503, 502]));
+  assert.deepEqual([down.up, down.status, down.error], [false, 502, "http-502"]);
+  const plain = answer(["tls", 200]);
+  const p = await checkUp("x.com", plain);
+  assert.equal(p.up, true);
+  assert.deepEqual(plain.calls, ["https://x.com/", "http://x.com/"], "an HTTP-only site is still up");
+  const dns = await checkUp("x.com", answer(["dns", "dns"]));
+  assert.deepEqual([dns.up, dns.error], [false, "dns"]);
+  assert.match(downReason("dns", null), /didn't resolve/);
+  assert.match(downReason("http-503", 503), /HTTP 503/);
+});
+
+test("daily up-check: paying sites once a day, an alert only when the state changes", async () => {
+  const add = async (email, plan, role = "user") => {
+    const id = crypto.randomUUID(), sid = crypto.randomUUID(), t = iso(NOW - 30 * DAY);
+    await db.prepare("INSERT INTO users (id, email, plan, plan_expires_at, role, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)")
+      .bind(id, email, plan, plan === "180day" ? iso(NOW + 100 * DAY) : null, role, t, t).run();
+    await db.prepare("INSERT INTO sites (id, user_id, hostname, created_at) VALUES (?, ?, ?, ?)").bind(sid, id, `${email.split("@")[0]}.com`, t).run();
+    return sid;
+  };
+  const paid = await add("paid@example.com", "180day");
+  await add("free@example.com", "free");
+  await add("demo@example.com", "lifetime", "demo");
+
+  const alerts = [];
+  const run = async (day, results) => {
+    const a = answer(results);
+    const r = await runUptimeChecks(db, { now: new Date(NOW + day * DAY), fetchImpl: a.fetchImpl, wait: a.wait, notify: async (site, c, change) => alerts.push([site.hostname, change]) });
+    return { ...r, calls: a.calls.length };
+  };
+  const d0 = await run(0, [200]);
+  assert.equal(d0.uptime_checked, 1, "only the paying site; Free and demo accounts are skipped");
+  assert.equal((await run(0, [200])).calls, 0, "already checked today");
+  await run(1, [503, 503]);
+  await run(2, ["timeout", "timeout"]);
+  await run(3, [200]);
+  assert.deepEqual(alerts, [["paid.com", "down"], ["paid.com", "up"]], "one alert when it goes down, one when it's back");
+  const rows = (await db.prepare("SELECT day, up, error FROM uptime_checks WHERE site_id = ? ORDER BY day").bind(paid).all()).results;
+  assert.deepEqual(rows.map(r => [r.up, r.error]), [[1, null], [0, "http-503"], [0, "timeout"], [1, null]]);
+});
+
+test("journey for a Free account: homepage-scan tasks, no plan checkpoints", async () => {
+  const site = await db.prepare("SELECT s.*, u.id AS uid FROM sites s JOIN users u ON u.id = s.user_id WHERE u.email = 'free@example.com'").first();
+  const user = await db.prepare("SELECT * FROM users WHERE id = ?").bind(site.uid).first();
+  await db.prepare("INSERT INTO scans (id, site_id, user_id, kind, score, checks_count, issues_count, passed, issues, created_at) VALUES (?, ?, ?, 'first', 60, 10, 2, '[]', ?, ?)")
+    .bind(crypto.randomUUID(), site.id, user.id, JSON.stringify([{ id: "llms", label: "No llms.txt", w: 5, fix: "Add one" }, { id: "dmarc", label: "No DMARC", w: 15, fix: "Add DMARC" }]), iso(NOW - DAY)).run();
+  const j = await J.loadJourney(db, user, site, NOW);
+  assert.equal(j.journey.plan, "free");
+  assert.deepEqual(j.checkpoints, []);
+  assert.equal(j.tasks.source, "scan");
+  assert.deepEqual(j.tasks.next.map(t => t.fingerprint), ["scan:dmarc", "scan:llms"]);
+  assert.deepEqual(j.rings.progress, { kind: "checks", done: 8, total: 10 });
+  assert.equal(j.rings.health.score, 60);
+  assert.equal(j.rings.knows, null);
+  assert.deepEqual(j.feed.map(f => f.title), ["First homepage scan"]);
+});
