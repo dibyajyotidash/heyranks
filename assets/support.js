@@ -66,18 +66,19 @@
   const css = `
 .hrs-fab{position:fixed;right:16px;z-index:9999;width:52px;height:52px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 22px rgba(15,23,32,.28);transition:transform .2s}
 .hrs-fab:hover{transform:scale(1.08)}
-.hrs-chat-btn{bottom:16px;background:#0f1720;color:#fff}
+.hrs-chat-btn{bottom:calc(16px + env(safe-area-inset-bottom, 0px));background:#0f1720;color:#fff}
 .hrs-wa-btn{bottom:80px;background:#25D366}
 .hrs-tip{position:fixed;right:16px;bottom:142px;z-index:9999;max-width:240px;background:#fff;border:1px solid rgba(37,211,102,.45);border-radius:16px 16px 4px 16px;padding:10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.15);font:13px/1.35 Inter,system-ui,sans-serif;color:#0f1720}
 .hrs-tip b{display:block;font-size:13px}
 .hrs-tip span{color:#475569;font-size:12px}
 .hrs-tip button{position:absolute;top:-10px;right:-10px;width:24px;height:24px;border-radius:50%;border:0;background:#e2e8f0;cursor:pointer;font-size:14px;line-height:1}
-.hrs-panel{position:fixed;right:16px;bottom:80px;z-index:10000;width:min(360px,calc(100vw - 32px));max-height:min(540px,calc(100vh - 110px));display:flex;flex-direction:column;background:#fff;border:1px solid #e2e8f0;border-radius:18px;box-shadow:0 24px 60px rgba(15,23,32,.25);overflow:hidden;font:14px/1.45 Inter,system-ui,sans-serif;color:#0f1720}
+.hrs-panel{position:fixed;right:16px;bottom:80px;z-index:10000;width:min(360px,calc(100vw - 32px));max-height:min(540px,calc(100vh - 110px));max-height:min(540px,calc(100dvh - 110px));display:flex;flex-direction:column;background:#fff;border:1px solid #e2e8f0;border-radius:18px;box-shadow:0 24px 60px rgba(15,23,32,.25);overflow:hidden;font:14px/1.45 Inter,system-ui,sans-serif;color:#0f1720}
+.hrs-panel[hidden]{display:none}
 .hrs-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;background:#0f1720;color:#fff}
 .hrs-head b{font-size:14px}.hrs-online{font-size:11px;color:#d9f99d}
 .hrs-head a{color:#25D366;font-size:12px;font-weight:600;border:1px solid rgba(37,211,102,.5);border-radius:8px;padding:4px 8px;text-decoration:none}
-.hrs-close{background:none;border:0;color:#cbd5e1;font-size:20px;cursor:pointer;line-height:1}
-.hrs-body{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px;min-height:240px;background:#faf8f4}
+.hrs-close{background:none;border:0;color:#cbd5e1;font-size:22px;cursor:pointer;line-height:1;width:44px;height:44px;margin:-10px -12px -10px -6px}
+.hrs-body{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px;min-height:min(240px,30vh);background:#faf8f4}
 .hrs-msg{max-width:86%;padding:9px 12px;border-radius:14px;white-space:pre-line;font-size:13px}
 .hrs-q{align-self:flex-end;background:#0f1720;color:#fff;border-bottom-right-radius:4px}
 .hrs-a{align-self:flex-start;background:#fff;border:1px solid #e2e8f0;border-bottom-left-radius:4px}
@@ -92,7 +93,14 @@
 .hrs-input input{flex:1;font:inherit;font-size:13px;padding:9px 12px;border:1px solid #cbd5e1;border-radius:10px;outline:none}
 .hrs-input input:focus{border-color:#0f1720}
 .hrs-input button{border:0;border-radius:10px;background:#0f1720;color:#fff;padding:0 14px;font-weight:600;cursor:pointer}
-@media(max-width:767px){.hrs-wa-btn,.hrs-tip{display:none}.hrs-panel{bottom:76px}}
+@media(max-width:767px){.hrs-wa-btn,.hrs-tip{display:none}.hrs-panel{bottom:calc(76px + env(safe-area-inset-bottom, 0px))}
+  /* 16px stops iPhone Safari zooming the page when the box is tapped; bigger tap targets for fingers */
+  .hrs-input input{font-size:16px}.hrs-chips button{min-height:40px;padding:6px 12px}.hrs-links a{display:inline-flex;align-items:center;min-height:36px}
+  .hrs-head a{min-height:36px;display:inline-flex;align-items:center}
+  /* keep the last thing on the page clear of the chat button */
+  body{padding-bottom:72px}}
+/* phone turned sideways: use the full height beside the buttons */
+@media(max-height:500px){.hrs-panel{bottom:8px;right:80px;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);width:min(380px,calc(100vw - 96px))}.hrs-body{min-height:0}.hrs-tip{display:none}}
 @media(min-width:768px){.hrs-head a.hrs-wa-mobile{display:none}}
 @media(prefers-reduced-motion:reduce){.hrs-fab{transition:none}}`;
   const style = document.createElement("style"); style.textContent = css; document.head.append(style);
@@ -157,9 +165,17 @@
       busy = false; body.scrollTop = body.scrollHeight;
     }, 600);
   }
+  let isOpen = false;
   function open() {
-    if (panel) return;
+    if (isOpen) return;
+    isOpen = true;
     hideTip();
+    if (panel) { // reopening: show the same conversation again
+      panel.hidden = false;
+      btn.setAttribute("aria-expanded", "true"); btn.setAttribute("aria-label", "Close help chat"); btn.innerHTML = "×"; btn.style.fontSize = "26px";
+      track("chat_open");
+      return;
+    }
     panel = document.createElement("div"); panel.className = "hrs-panel"; panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", "HeyRanks help");
     panel.innerHTML = `
       <div class="hrs-head"><div><b>HeyRanks guide</b><div class="hrs-online">● Online · instant answers</div></div>
@@ -176,15 +192,17 @@
     form.onsubmit = e => { e.preventDefault(); body.querySelector(".hrs-chips")?.remove(); ask(input.value); input.value = ""; };
     document.body.append(panel);
     btn.setAttribute("aria-expanded", "true"); btn.setAttribute("aria-label", "Close help chat"); btn.innerHTML = "×"; btn.style.fontSize = "26px";
-    input.focus({ preventScroll: true });
+    // Only focus on devices with a mouse: on phones it would pop the keyboard up over the answers.
+    if (matchMedia("(pointer: fine)").matches) input.focus({ preventScroll: true });
     track("chat_open");
   }
   function close() {
-    panel?.remove(); panel = null;
+    isOpen = false;
+    if (panel) panel.hidden = true;
     btn.setAttribute("aria-expanded", "false"); btn.setAttribute("aria-label", "Open help chat"); btn.innerHTML = CHAT_SVG; btn.style.fontSize = "";
   }
-  btn.onclick = () => (panel ? close() : open());
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && panel) close(); });
+  btn.onclick = () => (isOpen ? close() : open());
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && isOpen) close(); });
 
   const mount = () => document.body.append(wa, btn);
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", mount) : mount();
