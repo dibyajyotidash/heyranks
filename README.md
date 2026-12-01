@@ -33,6 +33,7 @@ reset links are printed in the terminal instead.
 | `lib/schema.js` | **Database schema + migrations** (source of truth; runs automatically) |
 | `lib/reports.js` | Weekly → yearly period roll-ups |
 | `lib/journey.js` | The dashboard's main view: plan day, rings, monthly checkpoints, next fixes, work log |
+| `lib/llmstxt.js` | Free llms.txt generator: a draft from the site's own homepage, menu, sitemap and page titles |
 | `lib/uptime.js` | Daily "is the site up?" check for paid sites, with down / back-up emails |
 | `lib/auth.js` | Password hashing, sessions, login tokens, rate limits |
 | `lib/cashfree.js` | Cashfree Orders API client and webhook signature check |
@@ -302,6 +303,19 @@ to what each page pulls in. Rules that keep it light:
 
 To check a change: open the page in Chrome, DevTools → Network (disable cache) and Performance, or run
 `performance.getEntriesByType("resource")` in the console to list every request with its size and timing.
+
+## llms.txt guide and free generator (llms-txt.html, llms-txt-generator.html)
+
+`/llms-txt` is a plain-English guide: what the file is, the format, how to add it on common platforms, and an
+honest answer on whether AI assistants use it (Google has said it doesn't; nobody else has said they do). Keep
+its "Updated" date and the "Does it actually work?" section current if that changes.
+
+`/llms-txt-generator` posts to `POST /api/tools/llms-txt` (10 drafts an hour per visitor). `lib/llmstxt.js` reads
+the homepage (name, meta description, schema.org business details), robots.txt, the sitemap and up to 10 key
+pages (about, services, prices, contact first; logins, carts, archives and noindex pages left out; legal pages
+under "Optional"), within about 20 seconds. No AI is used and nothing is stored: where something is missing the
+draft says `[write this]`. It also shows the site's current llms.txt and warns if robots.txt blocks AI crawlers.
+The scan's "No llms.txt file" fix links to the generator with the site filled in.
 
 ## Customer dashboard (dashboard.html)
 

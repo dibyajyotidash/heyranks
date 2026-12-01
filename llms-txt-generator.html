@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0f1720">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="HeyRanks">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script src="/assets/pwa.js" defer></script>
+<title>Free llms.txt generator: a draft from your own website | HeyRanks</title>
+<meta name="description" content="Type your website and get a draft llms.txt built from your own page titles and descriptions. Free, no sign-up, nothing made up, nothing stored.">
+<link rel="canonical" href="https://www.heyranks.com/llms-txt-generator">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.heyranks.com/llms-txt-generator">
+<meta property="og:title" content="Free llms.txt generator | HeyRanks">
+<meta property="og:description" content="A draft llms.txt from your own website's pages. Free, no sign-up.">
+<meta property="og:image" content="https://www.heyranks.com/og.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230f1720'/%3E%3Cpath d='M4 18 L9 12 L13 15 L20 6' stroke='%23d9f99d' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="/assets/fonts/fraunces-600.woff2" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:Fraunces;src:url(/assets/fonts/fraunces-600.woff2) format("woff2");font-weight:400 900;font-display:swap}</style>
+<link rel="stylesheet" href="/assets/partners.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"llms.txt generator","url":"https://www.heyranks.com/llms-txt-generator","applicationCategory":"DeveloperApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"provider":{"@type":"Organization","name":"HeyRanks","url":"https://www.heyranks.com"}}
+</script>
+</head>
+<body>
+<nav class="top" aria-label="Main">
+  <div class="wrap">
+    <a href="/" class="logo"><span class="logo-mark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 18 L9 12 L13 15 L20 6" stroke="#d9f99d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="logo-text">HeyRanks</span></a>
+    <div class="nav-links">
+      <a href="/llms-txt">llms.txt guide</a>
+      <a href="/pricing">Pricing</a>
+      <a href="/#scan" class="btn primary sm">Free AI check</a>
+    </div>
+  </div>
+</nav>
+
+<main id="main">
+<header class="hero" style="padding-bottom:8px">
+  <div class="wrap">
+    <div class="prose" style="max-width:820px">
+      <span class="eyebrow">Free tool · no sign-up</span>
+      <h1>llms.txt generator</h1>
+      <p class="lead">Type your website. We read your homepage, your menu and your sitemap, and write a draft llms.txt from your own page titles and descriptions. Nothing is made up, and nothing about your site is stored.</p>
+    </div>
+  </div>
+</header>
+
+<section class="block" style="padding-top:8px" aria-labelledby="tool-title">
+  <div class="wrap">
+    <div class="tool" style="max-width:860px">
+      <h2 id="tool-title" class="eyebrow" style="display:block;margin-bottom:12px">Your website</h2>
+      <form class="tool-row" id="gen">
+        <label for="site" class="hp">Website address</label>
+        <input id="site" name="url" inputmode="url" autocomplete="url" placeholder="yourbusiness.com" required maxlength="200">
+        <button class="btn primary" type="submit" id="go">Write my llms.txt</button>
+      </form>
+      <p class="tool-msg" id="msg" role="status" aria-live="polite"></p>
+      <p class="note" style="margin-top:8px">Or <button type="button" class="btn sm" id="blank" style="min-height:32px;padding:0 12px">start from a blank template</button></p>
+
+      <div class="tool-out" id="out" hidden>
+        <ul class="tool-notes" id="notes"></ul>
+        <label for="draft" class="eyebrow" style="display:block;margin-bottom:8px">Your draft llms.txt (edit it here)</label>
+        <textarea id="draft" spellcheck="false"></textarea>
+        <div class="tool-actions">
+          <button class="btn primary" type="button" id="copy">Copy</button>
+          <a class="btn" id="download" download="llms.txt" href="#">Download llms.txt</a>
+        </div>
+        <details class="existing" id="existing-box" hidden><summary>Your current llms.txt</summary><pre class="file" id="existing"></pre></details>
+        <p class="note">Next: upload it as <code>llms.txt</code> to the top folder of your website, so it opens at <b id="where">yourbusiness.com/llms.txt</b>. The <a href="/llms-txt#add">guide</a> shows how for WordPress, Shopify and other builders.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block alt" aria-labelledby="check-title">
+  <div class="wrap prose">
+    <span class="eyebrow">Before you publish</span>
+    <h2 id="check-title" style="margin-top:10px">Read it once, then upload it</h2>
+    <ol>
+      <li><b>Check every line.</b> The draft repeats what your pages say. If a title or description is wrong there, fix the page too.</li>
+      <li><b>Fill in anything in [brackets].</b> We leave a placeholder rather than guess.</li>
+      <li><b>Keep it short.</b> Your 10 to 20 most useful pages are plenty. Put legal pages under "Optional".</li>
+      <li><b>Upload it as plain text</b> at the top of your site, then open <code>yoursite.com/llms.txt</code> in a browser. You should see the text, not your homepage or a "page not found" page.</li>
+    </ol>
+    <div class="answer">
+      <p><b>An honest note.</b> llms.txt is a small, cheap step. On its own it won't get you recommended by ChatGPT, Gemini or Claude: Google has said it doesn't use the file, and the other big AI makers haven't said they do. What moves AI answers is letting AI crawlers in, clear facts on your own pages, business details, and being mentioned on other sites. <a href="/llms-txt#does-it-work">Read why in our guide</a>, or <a href="/#scan">check free whether AI recommends you</a>.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>© 2026 HeyRanks · a product of DexoSoft Solutions, Bhubaneswar, India · Udyam Reg. No. UDYAM-OD-19-0169974</div>
+    <div class="links"><a href="/llms-txt">llms.txt guide</a><a href="/pricing">Pricing</a><a href="/white-label">For agencies</a><a href="/business">For businesses</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/contact">Contact us</a></div>
+  </div>
+</footer>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const TEMPLATE = (host = "yourbusiness.com") => `# Your business name
+
+> One or two sentences: what you do, who it's for, and where.
+
+Phone: [your phone]
+Website: https://${host}/
+
+## Key pages
+
+- [About us](https://${host}/about): who you are
+- [Services](https://${host}/services): what you offer
+- [Prices](https://${host}/prices): what it costs
+- [Contact](https://${host}/contact): how to reach you
+
+## Optional
+
+- [Privacy policy](https://${host}/privacy)
+`;
+  let url = null;
+  const setDraft = (text, host) => {
+    $("out").hidden = false;
+    $("draft").value = text;
+    $("where").textContent = `${host || "yourbusiness.com"}/llms.txt`;
+    refreshDownload();
+  };
+  const refreshDownload = () => {
+    if (url) URL.revokeObjectURL(url);
+    url = URL.createObjectURL(new Blob([$("draft").value], { type: "text/plain;charset=utf-8" }));
+    $("download").href = url;
+  };
+  $("draft").addEventListener("input", refreshDownload);
+  const say = (text, err) => { $("msg").textContent = text; $("msg").className = `tool-msg${err ? " err" : ""}`; };
+
+  $("gen").addEventListener("submit", async e => {
+    e.preventDefault();
+    const site = $("site").value.trim();
+    if (!site) return say("Type your website address, like yourbusiness.com.", true);
+    $("go").disabled = true;
+    say("Reading your homepage, menu and sitemap… usually 10 to 20 seconds.");
+    try {
+      const r = await fetch("/api/tools/llms-txt", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ url: site }) });
+      const d = await r.json().catch(() => null);
+      if (!r.ok || !d) {
+        if (r.status === 422) setDraft(TEMPLATE(site.replace(/^https?:\/\//i, "").replace(/[\/?#].*$/, "")), null);
+        throw new Error(d?.error || "That didn't work. Please try again in a minute.");
+      }
+      $("notes").innerHTML = "";
+      for (const n of d.notes) { const li = document.createElement("li"); li.textContent = n; $("notes").append(li); }
+      $("existing-box").hidden = !d.existing;
+      $("existing").textContent = d.existing || "";
+      setDraft(d.draft, d.host);
+      say(`Done: built from ${d.sources.pages_read} of your pages.`);
+      try { window.hrEvent && hrEvent("tool_llms_txt", { pages: d.sources.pages_read }); } catch {}
+    } catch (err) {
+      say(err.message, true);
+    } finally {
+      $("go").disabled = false;
+    }
+  });
+  $("blank").addEventListener("click", () => { $("notes").innerHTML = ""; $("existing-box").hidden = true; setDraft(TEMPLATE(), null); say("Here's a blank template. Replace everything in it with your own details."); });
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText($("draft").value); $("copy").textContent = "Copied ✓"; setTimeout(() => ($("copy").textContent = "Copy"), 1500); }
+    catch { $("draft").select(); say("Press Ctrl+C (or ⌘C) to copy the selected text."); }
+  });
+  const pre = new URLSearchParams(location.search).get("site");
+  if (pre) $("site").value = pre;
+})();
+</script>
+<script src="/assets/track.js" defer></script>
+<script src="/assets/support.js" defer></script>
+</body>
+</html>
