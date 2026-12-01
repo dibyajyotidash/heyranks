@@ -49,9 +49,52 @@
     </div>
 
     <div id="site-view" class="hidden">
+      <div class="jr-head">
+        <div style="min-width:0">
+          <h1 id="site-name"></h1>
+          <p class="jr-sub" id="jr-sub"></p>
+        </div>
+        <div class="jr-actions">
+          <div class="row">
+            <button class="btn primary" id="ask" type="button">Ask a question</button>
+            <a class="btn ghost hidden" id="pdf-link" href="/report" target="_blank" rel="noopener">Download PDF</a>
+          </div>
+          <p class="small muted hidden" id="wa-line">Prefer a person? <a id="wa-link" href="https://wa.me/917325883395" target="_blank" rel="noopener noreferrer">WhatsApp us</a></p>
+        </div>
+      </div>
+
+      <div id="jr-banner"></div>
+      <div class="jr-rings" id="rings"></div>
+      <nav class="jr-timeline hidden" id="timeline" aria-label="Your plan, month by month"></nav>
+
+      <div class="jr-tabs-row">
+        <div class="tabs" role="tablist" id="view-tabs" aria-label="Dashboard views">
+          <button role="tab" id="tabbtn-plan" aria-controls="tab-plan" data-tab="plan" type="button">Your plan</button>
+          <button role="tab" id="tabbtn-progress" aria-controls="tab-progress" data-tab="progress" type="button">Progress</button>
+        </div>
+        <a class="small" id="report-link2" href="/report">Open the full report →</a>
+      </div>
+
+      <div id="tab-plan" role="tabpanel" aria-labelledby="tabbtn-plan">
+        <div class="jr-grid">
+          <div>
+            <h2 class="eyebrow" id="tasks-title">Your next fixes</h2>
+            <div id="tasks"></div>
+            <details class="jr-more hidden" id="later"><summary id="later-sum"></summary><ol id="later-list"></ol></details>
+            <details class="jr-more hidden" id="done-box"><summary id="done-sum"></summary><ul id="done-list"></ul></details>
+            <div class="card hidden" id="ai-box" style="margin-top:20px"></div>
+          </div>
+          <aside class="card jr-feed" aria-labelledby="feed-title">
+            <h2 class="eyebrow" id="feed-title">Work we did for you</h2>
+            <ol id="feed"></ol>
+          </aside>
+        </div>
+      </div>
+
+      <div id="tab-progress" role="tabpanel" aria-labelledby="tabbtn-progress" hidden>
       <div class="page-head">
         <div>
-          <h1 id="site-name"></h1>
+          <h2>Homepage check</h2>
           <p class="muted small" id="site-meta"></p>
         </div>
         <div class="row">
@@ -107,14 +150,10 @@
 
       <div class="grid cols-2" style="margin-top:16px;align-items:start">
         <div class="card">
-          <div class="card-head"><div><h2>Fix these next</h2><p>Ordered by impact. Each fix has code you can copy.</p></div></div>
-          <div id="fixes"></div>
+          <div class="card-head"><h2>What's working</h2></div>
+          <ul class="check-list" id="passed"></ul>
         </div>
         <div class="stack">
-          <div class="card">
-            <div class="card-head"><h2>What's working</h2></div>
-            <ul class="check-list" id="passed"></ul>
-          </div>
           <div class="card">
             <div class="card-head"><div><h2>Keywords</h2><p>The searches you want to be found for.</p></div><a href="#account" class="small">Edit</a></div>
             <ul class="pill-list" id="keywords"></ul>
@@ -124,6 +163,7 @@
             <dl class="kv-list" id="domain-list"></dl>
           </div>
         </div>
+      </div>
       </div>
     </div>
   </section>
@@ -234,7 +274,7 @@ window.addEventListener("hashchange", route);
 function renderBanners() {
   const out = [];
   if (!me.email_verified) out.push(`<div class="banner info"><span><b>Confirm your email.</b> We sent a link to ${esc(me.email)}. It also switches on any plan you've paid for.</span><button class="btn sm" id="resend">Resend link</button></div>`);
-  if (me.plan_active === "free") out.push(`<div class="banner brand"><span><b>You're on the Free plan.</b> Upgrade for a full report every Monday plus monthly, quarterly and yearly summaries by email.</span><a href="#account" class="btn sm">See plans</a></div>`);
+  if (me.plan_active === "free") out.push(`<div class="banner brand"><span><b>You're on the Free plan.</b> The 180-Day Pass adds a full audit of up to 50 pages every week, AI-answer checks, a daily up-check with email alerts, and a month-by-month plan.</span><a href="#account" class="btn sm">See plans</a></div>`);
   if (me.plan_active === "180day" && new Date(me.plan_expires_at) - Date.now() < 14 * 864e5)
     out.push(`<div class="banner warn"><span><b>Your 180-Day Pass ends ${date(me.plan_expires_at)}.</b> Renew to keep your weekly reports.</span><a href="#account" class="btn sm">Renew</a></div>`);
   document.getElementById("banners").innerHTML = out.join("");
@@ -262,21 +302,24 @@ async function renderOverview() {
   document.getElementById("no-sites").classList.toggle("hidden", sites.length > 0);
   document.getElementById("site-view").classList.toggle("hidden", !sites.length);
   if (!current) return;
-  if (!detail || detail.site.id !== current) detail = await api(`sites/${current}`);
+  setTab(tab);
+  if (!detail || detail.site.id !== current) {
+    if (!journey || journey.site_id !== current) document.getElementById("site-name").textContent = sites.find(s => s.id === current)?.hostname || "";
+    detail = await api(`sites/${current}`);
+  }
   renderSite();
+  loadJourney();
   if (!detail.latest) return rescan(true);
   loadReports();
 }
 
 function renderSite() {
   const { site, latest } = detail;
-  document.getElementById("site-name").textContent = site.hostname;
   document.getElementById("site-meta").textContent = latest
     ? `Last scanned ${ago(latest.at)} · ${fmt(site.scans_count)} scan${site.scans_count === 1 ? "" : "s"} · tracking since ${date(site.created_at)}${site.status === "paused" ? " · paused" : ""}`
     : "Not scanned yet";
-  document.getElementById("report-link").href = `/report?site=${encodeURIComponent(site.id)}`;
+  document.getElementById("report-link").href = document.getElementById("report-link2").href = `/report?site=${encodeURIComponent(site.id)}`;
   renderKpis();
-  renderFixes();
   renderIntelligence();
   renderAlerts();
   renderCategories();
@@ -407,12 +450,6 @@ function renderKpis(month) {
     </div>`;
 }
 
-function renderFixes() {
-  const l = detail.latest, box = document.getElementById("fixes");
-  if (!l) { box.innerHTML = `<p class="muted">Your fixes appear after the first scan.</p>`; return; }
-  if (!l.issues.length) { box.innerHTML = `<p><b class="up">Nothing to fix.</b> Every check passed on the last scan.</p>`; return; }
-  box.innerHTML = l.issues.map(fixHtml).join("");
-}
 function fixHtml(i) {
   const [cls, word] = priority(i.w, i.severity);
   return `<div class="fix">
@@ -439,6 +476,7 @@ async function rescan(first = false) {
     if (s) { s.score = detail.latest.score; s.scans_count = detail.site.scans_count; }
     renderSite();
     loadReports();
+    await loadJourney();
     toast(`Scan complete: ${detail.latest.score}/100${before !== null ? ` (${signed(detail.latest.score - before)})` : ""}`);
   } catch (err) { toast(err.message); }
   btn.disabled = false;
@@ -541,6 +579,254 @@ function closeDrawer() {
 document.getElementById("dr-close").addEventListener("click", closeDrawer);
 document.getElementById("drawer-bg").addEventListener("click", closeDrawer);
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeDrawer(); });
+
+// ─── your plan (journey) ──────────────────────────────────────────────────────
+// Everything here comes from GET /api/sites/:id/journey (lib/journey.js): real scans, audits and checks only.
+let journey = null, jPoll = null, tab = store.get("hr-tab") === "progress" ? "progress" : "plan";
+const autoStarted = new Set();
+const WA = "https://wa.me/917325883395";
+const plural = (n, w, many = `${w}s`) => `${n} ${n === 1 ? w : many}`;
+const SEV_WORD = { critical: ["bad", "Critical"], high: ["bad", "High"], medium: ["warn", "Medium"], low: ["", "Low"], info: ["", "Opportunity"] };
+
+function setTab(t) {
+  tab = t; store.set("hr-tab", t);
+  document.querySelectorAll("#view-tabs [role=tab]").forEach(b => { const on = b.dataset.tab === t; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; });
+  document.getElementById("tab-plan").hidden = t !== "plan";
+  document.getElementById("tab-progress").hidden = t !== "progress";
+}
+document.getElementById("view-tabs").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (b) setTab(b.dataset.tab); });
+document.getElementById("view-tabs").addEventListener("keydown", e => {
+  if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+  setTab(tab === "plan" ? "progress" : "plan");
+  document.getElementById(`tabbtn-${tab}`).focus();
+});
+
+async function loadJourney() {
+  const siteId = current;
+  clearTimeout(jPoll);
+  let j;
+  try { j = await api(`sites/${siteId}/journey`); } catch (err) { if (siteId === current) toast(err.message); return; }
+  if (siteId !== current) return; // switched site meanwhile
+  const wasRunning = !!journey?.audit.current && journey.site_id === siteId;
+  journey = { ...j, site_id: siteId };
+  renderJourney();
+  if (j.audit.current) jPoll = setTimeout(loadJourney, 8000);
+  else if (wasRunning) { toast("Your full audit is ready."); detail = await api(`sites/${siteId}`); if (siteId === current) renderSite(); }
+  // A paid plan without any full audit yet: start the first one now instead of waiting for tomorrow's run.
+  if (j.journey.plan !== "free" && !j.audit.ever && !autoStarted.has(siteId)) {
+    autoStarted.add(siteId);
+    try { await api(`sites/${siteId}/audits`, { method: "POST", body: {} }); loadJourney(); }
+    catch (err) { toast(err.message); }
+  }
+}
+
+function renderJourney() {
+  const j = journey, J = j.journey, paid = J.plan !== "free";
+  document.getElementById("site-name").textContent = J.brand || J.hostname;
+  document.getElementById("jr-sub").textContent = [J.brand ? J.hostname : null,
+    J.total ? `Day ${J.day} of ${J.total}` : J.plan === "lifetime" ? `Day ${J.day} · Lifetime` : "Free plan"].filter(Boolean).join(" · ");
+  const pdf = document.getElementById("pdf-link");
+  pdf.classList.toggle("hidden", !j.audit.latest);
+  if (j.audit.latest) pdf.href = `/report?audit=${encodeURIComponent(j.audit.latest.id)}&print=1`;
+  document.getElementById("wa-line").classList.toggle("hidden", !paid);
+  document.getElementById("wa-link").href = `${WA}?text=${encodeURIComponent(`Hi! I have a question about my HeyRanks plan for ${J.hostname}.`)}`;
+
+  const cur = j.audit.current;
+  document.getElementById("jr-banner").innerHTML = cur
+    ? `<div class="banner info" role="status"><span><span class="spinner"></span> <b>${j.audit.latest ? "Your full audit is running." : "Your first full audit is running."}</b> It checks up to 50 pages, asks AI assistants about you and writes your plan. Usually 2–5 minutes; this page updates by itself.</span></div>`
+    : paid && !j.audit.latest ? `<div class="banner warn"><span><b>Your first full audit hasn't run yet.</b> It checks up to 50 pages and builds your plan.</span><button class="btn sm" type="button" id="jr-start">Run it now</button></div>` : "";
+  document.getElementById("jr-start")?.addEventListener("click", async e => {
+    e.target.disabled = true;
+    try { await api(`sites/${current}/audits`, { method: "POST", body: {} }); loadJourney(); } catch (err) { toast(err.message); e.target.disabled = false; }
+  });
+
+  renderRings();
+  renderTimeline();
+  renderTasks();
+  renderAiBox();
+  renderFeed();
+}
+
+function ring(display, value, max, color, label, locked) {
+  const r = 28, c = 2 * Math.PI * r, pct = max ? Math.max(0, Math.min(1, value / max)) : 0;
+  return `<div class="ring${locked ? " locked" : ""}" role="img" aria-label="${esc(label)}"><svg viewBox="0 0 66 66" aria-hidden="true"><circle class="track" cx="33" cy="33" r="${r}"/>${locked ? "" : `<circle class="val" cx="33" cy="33" r="${r}" stroke="${color}" stroke-dasharray="${(pct * c).toFixed(1)} ${c.toFixed(1)}"/>`}</svg><b aria-hidden="true">${esc(display)}</b></div>`;
+}
+const ratioColor = (yes, of) => `var(--${!of ? "line" : yes / of >= 0.67 ? "good" : yes > 0 ? "warn" : "bad"})`;
+
+function renderRings() {
+  const j = journey, R = j.rings, paid = j.journey.plan !== "free", cards = [];
+  const card = (ringHtml, title, sub, who = "") => `<div class="card ring-card">${ringHtml}<div style="min-width:0"><h3>${title}</h3><p>${sub}</p>${who}</div></div>`;
+  const whoList = items => `<div class="who">${items.map(i => `<span class="${i.ok ? "yes" : "no"}">${esc(i.label)} ${i.ok ? "✓" : "✗"}</span>`).join("")}</div>`;
+  const pending = j.audit.current ? "Measuring in your first full audit…" : "Measured in your full audit";
+  const h = R.health;
+  cards.push(card(h ? ring(h.score, h.score, 100, `var(--${scoreClass(h.score)})`, `Website health ${h.score} out of 100`) : ring("–", 0, 100, "", "Website health not measured yet", true),
+    "Website health", h ? `${h.source === "audit" ? "Full audit" : "Homepage check"}${h.change ? ` · <b class="${h.change > 0 ? "up" : "down"}">${signed(h.change)}</b> since last` : ""}` : "Your first check is running"));
+  const k = R.knows;
+  cards.push(k ? card(ring(k.yes, k.yes, k.of, ratioColor(k.yes, k.of), `AI knows you: ${k.yes} of ${k.of}`), "AI knows you", `${k.yes} of ${plural(k.of, "assistant")}`, whoList(k.providers.map(p => ({ label: p.label, ok: p.knows }))))
+    : card(ring("–", 0, 1, "", "AI knows you: not measured yet", true), "AI knows you", paid ? (j.ai.message && !j.audit.current ? esc(j.ai.message) : pending) : `With the <a href="#account">180-Day Pass</a>`));
+  const rec = R.recommends;
+  cards.push(rec ? card(ring(rec.yes, rec.yes, rec.of, ratioColor(rec.yes, rec.of), `AI recommends you: ${rec.yes} of ${rec.of}`), "AI recommends you",
+      rec.of === 1 && j.ai.source === "free_check" ? `Named in ${rec.named_in} of ${plural(rec.answers, "answer")} (free check)` : `${rec.yes} of ${plural(rec.of, "assistant")}`,
+      j.ai.source === "free_check" ? "" : whoList(rec.providers.map(p => ({ label: p.label, ok: p.named }))))
+    : card(ring("–", 0, 1, "", "AI recommends you: not measured yet", true), "AI recommends you", paid ? pending : `Try the <a href="/#scan">free AI check</a>`));
+  const p = R.progress;
+  cards.push(p ? card(ring(p.done, p.done, p.total, "var(--series)", `${p.done} of ${p.total}`), p.kind === "fixes" ? "Fixes done" : "Checks passing", `${p.done} of ${p.total} ${p.kind === "fixes" ? "done" : "passing"}`)
+    : card(ring("–", 0, 1, "", "Not measured yet", true), "Fixes done", "After your first check"));
+  document.getElementById("rings").innerHTML = cards.join("");
+}
+
+function renderTimeline() {
+  const box = document.getElementById("timeline"), cps = journey.checkpoints;
+  box.classList.toggle("hidden", !cps.length);
+  box.innerHTML = cps.map(c => {
+    const when = date(c.from, { day: "numeric", month: "short" });
+    const score = c.score !== null ? ` · ${c.score}${c.change ? ` ${c.change > 0 ? "▲" : "▼"}${Math.abs(c.change)}` : ""}` : "";
+    const sub = c.status === "upcoming" ? `from ${when}` : c.status === "current" ? `now${score}` : c.audits ? `${when}${score}` : `${when} · no audit`;
+    const inner = `<span>Month ${c.n}</span><small>${sub}</small>`;
+    return c.audit_id
+      ? `<a class="cp ${c.status}" href="/report?audit=${encodeURIComponent(c.audit_id)}" title="Open the last full report of month ${c.n}"${c.status === "current" ? ` aria-current="step"` : ""}>${inner}</a>`
+      : `<span class="cp ${c.status}"${c.status === "current" ? ` aria-current="step"` : ""}>${inner}</span>`;
+  }).join("");
+  box.querySelector(".current")?.scrollIntoView({ block: "nearest", inline: "center" });
+}
+
+const allTasks = () => journey ? [...journey.tasks.next, ...journey.tasks.later] : [];
+const doneLabel = t => t.source === "scan" ? "I've fixed it: rescan" : "I've done this";
+
+function taskCard(t, n) {
+  const [cls, word] = SEV_WORD[t.severity] || ["", t.severity];
+  return `<article class="card jt" data-fp="${esc(t.fingerprint)}">
+    <span class="jt-n" aria-hidden="true">${n}</span>
+    <div class="jt-b">
+      <h3>${esc(t.title)}</h3>
+      <div class="jt-meta">${t.time ? `<span class="chip">${esc(t.time)}</span>` : ""}<span class="chip">${esc(t.where)}</span><span class="badge ${cls}">${esc(word)}</span></div>
+      ${t.why ? `<p class="jt-why">${esc(t.why)}</p>` : ""}
+      <div class="row jt-actions">
+        <button class="btn primary sm" type="button" data-act="guide">Open guide</button>
+        ${t.code ? `<button class="btn ghost sm" type="button" data-act="copy">Text to copy</button>` : ""}
+        <button class="btn ghost sm" type="button" data-act="done">${doneLabel(t)}</button>
+      </div>
+      <p class="jt-msg" role="status"></p>
+    </div>
+  </article>`;
+}
+
+function renderTasks() {
+  const t = journey.tasks, box = document.getElementById("tasks");
+  document.getElementById("tasks-title").textContent = t.source === "audit" ? "Your next fixes" : "Your next fixes · from your homepage check";
+  box.innerHTML = t.next.length ? t.next.map((x, i) => taskCard(x, i + 1)).join("")
+    : `<div class="card"><p><b class="up">Nothing left to fix right now.</b> ${t.source === "audit" ? "If the next full audit finds something, it shows up here." : "Every homepage check passed."}</p></div>`;
+  const later = document.getElementById("later");
+  later.classList.toggle("hidden", !t.later.length);
+  document.getElementById("later-sum").textContent = `${plural(t.later.length, "more fix", "more fixes")} lined up. The next one moves up when you finish one.`;
+  document.getElementById("later-list").innerHTML = t.later.map(x => `<li><button type="button" data-act="guide" data-fp="${esc(x.fingerprint)}">${esc(x.title)}</button><span class="chip">${esc(x.time || x.where)}</span></li>`).join("");
+  const done = document.getElementById("done-box");
+  done.classList.toggle("hidden", !t.done_count);
+  document.getElementById("done-sum").textContent = `✓ ${plural(t.done_count, "fix", "fixes")} done`;
+  const how = { audit: "Gone in the latest audit", verified: "Re-checked: fixed", marked: "Marked done, confirmed at the next audit" };
+  document.getElementById("done-list").innerHTML = t.done.map(x => `<li><span class="done-t">${esc(x.title || "A fix")}</span><span class="small muted">${how[x.how] || ""}</span></li>`).join("");
+}
+
+function renderAiBox() {
+  const ai = journey.ai, box = document.getElementById("ai-box");
+  box.classList.toggle("hidden", !ai?.questions?.length);
+  if (!ai?.questions?.length) return;
+  const audit = journey.audit.latest;
+  box.innerHTML = `<div class="card-head"><div><h2>What AI assistants said</h2><p>${ai.source === "free_check" ? "From your free AI check" : "From your full audit"}${ai.checked_at ? `, ${date(ai.checked_at)}` : ""}. ${ai.source === "free_check" ? "" : "Answers change, so we ask again about once a month."}</p></div></div>
+    ${ai.questions.map(q => `<div class="ai-q"><q>${esc(q.question)}</q>
+      <div class="small muted" style="margin-top:4px">${q.mentions ? `<b class="up">Named you in ${q.mentions} of ${plural(q.answered, "answer")}</b>` : `<b class="down">Not named</b> in ${plural(q.answered, "answer")}`}${q.competitors.length ? ` · named instead: ${q.competitors.slice(0, 4).map(esc).join(", ")}` : ""}</div></div>`).join("")}
+    ${ai.source === "audit" && audit ? `<p style="margin-top:10px"><a class="small" href="/report?audit=${encodeURIComponent(audit.id)}#ai_visibility">See every answer →</a></p>` : ""}`;
+}
+
+function renderFeed() {
+  const dot = { done: "✓", warn: "!", next: "", running: `<span class="spinner"></span>` };
+  const when = f => f.state === "next" ? date(f.at, { weekday: "short", day: "numeric", month: "short" }) : f.state === "running" ? "now" : ago(f.at);
+  document.getElementById("feed").innerHTML = journey.feed.map(f => `<li class="fi ${f.state}">
+    <span class="fi-dot" aria-hidden="true">${dot[f.state] ?? "✓"}</span>
+    <div style="min-width:0"><b>${f.href ? `<a href="${esc(f.href)}">${esc(f.title)}</a>` : esc(f.title)}</b> <time datetime="${esc(f.at)}">· ${esc(when(f))}</time><p>${esc(f.text)}</p></div>
+  </li>`).join("") || `<li class="muted small">Your first check is on its way.</li>`;
+}
+
+// Guide drawer: the steps, the text to copy and how to check it worked.
+function openGuide(t) {
+  lastFocus = document.activeElement;
+  document.getElementById("dr-kicker").textContent = [t.category_label, t.where, t.time].filter(Boolean).join(" · ");
+  document.getElementById("dr-title").textContent = t.title;
+  document.getElementById("dr-body").innerHTML = `<div class="guide" data-fp="${esc(t.fingerprint)}">
+    ${t.why ? `<p>${esc(t.why)}</p>` : ""}
+    ${t.steps?.length ? `<h3>What to do</h3><ol>${t.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>` : ""}
+    ${t.affected?.length ? `<h3>Where we found it</h3><ul class="pill-list">${t.affected.map(u => `<li>${esc(u)}</li>`).join("")}</ul>` : ""}
+    ${t.code ? `<h3>Text to copy</h3><div class="code"><button type="button" data-copy>Copy</button><pre>${esc(t.code)}</pre></div>` : ""}
+    ${t.verify ? `<h3>How to check it worked</h3><p class="small">${esc(t.verify)}</p>` : ""}
+    ${t.expertise ? `<p class="small muted" style="margin-top:16px">Who can do it: ${esc(t.expertise)}</p>` : ""}
+    ${t.refs?.length ? `<h3>Learn more</h3><div class="refs">${t.refs.map(r => `<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.label)} ↗</a>`).join("")}</div>` : ""}
+    <div class="row" style="margin-top:22px"><button class="btn primary" type="button" data-act="done">${doneLabel(t)}</button></div>
+    <p class="jt-msg" role="status"></p>
+  </div>`;
+  document.getElementById("drawer").classList.add("open");
+  document.getElementById("drawer-bg").classList.add("open");
+  document.getElementById("dr-close").focus();
+}
+
+const firstDetail = r => { const d = r.details?.[0]; return d ? `${d.url ? `${d.url}: ` : ""}${d.actual || ""}` : ""; };
+
+// "I've done this": re-measure the fix on the live site when we can, so "done" means fixed.
+async function markDone(t, box, btn, force = false) {
+  const msg = box.querySelector(".jt-msg");
+  btn.disabled = true;
+  msg.textContent = "";
+  try {
+    if (t.source === "scan") {
+      btn.textContent = "Rescanning…";
+      await rescan();
+      const still = detail.latest?.issues.some(i => `scan:${i.id}` === t.fingerprint);
+      if (still) toast("We still see this on your homepage. The guide shows what to check.");
+      closeDrawer();
+      return;
+    }
+    if (t.can_recheck && !force) {
+      btn.textContent = "Checking your site…";
+      const r = await api(`sites/${current}/recheck`, { method: "POST", body: { fingerprint: t.fingerprint } });
+      if (r.passing === true) { toast("Confirmed on your site: fixed. The next fix has moved up."); closeDrawer(); return loadJourney(); }
+      if (r.passing === false) {
+        msg.innerHTML = `<b class="down">We still see it.</b> ${esc(firstDetail(r))} <button class="btn ghost sm" type="button" data-act="force">Mark done anyway</button>`;
+        btn.disabled = false; btn.textContent = doneLabel(t);
+        return;
+      }
+      // We couldn't measure it right now: count it as done on the owner's word; the next audit confirms.
+    }
+    await api(`sites/${current}/findings`, { method: "PATCH", body: { fingerprint: t.fingerprint, status: "done" } });
+    toast("Marked done. The next full audit will confirm it.");
+    closeDrawer();
+    loadJourney();
+  } catch (err) {
+    msg.textContent = err.message;
+    btn.disabled = false; btn.textContent = doneLabel(t);
+  }
+}
+
+async function copyText(t, btn) {
+  try { await navigator.clipboard.writeText(t.code); const was = btn.textContent; btn.textContent = "Copied ✓"; setTimeout(() => (btn.textContent = was), 1500); }
+  catch { openGuide(t); }
+}
+
+function taskAction(e) {
+  const b = e.target.closest("[data-act]");
+  if (!b || !journey) return;
+  const box = b.closest("[data-fp]"), t = box && allTasks().find(x => x.fingerprint === box.dataset.fp);
+  if (!t) return;
+  const act = b.dataset.act;
+  if (act === "guide") openGuide(t);
+  else if (act === "copy") copyText(t, b);
+  else if (act === "done") markDone(t, box.closest(".jt, .guide") || box, b);
+  else if (act === "force") markDone(t, box.closest(".jt, .guide") || box, b, true);
+}
+document.getElementById("tab-plan").addEventListener("click", taskAction);
+document.getElementById("dr-body").addEventListener("click", taskAction);
+document.getElementById("ask").addEventListener("click", () => {
+  if (window.hrOpenChat) window.hrOpenChat();
+  else window.open(document.getElementById("wa-link").href, "_blank", "noopener");
+});
 
 // ─── add first site ───────────────────────────────────────────────────────────
 async function addSite(input) {

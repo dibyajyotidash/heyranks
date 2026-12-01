@@ -32,6 +32,8 @@ reset links are printed in the terminal instead.
 | `lib/api.js` | Every `/api/*` route |
 | `lib/schema.js` | **Database schema + migrations** (source of truth; runs automatically) |
 | `lib/reports.js` | Weekly → yearly period roll-ups |
+| `lib/journey.js` | The dashboard's main view: plan day, rings, monthly checkpoints, next fixes, work log |
+| `lib/uptime.js` | Daily "is the site up?" check for paid sites, with down / back-up emails |
 | `lib/auth.js` | Password hashing, sessions, login tokens, rate limits |
 | `lib/cashfree.js` | Cashfree Orders API client and webhook signature check |
 | `lib/plans.js` | Plans, prices and granting a plan (shared by the API and the daily job) |
@@ -65,6 +67,7 @@ sites 1─* audits 1─* audit_pages  full-site audits; crawl queue + extracted 
                  1─* findings     problems found by an audit (evidence only; text comes from lib/catalog.js)
 sites 1─* finding_status          the owner's done / ignored / verified state per finding, kept across audits
 sites 1─* competitors             competitor domains the owner tracks
+sites 1─* uptime_checks           daily up-check result per paid site (kept ~13 months)
 usage_events                      every paid external call and its cost (AI, keyword/backlink data)
 rate_limits, page_views, meta     abuse limits, anonymous daily visit counts, schema version
 ```
@@ -203,7 +206,8 @@ most capable Opus model.
 
 `vercel.json` runs `/api/cron` daily at 06:00 UTC. On the first run each week it sends the weekly
 reports. The other days it retries failures and emails monthly, quarterly, half-yearly and yearly
-summaries once those periods end. It also settles unpaid Cashfree orders, queues a weekly full audit for every
+summaries once those periods end. It also settles unpaid Cashfree orders, checks that every paid site is up
+(emailing the owner when one goes down or comes back), queues a weekly full audit for every
 paid site whose last audit is over 6 days old, works on queued audits for up to ~110 s, and cleans up expired
 sessions, tokens and old audit data (crawled pages after 45 days, audits and findings after ~13 months).
 
@@ -241,6 +245,25 @@ Unlike market_forecast_web, it's private by design:
 
 Bots, headless browsers and admins aren't counted. The public pages load `assets/track.js`; the
 dashboard and admin pages aren't tracked.
+
+## Customer dashboard (dashboard.html)
+
+The main view ("Your plan") is built by `GET /api/sites/:id/journey` (`lib/journey.js`) from stored results only:
+
+- **Header:** business name, domain and "Day 28 of 180". Back-to-back passes add up ("Day 200 of 360").
+- **Rings:** website health (latest full audit, else the homepage scan); *AI knows you* (assistants whose answer
+  to "What do you know about …?" isn't a "don't know"); *AI recommends you* (assistants that named the business
+  for at least one customer question); fixes done (fixed since the plan started, or marked done).
+- **Monthly checkpoints:** one per 30 days of the plan, each linking to the last full audit inside it.
+- **Your next fixes:** the 3 most useful open fixes (the analyst's priorities, then the 30-day roadmap, then
+  severity), each with time, where to do it, why, a step-by-step guide and text to copy. "I've done this"
+  re-checks the live site; the fix is ticked off only when it passes (or, for checks we can't re-measure, on
+  the owner's word until the next audit). Then the next fix moves up.
+- **Work we did for you:** scans, full audits, AI-answer checks, fix re-checks and daily up-checks, plus what's next.
+- **Ask a question** opens the help chat; paid accounts also get a WhatsApp link to a person.
+
+Free accounts get the same page from their homepage scan, with the paid parts marked. The earlier
+dashboard (score history, categories, keywords) is the **Progress** tab.
 
 ## Mobile app (Android and iOS)
 

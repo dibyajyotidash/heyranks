@@ -241,6 +241,43 @@ test("a second audit reports what changed; cancelled audits stop", async () => {
   assert.equal((await call("GET", `audits/${third}`, { cookie: paid })).data.audit.status, "cancelled");
 });
 
+test("dashboard journey: plan day, rings, next fixes, checkpoints and the work log", async () => {
+  const today = new Date().toISOString().slice(0, 10);
+  await env.DB.prepare("INSERT INTO uptime_checks (site_id, day, up, status, ms, checked_at) VALUES (?, ?, 1, 200, 300, ?)").bind(siteId, today, new Date().toISOString()).run();
+  const r = await call("GET", `sites/${siteId}/journey`, { cookie: paid });
+  assert.equal(r.status, 200, JSON.stringify(r.data));
+  const j = r.data;
+  assert.deepEqual([j.journey.plan, j.journey.total, j.journey.day], ["180day", 180, 91], "90 days left of 180");
+  assert.equal(j.checkpoints.length, 6);
+  assert.equal(j.checkpoints[3].status, "current");
+  assert.equal(j.checkpoints[3].audits, 2, "both audits ran this month");
+
+  const latest = (await call("GET", `sites/${siteId}/audits`, { cookie: paid })).data.audits.find(a => a.status === "complete");
+  assert.deepEqual([j.rings.health.source, j.rings.health.score], ["audit", latest.score]);
+  assert.equal(j.audit.latest.id, latest.id);
+  // Claude's fake answers name the brand; the fake OpenAI answers don't.
+  assert.deepEqual([j.rings.recommends.yes, j.rings.recommends.of], [1, 2]);
+  assert.deepEqual(j.rings.knows.providers.map(p => [p.label, p.knows]), [["Claude", true], ["ChatGPT", false]]);
+
+  assert.equal(j.tasks.source, "audit");
+  assert.equal(j.tasks.next.length, 3);
+  const all = [...j.tasks.next, ...j.tasks.later];
+  assert.ok(!all.some(t => t.fingerprint === "orphan_pages"), "ignored findings aren't tasks");
+  assert.ok(!all.some(t => t.fingerprint === "broken_links"), "fixed: gone from the latest audit");
+  assert.ok(j.tasks.done.some(t => t.fingerprint === "broken_links"), "and counted as done");
+  assert.ok(all.every(t => t.title && t.where && Array.isArray(t.steps)));
+  assert.deepEqual(j.rings.progress, { kind: "fixes", done: j.tasks.done_count, total: j.tasks.done_count + all.length });
+
+  const titles = j.feed.map(f => f.title);
+  assert.deepEqual(titles.slice(0, 2), ["Next weekly full audit", "Next daily site check"]);
+  assert.ok(titles.includes("Daily site check"));
+  assert.ok(titles.includes("AI answers check"));
+  assert.ok(j.feed.some(f => f.href === `/report?audit=${encodeURIComponent(latest.id)}`));
+  assert.ok(titles.some(t => /^Checked your fix: /.test(t)), "the re-check of the broken links fix");
+
+  assert.equal((await call("GET", `sites/${siteId}/journey`, { cookie: other })).status, 404, "owner only");
+});
+
 test("cost controls: weekly audits reuse recent AI work; past the monthly cap no paid calls are made", async () => {
   const { startAudit } = await import("../lib/audit.js");
   const site = await env.DB.prepare("SELECT * FROM sites WHERE id = ?").bind(siteId).first();
