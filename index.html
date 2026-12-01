@@ -334,9 +334,8 @@ footer a:hover{color:var(--ink)}
 <div class="live" id="live" hidden>
   <div class="wrap">
     <span class="dot">Live on HeyRanks</span>
-    <span><b id="live-sites">0</b> sites tracked</span>
-    <span><b id="live-scans">0</b> scans run</span>
-    <span><b id="live-checks">0</b> checks done</span>
+    <span><b id="live-sites">0</b> websites checked</span>
+    <span><b id="live-ai">0</b> AI recommendation checks</span>
     <span><b id="live-issues">0</b> issues found</span>
   </div>
 </div>
@@ -580,13 +579,14 @@ async function aiCheck(id,site,out){
 }
 
 // Live counters: real totals, shown only once there's enough activity.
+// Every number comes straight from the database; the strip appears once 25+ websites have been checked.
 fetch('/api/stats').then(r=>r.ok?r.json():null).then(s=>{
-  if(!s||s.scans<25)return;
-  const n=v=>Number(v).toLocaleString('en-US');
-  document.getElementById('live-sites').textContent=n(s.sites);
-  document.getElementById('live-scans').textContent=n(s.scans);
-  document.getElementById('live-checks').textContent=n(s.checks);
-  document.getElementById('live-issues').textContent=n(s.issues);
+  const sites=s?(s.sites||0)+(s.free_sites||0):0;
+  if(!s||sites<25)return;
+  const n=v=>Number(v).toLocaleString('en-IN');
+  document.getElementById('live-sites').textContent=n(sites);
+  document.getElementById('live-ai').textContent=n(s.ai_checks||0);
+  document.getElementById('live-issues').textContent=n((s.issues||0)+(s.free_issues||0));
   document.getElementById('live').hidden=false;
 }).catch(()=>{});
 
