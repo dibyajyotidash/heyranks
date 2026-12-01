@@ -254,6 +254,26 @@ details p{margin-top:12px;color:var(--ink2)}
 .maker-card a{text-decoration:underline}
 .maker-card .small{font-size:.85rem;color:var(--muted)}
 @media(max-width:760px){.promise{flex-direction:column;padding:26px}.maker{grid-template-columns:1fr}}
+.survey{position:relative;margin-top:22px;border:1px dashed var(--ink2);border-radius:var(--r);padding:18px 20px;background:var(--card)}
+.survey-q{font-weight:700;margin-bottom:10px}
+.survey-opts{display:flex;flex-wrap:wrap;gap:8px}
+.survey-opts button{font:inherit;font-size:.88rem;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer}
+.survey-opts button:hover,.survey-opts button.on{border-color:var(--ink);background:var(--ink);color:#fff}
+.survey-more{display:flex;gap:8px;margin-top:12px}
+.survey-more input{flex:1;font:inherit;padding:10px 14px;border:1px solid var(--line);border-radius:999px}
+.survey-more .btn{padding:10px 18px}
+.survey-done{color:#15803d;font-weight:600}
+.survey-x{position:absolute;top:8px;right:12px;border:0;background:none;font-size:1.3rem;cursor:pointer;color:var(--muted)}
+.exit{position:fixed;inset:0;z-index:10001;display:flex;align-items:center;justify-content:center;padding:16px}
+.exit-bg{position:absolute;inset:0;background:rgba(15,23,32,.6)}
+.exit-box{position:relative;max-width:440px;width:100%;background:#fff;border-radius:20px;padding:28px;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.exit-box .mono{color:var(--accent-ink)}
+.exit-box h3{font-size:1.5rem;margin:8px 0}
+.exit-box p{color:var(--ink2);font-size:.95rem}
+.exit-box form{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.exit-box input{font:inherit;padding:13px 16px;border:1.5px solid var(--ink);border-radius:999px}
+.exit-x{position:absolute;top:10px;right:14px;border:0;background:none;font-size:1.5rem;cursor:pointer;color:var(--muted)}
+.exit-fine{font-size:.8rem;color:var(--muted);margin-top:10px;text-align:center}
 footer{padding:56px 0 40px;color:var(--muted);font-size:.88rem}
 footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:20px;border-top:1px solid var(--line);padding-top:32px}
 footer .links{display:flex;gap:22px;flex-wrap:wrap}
@@ -427,6 +447,21 @@ footer a:hover{color:var(--ink)}
       </div>
     </div>
     <p style="margin-top:14px;color:var(--muted);font-size:.9rem">All prices are in Indian rupees (INR) and are one-time payments. See <a href="/pricing" style="text-decoration:underline">all products and pricing</a>.</p>
+    <!-- One-tap survey (same design as FutureGain): shown once per browser, answers counted in Admin -> Visitors. -->
+    <div class="survey" id="survey" hidden>
+      <button class="survey-x" type="button" aria-label="Dismiss question">×</button>
+      <div class="survey-q">Not ready to start yet? What's holding you back?</div>
+      <div class="survey-opts">
+        <button type="button" data-k="too_expensive">The price is too high for me</button>
+        <button type="button" data-k="need_proof">I want proof it works first</button>
+        <button type="button" data-k="unsure_ai_matters">Not sure AI search matters for my business</button>
+        <button type="button" data-k="want_done_for_you">I'd rather someone did the fixes for me</button>
+        <button type="button" data-k="missing_feature">It doesn't have something I need</button>
+        <button type="button" data-k="just_exploring">Just exploring for now</button>
+      </div>
+      <form class="survey-more" hidden><input type="text" maxlength="500" placeholder="Anything to add? (optional)" aria-label="Anything to add"><button type="submit" class="btn primary">Send</button></form>
+      <div class="survey-done" hidden>Thank you. This helps us make HeyRanks better.</div>
+    </div>
   </div>
 </section>
 
@@ -577,6 +612,64 @@ async function aiCheck(id,site,out){
     window.hrEvent&&hrEvent('ai_check',{mentioned:!!a.mentioned});
   }catch{box.innerHTML=`<h4>🤖 Would an AI assistant recommend you?</h4><div class="scan-sub">We couldn't run the AI check this time. Your weekly report checks this for you.</div>`}
 }
+
+// ─── "What's holding you back?" (one tap, optional comment, never asked twice) ───
+(()=>{
+  const box=document.getElementById('survey'); if(!box) return;
+  const KEY='hr_voc_objection_v1';
+  let asked=false; try{asked=!!localStorage.getItem(KEY)}catch{}
+  if(asked) return;
+  box.hidden=false;
+  const mark=()=>{try{localStorage.setItem(KEY,String(Date.now()))}catch{}};
+  let picked=null;
+  const send=async comment=>{
+    try{
+      const r=await fetch('/api/feedback',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({source:'objection',answer:picked,comment:comment||undefined,page:location.pathname})});
+      if(!r.ok) throw 0;
+      mark(); box.querySelector('.survey-opts').hidden=true; box.querySelector('.survey-more').hidden=true; box.querySelector('.survey-q').hidden=true;
+      box.querySelector('.survey-done').hidden=false;
+      window.hrEvent&&hrEvent('survey_answer',{survey:'objection',answer:picked});
+    }catch{ box.querySelector('.survey-done').hidden=false; box.querySelector('.survey-done').textContent=`Sorry, that didn't send. Please try again.` }
+  };
+  box.querySelectorAll('.survey-opts button').forEach(b=>b.onclick=()=>{
+    picked=b.dataset.k; box.querySelectorAll('.survey-opts button').forEach(x=>x.classList.toggle('on',x===b));
+    box.querySelector('.survey-more').hidden=false; box.querySelector('.survey-more input').focus({preventScroll:true});
+  });
+  box.querySelector('.survey-more').onsubmit=e=>{e.preventDefault(); if(picked) send(box.querySelector('.survey-more input').value.trim())};
+  box.querySelector('.survey-x').onclick=()=>{mark(); box.hidden=true};
+})();
+
+// ─── Exit popup (desktop): offer the free AI check once per visit to people leaving without running it ───
+(()=>{
+  if(!matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+  let seen=false; try{seen=!!sessionStorage.getItem('hr_exit_shown')}catch{}
+  if(seen) return;
+  let armed=false; setTimeout(()=>{armed=true},10000);
+  const scanned=()=>document.getElementById('preview')?.classList.contains('show');
+  const onLeave=e=>{
+    if(!armed||e.clientY>5||scanned()||document.querySelector('.hrs-panel')) return;
+    document.removeEventListener('mouseleave',onLeave);
+    try{sessionStorage.setItem('hr_exit_shown','1')}catch{}
+    const el=document.createElement('div'); el.className='exit'; el.setAttribute('role','dialog'); el.setAttribute('aria-label','Free AI check');
+    el.innerHTML=`<div class="exit-bg"></div><div class="exit-box"><button class="exit-x" aria-label="Close">×</button>
+      <div class="mono">Before you go</div><h3>Is AI sending your customers to competitors?</h3>
+      <p>Find out free in about 30 seconds. We ask an AI the question your customers ask, and show who it recommends.</p>
+      <form><input type="text" placeholder="yourbusiness.com" aria-label="Your website" autocomplete="off"><button class="btn primary" type="submit">Check my business free →</button></form>
+      <div class="exit-fine">Free. No signup.</div></div>`;
+    const close=()=>el.remove();
+    el.querySelector('.exit-bg').onclick=close; el.querySelector('.exit-x').onclick=close;
+    document.addEventListener('keydown',function k(ev){if(ev.key==='Escape'){close();document.removeEventListener('keydown',k)}});
+    el.querySelector('form').onsubmit=ev=>{
+      ev.preventDefault(); const v=el.querySelector('input').value.trim(); if(!v) return;
+      close(); const u=document.getElementById('url'); u.value=v;
+      document.getElementById('scan').requestSubmit();
+      window.hrEvent&&hrEvent('exit_intent_check');
+    };
+    document.body.append(el); el.querySelector('input').focus();
+    window.hrEvent&&hrEvent('exit_intent_shown');
+  };
+  document.addEventListener('mouseleave',onLeave);
+})();
 
 // Live counters: real totals, shown only once there's enough activity.
 // Every number comes straight from the database; the strip appears once 25+ websites have been checked.
