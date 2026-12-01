@@ -110,6 +110,14 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:6
 .scan-cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:12px 0}
 .scan-cat{display:flex;justify-content:space-between;gap:8px;background:#f8fafc;border-radius:10px;padding:8px 12px;font-size:.84rem}
 .scan-alert{background:#fee2e2;color:#991b1b;border-radius:10px;padding:10px 12px;font-size:.86rem;margin:8px 0}
+.ai-box{border:2px solid var(--ink);border-radius:14px;padding:14px 16px;margin-top:16px;background:#fff}
+.ai-box h4{margin:0 0 6px;font-size:1rem}
+.ai-box .q{font-style:italic;color:var(--muted);font-size:.9rem;margin-bottom:8px}
+.ai-box ol{margin:6px 0 8px 20px;padding:0;font-size:.9rem}
+.ai-box li.you{font-weight:700;color:#15803d}
+.ai-box .verdict{font-weight:700;margin:8px 0;font-size:.95rem}
+.ai-box .verdict.no{color:#b91c1c}.ai-box .verdict.yes{color:#15803d}
+.ai-box .fine{font-size:.75rem;color:var(--muted);margin-top:8px}
 .scan-premium{background:#ecfccb;border-radius:12px;padding:12px 14px;font-size:.86rem;margin-top:14px;color:#1f2937}
 .preview .btn{display:inline-flex}
 .btn:disabled{opacity:.6;cursor:wait}
@@ -534,6 +542,7 @@ document.getElementById('scan').addEventListener('submit',async e=>{
       <div class="scan-sub" style="margin-top:8px">Free account, no card. We'll keep this scan and track your score over time.</div>`;
     if(d.coverage<40) out.insertAdjacentHTML('afterbegin',`<div class="scan-alert"><b>We could only read ${d.coverage}% of the checks.</b> Your site may be down, have an HTTPS problem, or block scanners, so this score is incomplete. Fix the alerts below and scan again.</div>`);
     window.hrEvent&&hrEvent('scan_completed',{score:d.score});
+    if(d.ai_check&&d.scan_id) aiCheck(d.scan_id,d.site,out);
   }catch(err){
     // Always say the scan didn't work, then show what the weekly report covers.
     const msg=err.name==='AbortError'?'The scan took too long. Please try again in a minute.'
@@ -542,6 +551,33 @@ document.getElementById('scan').addEventListener('submit',async e=>{
     out.innerHTML=`<div class="scan-sub" role="alert" style="color:#b91c1c">${esc(msg)}</div>`+document.getElementById('fb').innerHTML;
   }finally{btn.disabled=false}
 });
+
+// "Would an AI assistant recommend you?": asked after the scan results are on screen, so they never wait for it.
+// Note: text in this function uses template literals only, so apostrophes can't break the script.
+async function aiCheck(id,site,out){
+  const box=document.createElement('div');box.className='ai-box';
+  box.innerHTML=`<h4>🤖 Would an AI assistant recommend ${esc(site)}?</h4><div class="scan-sub">Asking an AI assistant the question your customers ask… (about 10–20 seconds)</div>`;
+  const premium=out.querySelector('.scan-premium'); premium?out.insertBefore(box,premium):out.appendChild(box);
+  try{
+    const r=await fetch('/api/scan/ai',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({scan_id:id})});
+    const a=await r.json().catch(()=>null);
+    if(!r.ok||!a||!a.question){box.innerHTML=`<h4>🤖 Would an AI assistant recommend you?</h4><div class="scan-sub">${esc(a?.error||`We couldn't run the AI check this time.`)} Your weekly report checks this for you.</div>`;return}
+    const list=(a.recommendations||[]).map(x=>`<li class="${x.is_you?'you':''}">${esc(x.name)}${x.website?` <span class="scan-sub">(${esc(x.website)})</span>`:''}${x.is_you?' ← you':''}</li>`).join('');
+    const pos=(a.recommendations||[]).findIndex(x=>x.is_you)+1;
+    const verdict=a.mentioned
+      ?`<div class="verdict yes">✓ Good news: the AI named you${pos?` (#${pos} of ${a.recommendations.length})`:''}. Keep it that way: competitors are working on this too.</div>`
+      :(a.recommendations||[]).length
+        ?`<div class="verdict no">✗ You were not mentioned. When customers ask this, the AI sends them to the businesses above instead.</div>`
+        :`<div class="verdict no">✗ The AI couldn't name any business for this question yet. Whoever makes their website clearest to AI first gets recommended.</div>`;
+    box.innerHTML=`<h4>🤖 Would an AI assistant recommend ${esc(a.brand||site)}?</h4>
+      <div class="q">We asked: “${esc(a.question)}”</div>
+      ${list?`<ol>${list}</ol>`:''}${verdict}
+      <div class="scan-sub">The 180-Day Pass shows you exactly what to fix so AI assistants understand and recommend your business, and re-checks every week so you can see when it starts working.</div>
+      <a class="btn primary" style="margin-top:10px" href="/signup?plan=180day&website=${encodeURIComponent(site)}" onclick="window.hrEvent&&hrEvent('begin_checkout',{source:'ai_check'})">Get my AI visibility fixes, ₹849 for 180 days →</a>
+      <div class="fine">Answer from ${esc(a.model||'an AI assistant')}, ${new Date(a.checked_at||Date.now()).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}. Different assistants and days can give different answers; no one can guarantee an AI will recommend a business.</div>`;
+    window.hrEvent&&hrEvent('ai_check',{mentioned:!!a.mentioned});
+  }catch{box.innerHTML=`<h4>🤖 Would an AI assistant recommend you?</h4><div class="scan-sub">We couldn't run the AI check this time. Your weekly report checks this for you.</div>`}
+}
 
 // Live counters: real totals, shown only once there's enough activity.
 fetch('/api/stats').then(r=>r.ok?r.json():null).then(s=>{
