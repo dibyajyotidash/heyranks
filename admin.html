@@ -70,7 +70,14 @@
       <div class="grid cols-4" id="v-kpis"></div>
       <div class="grid cols-2 vgrid">
         <div class="card"><div class="card-head"><div><h2>Daily traffic</h2><p>Unique visitors per day</p></div></div><div class="chart" id="v-daily"></div></div>
-        <div class="card"><div class="card-head"><div><h2>Sign-up funnel</h2><p id="v-funnel-sub">From first visit to paying customer</p></div></div><div id="v-funnel"></div></div>
+        <div class="card"><div class="card-head"><div><h2>Interest funnel</h2><p id="v-funnel-sub">From first visit to paying customer</p></div></div><div id="v-funnel"></div></div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <div class="card-head"><div><h2>Who's interested</h2><p id="v-scans-sub">Websites scanned with the free check, newest first. These are warm leads: follow up with the owners.</p></div><button class="btn ghost sm" id="v-scans-export">Export CSV</button></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>When</th><th>Website</th><th class="num">Score</th><th class="num">Issues</th><th>AI named them?</th><th class="num">Scans</th><th>Account</th></tr></thead>
+          <tbody id="v-scans"></tbody>
+        </table></div>
       </div>
       <div class="grid cols-3 vgrid">
         <div class="card"><div class="card-head"><div><h2>Top pages</h2><p>By page views</p></div></div><div id="v-pages"></div></div>
@@ -331,7 +338,20 @@ async function loadVisitors() {
   barChart(document.getElementById("v-daily"), a.daily.map(d => ({ x: shortDay(d.day), tip: `${date(d.day)} · ${fmt(d.visits)} page views`, y: d.visitors })),
     { label: "Unique visitors per day", empty: "No visits recorded in this range" });
 
-  const steps = [["Visitors", f.visitors], ["Signed up", f.signups], ["Started checkout", f.checkouts], ["Paid", f.paid]];
+  const steps = [["Visitors", f.visitors], ["Ran a free scan", f.free_scans ?? 0], ["Signed up", f.signups], ["Started checkout", f.checkouts], ["Paid", f.paid]];
+  document.getElementById("v-funnel-sub").textContent = `Last ${label}: ${fmt(f.free_scans ?? 0)} free scans of ${fmt(f.scanned_sites ?? 0)} websites · ${fmt(f.ai_checks ?? 0)} AI checks`;
+  const fs = a.free_scans || [];
+  const aiCell = v => v === null || v === undefined ? `<span class="muted">not checked</span>` : v ? `<span class="up">Yes</span>` : `<span class="down">No</span>`;
+  document.getElementById("v-scans").innerHTML = fs.map(r => `<tr><td>${ago(r.created_at)}</td>
+    <td><a href="https://${esc(r.hostname)}" target="_blank" rel="noopener">${esc(r.hostname)}</a></td>
+    <td class="num">${r.score ?? "–"}</td><td class="num">${fmt(r.issues ?? 0)}</td><td>${aiCell(r.ai_mentioned)}</td>
+    <td class="num">${fmt(r.times)}</td><td>${r.has_account ? "Yes" : "–"}</td></tr>`).join("")
+    || `<tr><td colspan="7" class="muted">No free scans in this range yet. Every scan on the homepage appears here.</td></tr>`;
+  document.getElementById("v-scans-export").onclick = () => {
+    const rows = [["when", "website", "score", "issues", "ai_named", "scans", "has_account"], ...fs.map(r => [r.created_at, r.hostname, r.score, r.issues, r.ai_mentioned === null ? "" : r.ai_mentioned ? "yes" : "no", r.times, r.has_account ? "yes" : "no"])];
+    const blob = new Blob([rows.map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n")], { type: "text/csv" });
+    const a2 = document.createElement("a"); a2.href = URL.createObjectURL(blob); a2.download = `heyranks-free-scans-${days}d.csv`; a2.click();
+  };
   document.getElementById("v-funnel").innerHTML = steps.map(([name, n], i) => `<div class="rank">
     <div class="rank-row"><span class="rank-label">${name}</span><span class="num">${fmt(n)}${i ? ` <small>(${pct(n, steps[i - 1][1])} of previous step)</small>` : ""}</span></div>
     <div class="rank-bar"><div style="width:${f.visitors ? Math.max(n ? 2 : 0, (n / f.visitors) * 100).toFixed(1) : 0}%"></div></div></div>`).join("");
