@@ -176,6 +176,34 @@ test("ADMIN_EMAILS grants admin only after the email is verified", async () => {
   assert.equal(after.data.revenue[0].total, 499800, "manual payment counted in revenue");
 });
 
+test("white-label and business requests: validated, saved, admin-only", async () => {
+  const good = { kind: "white_label", name: "Asha Rao", company: "BrightPixel Digital", email: "Asha@BrightPixel.example", phone: "+91 98765 43210",
+    website: "https://brightpixel.example/about", sites: "6-20", needs: ["branded_reports", "not-a-need"], role: "SEO agency", notes: "We look after 12 clinic sites." };
+  assert.equal((await call("POST", "partners", { body: good })).status, 201);
+  for (const [field, value] of [["kind", "reseller"], ["name", "A"], ["company", ""], ["email", "nope"], ["phone", "12345"], ["phone", "call me maybe 1234567890"], ["sites", "lots"], ["website", "not a site"]])
+    assert.equal((await call("POST", "partners", { body: { ...good, [field]: value } })).status, 400, `${field}=${value}`);
+  assert.equal((await call("POST", "partners", { body: { ...good, company: "Spam Co", website_url: "http://spam.example" } })).status, 201, "bots get a normal answer");
+  assert.equal((await call("POST", "partners", { body: { ...good, kind: "business", company: "Smile Chain", sites: "21-50", cities: "Bhubaneswar, Cuttack", needs: ["city_questions"] } })).status, 201);
+
+  assert.equal((await call("GET", "admin/partners", { cookie: alice })).status, 403, "customers can't see requests");
+  const admin = (await call("POST", "auth/login", { body: { email: "owner@example.com", password: "owner password" } })).cookie;
+  const list = await call("GET", "admin/partners", { cookie: admin });
+  assert.equal(list.status, 200);
+  const companies = list.data.requests.map(x => x.company);
+  assert.ok(companies.includes("Smile Chain") && companies.includes("BrightPixel Digital"));
+  assert.ok(!companies.includes("Spam Co"), "the honeypot request isn't saved");
+  const bp = list.data.requests.find(x => x.company === "BrightPixel Digital");
+  assert.deepEqual([bp.kind, bp.email, bp.website, bp.sites, bp.status], ["white_label", "asha@brightpixel.example", "brightpixel.example", "6-20", "new"]);
+  assert.deepEqual(bp.details.needs, ["branded_reports"], "unknown options are dropped");
+  assert.equal(list.data.requests.find(x => x.company === "Smile Chain").details.cities, "Bhubaneswar, Cuttack");
+
+  assert.equal((await call("PATCH", `admin/partners/${bp.id}`, { cookie: admin, body: { status: "maybe" } })).status, 400);
+  assert.equal((await call("PATCH", `admin/partners/${bp.id}`, { cookie: admin, body: { status: "contacted", admin_note: "Called on WhatsApp" } })).status, 200);
+  const contacted = await call("GET", "admin/partners?status=contacted", { cookie: admin });
+  assert.deepEqual(contacted.data.requests.map(x => [x.company, x.admin_note]), [["BrightPixel Digital", "Called on WhatsApp"]]);
+  assert.equal((await call("PATCH", `admin/partners/${bp.id}`, { cookie: alice, body: { status: "won" } })).status, 403);
+});
+
 test("login attempts are rate limited", async () => {
   let last;
   for (let i = 0; i < 12; i++) last = await call("POST", "auth/login", { body: { email: "victim@example.com", password: "guess " + i } });

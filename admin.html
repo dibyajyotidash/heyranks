@@ -60,6 +60,7 @@
       <div class="tabs" role="tablist" id="views" aria-label="Admin views">
         <button role="tab" data-view="business">Business</button>
         <button role="tab" data-view="visitors">Visitors</button>
+        <button role="tab" data-view="partners">Partners</button>
       </div>
     </div>
 
@@ -72,6 +73,15 @@
       </div>
       <label class="check" id="demo-wrap"><input type="checkbox" id="demo"> Include demo data</label>
     </div>
+
+    <!-- ─── Partners: white-label and business requests ─── -->
+    <section id="view-partners" class="hidden">
+      <div class="card">
+        <div class="card-head"><div><h2>Partner requests</h2><p>From /white-label (agencies) and /business (many websites). Each one is also emailed to you.</p></div>
+          <div class="tabs" role="tablist" id="p-status" aria-label="Filter by status"></div></div>
+        <div id="p-list"></div>
+      </div>
+    </section>
 
     <!-- ─── Visitors ─── -->
     <section id="view-visitors" class="hidden">
@@ -310,7 +320,7 @@ document.querySelectorAll("#range button").forEach(b => b.addEventListener("clic
 }));
 
 // ─── Visitors view ────────────────────────────────────────────────────────────
-let view = location.hash === "#visitors" ? "visitors" : "business";
+let view = ["#visitors", "#partners"].includes(location.hash) ? location.hash.slice(1) : "business";
 let lastVisitors = null;
 const countryName = (() => {
   let names;
@@ -416,13 +426,53 @@ function loadView() {
   document.querySelectorAll("#views button").forEach(b => b.setAttribute("aria-selected", b.dataset.view === view));
   document.getElementById("view-business").classList.toggle("hidden", view !== "business");
   document.getElementById("view-visitors").classList.toggle("hidden", view !== "visitors");
+  document.getElementById("view-partners").classList.toggle("hidden", view !== "partners");
   document.getElementById("demo-wrap").classList.toggle("hidden", view !== "business");
-  document.getElementById("view-title").textContent = view === "visitors" ? "Visitor analytics" : "Business overview";
-  return view === "visitors" ? loadVisitors() : loadOverview();
+  document.querySelector(".filters #range").classList.toggle("hidden", view === "partners");
+  document.getElementById("view-title").textContent = { visitors: "Visitor analytics", partners: "Partner requests" }[view] || "Business overview";
+  return view === "visitors" ? loadVisitors() : view === "partners" ? loadPartners() : loadOverview();
 }
+
+// ─── Partners view ────────────────────────────────────────────────────────────
+let pStatus = "";
+const P_STATUS = { new: ["warn", "New"], contacted: ["", "Contacted"], proposal_sent: ["", "Proposal sent"], won: ["good", "Won"], lost: ["", "Lost"] };
+async function loadPartners() {
+  const d = await api(`admin/partners${pStatus ? `?status=${pStatus}` : ""}`);
+  document.getElementById("p-status").innerHTML = [["", "All"], ...d.statuses.map(s => [s, P_STATUS[s]?.[1] || s])]
+    .map(([s, l]) => `<button role="tab" data-ps="${s}" aria-selected="${s === pStatus}">${esc(l)}</button>`).join("");
+  document.getElementById("p-list").innerHTML = d.requests.length ? d.requests.map(r => {
+    const det = r.details || {};
+    const wa = `https://wa.me/${String(r.phone).replace(/\D/g, "").replace(/^(?=\d{10}$)/, "91")}`;
+    return `<div class="fix" data-pid="${esc(r.id)}" style="margin-top:12px">
+      <div class="row between"><div><b>${esc(r.company)}</b> <span class="badge">${esc(d.kinds[r.kind] || r.kind)}</span> <span class="badge ${P_STATUS[r.status]?.[0] || ""}">${esc(P_STATUS[r.status]?.[1] || r.status)}</span></div>
+        <span class="small muted">${esc(date(r.created_at))} · ${esc(ago(r.created_at))}</span></div>
+      <p class="small" style="margin-top:6px">${esc(r.name)} · <a href="mailto:${esc(r.email)}">${esc(r.email)}</a> · <a href="tel:${esc(r.phone)}">${esc(r.phone)}</a> · <a href="${esc(wa)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>${r.website ? ` · <a href="https://${esc(r.website)}" target="_blank" rel="noopener noreferrer">${esc(r.website)}</a>` : ""}</p>
+      <p class="small" style="margin-top:4px"><b>${esc(r.sites)}</b> websites${det.industry ? ` · ${esc(det.industry)}` : ""}${det.role ? ` · ${esc(det.role)}` : ""}${det.cities ? ` · ${esc(det.cities)}` : ""}</p>
+      ${det.needs?.length ? `<ul class="pill-list" style="margin-top:8px">${det.needs.map(n => `<li>${esc(d.needs[n] || n)}</li>`).join("")}</ul>` : ""}
+      ${det.notes ? `<p class="small muted" style="margin-top:8px;white-space:pre-wrap">“${esc(det.notes)}”</p>` : ""}
+      <div class="row" style="margin-top:10px">
+        <select data-p="status" aria-label="Status">${d.statuses.map(s => `<option value="${s}" ${s === r.status ? "selected" : ""}>${esc(P_STATUS[s]?.[1] || s)}</option>`).join("")}</select>
+        <input class="input" data-p="note" placeholder="Your note" value="${esc(r.admin_note || "")}" style="flex:1;min-width:180px" maxlength="1000">
+        <button class="btn sm" data-p="save" type="button">Save</button>
+      </div></div>`;
+  }).join("") : `<p class="muted small">No requests${pStatus ? " with this status" : " yet"}.</p>`;
+}
+document.getElementById("p-status").addEventListener("click", e => {
+  const b = e.target.closest("[data-ps]"); if (!b) return;
+  pStatus = b.dataset.ps; loadPartners().catch(err => toast(err.message));
+});
+document.getElementById("p-list").addEventListener("click", async e => {
+  const b = e.target.closest('[data-p="save"]'); if (!b) return;
+  const box = b.closest("[data-pid]");
+  b.disabled = true;
+  try {
+    await api(`admin/partners/${box.dataset.pid}`, { method: "PATCH", body: { status: box.querySelector('[data-p="status"]').value, admin_note: box.querySelector('[data-p="note"]').value } });
+    toast("Saved."); await loadPartners();
+  } catch (err) { toast(err.message); b.disabled = false; }
+});
 document.querySelectorAll("#views button").forEach(b => b.addEventListener("click", () => {
   view = b.dataset.view;
-  history.replaceState(null, "", view === "visitors" ? "#visitors" : location.pathname);
+  history.replaceState(null, "", view === "business" ? location.pathname : `#${view}`);
   loadView().catch(err => toast(err.message));
 }));
 document.getElementById("demo").addEventListener("change", e => {
