@@ -31,6 +31,8 @@ HeyRanks is a product of DexoSoft Solutions, based in Bhubaneswar, Odisha, India
 - [Home and pricing](https://www.heyranks.com/)
 - [For agencies: white-label reports](https://www.heyranks.com/white-label)
 - [For businesses with many websites or branches](https://www.heyranks.com/business)
+- [llms.txt guide: what it is, how to add it, whether it helps](https://www.heyranks.com/llms-txt)
+- [Free llms.txt generator](https://www.heyranks.com/llms-txt-generator)
 - [Terms of Service](https://www.heyranks.com/terms)
 - [Privacy Policy](https://www.heyranks.com/privacy)
 - [Refund Policy](https://www.heyranks.com/refund)
