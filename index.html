@@ -281,9 +281,12 @@ details p{margin-top:12px;color:var(--ink2)}
 .survey-opts button{font:inherit;font-size:.88rem;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer}
 .survey-opts button:hover,.survey-opts button.on{border-color:var(--ink);background:var(--ink);color:#fff}
 .survey-more{display:flex;gap:8px;margin-top:12px}
-.survey-more input{flex:1;font:inherit;padding:10px 14px;border:1px solid var(--line);border-radius:999px}
+.survey-more[hidden]{display:none}
+.survey-more input{flex:1;min-width:0;font:inherit;padding:10px 14px;border:1px solid var(--line);border-radius:999px}
 .survey-more .btn{padding:10px 18px}
 .survey-done{color:#15803d;font-weight:600}
+/* in-page links (#scan, #pricing, ...) land below the sticky header, not under it */
+section[id],#scan{scroll-margin-top:84px}
 .survey-x{position:absolute;top:2px;right:4px;width:44px;height:44px;border:0;background:none;font-size:1.3rem;cursor:pointer;color:var(--muted)}
 .exit{position:fixed;inset:0;z-index:10001;display:flex;align-items:center;justify-content:center;padding:16px}
 .exit-bg{position:absolute;inset:0;background:rgba(15,23,32,.6)}
