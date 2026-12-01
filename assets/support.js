@@ -68,11 +68,11 @@
 .hrs-fab:hover{transform:scale(1.08)}
 .hrs-chat-btn{bottom:calc(16px + env(safe-area-inset-bottom, 0px));background:#0f1720;color:#fff}
 .hrs-wa-btn{bottom:80px;background:#25D366}
-.hrs-tip{position:fixed;right:16px;bottom:142px;z-index:9999;max-width:240px;background:#fff;border:1px solid rgba(37,211,102,.45);border-radius:16px 16px 4px 16px;padding:10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.15);font:13px/1.35 Inter,system-ui,sans-serif;color:#0f1720}
+.hrs-tip{position:fixed;right:16px;bottom:142px;z-index:9999;max-width:240px;background:#fff;border:1px solid rgba(37,211,102,.45);border-radius:16px 16px 4px 16px;padding:10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.15);font:13px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:#0f1720}
 .hrs-tip b{display:block;font-size:13px}
 .hrs-tip span{color:#475569;font-size:12px}
 .hrs-tip button{position:absolute;top:-10px;right:-10px;width:24px;height:24px;border-radius:50%;border:0;background:#e2e8f0;cursor:pointer;font-size:14px;line-height:1}
-.hrs-panel{position:fixed;right:16px;bottom:80px;z-index:10000;width:min(360px,calc(100vw - 32px));max-height:min(540px,calc(100vh - 110px));max-height:min(540px,calc(100dvh - 110px));display:flex;flex-direction:column;background:#fff;border:1px solid #e2e8f0;border-radius:18px;box-shadow:0 24px 60px rgba(15,23,32,.25);overflow:hidden;font:14px/1.45 Inter,system-ui,sans-serif;color:#0f1720}
+.hrs-panel{position:fixed;right:16px;bottom:80px;z-index:10000;width:min(360px,calc(100vw - 32px));max-height:min(540px,calc(100vh - 110px));max-height:min(540px,calc(100dvh - 110px));display:flex;flex-direction:column;background:#fff;border:1px solid #e2e8f0;border-radius:18px;box-shadow:0 24px 60px rgba(15,23,32,.25);overflow:hidden;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:#0f1720}
 .hrs-panel[hidden]{display:none}
 .hrs-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;background:#0f1720;color:#fff}
 .hrs-head b{font-size:14px}.hrs-online{font-size:11px;color:#d9f99d}

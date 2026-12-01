@@ -35,20 +35,20 @@
 ]}
 </script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230f1720'/%3E%3Cpath d='M4 18 L9 12 L13 15 L20 6' stroke='%23d9f99d' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="preload" href="/assets/fonts/fraunces-600.woff2" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:Fraunces;src:url(/assets/fonts/fraunces-600.woff2) format("woff2");font-weight:400 900;font-display:swap}</style>
 <style>
 :root{--ink:#0f1720;--ink2:#334155;--muted:#5b6b80;--line:#e2e8f0;--paper:#faf8f4;--card:#fff;--accent:#ff5a1f;--accent-ink:#c8440f;--mint:#d9f99d;--blue:#1f6fff;--r:18px}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{font-family:Inter,system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--paper);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 :focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:6px}
 .skip{position:absolute;left:-9999px;top:8px;z-index:100;background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px}
 .skip:focus{left:8px}
 .wrap{max-width:1140px;margin:0 auto;padding:0 24px}
 h1,h2,h3{font-family:Fraunces,Georgia,serif;letter-spacing:-.02em;line-height:1.1}
-.mono{font-family:"JetBrains Mono",monospace;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-ink)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-ink)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 24px;border-radius:999px;font-weight:600;border:1.5px solid var(--ink);transition:.2s;cursor:pointer;font-size:.95rem;background:none;font-family:inherit;color:inherit}
 .btn.primary{background:var(--ink);color:#fff}
 .btn.primary:hover{background:var(--accent);border-color:var(--accent)}
@@ -96,7 +96,7 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:6
 .preview{display:none;max-width:760px;margin:36px auto 0;text-align:left;background:#fff;border:1px solid var(--line);border-radius:22px;padding:28px;box-shadow:0 30px 60px -30px rgba(15,23,32,.25)}
 .preview.show{display:block;animation:up .4s ease}
 @keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-.preview h3{font-family:Inter;letter-spacing:0;font-size:1.15rem;margin-bottom:4px}
+.preview h3{font-family:inherit;letter-spacing:0;font-size:1.15rem;margin-bottom:4px}
 .preview .dom{color:var(--accent-ink)}
 .preview ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 22px}
 @media(max-width:600px){.preview ul{grid-template-columns:1fr}}
@@ -176,7 +176,7 @@ section{padding:96px 0}
 .ft{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px;transition:.25s}
 .ft:hover{transform:translateY(-4px);border-color:var(--ink);box-shadow:0 18px 30px -20px rgba(0,0,0,.3)}
 .ft .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:1.3rem;margin-bottom:16px}
-.ft h3{font-family:Inter;font-size:1.05rem;font-weight:700;letter-spacing:0}
+.ft h3{font-family:inherit;font-size:1.05rem;font-weight:700;letter-spacing:0}
 .ft p{color:var(--ink2);font-size:.92rem;margin-top:6px}
 
 /* self check */
@@ -199,15 +199,19 @@ section{padding:96px 0}
 .plan{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:34px;display:flex;flex-direction:column}
 .plan.feat{border:2px solid var(--ink);position:relative;transform:scale(1.03);box-shadow:0 30px 60px -30px rgba(15,23,32,.35)}
 .plan.feat::before{content:"Most popular";position:absolute;top:-13px;left:32px;background:var(--accent-ink);color:#fff;font-size:.75rem;font-weight:700;padding:4px 12px;border-radius:99px}
-.plan.life{background:var(--ink);color:#fff;border-color:var(--ink)}
-.plan.life::before{content:"Founder deal · first 500 only";position:absolute;top:-13px;left:32px;background:var(--mint);color:var(--ink);font-size:.75rem;font-weight:700;padding:4px 12px;border-radius:99px}
-.plan.life{position:relative}
-.plan.life li{color:#cbd5e1;border-color:rgba(255,255,255,.15)}
-.plan.life .btn{background:var(--mint);color:var(--ink);border-color:var(--mint)}
-.plan h3{font-family:Inter;font-size:1.05rem;letter-spacing:0}
+.plan h3{font-family:inherit;font-size:1.05rem;letter-spacing:0}
+/* partners */
+.partner-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:760px){.partner-grid{grid-template-columns:1fr}}
+.partner{display:flex;flex-direction:column;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:30px;transition:border-color .2s,transform .2s}
+.partner:hover{border-color:var(--ink);transform:translateY(-2px)}
+.partner h3{font-size:1.5rem}
+.partner ul{list-style:none;display:grid;gap:8px;margin:6px 0 14px;color:var(--ink2);font-size:.95rem}
+.partner li::before{content:"✓ ";color:#15803d;font-weight:700}
+.partner .btn{align-self:flex-start;margin-top:auto}
+.partner-note{margin-top:14px;color:var(--muted);font-size:.9rem}
 .plan .amt{font-family:Fraunces,serif;font-size:3.2rem;margin:10px 0 0}
 .plan .per{font-size:.9rem;color:var(--muted)}
-.plan.life .per{color:#94a3b8}
 .plan ul{list-style:none;margin:22px 0 28px;flex:1}
 .plan li{padding:8px 0;border-bottom:1px dashed var(--line);font-size:.93rem;color:var(--ink2)}
 .plan li::before{content:"→ ";color:var(--accent);font-weight:700}
@@ -319,8 +323,8 @@ footer a:hover{color:var(--ink)}
     </a>
     <div class="nav-links">
       <a href="#how">How it works</a>
-      <a href="#compare">Compare</a>
       <a href="#pricing">Pricing</a>
+      <a href="#partners">For partners</a>
       <a href="#faq">FAQ</a>
       <a href="/login" class="keep">Log in</a>
       <a href="/signup?plan=180day" class="btn primary"><span>Start<span class="xs-hide"> for</span> ₹849</span></a>
@@ -366,10 +370,10 @@ footer a:hover{color:var(--ink)}
   <div class="wrap">
     <div class="family-label">Our partners</div>
     <div class="family-track"><div class="family-row">
-      <a href="https://www.dexosoftsolutions.com/" target="_blank" rel="noopener"><img src="https://www.dexosoftsolutions.com/favicon.ico" alt="" width="22" height="22" loading="lazy" onerror="this.remove()">DexoSoft Solutions</a>
-      <a href="https://www.futuregain.in/" target="_blank" rel="noopener"><img src="https://www.futuregain.in/icons/icon-48x48.png" alt="" width="22" height="22" loading="lazy" onerror="this.remove()">FutureGain</a>
-      <a href="https://surprava.com/" target="_blank" rel="noopener" class="logo-only"><img src="https://surprava.com/wp-content/uploads/2025/08/logo-new.png" alt="Surprava" height="28" loading="lazy" onerror="this.replaceWith(this.alt)"></a>
-      <a href="https://www.rlsassociates.in/" target="_blank" rel="noopener" class="logo-only"><img src="https://www.rlsassociates.in/assets/img/logo.png" alt="RLS Associates" height="24" loading="lazy" onerror="this.replaceWith(this.alt)"></a>
+      <a href="https://www.dexosoftsolutions.com/" target="_blank" rel="noopener"><img src="https://www.dexosoftsolutions.com/favicon.ico" alt="" width="22" height="22" loading="lazy" decoding="async" onerror="this.remove()">DexoSoft Solutions</a>
+      <a href="https://www.futuregain.in/" target="_blank" rel="noopener"><img src="https://www.futuregain.in/icons/icon-48x48.png" alt="" width="22" height="22" loading="lazy" decoding="async" onerror="this.remove()">FutureGain</a>
+      <a href="https://surprava.com/" target="_blank" rel="noopener" class="logo-only"><img src="https://surprava.com/wp-content/uploads/2025/08/logo-new.png" alt="Surprava" height="28" loading="lazy" decoding="async" onerror="this.replaceWith(this.alt)"></a>
+      <a href="https://www.rlsassociates.in/" target="_blank" rel="noopener" class="logo-only"><img src="https://www.rlsassociates.in/assets/img/logo.png" alt="RLS Associates" height="24" loading="lazy" decoding="async" onerror="this.replaceWith(this.alt)"></a>
     </div></div>
   </div>
 </div>
@@ -470,7 +474,8 @@ footer a:hover{color:var(--ink)}
         <a href="/signup?plan=180day" class="btn primary">Start for ₹849 →</a>
       </div>
     </div>
-    <p style="margin-top:14px;color:var(--muted);font-size:.9rem">All prices are in Indian rupees (INR) and are one-time payments. See <a href="/pricing" style="text-decoration:underline">all products and pricing</a>.</p>
+    <p style="margin-top:14px;color:var(--muted);font-size:.9rem">All prices are in Indian rupees (INR) and are one-time payments. See <a href="/pricing" style="text-decoration:underline">all products and pricing</a>.
+      <b style="color:var(--ink)">Managing several websites?</b> <a href="#partners" style="text-decoration:underline">See volume and white-label plans</a>.</p>
     <!-- One-tap survey (same design as FutureGain): shown once per browser, answers counted in Admin -> Visitors. -->
     <div class="survey" id="survey" hidden>
       <button class="survey-x" type="button" aria-label="Dismiss question">×</button>
@@ -486,6 +491,43 @@ footer a:hover{color:var(--ink)}
       <form class="survey-more" hidden><input type="text" maxlength="500" placeholder="Anything to add? (optional)" aria-label="Anything to add"><button type="submit" class="btn primary">Send</button></form>
       <div class="survey-done" hidden>Thank you. This helps us make HeyRanks better.</div>
     </div>
+  </div>
+</section>
+
+<!-- Partners: agencies (white-label) and multi-site businesses. Both lead to a quote form (/white-label, /business)
+     that is saved and emailed to the team; prices are agreed per proposal, so none are shown here. -->
+<section id="partners" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="mono">For partners</div>
+      <h2>More than one website? Work with us.</h2>
+      <p>Agencies resell HeyRanks under their own brand. Chains and franchises track every branch in one place. Same engine as the 180-Day Pass, priced by the number of websites.</p>
+    </div>
+    <div class="partner-grid">
+      <a class="partner" href="/white-label" onclick="window.hrEvent&&hrEvent('partner_cta',{type:'white_label'})">
+        <div class="mono">Agencies &amp; freelancers</div>
+        <h3>White-label AI visibility reports</h3>
+        <ul>
+          <li>Your agency's name and logo on client reports</li>
+          <li>All your clients in one login</li>
+          <li>You set what your clients pay</li>
+          <li>Weekly audits, AI answers and fixes for every client</li>
+        </ul>
+        <span class="btn primary">Request a proposal →</span>
+      </a>
+      <a class="partner" href="/business" onclick="window.hrEvent&&hrEvent('partner_cta',{type:'business'})">
+        <div class="mono">Chains, franchises &amp; multi-site brands</div>
+        <h3>Every branch, one report</h3>
+        <ul>
+          <li>AI questions for each city or branch</li>
+          <li>One combined monthly report</li>
+          <li>GST invoice, purchase order or bank transfer</li>
+          <li>A named contact on WhatsApp</li>
+        </ul>
+        <span class="btn primary">Get a quote →</span>
+      </a>
+    </div>
+    <p class="partner-note">We reply within 1 business day with a written proposal. Nothing to pay until you've agreed to it.</p>
   </div>
 </section>
 

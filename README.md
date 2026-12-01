@@ -279,6 +279,30 @@ are saved in `partner_requests`, emailed to the first `ADMIN_EMAILS` address (el
 and listed in **Admin → Partners**, where you set a status and a note. Requests are deleted 2 years after
 the last update.
 
+The homepage points to both pages from the menu ("For partners"), from a line under the price ("Managing
+several websites?") and from the `#partners` section after pricing. Clicks send the GA event `partner_cta`
+(`type`: `white_label` or `business`); the requests themselves are in Admin → Partner requests.
+
+## Page speed and weight
+
+Pages are static HTML served from Vercel's edge cache (typically 60-300 ms to first byte), so speed comes down
+to what each page pulls in. Rules that keep it light:
+
+- **One web font.** Headings use Fraunces 600, self-hosted at `/assets/fonts/fraunces-600.woff2` (18 KB, SIL Open
+  Font License in `assets/fonts/OFL.txt`), preloaded and declared inline in each page's `<head>` with
+  `font-display: swap`. Body text uses the device's own interface font (`system-ui`, San Francisco, Segoe UI,
+  Roboto) and code uses the device's monospace font, so there are no Google Fonts requests and no
+  render-blocking font stylesheet. Before this, every page loaded 7 font files from two Google servers.
+- **Caching** (`vercel.json`): `/assets/*` 10 minutes plus a day of stale-while-revalidate (a new deploy shows up
+  within minutes); `/assets/fonts/*` a year, immutable (rename the file if the font changes); icons a week.
+- **Scripts are `defer`** and small: `track.js` loads Google Analytics after the page, `support.js` (chat and
+  WhatsApp) and `pwa.js` run after parsing. Nothing blocks the first paint except the page's own inline CSS.
+- **Third-party images** (the partner logos) are `loading="lazy"` and `decoding="async"`, with a text fallback if
+  a logo fails to load.
+
+To check a change: open the page in Chrome, DevTools → Network (disable cache) and Performance, or run
+`performance.getEntriesByType("resource")` in the console to list every request with its size and timing.
+
 ## Customer dashboard (dashboard.html)
 
 The main view ("Your plan") is built by `GET /api/sites/:id/journey` (`lib/journey.js`) from stored results only:
