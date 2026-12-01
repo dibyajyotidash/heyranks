@@ -60,6 +60,9 @@ globalThis.fetch = async (url, init = {}) => {
       text = JSON.stringify({ executive_summary: "Broken links and a slow mobile page are holding the site back.", top_priorities: [{ finding_ref: refs[0], why_first: "Most severe." }], week_focus: [{ week: 1, focus: "Fix broken links." }] });
     } else if (props.meta_suggestions) {
       text = JSON.stringify({ meta_suggestions: [{ page_ref: "P1", title: "New title", description: "New description", reason: "Clearer." }], article_ideas: [{ title: "Implant costs explained", target_query: "dental implant cost", outline: ["Costs", "Process"], why: "Common question." }], internal_links: [], content_improvements: [] });
+    } else if (props.alternatives) {
+      // One real name from the answers, and one the model made up (must be dropped).
+      text = JSON.stringify({ alternatives: [{ name: COMP, website: "", reason: "Suggested by name." }, { name: "Made Up Dental", website: "madeup.example", reason: "Invented." }] });
     } else if (props.items) {
       text = JSON.stringify({ items: [...body.messages[0].content.matchAll(/"ref":"(A\d+)"/g)].map(m => ({ ref: m[1], sentiment: "positive", reason: "well reviewed" })) });
     } else text = "Example Dental and a few other clinics are well reviewed.";
@@ -258,6 +261,13 @@ test("dashboard journey: plan day, rings, next fixes, checkpoints and the work l
   // Claude's fake answers name the brand; the fake OpenAI answers don't.
   assert.deepEqual([j.rings.recommends.yes, j.rings.recommends.of], [1, 2]);
   assert.deepEqual(j.rings.knows.providers.map(p => [p.label, p.knows]), [["Claude", true], ["ChatGPT", false]]);
+  // Who AI recommends instead: only names that really appear in the answers.
+  assert.deepEqual(j.ai.alternatives.map(a => [a.name, a.named_by]), [[COMP, ["ChatGPT"]]]);
+  assert.deepEqual(j.ai.matrix.map(r => [r.label, r.without.state, r.with.state]),
+    [["Claude", "recommended", "knows"], ["ChatGPT", "not_recommended", "unknown"], ["Gemini", "not_checked", "not_checked"], ["Perplexity", "not_checked", "not_checked"]]);
+  assert.ok(j.ai.matrix[0].with.answer && j.ai.matrix[0].with.question, "each verdict shows what was asked and answered");
+  assert.ok(j.calendar.audits.includes(j.journey.day), "today's audits are on the calendar");
+  assert.equal(j.uptime.days, 1);
 
   assert.equal(j.tasks.source, "audit");
   assert.equal(j.tasks.next.length, 3);

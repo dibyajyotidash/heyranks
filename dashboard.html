@@ -57,7 +57,7 @@
         <div class="jr-actions">
           <div class="row">
             <button class="btn primary" id="ask" type="button">Ask a question</button>
-            <a class="btn ghost hidden" id="pdf-link" href="/report" target="_blank" rel="noopener">Download PDF</a>
+            <button class="btn ghost hidden" id="pdf-btn" type="button">Download PDF</button>
           </div>
           <p class="small muted hidden" id="wa-line">Prefer a person? <a id="wa-link" href="https://wa.me/917325883395" target="_blank" rel="noopener noreferrer">WhatsApp us</a></p>
         </div>
@@ -69,11 +69,16 @@
 
       <div class="jr-tabs-row">
         <div class="tabs" role="tablist" id="view-tabs" aria-label="Dashboard views">
-          <button role="tab" id="tabbtn-plan" aria-controls="tab-plan" data-tab="plan" type="button">Your plan</button>
+          <button role="tab" id="tabbtn-plan" aria-controls="tab-plan" data-tab="plan" type="button">This month</button>
+          <button role="tab" id="tabbtn-report" aria-controls="tab-report" data-tab="report" type="button">Report</button>
+          <button role="tab" id="tabbtn-days" aria-controls="tab-days" data-tab="days" type="button">180 days</button>
           <button role="tab" id="tabbtn-progress" aria-controls="tab-progress" data-tab="progress" type="button">Progress</button>
         </div>
-        <a class="small" id="report-link2" href="/report">Open the full report →</a>
+        <a class="small" id="report-link2" href="/report">Full technical report →</a>
       </div>
+
+      <div id="tab-report" role="tabpanel" aria-labelledby="tabbtn-report" hidden></div>
+      <div id="tab-days" role="tabpanel" aria-labelledby="tabbtn-days" hidden></div>
 
       <div id="tab-plan" role="tabpanel" aria-labelledby="tabbtn-plan">
         <div class="jr-grid">
@@ -582,7 +587,8 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") closeDrawer(
 
 // ─── your plan (journey) ──────────────────────────────────────────────────────
 // Everything here comes from GET /api/sites/:id/journey (lib/journey.js): real scans, audits and checks only.
-let journey = null, jPoll = null, tab = store.get("hr-tab") === "progress" ? "progress" : "plan";
+const TABS = ["plan", "report", "days", "progress"];
+let journey = null, jPoll = null, tab = TABS.includes(store.get("hr-tab")) ? store.get("hr-tab") : "plan";
 const autoStarted = new Set();
 const WA = "https://wa.me/917325883395";
 const plural = (n, w, many = `${w}s`) => `${n} ${n === 1 ? w : many}`;
@@ -591,13 +597,12 @@ const SEV_WORD = { critical: ["bad", "Critical"], high: ["bad", "High"], medium:
 function setTab(t) {
   tab = t; store.set("hr-tab", t);
   document.querySelectorAll("#view-tabs [role=tab]").forEach(b => { const on = b.dataset.tab === t; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; });
-  document.getElementById("tab-plan").hidden = t !== "plan";
-  document.getElementById("tab-progress").hidden = t !== "progress";
+  for (const x of TABS) document.getElementById(`tab-${x}`).hidden = x !== t;
 }
 document.getElementById("view-tabs").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (b) setTab(b.dataset.tab); });
 document.getElementById("view-tabs").addEventListener("keydown", e => {
   if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-  setTab(tab === "plan" ? "progress" : "plan");
+  setTab(TABS[(TABS.indexOf(tab) + (e.key === "ArrowRight" ? 1 : TABS.length - 1)) % TABS.length]);
   document.getElementById(`tabbtn-${tab}`).focus();
 });
 
@@ -625,9 +630,7 @@ function renderJourney() {
   document.getElementById("site-name").textContent = J.brand || J.hostname;
   document.getElementById("jr-sub").textContent = [J.brand ? J.hostname : null,
     J.total ? `Day ${J.day} of ${J.total}` : J.plan === "lifetime" ? `Day ${J.day} · Lifetime` : "Free plan"].filter(Boolean).join(" · ");
-  const pdf = document.getElementById("pdf-link");
-  pdf.classList.toggle("hidden", !j.audit.latest);
-  if (j.audit.latest) pdf.href = `/report?audit=${encodeURIComponent(j.audit.latest.id)}&print=1`;
+  document.getElementById("pdf-btn").classList.toggle("hidden", !j.rings.health);
   document.getElementById("wa-line").classList.toggle("hidden", !paid);
   document.getElementById("wa-link").href = `${WA}?text=${encodeURIComponent(`Hi! I have a question about my HeyRanks plan for ${J.hostname}.`)}`;
 
@@ -645,6 +648,8 @@ function renderJourney() {
   renderTasks();
   renderAiBox();
   renderFeed();
+  renderReport();
+  renderDays();
 }
 
 function ring(display, value, max, color, label, locked) {
@@ -731,21 +736,209 @@ function renderAiBox() {
   const ai = journey.ai, box = document.getElementById("ai-box");
   box.classList.toggle("hidden", !ai?.questions?.length);
   if (!ai?.questions?.length) return;
-  const audit = journey.audit.latest;
-  box.innerHTML = `<div class="card-head"><div><h2>What AI assistants said</h2><p>${ai.source === "free_check" ? "From your free AI check" : "From your full audit"}${ai.checked_at ? `, ${date(ai.checked_at)}` : ""}. ${ai.source === "free_check" ? "" : "Answers change, so we ask again about once a month."}</p></div></div>
+  box.innerHTML = `<div class="card-head"><div><h2>What AI assistants said</h2><p>${ai.source === "free_check" ? "From your free AI check" : "From your full audit"}${ai.checked_at ? `, ${date(ai.checked_at)}` : ""}.</p></div>
+      <button class="btn ghost sm" type="button" data-goto="report">Read the answers →</button></div>
     ${ai.questions.map(q => `<div class="ai-q"><q>${esc(q.question)}</q>
-      <div class="small muted" style="margin-top:4px">${q.mentions ? `<b class="up">Named you in ${q.mentions} of ${plural(q.answered, "answer")}</b>` : `<b class="down">Not named</b> in ${plural(q.answered, "answer")}`}${q.competitors.length ? ` · named instead: ${q.competitors.slice(0, 4).map(esc).join(", ")}` : ""}</div></div>`).join("")}
-    ${ai.source === "audit" && audit ? `<p style="margin-top:10px"><a class="small" href="/report?audit=${encodeURIComponent(audit.id)}#ai_visibility">See every answer →</a></p>` : ""}`;
+      <div class="small muted" style="margin-top:4px">${q.mentions ? `<b class="up">Named you in ${q.mentions} of ${plural(q.answered, "answer")}</b>` : `<b class="down">Not named</b> in ${plural(q.answered, "answer")}`}${q.competitors.length ? ` · named instead: ${q.competitors.slice(0, 4).map(esc).join(", ")}` : ""}</div></div>`).join("")}`;
+}
+document.getElementById("ai-box").addEventListener("click", e => {
+  const b = e.target.closest("[data-goto]");
+  if (b) { setTab(b.dataset.goto); document.getElementById("view-tabs").scrollIntoView({ block: "start", behavior: "smooth" }); }
+});
+
+// When a work-log item happened: the plan day for plans with one ("Day 28"), else how long ago.
+const shortDate = iso => date(iso, { weekday: "short", day: "numeric", month: "short" });
+const feedWhen = f => f.state === "running" ? "now" : f.day ? `Day ${f.day}${f.state === "next" ? ` · ${shortDate(f.at)}` : ""}` : f.state === "next" ? shortDate(f.at) : ago(f.at);
+const feedItem = f => `<li class="fi ${f.state}">
+    <span class="fi-dot" aria-hidden="true">${{ done: "✓", warn: "!", next: "", running: `<span class="spinner"></span>` }[f.state] ?? "✓"}</span>
+    <div style="min-width:0"><b>${f.href ? `<a href="${esc(f.href)}">${esc(f.title)}</a>` : esc(f.title)}</b> <time datetime="${esc(f.at)}" title="${esc(date(f.at, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }))} UTC">· ${esc(feedWhen(f))}</time>
+      <p>${esc(f.text)}</p>${f.helps ? `<p class="fi-helps"><b>Helps:</b> ${esc(f.helps)}</p>` : ""}</div>
+  </li>`;
+function renderFeed() {
+  document.getElementById("feed").innerHTML = journey.feed.map(feedItem).join("") || `<li class="muted small">Your first check is on its way.</li>`;
 }
 
-function renderFeed() {
-  const dot = { done: "✓", warn: "!", next: "", running: `<span class="spinner"></span>` };
-  const when = f => f.state === "next" ? date(f.at, { weekday: "short", day: "numeric", month: "short" }) : f.state === "running" ? "now" : ago(f.at);
-  document.getElementById("feed").innerHTML = journey.feed.map(f => `<li class="fi ${f.state}">
-    <span class="fi-dot" aria-hidden="true">${dot[f.state] ?? "✓"}</span>
-    <div style="min-width:0"><b>${f.href ? `<a href="${esc(f.href)}">${esc(f.title)}</a>` : esc(f.title)}</b> <time datetime="${esc(f.at)}">· ${esc(when(f))}</time><p>${esc(f.text)}</p></div>
-  </li>`).join("") || `<li class="muted small">Your first check is on its way.</li>`;
+// ─── Report tab: what the assistants said, word for word ──────────────────────
+const VERDICT = {
+  recommended: ["good", c => `Named you · ${c.named_in} of ${plural(c.answers, "answer")}`],
+  not_recommended: ["bad", c => `Not named · 0 of ${plural(c.answers, "answer")}`],
+  knows: ["good", () => "Knows you"],
+  unknown: ["warn", () => "Doesn't know you"],
+  not_checked: ["", () => "Not checked"],
+};
+const excerpt = (s, n = 240) => { const t = String(s || "").replace(/\s+/g, " ").trim(); return t.length > n ? `${t.slice(0, n).replace(/\s+\S*$/, "")}…` : t; };
+const verdict = c => { const [cls, text] = VERDICT[c.state] || VERDICT.not_checked; return `<span class="badge ${cls}">${esc(text(c))}</span>`; };
+const answerBox = c => c.answer ? `<details class="am-ans"><summary>Read the answer</summary>
+    <p class="small muted">Asked${c.asked_at ? ` on ${esc(date(c.asked_at))}` : ""}: “${esc(c.question)}”</p><blockquote>${esc(c.answer)}</blockquote></details>`
+  : c.why ? `<p class="small muted">${esc(c.why)}</p>` : "";
+
+function knowBullets(ai) {
+  return ai.matrix.map(r => {
+    const c = r.with;
+    if (c.state === "knows") return `<b>${esc(r.label)}</b> described you when asked by name: “${esc(excerpt(c.answer))}”`;
+    if (c.state === "unknown") return `<b>${esc(r.label)}</b> doesn't seem to know you: “${esc(excerpt(c.answer))}” Plain facts on your own site (an About page, llms.txt, business details) give it something to learn from.`;
+    return `<b>${esc(r.label)}</b>: not asked by name (${esc(String(c.why || "not checked").replace(/\.$/, "").replace(/^./, x => x.toLowerCase()))}).`;
+  });
 }
+function recommendBullets(ai) {
+  const out = ai.questions.map(q => `Asked “${esc(q.question)}”: ${q.mentions ? `<b class="up">named you in ${q.mentions} of ${plural(q.answered, "answer")}</b>` : `<b class="down">you weren't named</b> in ${plural(q.answered, "answer")}`}${q.competitors.length ? `. Named: ${q.competitors.slice(0, 5).map(esc).join(", ")}` : ""}.`);
+  const alt = (ai.alternatives || []).slice(0, 3);
+  if (alt.length) out.push(`Named most often instead: ${alt.map(a => `${esc(a.name)} (${plural(a.answers, "answer")})`).join(", ")}.`);
+  const skipped = ai.matrix.filter(r => r.without.state === "not_checked").map(r => r.label);
+  if (skipped.length) out.push(`${skipped.map(esc).join(", ")} ${skipped.length === 1 ? "wasn't" : "weren't"} asked this round, so we can't say yet how ${skipped.length === 1 ? "it sees" : "they see"} you.`);
+  return out;
+}
+function measuredHtml(ai) {
+  const asked = ai.matrix.filter(r => r.without.state !== "not_checked" || r.with.state !== "not_checked");
+  const items = [
+    ai.source === "free_check"
+      ? `This is your free check: Claude was asked one customer question ${plural(ai.sample_size || 0, "time")}${ai.checked_at ? ` on ${date(ai.checked_at)}` : ""}. The full audit also asks by name and checks more assistants.`
+      : `${plural(ai.sample_size || 0, "answer")} to customer questions, plus one question per assistant that names you${ai.checked_at ? `, asked on ${date(ai.checked_at)}` : ""}. Weekly audits reuse these answers for up to 4 weeks, then ask again.`,
+    asked.length ? `Asked: ${asked.map(r => `${esc(r.label)}${r.model ? ` (${esc(r.model)})` : ""}`).join(", ")}.` : "No assistant has been asked yet.",
+    "“Named you” means your business name or website appears in the answer. “Knows you” means the answer to the by-name question describes you instead of saying it has no information.",
+    "We ask through each assistant's API. The ChatGPT, Claude or Gemini apps (with web search, memory and location) can answer differently, and answers change over time. The sample is small, so treat one round as a snapshot, not a verdict.",
+  ];
+  return `<ul class="jr-list">${items.map(i => `<li>${i}</li>`).join("")}</ul>`;
+}
+function altHtml(ai) {
+  if (ai.alternatives === null) return `<p class="small muted">We'll list them after your next AI answers check (about once a month).</p>`;
+  if (!ai.alternatives?.length) return `<p class="small muted">${ai.recommends ? "No other businesses were named in the answers." : "Not measured yet."}</p>`;
+  return `<ol class="alt-list">${ai.alternatives.map((a, i) => `<li><span class="alt-n">${String(i + 1).padStart(2, "0")}</span><div>
+      <b>${esc(a.name)}</b>${a.website ? ` <a href="https://${esc(a.website)}" target="_blank" rel="noopener nofollow noreferrer" class="small">${esc(a.website)}</a>` : ""}
+      ${a.reason ? `<p class="small">${esc(a.reason)}</p>` : ""}<p class="small muted">Named by ${a.named_by.map(esc).join(", ")} in ${plural(a.answers, "answer")}</p></div></li>`).join("")}</ol>`;
+}
+
+function renderReport() {
+  const j = journey, ai = j.ai, box = document.getElementById("tab-report");
+  const summary = j.audit.summary;
+  const hasAi = ai?.matrix;
+  box.innerHTML = `<div class="jr-grid">
+    <div class="stack">
+      <section class="card"><h2 class="eyebrow">Where you stand</h2>
+        ${summary ? `<p class="jr-lead">${esc(summary)}</p><p class="small muted" style="margin-top:10px">${esc(j.audit.summary_source || "From your full audit")}${j.audit.latest ? ` · ${esc(date(j.audit.latest.finished_at))} · <a href="/report?audit=${encodeURIComponent(j.audit.latest.id)}">Full technical report</a>` : ""}</p>`
+          : `<p>${j.journey.plan === "free" ? "Your summary comes with the full audit on the 180-Day Pass. Below is what your free check found." : j.audit.current ? "Your first full audit is running. Your summary appears here when it's done." : "Your summary appears after your first full audit."}</p>`}
+      </section>
+      ${hasAi ? `<section class="card"><h2>What the AI assistants said</h2>
+        <p class="small muted" style="margin:4px 0 14px">Two kinds of question. <b>Without your name:</b> what a customer would ask. <b>With your name:</b> “What do you know about ${esc(j.journey.brand || j.journey.hostname)}?”. Open any verdict to read the exact answer we counted.</p>
+        <div class="am">${ai.matrix.map(r => `<div class="am-row"><div class="am-who"><b>${esc(r.label)}</b>${r.model ? `<small>${esc(r.model)}</small>` : ""}</div>
+          <div class="am-cell"><span class="am-k">Without your name</span>${verdict(r.without)}${answerBox(r.without)}</div>
+          <div class="am-cell"><span class="am-k">With your name</span>${verdict(r.with)}${answerBox(r.with)}</div></div>`).join("")}</div>
+      </section>
+      <section class="card"><h2>Why AI does or doesn't know you</h2><ul class="jr-list">${knowBullets(ai).map(b => `<li>${b}</li>`).join("")}</ul>
+        <h2 style="margin-top:20px">Why AI does or doesn't recommend you</h2><ul class="jr-list">${recommendBullets(ai).map(b => `<li>${b}</li>`).join("") || "<li>No customer questions asked yet.</li>"}</ul>
+      </section>` : ""}
+    </div>
+    <aside class="stack">
+      <section class="card"><h2>Who AI recommends instead</h2>${hasAi ? altHtml(ai) : `<p class="small muted">Not measured yet.</p>`}</section>
+      ${hasAi ? `<section class="card"><h2>How we measured this</h2>${measuredHtml(ai)}</section>` : ""}
+    </aside>
+  </div>`;
+}
+
+// ─── 180 days tab: the plan, day by day ───────────────────────────────────────
+function readinessParts(d) {
+  if (!d) return [];
+  const parts = [];
+  if (d.ms != null) parts.push([true, `Loaded in ${(d.ms / 1000).toFixed(1)} s`]);
+  if (Array.isArray(d.bots_blocked)) parts.push(d.bots_blocked.length ? [false, `robots.txt blocks ${d.bots_blocked.join(", ")}`] : [true, "AI search bots can get in"]);
+  if (d.llms !== null && d.llms !== undefined) parts.push(d.llms ? [true, "llms.txt is live"] : [false, "No llms.txt yet"]);
+  if (d.schema !== null && d.schema !== undefined) parts.push(d.schema ? [true, "Business details (schema) found"] : [false, "No business details (schema) on the homepage"]);
+  return parts;
+}
+const partsHtml = parts => parts.length ? `<p class="rd">${parts.map(([ok, t]) => `<span class="${ok ? "ok" : "no"}">${ok ? "✓" : "✗"} ${esc(t)}</span>`).join("")}</p>` : "";
+
+function renderDays() {
+  const j = journey, J = j.journey, box = document.getElementById("tab-days");
+  if (!J.total) {
+    box.innerHTML = `<div class="card empty-state"><h2>Your 180 days, day by day</h2><p>${J.plan === "free"
+      ? "With the 180-Day Pass you see every day of your plan here: the daily check of your site, each weekly full audit and each monthly checkpoint."
+      : "Your plan has no end date, so there's no 180-day calendar. Your work log and monthly checkpoints are on “This month”."}</p>${J.plan === "free" ? `<a class="btn primary" href="#account">See the 180-Day Pass</a>` : ""}</div>`;
+    return;
+  }
+  const cal = j.calendar || { checked: [], down: [], audits: [] };
+  const down = new Set(cal.down), audits = new Set(cal.audits), checked = new Set(cal.checked);
+  const start = Date.parse(J.start.slice(0, 10) + "T00:00:00Z");
+  const months = Math.ceil(J.total / 30), month = Math.ceil(J.day / 30);
+  const cell = d => {
+    const when = new Date(start + (d - 1) * 864e5).toISOString();
+    const cls = [d < J.day ? "past" : d === J.day ? "today" : "future", d % 30 === 1 ? "cp-day" : "", d !== J.day ? (down.has(d) ? "down" : checked.has(d) ? "up" : "") : "", audits.has(d) ? "audit" : ""].filter(Boolean).join(" ");
+    const notes = [down.has(d) ? "site was down" : checked.has(d) ? "daily check: site up" : d < J.day ? "no daily check" : "", audits.has(d) ? "full audit" : "", d % 30 === 1 ? `month ${Math.ceil(d / 30)} starts` : ""].filter(Boolean);
+    return `<span class="cal-d ${cls}" title="Day ${d} · ${esc(shortDate(when))}${notes.length ? ` · ${notes.join(" · ")}` : ""}"${d === J.day ? ` aria-current="date"` : ""}>${d}</span>`;
+  };
+  const rows = Array.from({ length: months }, (_, m) => `<div class="cal-row"><span class="cal-m">Month ${m + 1}</span><div class="cal-days">${Array.from({ length: Math.min(30, J.total - m * 30) }, (_, i) => cell(m * 30 + i + 1)).join("")}</div></div>`).join("");
+  const today = new Date().toISOString().slice(0, 10);
+  const u = j.uptime;
+  const todayCheck = u && u.day === today
+    ? `<li class="fi ${u.up ? "done" : "warn"}"><span class="fi-dot" aria-hidden="true">${u.up ? "✓" : "!"}</span><div><b>Daily check: ${u.up ? "your site is up" : "your site didn't open"}</b>${partsHtml(readinessParts(u.details))}</div></li>`
+    : `<li class="fi next"><span class="fi-dot" aria-hidden="true"></span><div><b>Today's daily check runs at 11:30 India time (06:00 UTC)</b>${u ? `<p class="small muted">Latest check, ${esc(shortDate(u.checked_at))}: ${u.up ? "your site was up" : "your site didn't open"}.</p>${partsHtml(readinessParts(u.details))}` : ""}</div></li>`;
+  const todayItems = j.feed.filter(f => f.state !== "next" && f.kind !== "daily" && f.at.slice(0, 10) === today);
+  const next = j.feed.filter(f => f.state === "next" || f.state === "running");
+  const nextCp = j.checkpoints.find(c => c.status === "upcoming");
+  box.innerHTML = `<section class="card">
+      <div class="card-head"><div><span class="eyebrow">Month ${month} of ${months} · Day ${J.day} of ${J.total}</span>
+        <h2>${j.audit.focus ? `This week's focus: ${esc(j.audit.focus)}` : "Your plan, day by day"}</h2></div>
+        <div class="cal-legend small"><span><i class="cal-d past up"></i>Checked, site up</span><span><i class="cal-d past down"></i>Site down</span><span><i class="cal-d past"></i>No daily check</span><span><i class="cal-d past up audit"></i>Full audit</span><span><i class="cal-d today"></i>Today</span><span><i class="cal-d future cp-day"></i>Month starts</span><span><i class="cal-d future"></i>Coming up</span></div></div>
+      <div class="cal" role="img" aria-label="Day ${J.day} of ${J.total}">${rows}</div>
+    </section>
+    <div class="grid cols-2" style="margin-top:16px;align-items:start">
+      <section class="card"><h2 class="eyebrow">Today · Day ${J.day} · ${esc(shortDate(new Date().toISOString()))}</h2><ol class="jr-feed-list">${todayCheck}${todayItems.map(feedItem).join("")}</ol></section>
+      <section class="card"><h2 class="eyebrow">Coming up</h2><ol class="jr-feed-list">${next.map(feedItem).join("")}</ol>
+        ${nextCp ? `<p style="margin-top:12px"><b>Month ${nextCp.n} starts on ${esc(date(nextCp.from, { day: "numeric", month: "long" }))}</b> (day ${nextCp.day}).</p>` : ""}</section>
+    </div>`;
+}
+
+// ─── Download PDF: a printable progress report built from the same data ──────
+function printHtml() {
+  const j = journey, J = j.journey, R = j.rings, ai = j.ai, t = j.tasks;
+  const name = J.brand || J.hostname, today = date(new Date().toISOString(), { day: "numeric", month: "long", year: "numeric" });
+  const month = J.total ? Math.ceil(J.day / 30) : null, months = J.total ? Math.ceil(J.total / 30) : null;
+  const stat = (v, of, label) => `<div class="pr-stat"><b>${v ?? "–"}${of != null ? `<small>/${of}</small>` : ""}</b><span>${label}</span></div>`;
+  const page = (inner, cls = "") => `<section class="pr-page ${cls}">${inner}</section>`;
+  const head = (kicker, title) => `<div class="pr-head"><span>HeyRanks</span><span>${esc(kicker)}</span></div>${title ? `<h1>${esc(title)}</h1>` : ""}`;
+  const cover = page(`<div class="pr-head"><span>HeyRanks</span><span>${month ? `Month ${month} of ${months} · Day ${J.day} of ${J.total}` : esc(J.plan_label)}</span></div>
+    <div class="pr-cover-main"><p class="pr-k">Website &amp; AI visibility report · ${esc(today)}</p><h1>${esc(name)}</h1><p class="pr-mono">${esc(J.hostname)}</p>
+      <p>Prepared for ${esc(me.name || me.email)}</p>
+      <div class="pr-stats">${stat(R.health?.score, 100, "Website health")}${stat(R.knows?.yes, R.knows?.of, "AI knows you")}${stat(R.recommends?.yes, R.recommends?.of, "AI recommends you")}${stat(R.progress?.done, R.progress?.total, R.progress?.kind === "checks" ? "Checks passing" : "Fixes done")}</div></div>
+    ${j.checkpoints.length ? `<div class="pr-tl">${j.checkpoints.map(c => `<span class="${c.status}"><i></i>Month ${c.n}<small>${esc(date(c.from, { day: "numeric", month: "short" }))}${c.score != null ? ` · ${c.score}` : ""}</small></span>`).join("")}</div>` : ""}`, "pr-cover");
+  const aiRows = ai?.matrix ? ai.matrix.flatMap(r => [["Without your name", r.without], ["With your name", r.with]].map(([k, c]) => `<tr><td><b>${esc(r.label)}</b><br><small>${k}</small></td><td>${c.question ? `“${esc(c.question)}”` : `<span class="muted">${esc(c.why || "")}</span>`}${c.answer ? `<p class="pr-quote">${esc(excerpt(c.answer, 320))}</p>` : ""}</td><td>${verdict(c)}</td></tr>`)).join("") : "";
+  const stand = page(`${head("Where you stand", "Where you stand")}
+    <p class="pr-lead">${esc(j.audit.summary || "Your summary comes with your first full audit.")}</p>
+    ${ai?.matrix ? `<h2>Why AI does or doesn't know you</h2><ul>${knowBullets(ai).map(b => `<li>${b}</li>`).join("")}</ul>
+      <h2>Why AI does or doesn't recommend you</h2><ul>${recommendBullets(ai).map(b => `<li>${b}</li>`).join("")}</ul>
+      <h2>What the AI assistants said</h2><table class="pr-table"><tbody>${aiRows}</tbody></table>
+      <h2>Who AI recommends instead</h2>${altHtml(ai)}
+      <h2>How we measured this</h2>${measuredHtml(ai)}` : ""}`);
+  const fixes = page(`${head("Your next fixes", "Your next fixes")}
+    <p>${t.next.length ? `The ${plural(t.next.length, "fix", "fixes")} most worth doing now. Each has its own page next, with steps and the text to copy.` : "Nothing to fix right now."}</p>
+    ${t.next.map((x, i) => `<div class="pr-task"><b>${i + 1}</b><div><h3>${esc(x.title)}</h3><small>${[x.time, x.where].filter(Boolean).map(esc).join(" · ")}</small></div></div>`).join("")}
+    ${t.later.length ? `<h2>Lined up next</h2><ul>${t.later.slice(0, 12).map(x => `<li>${esc(x.title)}</li>`).join("")}${t.later.length > 12 ? `<li>…and ${t.later.length - 12} more on your dashboard</li>` : ""}</ul>` : ""}
+    ${t.done_count ? `<h2>Done so far</h2><ul>${t.done.slice(0, 12).map(x => `<li>✓ ${esc(x.title || "A fix")}</li>`).join("")}</ul>` : ""}`);
+  const taskPages = t.next.map((x, i) => page(`${head(`Fix ${i + 1} of ${t.next.length}`, x.title)}
+    <p class="pr-chips">${[x.time, x.where, J.hostname].filter(Boolean).map(c => `<span>${esc(c)}</span>`).join("")}</p>
+    ${x.why ? `<h2>Why this matters</h2><p>${esc(x.why)}</p>` : ""}
+    ${x.steps?.length ? `<h2>What to do</h2><ol>${x.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>` : ""}
+    ${x.affected?.length ? `<h2>Where we found it</h2><ul>${x.affected.map(u => `<li class="pr-mono">${esc(u)}</li>`).join("")}</ul>` : ""}
+    ${x.code ? `<h2>Text to copy</h2><pre class="pr-code">${esc(x.code)}</pre>` : ""}
+    ${x.verify ? `<h2>How to check it worked</h2><p>${esc(x.verify)}</p>` : ""}
+    <p class="pr-note"><b>Not your thing?</b> Forward this PDF to whoever looks after your website: it has everything they need. When it's done, tap “I've done this” on your dashboard and we'll check it on your live site.</p>`));
+  const done = j.feed.filter(f => f.state === "done" || f.state === "warn").slice(0, 18);
+  const log = page(`${head("Work we did for you", "Work we did for you")}
+    <ul class="pr-log">${done.map(f => `<li><b>${esc(f.title)}</b> <small>${esc(f.day ? `Day ${f.day}` : date(f.at))}</small><br>${esc(f.text)}</li>`).join("")}</ul>
+    ${j.checkpoints.find(c => c.status === "upcoming") ? `<p><b>Next monthly checkpoint:</b> ${esc(date(j.checkpoints.find(c => c.status === "upcoming").from, { day: "numeric", month: "long", year: "numeric" }))}</p>` : ""}
+    <p class="small muted">HeyRanks · heyranks.com · Every number in this report comes from checks we ran on your site and the answers AI assistants gave. Nothing is estimated.</p>`);
+  return [cover, stand, fixes, ...taskPages, log].join("");
+}
+function printReport() {
+  if (!journey) return;
+  const box = document.getElementById("print-report"), title = document.title;
+  box.innerHTML = printHtml();
+  document.title = `HeyRanks report - ${journey.journey.hostname} - ${new Date().toISOString().slice(0, 10)}`;
+  document.body.classList.add("print-summary");
+  const done = () => { document.body.classList.remove("print-summary"); document.title = title; box.innerHTML = ""; removeEventListener("afterprint", done); };
+  addEventListener("afterprint", done);
+  setTimeout(() => window.print(), 60);
+}
+document.getElementById("pdf-btn").addEventListener("click", printReport);
 
 // Guide drawer: the steps, the text to copy and how to check it worked.
 function openGuide(t) {
@@ -967,6 +1160,7 @@ document.querySelectorAll("#logout, [data-logout]").forEach(b => b.addEventListe
 
 boot().catch(err => { if (err.message !== "Please log in.") toast(err.message); });
 </script>
+<div id="print-report" class="print-report"></div>
 <script src="/assets/support.js" defer></script>
 </body>
 </html>

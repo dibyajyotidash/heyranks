@@ -23,11 +23,14 @@ HeyRanks is a product of DexoSoft Solutions, based in Bhubaneswar, Odisha, India
 
 ## Key facts
 - Free scan available on the homepage
-- No auto-renewal; results guarantee: full refund if an AI assistant still doesn't name the business for its main customer question after 180 days
+- No auto-renewal; results guarantee: full refund if an AI assistant still doesn't name the business for its main customer question after 180 days, and a full refund if the first full report isn't ready within 7 days of payment
+- Agencies (white-label) and businesses with many websites get a written quote on request
 - No technical skills needed
 
 ## Pages
 - [Home and pricing](https://www.heyranks.com/)
+- [For agencies: white-label reports](https://www.heyranks.com/white-label)
+- [For businesses with many websites or branches](https://www.heyranks.com/business)
 - [Terms of Service](https://www.heyranks.com/terms)
 - [Privacy Policy](https://www.heyranks.com/privacy)
 - [Refund Policy](https://www.heyranks.com/refund)

@@ -246,6 +246,16 @@ Unlike market_forecast_web, it's private by design:
 Bots, headless browsers and admins aren't counted. The public pages load `assets/track.js`; the
 dashboard and admin pages aren't tracked.
 
+## Agencies and multi-site businesses (white-label.html, business.html)
+
+`/white-label` (agencies reselling to clients) and `/business` (chains, franchises, multi-site brands) explain
+what every website gets today and what is set up per partner (branding, one login, combined reports,
+invoicing). The second list is marked "Set up with you" and the pages say plainly that it isn't self-serve
+yet. Prices are quoted on request. The form (`assets/partners.js`) posts to `POST /api/partners`: requests
+are saved in `partner_requests`, emailed to the first `ADMIN_EMAILS` address (else hello@dexosoftsolutions.com),
+and listed in **Admin → Partners**, where you set a status and a note. Requests are deleted 2 years after
+the last update.
+
 ## Customer dashboard (dashboard.html)
 
 The main view ("Your plan") is built by `GET /api/sites/:id/journey` (`lib/journey.js`) from stored results only:
@@ -259,11 +269,31 @@ The main view ("Your plan") is built by `GET /api/sites/:id/journey` (`lib/journ
   severity), each with time, where to do it, why, a step-by-step guide and text to copy. "I've done this"
   re-checks the live site; the fix is ticked off only when it passes (or, for checks we can't re-measure, on
   the owner's word until the next audit). Then the next fix moves up.
-- **Work we did for you:** scans, full audits, AI-answer checks, fix re-checks and daily up-checks, plus what's next.
+- **Work we did for you:** scans, full audits, AI-answer checks, fix re-checks, daily checks and month
+  milestones, plus what's next. Each item shows its plan day ("Day 28") and a "Helps:" line saying why it matters.
 - **Ask a question** opens the help chat; paid accounts also get a WhatsApp link to a person.
 
-Free accounts get the same page from their homepage scan, with the paid parts marked. The earlier
-dashboard (score history, categories, keywords) is the **Progress** tab.
+Tabs: **This month** (the above), **Report**, **180 days** and **Progress** (the earlier dashboard: score
+history, categories, keywords).
+
+- **Report** is built to be checked, not taken on trust. "Where you stand" is the audit's summary. "What the AI
+  assistants said" has one row per assistant HeyRanks can ask, for a customer question (without your name)
+  and a by-name question; every verdict opens the exact question, answer, model and date we counted, and
+  assistants that weren't asked say why. The "why" bullets quote the answers instead of paraphrasing them.
+  "Who AI recommends instead" is read from the answers by Claude (`extractAlternatives` in `lib/ai.js`); a name
+  that no answer contains is dropped, and a website is shown only if an answer gives it. "How we measured
+  this" states the sample size, the models, the rules and the limits.
+- **180 days** is the plan day by day: daily checks (up / down), full audits and month starts, today's check
+  in detail (load time, AI crawlers allowed, llms.txt, business details) and what's coming up.
+- **Download PDF** prints a progress report from the same data: cover, where you stand, the assistants'
+  answers, who they recommend instead, the next fixes (one page each, with steps and text to copy, for
+  forwarding to whoever runs the website) and the work log.
+
+The daily check (`lib/uptime.js`) reads the homepage, robots.txt and llms.txt. Besides down / back-up emails it
+emails the owner when something that worked at the previous check stops (llms.txt gone, business details gone,
+an AI crawler newly blocked). A request that fails counts as "unknown", never as missing.
+
+Free accounts get the same page from their homepage scan and free AI check, with the paid parts marked.
 
 ## Mobile app (Android and iOS)
 

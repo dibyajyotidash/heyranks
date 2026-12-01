@@ -10,7 +10,7 @@ process.env.TURSO_DATABASE_URL = `file:${join(dir, "j.db").replace(/\\/g, "/")}`
 const { d1 } = await import("../lib/db.js");
 const { ensureSchema } = await import("../lib/schema.js");
 const J = await import("../lib/journey.js");
-const { checkUp, runUptimeChecks, downReason } = await import("../lib/uptime.js");
+const { checkUp, runUptimeChecks, downReason, lostSince } = await import("../lib/uptime.js");
 
 const DAY = 864e5;
 const NOW = Date.parse("2026-12-01T10:00:00.000Z");
@@ -189,12 +189,68 @@ test("work log: what's next first, then real work newest first", () => {
   assert.deepEqual(free.map(f => f.title), ["First homepage scan"], "Free plans get no up-check or weekly audit");
 });
 
+test("assistant grid: each verdict carries its question, answer and model; skipped assistants say why", () => {
+  const mod = { status: "ok", data: {
+    providers: [{ provider: "anthropic", label: "Claude", model: "claude-x", answered: 2, mentioned: 1 }],
+    results: [
+      { provider: "anthropic", brand_question: false, question: "Best dentist?", answer: "Try Rival Clinic.", brand_mentioned: false, asked_at: "2026-11-30T06:01:00Z" },
+      { provider: "anthropic", brand_question: false, question: "Implants?", answer: "Example Dental does implants.", brand_mentioned: true, asked_at: "2026-11-30T06:02:00Z" },
+      { provider: "anthropic", brand_question: true, question: "What do you know about Example Dental?", answer: "Example Dental is a family clinic in Bhubaneswar with implants.", asked_at: "2026-11-30T06:03:00Z" },
+    ],
+    alternatives: [{ name: "Rival Clinic", website: "", reason: "Named first.", answers: 1, named_by: ["Claude"] }],
+  } };
+  const ai = J.aiFromAudit(mod);
+  const claude = ai.matrix.find(r => r.label === "Claude");
+  assert.deepEqual([claude.model, claude.without.state, claude.without.named_in, claude.without.answers], ["claude-x", "recommended", 1, 2]);
+  assert.equal(claude.without.question, "Implants?", "the sample shown is an answer that named you");
+  assert.equal(claude.with.state, "knows");
+  assert.match(claude.with.answer, /family clinic/);
+  const gpt = ai.matrix.find(r => r.label === "ChatGPT");
+  assert.deepEqual([gpt.without.state, gpt.without.why], ["not_checked", "Not switched on in HeyRanks yet."]);
+  assert.deepEqual(ai.matrix.map(r => r.label), ["Claude", "ChatGPT", "Gemini", "Perplexity"]);
+  assert.equal(ai.alternatives[0].name, "Rival Clinic");
+  assert.equal(J.aiFromAudit({ status: "ok", data: { providers: [], results: [] } }).alternatives, null, "an older AI check: no list yet, not an empty one");
+
+  const free = J.aiFromFreeCheck({ created_at: "2026-11-29T00:00:00Z", ai: JSON.stringify({ status: "ok", samples: 3, mentioned_in: 1, question: "Best cinema app?", model: "claude-y",
+    recommendations: [{ name: "Rival", website: "https://www.rival.in/", count: 3 }, { name: "Us", is_you: true, count: 1 }], answers: [[{ name: "Rival" }, { name: "Us" }]] }) });
+  assert.deepEqual(free.alternatives, [{ name: "Rival", website: "rival.in", reason: "", answers: 3, named_by: ["Claude"] }]);
+  assert.equal(free.matrix[0].without.answer, "First answer, in order: Rival, Us.");
+  assert.equal(free.matrix[0].with.state, "not_checked");
+});
+
+test("work log: plan days, why each item matters, and month milestones", () => {
+  const win = J.journeyWindow({ plan: "180day", plan_expires_at: iso(NOW + 130 * DAY) }, {}, NOW); // day 51
+  const start = Date.parse(win.start);
+  const cps = J.checkpoints(win, [{ id: "a1", score: 60, finished_at: iso(start + 25 * DAY) }, { id: "a2", score: 66, finished_at: iso(start + 45 * DAY) }], NOW);
+  const feed = J.buildFeed({ win, cps, now: NOW, scans: [{ kind: "weekly", score: 70, created_at: iso(start + 44 * DAY), v: 2 }] });
+  const by = t => feed.find(f => f.title === t);
+  assert.ok(feed.every(f => f.helps), "every item says why it matters");
+  assert.equal(by("Month 2 wraps up").state, "next");
+  assert.equal(by("Month 2 wraps up").day, 61);
+  assert.equal(by("Month 1 wrapped up").text, "Ended at 60/100, from 1 full audit.");
+  assert.equal(by("Month 1 wrapped up").href, "/report?audit=a1");
+  assert.equal(by("Weekly homepage scan").day, 45);
+  assert.equal(by("Your 180 days started").day, 1);
+  assert.equal(feed.at(-1).title, "Your 180 days started", "oldest last");
+  assert.ok(J.buildFeed({ win: { plan: "free" }, now: NOW, scans: [{ kind: "first", score: 50, created_at: iso(NOW) }] }).every(f => f.day === null), "Free plans have no plan days");
+});
+
 // ─── daily up-check ───────────────────────────────────────────────────────────
 
-const answer = list => {
+// A fake web for the up-check: `home` answers the homepage in order (a number is an HTTP status, a string a
+// network error); robots.txt and llms.txt answer from `extra` (default: no robots.txt, no llms.txt).
+const HOME_HTML = `<html><head><script type="application/ld+json">{"@type":"Dentist"}</script></head></html>`;
+const answer = (home, extra = {}) => {
   const calls = [];
-  const fetchImpl = async url => { calls.push(url); const r = list.shift(); return typeof r === "number" ? { status: r, ok: r < 400 } : { status: 0, ok: false, error: r }; };
-  return { fetchImpl, calls, wait: async () => {} };
+  const fetchImpl = async url => {
+    calls.push(url);
+    const path = new URL(url).pathname;
+    const r = path === "/robots.txt" ? extra.robots ?? 404 : path === "/llms.txt" ? extra.llms ?? 404 : home.shift();
+    if (typeof r === "object") return { status: 200, ok: true, text: r.text, finalUrl: url };
+    if (typeof r === "number") return { status: r, ok: r < 400, text: r < 400 ? extra.html ?? HOME_HTML : "", finalUrl: url };
+    return { status: 0, ok: false, error: r, text: "" };
+  };
+  return { fetchImpl, calls, homeCalls: () => calls.filter(u => !/robots\.txt|llms\.txt/.test(u)).length, wait: async () => {} };
 };
 
 test("up-check: any answer below 500 is up, failures are retried once", async () => {
@@ -202,17 +258,32 @@ test("up-check: any answer below 500 is up, failures are retried once", async ()
   assert.equal((await checkUp("x.com", answer([403]))).up, true, "bot protection means the site is there");
   const blip = answer([503, 200]);
   assert.equal((await checkUp("x.com", blip)).up, true);
-  assert.equal(blip.calls.length, 2);
+  assert.equal(blip.homeCalls(), 2);
   const down = await checkUp("x.com", answer([503, 502]));
-  assert.deepEqual([down.up, down.status, down.error], [false, 502, "http-502"]);
+  assert.deepEqual([down.up, down.status, down.error, down.details], [false, 502, "http-502", null]);
   const plain = answer(["tls", 200]);
   const p = await checkUp("x.com", plain);
   assert.equal(p.up, true);
-  assert.deepEqual(plain.calls, ["https://x.com/", "http://x.com/"], "an HTTP-only site is still up");
+  assert.deepEqual(plain.calls.slice(0, 2), ["https://x.com/", "http://x.com/"], "an HTTP-only site is still up");
+  assert.equal(plain.calls[2], "http://x.com/robots.txt", "the extra files come from the same origin");
   const dns = await checkUp("x.com", answer(["dns", "dns"]));
   assert.deepEqual([dns.up, dns.error], [false, "dns"]);
   assert.match(downReason("dns", null), /didn't resolve/);
   assert.match(downReason("http-503", 503), /HTTP 503/);
+});
+
+test("up-check: what AI assistants need — speed, AI crawlers, llms.txt, business details", async () => {
+  const good = await checkUp("x.com", answer([200], { robots: { text: "User-agent: *\nAllow: /" }, llms: { text: "# X\n> A clinic." } }));
+  assert.deepEqual([good.details.schema, good.details.bots_blocked, good.details.llms], [true, [], true]);
+  assert.equal(typeof good.details.ms, "number");
+  const bad = await checkUp("x.com", answer([200], { html: "<html><body>Hi</body></html>", robots: { text: "User-agent: GPTBot\nDisallow: /\n\nUser-agent: ClaudeBot\nDisallow: /" }, llms: { text: "<!doctype html><html>Not found</html>" } }));
+  assert.deepEqual([bad.details.schema, bad.details.bots_blocked, bad.details.llms], [false, ["GPTBot", "ClaudeBot"], false], "an HTML page at /llms.txt isn't an llms.txt");
+  const unknown = await checkUp("x.com", answer([403], { robots: "timeout", llms: 503 }));
+  assert.deepEqual([unknown.details.schema, unknown.details.bots_blocked, unknown.details.llms], [null, null, null], "couldn't tell isn't the same as missing");
+
+  assert.deepEqual(lostSince({ llms: true, schema: true, bots_blocked: [] }, { llms: false, schema: true, bots_blocked: ["GPTBot"] }).length, 2);
+  assert.deepEqual(lostSince({ llms: true, schema: true, bots_blocked: [] }, { llms: null, schema: null, bots_blocked: null }), [], "unknowns never count as lost");
+  assert.deepEqual(lostSince(null, { llms: false }), []);
 });
 
 test("daily up-check: paying sites once a day, an alert only when the state changes", async () => {
@@ -228,9 +299,11 @@ test("daily up-check: paying sites once a day, an alert only when the state chan
   await add("demo@example.com", "lifetime", "demo");
 
   const alerts = [];
-  const run = async (day, results) => {
-    const a = answer(results);
-    const r = await runUptimeChecks(db, { now: new Date(NOW + day * DAY), fetchImpl: a.fetchImpl, wait: a.wait, notify: async (site, c, change) => alerts.push([site.hostname, change]) });
+  const LIVE = { llms: { text: "# Paid\n> A shop." } };
+  const run = async (day, home, extra = LIVE) => {
+    const a = answer(home, extra);
+    const r = await runUptimeChecks(db, { now: new Date(NOW + day * DAY), fetchImpl: a.fetchImpl, wait: a.wait,
+      notify: async (site, c, change, lost) => alerts.push([site.hostname, change, ...(lost?.length ? [lost.length] : [])]) });
     return { ...r, calls: a.calls.length };
   };
   const d0 = await run(0, [200]);
@@ -239,9 +312,13 @@ test("daily up-check: paying sites once a day, an alert only when the state chan
   await run(1, [503, 503]);
   await run(2, ["timeout", "timeout"]);
   await run(3, [200]);
-  assert.deepEqual(alerts, [["paid.com", "down"], ["paid.com", "up"]], "one alert when it goes down, one when it's back");
-  const rows = (await db.prepare("SELECT day, up, error FROM uptime_checks WHERE site_id = ? ORDER BY day").bind(paid).all()).results;
-  assert.deepEqual(rows.map(r => [r.up, r.error]), [[1, null], [0, "http-503"], [0, "timeout"], [1, null]]);
+  await run(4, [200], {});        // llms.txt gone
+  await run(5, [200], {});        // still gone: no second alert
+  assert.deepEqual(alerts, [["paid.com", "down"], ["paid.com", "up"], ["paid.com", "lost", 1]], "down, back up, then a fix that went missing; each once");
+  const rows = (await db.prepare("SELECT day, up, error, details FROM uptime_checks WHERE site_id = ? ORDER BY day").bind(paid).all()).results;
+  assert.deepEqual(rows.map(r => [r.up, r.error]), [[1, null], [0, "http-503"], [0, "timeout"], [1, null], [1, null], [1, null]]);
+  assert.equal(JSON.parse(rows[0].details).llms, true);
+  assert.equal(rows[1].details, null, "nothing to record while the site is down");
 });
 
 test("journey for a Free account: homepage-scan tasks, no plan checkpoints", async () => {
