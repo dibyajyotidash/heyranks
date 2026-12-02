@@ -3,6 +3,14 @@
   "buildCommand": "node scripts/build-static.mjs",
   "outputDirectory": "public",
   "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/:path((?!api/).*)",
+      "has": [{ "type": "host", "value": "heyranks.vercel.app" }],
+      "destination": "https://www.heyranks.com/:path",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/:route*",
