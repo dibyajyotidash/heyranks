@@ -37,6 +37,29 @@
   .rank-bar { height: 6px; background: var(--line-2); border-radius: 99px; margin-top: 5px; overflow: hidden; }
   .rank-bar div { height: 100%; background: var(--series); border-radius: 99px; }
   .pages-cell { max-width: 340px; overflow: hidden; text-overflow: ellipsis; }
+  /* visitor activity */
+  .act-filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+  .act-filters label.check { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+  .act-row { cursor: pointer; }
+  .act-row:hover td { background: var(--surface-2); }
+  .act-row td { vertical-align: top; }
+  .lvl { display: inline-block; min-width: 54px; text-align: center; }
+  .lvl.hot { background: var(--bad-bg); color: var(--bad); }
+  .lvl.warm { background: var(--warn-bg); color: var(--warn); }
+  .tags { display: flex; gap: 4px; flex-wrap: wrap; max-width: 300px; }
+  .tags .badge { font-weight: 600; font-size: .68rem; padding: 2px 7px; }
+  .timeline-row td { background: var(--surface-2); white-space: normal; }
+  .tl { list-style: none; margin: 4px 0; padding: 0 0 0 4px; border-left: 2px solid var(--line); }
+  .tl li { position: relative; padding: 4px 0 4px 16px; font-size: .86rem; }
+  .tl li::before { content: ""; position: absolute; left: -6px; top: 10px; width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+  .tl li.page::before { background: var(--series); }
+  .tl li.event::before { background: var(--good); }
+  .tl li.hl::before { background: var(--bad); }
+  .tl .t { color: var(--muted); font-size: .76rem; display: inline-block; min-width: 70px; font-variant-numeric: tabular-nums; }
+  .tl .k { color: var(--muted); font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; margin-right: 6px; }
+  .tl-meta { font-size: .8rem; color: var(--muted); margin-bottom: 6px; }
+  /* the table scrolls sideways on phones: keep the open timeline pinned to the visible width so it wraps */
+  .timeline-row .tl-meta, .timeline-row .tl { position: sticky; left: 0; max-width: min(960px, calc(100vw - 72px)); }
   .vgrid { margin-top: 16px; align-items: start; }
 </style>
 </head>
@@ -86,6 +109,7 @@
     <!-- ─── Visitors ─── -->
     <section id="view-visitors" class="hidden">
       <div class="grid cols-4" id="v-kpis"></div>
+      <div class="grid cols-4" id="v-engage" style="margin-top:16px"></div>
       <div class="grid cols-2 vgrid">
         <div class="card"><div class="card-head"><div><h2>Daily traffic</h2><p>Unique visitors per day</p></div></div><div class="chart" id="v-daily"></div></div>
         <div class="card"><div class="card-head"><div><h2>Interest funnel</h2><p id="v-funnel-sub">From first visit to paying customer</p></div></div><div id="v-funnel"></div></div>
@@ -117,11 +141,29 @@
       </div>
       <div class="card" style="margin-top:16px"><div class="card-head"><div><h2>Traffic by hour</h2><p>Page views by hour of day, India time (IST)</p></div></div><div class="chart" id="v-hours"></div></div>
       <div class="card" style="margin-top:16px">
-        <div class="card-head"><div><h2>Recent sessions</h2><p>The last 30 visits and the pages each one saw</p></div><button class="btn ghost sm" id="v-export">Export CSV</button></div>
+        <div class="card-head"><div><h2>Visitor activity</h2><p id="v-act-sub">The latest visits: how interested each one looked, and everything they did. Tap a row for the full timeline.</p></div><button class="btn ghost sm" id="v-export">Export CSV</button></div>
+        <div class="act-filters">
+          <div class="tabs" role="tablist" id="v-act-filter">
+            <button data-f="all" aria-selected="true">All</button><button data-f="warm">Warm &amp; hot</button><button data-f="hot">Hot</button><button data-f="account">With account</button>
+          </div>
+          <div class="tabs" role="tablist" id="v-act-sort">
+            <button data-s="new" aria-selected="true">Newest</button><button data-s="score">Most interested</button>
+          </div>
+          <label class="check small muted"><input type="checkbox" id="v-act-bounce" checked> Hide bounces</label>
+        </div>
         <div class="table-wrap"><table>
-          <thead><tr><th>When</th><th>Pages</th><th class="num">Views</th><th>From</th><th>Location</th><th>Device</th><th>Account</th></tr></thead>
+          <thead><tr><th>When</th><th>Interest</th><th>What they did</th><th class="num">Pages</th><th class="num">Time</th><th>From</th><th>Location</th><th>Device</th></tr></thead>
           <tbody id="v-sessions"></tbody>
         </table></div>
+      </div>
+      <div class="grid cols-3 vgrid">
+        <div class="card"><div class="card-head"><div><h2>What visitors do</h2><p>Key actions, by number of visits</p></div></div><div id="v-actions"></div></div>
+        <div class="card"><div class="card-head"><div><h2>How far they read</h2><p id="v-sections-sub">Homepage sections reached, % of homepage visits</p></div></div><div id="v-sections"></div></div>
+        <div class="card"><div class="card-head"><div><h2>Most clicked</h2><p>Links and buttons, by number of visits</p></div></div><div id="v-clicks"></div></div>
+      </div>
+      <div class="grid cols-2 vgrid">
+        <div class="card"><div class="card-head"><div><h2>FAQ questions opened</h2><p>What people want to know before buying</p></div></div><div id="v-faq"></div></div>
+        <div class="card"><div class="card-head"><div><h2>Questions asked in chat</h2><p>Latest first. Emails and phone numbers are removed.</p></div></div><div id="v-chat"></div></div>
       </div>
       <p class="hint" style="margin-top:12px">No IP addresses are stored. Unique visitors are counted with a daily-changing anonymous ID, and location comes from the hosting platform. Visits by admins and bots aren't counted.</p>
     </section>
@@ -357,6 +399,15 @@ async function loadVisitors() {
     <div class="card tile"><div class="label">Pages per visit</div><div class="value">${t.pages_per_session || "–"}</div><div class="delta">${fmt(t.sessions)} visits (browser sessions)</div></div>
     <div class="card tile"><div class="label">Sign-up rate</div><div class="value">${pct(f.signups, f.visitors)}</div><div class="delta">${fmt(f.signups)} sign-ups from ${fmt(f.visitors)} visitors</div></div>`;
 
+  const en = a.engagement || {};
+  const scored = a.sessions.filter(s => !s.bounced);
+  const hotWarm = a.sessions.filter(s => s.level !== "cold").length;
+  document.getElementById("v-engage").innerHTML = `
+    <div class="card tile"><div class="label">Avg time on site</div><div class="value">${en.avg_time !== null && en.avg_time !== undefined ? dur(en.avg_time) : "–"}</div><div class="delta">Per visit, time the page was on screen</div></div>
+    <div class="card tile"><div class="label">Bounce rate</div><div class="value">${en.bounce_rate !== null && en.bounce_rate !== undefined ? en.bounce_rate + "%" : "–"}</div><div class="delta">Left within 10 s after one page</div></div>
+    <div class="card tile"><div class="label">Avg scroll depth</div><div class="value">${en.avg_scroll !== null && en.avg_scroll !== undefined ? en.avg_scroll + "%" : "–"}</div><div class="delta">Deepest point reached per visit</div></div>
+    <div class="card tile"><div class="label">Interested visits</div><div class="value">${fmt(hotWarm)}</div><div class="delta">Warm or hot, of the latest ${fmt(a.sessions.length)} · ${fmt(scored.length)} didn't bounce</div></div>`;
+
   barChart(document.getElementById("v-daily"), a.daily.map(d => ({ x: shortDay(d.day), tip: `${date(d.day)} · ${fmt(d.visits)} page views`, y: d.visitors })),
     { label: "Unique visitors per day", empty: "No visits recorded in this range" });
 
@@ -387,7 +438,7 @@ async function loadVisitors() {
   document.getElementById("v-obj-comments").innerHTML = ob.comments.length
     ? ob.comments.map(c => `<div class="rank"><div class="rank-row"><span class="rank-label">“${esc(c.comment)}”</span></div><div class="small muted">${esc(OBJ[c.answer] || c.answer)} · ${ago(c.created_at)}</div></div>`).join("")
     : `<p class="muted small">No written comments yet.</p>`;
-  rankList("v-pages", a.pages);
+  rankList("v-pages", a.pages, r => r.label + (r.avg_time !== null && r.avg_time !== undefined ? ` · ${dur(r.avg_time)}${r.avg_scroll !== null ? ` · ${r.avg_scroll}% read` : ""}` : ""));
   rankList("v-referrers", a.referrers, r => r.label || "Direct / unknown");
   rankList("v-utm", a.utm, r => r.label, "No tagged campaign links yet. Add ?utm_source=… to links you share.");
   rankList("v-devices", a.devices);
@@ -400,22 +451,115 @@ async function loadVisitors() {
     tip: `${String(h.hour).padStart(2, "0")}:00–${String((h.hour + 1) % 24).padStart(2, "0")}:00 IST`, y: h.visits })),
     { label: "Page views by hour, IST", empty: "No visits recorded in this range" });
 
-  document.getElementById("v-sessions").innerHTML = a.sessions.map(s => `<tr>
-    <td>${ago(s.last_at)}</td>
-    <td class="pages-cell" title="${esc(s.pages)}">${esc(s.pages)}</td>
-    <td class="num">${s.views}</td>
-    <td>${esc(s.utm_source || s.referrer || "Direct")}</td>
-    <td>${esc([s.city, s.country && countryName(s.country)].filter(Boolean).join(", ") || "—")}</td>
-    <td>${esc([s.device, s.browser].filter(Boolean).join(" · "))}</td>
-    <td>${s.email ? esc(s.email) : "—"}</td></tr>`).join("") || `<tr><td colspan="7" class="muted">No visits yet in this range.</td></tr>`;
+  // What visitors do / how far they read / clicks / FAQ / chat
+  const ac = a.actions || { events: [], clicks: [], faq: [] };
+  rankList("v-actions", ac.events.map(r => ({ ...r, visitors: r.sessions, visits: r.n })), r => EVENT_NAMES[r.label] || r.label,
+    "Nothing yet. Actions appear here once visitors use the site after this update.");
+  const sec = a.sections || { home_sessions: 0, reached: [] };
+  document.getElementById("v-sections-sub").textContent = `Homepage sections reached · ${fmt(sec.home_sessions)} homepage visits measured`;
+  const secEl = document.getElementById("v-sections");
+  secEl.innerHTML = sec.reached.length && sec.home_sessions
+    ? sec.reached.map(r => { const p = Math.min(100, Math.round((r.sessions / sec.home_sessions) * 100)); return `<div class="rank" title="${fmt(r.sessions)} visits">
+        <div class="rank-row"><span class="rank-label">${esc(SECTION_NAMES[r.label] || r.label)}</span><span class="num">${p}%</span></div>
+        <div class="rank-bar"><div style="width:${Math.max(2, p)}%"></div></div></div>`; }).join("")
+    : `<p class="muted small">Nothing yet. Shows how many homepage visitors scroll down to each section.</p>`;
+  rankList("v-clicks", ac.clicks.map(r => ({ ...r, visitors: r.sessions, visits: r.n })), r => r.label, "No clicks recorded yet.");
+  rankList("v-faq", ac.faq.map(r => ({ ...r, visitors: r.sessions, visits: r.n })), r => r.label, "No FAQ questions opened yet.");
+  const cq = a.chat_questions || [];
+  document.getElementById("v-chat").innerHTML = cq.length
+    ? cq.map(c => `<div class="rank"><div class="rank-row"><span class="rank-label" style="white-space:normal">“${esc(c.q)}”</span></div><div class="small muted">${ago(c.at)}</div></div>`).join("")
+    : `<p class="muted small">No chat questions yet.</p>`;
+
+  renderActivity();
 }
+
+// ─── Visitor activity ─────────────────────────────────────────────────────────
+const EVENT_NAMES = {
+  scan_completed: "Ran a free scan", scan_blocked: "Free scan (their site blocked it)", ai_check: "Ran the AI check",
+  generate_lead: "Clicked to save report / sign up", begin_checkout: "Started checkout", sign_up: "Signed up", purchase: "Paid",
+  chat_open: "Opened the chat", chat_question: "Asked the chat a question", whatsapp_click: "Clicked WhatsApp",
+  partner_cta: "Clicked the agency / business offer", survey_answer: "Answered “What's holding you back?”",
+  exit_intent_shown: "Saw the exit pop-up", exit_intent_check: "Used the exit pop-up", tool_llms_txt: "Used the llms.txt generator",
+  app_install_offer: "Saw the install-app bar", app_install_prompt: "Install-app prompt", app_install_dismiss: "Dismissed the install-app bar",
+};
+const SECTION_NAMES = { how: "How it works", compare: "Comparison", guarantee: "Guarantee", pricing: "Pricing", partners: "Agency / business offers",
+  team: "Team", faq: "FAQ", contact: "Contact", included: "What's included", request: "Request form" };
+const HOT_EVENTS = new Set(["purchase", "begin_checkout", "sign_up", "scan_completed", "scan_blocked", "ai_check", "chat_question", "whatsapp_click", "generate_lead"]);
+const dur = s => { s = Math.round(Number(s) || 0); return s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, "0")}s`; };
+let actFilter = "all", actSort = "new", openSession = null;
+
+function eventText(label) {
+  const [name, ...rest] = String(label).split(" · ");
+  const detail = rest.join(" · ").replace(/^q: /, "");
+  return { name, text: (EVENT_NAMES[name] || name) + (detail ? ` — ${detail}` : "") };
+}
+
+function timelineHtml(s) {
+  const start = s.timeline[0] ? Date.parse(s.timeline[0].at) : 0;
+  const off = at => { const d = Math.max(0, Math.round((Date.parse(at) - start) / 1000)); return `+${dur(d)}`; };
+  const items = s.timeline.map(i => {
+    if (i.kind === "page") return `<li class="page"><span class="t">${off(i.at)}</span><span class="k">Page</span><b>${esc(i.path)}</b>
+      <span class="muted small">${i.duration_s !== null && i.duration_s !== undefined ? ` · ${dur(i.duration_s)} on screen` : ""}${i.scroll_pct !== null && i.scroll_pct !== undefined ? ` · scrolled ${i.scroll_pct}%` : ""}</span></li>`;
+    if (i.kind === "event") { const e = eventText(i.label); return `<li class="event ${HOT_EVENTS.has(e.name) ? "hl" : ""}"><span class="t">${off(i.at)}</span><span class="k">Action</span>${esc(e.text)}</li>`; }
+    const k = { click: "Click", section: "Saw", faq: "FAQ" }[i.kind] || i.kind;
+    const text = i.kind === "section" ? (SECTION_NAMES[i.label] || i.label) + " section" : i.label;
+    return `<li class="${i.kind}"><span class="t">${off(i.at)}</span><span class="k">${k}</span>${esc(text)}</li>`;
+  }).join("");
+  const meta = [s.email && `Account: ${esc(s.email)}`, s.scanned_site && `Scanned: <a href="https://${esc(s.scanned_site)}" target="_blank" rel="noopener">${esc(s.scanned_site)}</a>`,
+    s.utm_source && `Campaign: ${esc(s.utm_source)}`, s.referrer && `Came from ${esc(s.referrer)}`, s.os && esc(s.os), s.language && `Language ${esc(s.language)}`,
+    `Interest score ${s.score}`, `Started ${new Date(s.first_at).toLocaleString()}`].filter(Boolean).join(" · ");
+  return `<div class="tl-meta">${meta}</div><ul class="tl">${items || `<li class="muted">Only the page list is known for this visit (it happened before activity tracking started): ${esc(s.pages)}</li>`}</ul>`;
+}
+
+function renderActivity() {
+  const a = lastVisitors;
+  if (!a) return;
+  document.querySelectorAll("#v-act-filter button").forEach(b => b.setAttribute("aria-selected", b.dataset.f === actFilter));
+  document.querySelectorAll("#v-act-sort button").forEach(b => b.setAttribute("aria-selected", b.dataset.s === actSort));
+  const hideBounce = document.getElementById("v-act-bounce").checked;
+  let rows = a.sessions.filter(s => (!hideBounce || !s.bounced) &&
+    (actFilter === "all" || (actFilter === "hot" && s.level === "hot") || (actFilter === "warm" && s.level !== "cold") || (actFilter === "account" && s.email)));
+  if (actSort === "score") rows = [...rows].sort((x, y) => y.score - x.score || y.last_at.localeCompare(x.last_at));
+  const hidden = a.sessions.length - rows.length;
+  document.getElementById("v-act-sub").textContent = `The latest ${fmt(a.sessions.length)} visits${hidden ? ` (${fmt(hidden)} hidden by the filters)` : ""}: how interested each looked and what they did. Tap a row for the full timeline.`;
+  const LVL = { hot: "Hot", warm: "Warm", cold: "Cold" };
+  document.getElementById("v-sessions").innerHTML = rows.map(s => {
+    const open = openSession === s.session_id;
+    const tags = s.tags.map(t => `<span class="badge ${["Paid", "Checkout", "Account"].includes(t) ? "good" : t === "Bounced" ? "" : t === "Free scan" || t === "AI check" || t === "WhatsApp" || t === "Chat" ? "warn" : ""}">${esc(t)}</span>`).join("");
+    return `<tr class="act-row" data-sid="${esc(s.session_id)}" aria-expanded="${open}">
+      <td>${ago(s.last_at)}</td>
+      <td><span class="badge lvl ${s.level}" title="Interest score ${s.score}">${LVL[s.level]} · ${s.score}</span></td>
+      <td><div class="tags">${tags || `<span class="muted small">Browsed</span>`}</div>
+        <div class="small muted pages-cell" title="${esc(s.pages)}">${esc(s.scanned_site ? `Scanned ${s.scanned_site} · ` : "")}${esc(s.pages)}</div></td>
+      <td class="num">${s.views}</td>
+      <td class="num">${s.duration_s !== null && s.duration_s !== undefined ? dur(s.duration_s) : "–"}</td>
+      <td>${esc(s.utm_source || s.referrer || "Direct")}</td>
+      <td>${esc([s.city, s.country && countryName(s.country)].filter(Boolean).join(", ") || "—")}</td>
+      <td>${esc([s.device, s.browser].filter(Boolean).join(" · "))}${s.email ? `<div class="small">${esc(s.email)}</div>` : ""}</td></tr>
+      ${open ? `<tr class="timeline-row"><td colspan="8">${timelineHtml(s)}</td></tr>` : ""}`;
+  }).join("") || `<tr><td colspan="8" class="muted">No visits match these filters.</td></tr>`;
+}
+
+document.getElementById("v-sessions").addEventListener("click", e => {
+  if (e.target.closest("a")) return;
+  const row = e.target.closest(".act-row");
+  if (!row) return;
+  openSession = openSession === row.dataset.sid ? null : row.dataset.sid;
+  renderActivity();
+});
+document.getElementById("v-act-filter").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { actFilter = b.dataset.f; renderActivity(); } });
+document.getElementById("v-act-sort").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { actSort = b.dataset.s; renderActivity(); } });
+document.getElementById("v-act-bounce").addEventListener("change", renderActivity);
 
 document.getElementById("v-export").addEventListener("click", () => {
   const rows = lastVisitors?.sessions || [];
   if (!rows.length) return toast("Nothing to export yet.");
-  const cell = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  const csv = [["last_visit", "pages", "views", "referrer", "utm_source", "city", "country", "device", "browser", "account"],
-    ...rows.map(s => [s.last_at, s.pages, s.views, s.referrer, s.utm_source, s.city, s.country, s.device, s.browser, s.email])]
+  // Visitor-typed text (chat questions) must not run as a spreadsheet formula when the file is opened in Excel.
+  const cell = v => `"${String(v ?? "").replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`;
+  const csv = [["last_visit", "interest", "score", "tags", "scanned_site", "pages", "views", "time_s", "max_scroll_pct", "actions", "referrer", "utm_source", "city", "country", "device", "browser", "account"],
+    ...rows.map(s => [s.last_at, s.level, s.score, s.tags.join("; "), s.scanned_site, s.pages, s.views, s.duration_s, s.scroll_pct,
+      s.timeline.filter(i => i.kind === "event").map(i => eventText(i.label).text).join("; "),
+      s.referrer, s.utm_source, s.city, s.country, s.device, s.browser, s.email])]
     .map(r => r.map(cell).join(",")).join("\n");
   const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([csv], { type: "text/csv" })), download: `heyranks-sessions-${days}d.csv` });
   a.click();

@@ -660,7 +660,7 @@ document.getElementById('scan').addEventListener('submit',async e=>{
       <a class="btn primary" style="margin-top:16px" href="/signup?website=${encodeURIComponent(d.site)}" onclick="window.hrEvent&&hrEvent('generate_lead',{method:'free_scan'})">Save my report free and see all ${d.top_issues.length+d.more_issues} fixes →</a>
       <div class="scan-sub" style="margin-top:8px">Free account, no card. We'll keep this scan and track your score over time.</div>`;
     if(d.coverage<40) out.insertAdjacentHTML('afterbegin',`<div class="scan-alert"><b>We could only read ${d.coverage}% of the checks.</b> Your site may be down, have an HTTPS problem, or block scanners, so this score is incomplete. Fix the alerts below and scan again.</div>`);
-    window.hrEvent&&hrEvent('scan_completed',{score:d.score});
+    window.hrEvent&&hrEvent('scan_completed',{site:d.site,score:d.score});
     if(d.ai_check&&d.scan_id) aiCheck(d.scan_id,d.site,out);
   }catch(err){
     // Always say the scan didn't work, then show what the weekly report covers.
@@ -710,7 +710,7 @@ async function aiCheck(id,site,out){
       <div class="scan-sub">The 180-Day Pass shows you exactly what to fix so AI assistants understand and recommend your business, and re-checks what AI says about you every month so you can see when it starts working. Full refund if AI still doesn't name you at day 180.</div>
       <a class="btn primary" style="margin-top:10px" href="/signup?plan=180day&website=${encodeURIComponent(site)}" onclick="window.hrEvent&&hrEvent('begin_checkout',{source:'ai_check'})">Get my AI visibility fixes, ₹849 for 180 days →</a>
       <div class="fine">Answers from ${esc(a.model||'an AI assistant')}, ${esc(when)}. No one can guarantee an AI will recommend a business.</div>`;
-    window.hrEvent&&hrEvent('ai_check',{mentioned:!!a.mentioned,mentioned_in:hit,samples:n});
+    window.hrEvent&&hrEvent('ai_check',{site,mentioned:!!a.mentioned,mentioned_in:hit,samples:n});
   }catch{box.innerHTML=`<h4>🤖 Would an AI assistant recommend you?</h4><div class="scan-sub">We couldn't run the AI check this time. Your weekly report checks this for you.</div>`}
 }
 
