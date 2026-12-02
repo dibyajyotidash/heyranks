@@ -62,6 +62,15 @@ h3 { font-size: .95rem; font-weight: 700; }
   .topbar select { max-width: 130px; }
   .topbar .link { padding: 6px; }
 }
+/* Small phones: every link stays visible on one row; a site/audit picker gets its own row below instead of pushing the page sideways. */
+@media (max-width: 420px) {
+  .topbar .in { gap: 2px; flex-wrap: wrap; height: auto; min-height: 60px; padding: 8px 12px; row-gap: 8px; }
+  .topbar .link { font-size: .8rem; padding: 6px 4px; }
+  .topbar select { order: 1; flex: 1 0 100%; max-width: none; }
+}
+@media (max-width: 359px) {
+  .topbar .link { font-size: .74rem; padding: 6px 3px; }
+}
 
 /* ─── layout ─── */
 .page { max-width: 1180px; margin: 0 auto; padding: 24px 16px 64px; }

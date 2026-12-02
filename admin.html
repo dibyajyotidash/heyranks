@@ -43,10 +43,10 @@
 <body>
 <header class="topbar">
   <div class="in">
-    <a href="/" class="logo"><span class="logo-mark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 18 L9 12 L13 15 L20 6" stroke="#d9f99d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>HeyRanks <span class="badge" style="background:var(--mint);color:#0f1720">Admin</span></a>
+    <a href="/" class="logo"><span class="logo-mark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 18 L9 12 L13 15 L20 6" stroke="#d9f99d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="hide-sm">HeyRanks</span> <span class="badge" style="background:var(--mint);color:#0f1720">Admin</span></a>
     <span class="spacer"></span>
     <a href="/dashboard" class="link">My dashboard</a>
-    <button class="link hide-sm" id="logout">Log out</button>
+    <button class="link" id="logout">Log out</button>
   </div>
 </header>
 
@@ -486,9 +486,10 @@ document.getElementById("logout").addEventListener("click", async () => {
 
 (async () => {
   try {
+    const users = loadUsers().catch(() => {}); // in parallel with the first view; a 403 surfaces via loadView
     await loadView();
     document.getElementById("app").classList.remove("hidden");
-    await loadUsers();
+    await users;
   } catch (err) {
     if (err.status === 403) document.getElementById("denied").classList.remove("hidden");
     else if (err.message !== "Please log in.") toast(err.message);
