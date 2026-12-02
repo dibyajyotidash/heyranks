@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="HeyRanks">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script src="/assets/pwa.js" defer></script>
-<title>Get recommended by ChatGPT, Gemini & Claude | HeyRanks, ₹849</title>
+<title>Get recommended by ChatGPT, Gemini, Claude &amp; Perplexity | HeyRanks</title>
 <meta name="description" content="Free check: does AI recommend your business or your competitors? Weekly fixes for 180 days for ₹849, full refund if AI still doesn't name you.">
 <link rel="canonical" href="https://www.heyranks.com/">
 <meta property="og:type" content="website">
@@ -77,20 +77,44 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:6
 
 /* hero */
 .hero{padding:80px 0 64px;text-align:center}
-.hero h1{font-size:clamp(2.5rem,6vw,4.6rem);margin:18px auto 20px;max-width:900px}
+.hero h1{font-size:clamp(2.5rem,6.2vw,4.8rem);margin:0 auto 22px;max-width:900px;line-height:1.08}
 .hero h1 em{font-style:italic;color:var(--accent-ink)}
-.rot{display:inline-block;border-bottom:4px solid var(--mint)}
-.hero p.lead{font-size:1.18rem;color:var(--ink2);max-width:640px;margin:0 auto 34px}
-.search{max-width:640px;margin:0 auto;display:flex;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:6px;box-shadow:0 20px 40px -24px rgba(15,23,32,.35)}
-.search:focus-within{box-shadow:0 0 0 4px rgba(31,111,255,.35),0 20px 40px -24px rgba(15,23,32,.35)}
-.search input{flex:1;border:0;outline:0;font:inherit;font-size:1.05rem;padding:0 20px;background:transparent;min-width:0}
-.search .btn{padding:13px 22px}
-@media(max-width:520px){.search{flex-direction:column;border-radius:20px}.search input{padding:12px 14px}}
+.hero h1 .nowrap{white-space:nowrap}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ai-icon{display:inline-block;width:1.3em;height:1.3em;vertical-align:-.3em;margin:0 .04em 0 -.06em;filter:drop-shadow(0 .08em .16em rgba(139,92,246,.28))}
+@media(max-width:420px){.hero h1{font-size:2.2rem}}
+.hero p.lead{font-size:1.18rem;color:var(--ink2);max-width:720px;margin:0 auto 34px;text-wrap:balance}
+/* hero search: warm gradient border + soft glow that matches the page's orange accent */
+.search{position:relative;max-width:660px;margin:0 auto;display:flex;align-items:center;gap:6px;padding:7px;border-radius:999px;
+  border:2px solid transparent;
+  background:linear-gradient(#fff,#fff) padding-box,linear-gradient(120deg,#ff8a4c,#ff5a1f 35%,#f5b971 70%,#d9f99d) border-box;
+  box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 24px 60px -26px rgba(200,68,15,.45),0 8px 18px -12px rgba(15,23,32,.25);
+  transition:box-shadow .25s,top .25s}
+.search::before{content:"";position:absolute;inset:-26px -40px;z-index:-1;border-radius:999px;pointer-events:none;
+  background:radial-gradient(60% 70% at 50% 55%,rgba(255,138,76,.22),rgba(217,249,157,.14) 55%,transparent 75%);filter:blur(8px)}
+/* the glow stays inside the page's side margin on narrow screens, so the page never scrolls sideways */
+@media(max-width:760px){.search::before{inset:-22px -18px}}
+/* lift with `top`, not transform: a transform would paint the glow over the white box */
+.search:hover{top:-1px}
+.search:focus-within{box-shadow:0 0 0 5px rgba(255,90,31,.16),0 28px 64px -24px rgba(200,68,15,.55),0 8px 18px -12px rgba(15,23,32,.25)}
+.search .globe{flex:none;width:20px;height:20px;margin-left:14px;color:var(--accent-ink);opacity:.85}
+.search input{flex:1;border:0;outline:0;font:inherit;font-size:1.08rem;padding:0 10px;background:transparent;min-width:0;color:var(--ink)}
+.search input::placeholder{color:#9aa5b4}
+.search .btn{padding:14px 26px;border:0;color:#fff;font-weight:700;letter-spacing:.01em;
+  background:linear-gradient(135deg,#ff7a3d,#ff5a1f 45%,#c8440f);box-shadow:0 10px 22px -10px rgba(200,68,15,.75),inset 0 1px 0 rgba(255,255,255,.25)}
+.search .btn:hover{filter:brightness(1.06);transform:translateY(-1px);box-shadow:0 14px 26px -10px rgba(200,68,15,.85),inset 0 1px 0 rgba(255,255,255,.25)}
+.search .btn:active{transform:none}
+@media(max-width:520px){.search{flex-direction:column;align-items:stretch;border-radius:22px;padding:8px}
+  .search .globe{position:absolute;left:4px;top:21px;margin-left:14px}
+  .search input{padding:12px 12px 12px 44px}.search .btn{width:100%}}
 .hint{margin-top:14px;font-size:.85rem;color:var(--muted)}
 .trust{margin-top:26px;font-size:.88rem;color:var(--ink2);display:flex;gap:20px;justify-content:center;flex-wrap:wrap}
 .trust span::before{content:"✓ ";color:#16a34a;font-weight:700}
-.ais{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:34px}
-.ais span{background:#fff;border:1px solid var(--line);border-radius:99px;padding:7px 16px;font-size:.85rem;font-weight:600}
+.ais{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;max-width:1040px;margin:30px auto 0}
+.ais-label{width:100%;font-size:.78rem;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.ai{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:6px 13px;font-size:.84rem;font-weight:600;color:var(--ink2)}
+.ai i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+@media(max-width:520px){.ai{padding:5px 10px;font-size:.78rem}}
 
 /* preview modal */
 .preview{display:none;max-width:760px;margin:36px auto 0;text-align:left;background:#fff;border:1px solid var(--line);border-radius:22px;padding:28px;box-shadow:0 30px 60px -30px rgba(15,23,32,.25)}
@@ -337,13 +361,13 @@ footer a:hover{color:var(--ink)}
 <main id="main">
 <header class="hero">
   <div class="wrap">
-    <div class="mono">AI search visibility · ChatGPT · Gemini · Claude</div>
-    <h1>Get recommended by ChatGPT, Gemini <em>and</em> Claude</h1>
-    <p class="lead">Your customers now ask AI who to buy from. In about 30 seconds, see whether AI recommends you or sends them to your competitors. Then get a weekly to-do list that fixes it.</p>
+    <h1>Be the business <br><span class="nowrap"><span class="sr">AI</span><svg class="ai-icon" aria-hidden="true" viewBox="0 0 100 100" fill="none"><defs><linearGradient id="ai-g" gradientUnits="userSpaceOnUse" x1="10" y1="12" x2="90" y2="92"><stop offset="0" stop-color="#38bdf8"/><stop offset=".55" stop-color="#8b5cf6"/><stop offset="1" stop-color="#d61fd6"/></linearGradient></defs><g stroke="url(#ai-g)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M50 27H27a13 13 0 0 0-13 13v34a13 13 0 0 0 13 13h28a13 13 0 0 0 13-13V47"/><path d="M24 75l11-29 11 29M28 65h14M55 46v29"/></g><path fill="url(#ai-g)" d="M72 8c1.6 8.6 4.4 11.4 13 13-8.6 1.6-11.4 4.4-13 13-1.6-8.6-4.4-11.4-13-13 8.6-1.6 11.4-4.4 13-13z"/></svg> recommends.</span></h1>
+    <p class="lead">When customers ask AI for the best business like yours, does it name you? We check for free in 30 seconds, then send you simple weekly fixes that help AI recommend you.</p>
 
     <form class="search" id="scan">
-      <input id="url" type="text" placeholder="yourbusiness.com" autocomplete="off" aria-label="Your website">
-      <button class="btn primary" type="submit">Check my business free →</button>
+      <svg class="globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>
+      <input id="url" type="text" placeholder="https://www.example.com" autocomplete="off" aria-label="Your website">
+      <button class="btn primary" type="submit">Start free analysis →</button>
     </form>
     <div class="hint">Free. No signup. We ask an AI the question your customers ask, and check your website's basics.</div>
 
@@ -363,7 +387,19 @@ footer a:hover{color:var(--ink)}
       <a href="#pricing" style="margin-top:18px" class="btn" id="paycta">Or get weekly reports for ₹849 →</a>
     </div>
 
-    <div class="trust"><span>Free AI check</span><span>26 weekly reports</span><span>Full refund if AI doesn't name you</span></div>
+    <div class="ais">
+      <span class="ais-label">Helps you show up in</span>
+      <span class="ai"><i style="--c:#10a37f"></i>ChatGPT</span>
+      <span class="ai"><i style="--c:#4285f4"></i>Gemini</span>
+      <span class="ai"><i style="--c:#d97757"></i>Claude</span>
+      <span class="ai"><i style="--c:#20b8cd"></i>Perplexity</span>
+      <span class="ai"><i style="--c:#7c3aed"></i>Copilot</span>
+      <span class="ai"><i style="--c:#0f1720"></i>Grok</span>
+      <span class="ai"><i style="--c:#0866ff"></i>Meta AI</span>
+      <span class="ai"><i style="--c:#4d6bfe"></i>DeepSeek</span>
+      <span class="ai"><i style="--c:#ea4335"></i>Google AI Overviews</span>
+    </div>
+    <div class="trust"><span>Free AI check</span><span>26 weekly reports</span><span><a href="#guarantee" style="color:inherit">Full refund if AI doesn't name you</a></span></div>
   </div>
 </header>
 
@@ -376,6 +412,20 @@ footer a:hover{color:var(--ink)}
     <span><b id="live-issues">0</b> issues found</span>
   </div>
 </div>
+
+<section id="guarantee" style="padding-top:8px">
+  <div class="wrap">
+    <div class="promise">
+      <div class="promise-ic">🛡️</div>
+      <div>
+        <div class="mono" style="color:var(--mint)">Our results guarantee</div>
+        <h2>AI names you, or you get your money back</h2>
+        <p>At the end of your 180 days, we ask an AI assistant your main customer question, the same check you can run free on this page. If it still doesn't name your business, email us within 14 days and we refund the full ₹849. No forms, no arguments.</p>
+        <p class="small">Nobody can control what an AI says, so we don't pretend to. We put our fee on the line instead. <a href="/refund" style="text-decoration:underline">Full refund terms</a>.</p>
+      </div>
+    </div>
+  </div>
+</section>
 
 <section id="how">
   <div class="wrap">
@@ -414,20 +464,6 @@ footer a:hover{color:var(--ink)}
   </div>
 </section>
 
-<section id="guarantee" style="padding-top:0">
-  <div class="wrap">
-    <div class="promise">
-      <div class="promise-ic">🛡️</div>
-      <div>
-        <div class="mono" style="color:var(--mint)">Our results guarantee</div>
-        <h2>AI names you, or you get your money back</h2>
-        <p>At the end of your 180 days, we ask an AI assistant your main customer question, the same check you can run free on this page. If it still doesn't name your business, email us within 14 days and we refund the full ₹849. No forms, no arguments.</p>
-        <p class="small">Nobody can control what an AI says, so we don't pretend to. We put our fee on the line instead. <a href="/refund" style="text-decoration:underline">Full refund terms</a>.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
 <section id="pricing" style="padding-top:0">
   <div class="wrap">
     <div class="sec-head">
@@ -446,7 +482,7 @@ footer a:hover{color:var(--ink)}
           <li>Homepage health score (40 checks)</li>
           <li>Your top 3 issues to fix</li>
         </ul>
-        <a href="#scan" onclick="document.getElementById('url').focus();return false" class="btn">Check my business free</a>
+        <a href="#scan" onclick="document.getElementById('url').focus();return false" class="btn">Start free analysis</a>
       </div>
       <div class="plan feat">
         <h3>180-Day Pass</h3>
@@ -570,7 +606,7 @@ footer a:hover{color:var(--ink)}
     <div class="cta">
       <h2>Is AI sending your customers to competitors?</h2>
       <p>Find out free in 30 seconds. Fix it for ₹849, or get your money back.</p>
-      <a href="#scan" class="btn" onclick="document.getElementById('url').focus();return false;">Check my business free →</a>
+      <a href="#scan" class="btn" onclick="document.getElementById('url').focus();return false;">Start free analysis →</a>
       <div style="margin-top:20px;font-size:.92rem"><a href="mailto:hello@dexosoftsolutions.com" style="text-decoration:underline">hello@dexosoftsolutions.com</a> · <a href="https://wa.me/917325883395" target="_blank" rel="noopener" style="text-decoration:underline"><span class="nowrap">WhatsApp +91&nbsp;73258&nbsp;83395</span></a></div>
     </div>
   </div>
@@ -608,13 +644,13 @@ document.getElementById('scan').addEventListener('submit',async e=>{
   e.preventDefault();
   const raw=document.getElementById('url').value.trim().replace(/^https?:\/\//i,'');
   const v=raw.replace(/[\/?#].*$/,'').toLowerCase();
-  if(!v){document.getElementById('scanres').innerHTML=`<div class="scan-sub" role="alert" style="color:#b91c1c">Please enter your website address, like yourbusiness.com.</div>`;document.getElementById('preview').classList.add('show');document.getElementById('url').focus();return}
+  if(!v){document.getElementById('scanres').innerHTML=`<div class="scan-sub" role="alert" style="color:#b91c1c">Please enter your website address, like www.example.com.</div>`;document.getElementById('preview').classList.add('show');document.getElementById('url').focus();return}
   document.getElementById('dom').textContent=v;
   const p=document.getElementById('preview'),out=document.getElementById('scanres'),btn=e.submitter||e.target.querySelector('button');
   const smooth=matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
   p.classList.add('show');p.scrollIntoView({behavior:smooth,block:'center'});
   if(PROFILE_HOSTS.test(v)||isGoogleMaps(raw)){
-    out.innerHTML='<div class="scan-sub" style="color:#b91c1c">That looks like a social, maps or app store page. The free scan checks your own website, so please enter its address (like yourbusiness.com).</div>';
+    out.innerHTML='<div class="scan-sub" style="color:#b91c1c">That looks like a social, maps or app store page. The free scan checks your own website, so please enter its address (like www.example.com).</div>';
     document.getElementById('url').focus();return;
   }
   out.innerHTML='<div class="scan-load">Scanning '+esc(v)+'… checking SEO, AI crawler access, schema and speed (usually 30–60 seconds, including the Google speed test)</div>';
@@ -755,7 +791,7 @@ async function aiCheck(id,site,out){
     el.innerHTML=`<div class="exit-bg"></div><div class="exit-box"><button class="exit-x" aria-label="Close">×</button>
       <div class="mono">Before you go</div><h3>Is AI sending your customers to competitors?</h3>
       <p>Find out free in about 30 seconds. We ask an AI the question your customers ask, and show who it recommends.</p>
-      <form><input type="text" placeholder="yourbusiness.com" aria-label="Your website" autocomplete="off"><button class="btn primary" type="submit">Check my business free →</button></form>
+      <form><input type="text" placeholder="https://www.example.com" aria-label="Your website" autocomplete="off"><button class="btn primary" type="submit">Start free analysis →</button></form>
       <div class="exit-fine">Free. No signup.</div></div>`;
     const close=()=>el.remove();
     el.querySelector('.exit-bg').onclick=close; el.querySelector('.exit-x').onclick=close;
