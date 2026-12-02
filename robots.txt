@@ -4,20 +4,9 @@ Disallow: /api/
 Disallow: /dashboard
 Disallow: /admin
 
-# AI assistants are welcome
-User-agent: GPTBot
-Allow: /
-
-User-agent: OAI-SearchBot
-Allow: /
-
-User-agent: ClaudeBot
-Allow: /
-
-User-agent: PerplexityBot
-Allow: /
-
-User-agent: Google-Extended
-Allow: /
+# AI assistants are welcome: GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-SearchBot,
+# Claude-User, PerplexityBot, Perplexity-User and Google-Extended all follow the rules above.
+# Don't add a separate "User-agent: GPTBot / Allow: /" group: a named group replaces the * group
+# for that crawler, which would let it into /api/, /dashboard and /admin.
 
 Sitemap: https://www.heyranks.com/sitemap.xml

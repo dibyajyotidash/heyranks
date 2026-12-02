@@ -316,6 +316,16 @@ to what each page pulls in. Rules that keep it light:
 To check a change: open the page in Chrome, DevTools → Network (disable cache) and Performance, or run
 `performance.getEntriesByType("resource")` in the console to list every request with its size and timing.
 
+## Search engines and AI crawlers (robots.txt, sitemap.xml, IndexNow)
+
+- `robots.txt` has one `User-agent: *` group, which AI crawlers (GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot
+  and the rest) follow too. Don't add a named "Allow: /" group for an AI crawler: a named group replaces the `*`
+  group for that crawler, so it would be let into `/api/`, `/dashboard` and `/admin`.
+- `sitemap.xml` lists every public page. Add new pages there, to every page's footer, and to `llms.txt`.
+- After deploying new or changed public pages, run `node scripts/indexnow.mjs`. It sends the sitemap's URLs to
+  IndexNow (Bing and others; ChatGPT search and Copilot draw on Bing's index). The key file
+  `2a767f4f96146cb01db7929ffc96eb1d.txt` in the root proves we own the host; it isn't a secret.
+
 ## llms.txt guide and free generator (llms-txt.html, llms-txt-generator.html)
 
 `/llms-txt` is a plain-English guide: what the file is, the format, how to add it on common platforms, and an
