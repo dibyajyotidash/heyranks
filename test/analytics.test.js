@@ -10,7 +10,7 @@ const dir = mkdtempSync(join(process.cwd(), ".data", "test-an-"));
 process.env.TURSO_DATABASE_URL = `file:${join(dir, "an.db").replace(/\\/g, "/")}`;
 const { handleApi } = await import("../lib/api.js");
 const { d1 } = await import("../lib/db.js");
-const { parseUserAgent, isBot, referrerHost } = await import("../lib/analytics.js");
+const { parseUserAgent, isBot, referrerHost, interestOf, scrubText } = await import("../lib/analytics.js");
 
 const env = { ...process.env, DB: d1(process.env) };
 const HOST = "heyranks.test";
@@ -98,4 +98,88 @@ test("the Visitors report is admin-only and adds up", async () => {
   assert.equal(s.email, "alice@example.com");
   assert.equal(data.funnel.signups, 2);
   assert.equal(data.funnel.visitors, 2);
+});
+
+test("engagement: time on screen and scroll only grow, events are stored, contact details are scrubbed", async () => {
+  const sid = "sess_engage01", pv = "pv_engage0001";
+  await call("POST", "track", { body: { path: "/", session_id: sid, pv }, headers: { "x-real-ip": "198.51.100.7" } });
+  await call("POST", "track", { body: { type: "engage", path: "/", session_id: sid, pv, duration_s: 95, scroll_pct: 80, events: [
+    { k: "section", l: "pricing", ago: 20 },
+    { k: "faq", l: "Is there a refund?", ago: 10 },
+    { k: "event", l: "scan_completed · site: example.in · score: 71", ago: 5 },
+    { k: "event", l: "chat_question · q: call me on +91 98765 43210 or me@shop.in", ago: 1 },
+    { k: "nope", l: "ignored kind" },
+  ] }, headers: { "x-real-ip": "198.51.100.7" } });
+  // A later, smaller update (e.g. a stale tab) never lowers what was recorded.
+  await call("POST", "track", { body: { type: "engage", path: "/", session_id: sid, pv, duration_s: 30, scroll_pct: 10 }, headers: { "x-real-ip": "198.51.100.7" } });
+  const v = await env.DB.prepare("SELECT duration_s, scroll_pct FROM visits WHERE pv = ?").bind(pv).first();
+  assert.deepEqual([v.duration_s, v.scroll_pct], [95, 80]);
+  const ev = (await env.DB.prepare("SELECT kind, label FROM visit_events WHERE session_id = ? ORDER BY at, id").bind(sid).all()).results;
+  assert.deepEqual(ev.map(e => e.kind), ["section", "faq", "event", "event"]);
+  assert.ok(!ev.some(e => /98765|me@shop/.test(e.label)), "phone numbers and emails are not stored");
+
+  const { data } = await call("GET", "admin/analytics?days=7", { cookie: admin });
+  const s = data.sessions.find(x => x.session_id === sid);
+  assert.equal(s.duration_s, 95);
+  assert.equal(s.scanned_site, "example.in");
+  assert.ok(s.tags.includes("Free scan") && s.tags.includes("Pricing") && s.tags.includes("Chat"));
+  assert.ok(s.score >= 15 && s.level === "hot");
+  assert.deepEqual(s.timeline.map(i => i.kind), ["page", "section", "faq", "event", "event"]);
+  assert.equal(data.actions.events.find(a => a.label === "scan_completed").sessions, 1);
+  assert.equal(data.sections.reached.find(r => r.label === "pricing").sessions, 1);
+  assert.equal(data.chat_questions[0].q, "call me on [number] or [email]");
+  assert.ok(data.pages.find(p => p.label === "/").avg_time >= 95);
+});
+
+test("engagement for a page view that was never recorded is dropped", async () => {
+  const before = (await env.DB.prepare("SELECT COUNT(*) AS n FROM visit_events").first()).n;
+  await call("POST", "track", { body: { type: "engage", path: "/", session_id: "sess_fake0001", pv: "pv_never00001", duration_s: 300,
+    events: [{ k: "event", l: "purchase · plan: 180day" }] }, headers: { "x-real-ip": "198.51.100.9" } });
+  assert.equal((await env.DB.prepare("SELECT COUNT(*) AS n FROM visit_events").first()).n, before);
+});
+
+test("one page view can't store more than 200 activity events", async () => {
+  const sid = "sess_flood001", pv = "pv_flood00001", headers = { "x-real-ip": "198.51.100.11" };
+  await call("POST", "track", { body: { path: "/", session_id: sid, pv }, headers });
+  const events = Array.from({ length: 40 }, (_, i) => ({ k: "click", l: `button ${i}` }));
+  for (let i = 0; i < 7; i++) await call("POST", "track", { body: { type: "engage", path: "/", session_id: sid, pv, events }, headers });
+  assert.equal((await env.DB.prepare("SELECT COUNT(*) AS n FROM visit_events WHERE pv = ?").bind(pv).first()).n, 200);
+  const { data } = await call("GET", "admin/analytics?days=7", { cookie: admin });
+  assert.ok(data.sessions.find(x => x.session_id === sid).timeline.length <= 120);
+});
+
+test("site events are counted by name across their details, once per visit", async () => {
+  const count = async () => (await call("GET", "admin/analytics?days=7", { cookie: admin })).data.actions.events.find(a => a.label === "scan_completed")?.sessions || 0;
+  const before = await count();
+  for (const [i, site] of ["one.example", "two.example"].entries()) {
+    const sid = `sess_scans00${i}`, pv = `pv_scans0000${i}`, headers = { "x-real-ip": `198.51.100.2${i}` };
+    await call("POST", "track", { body: { path: "/", session_id: sid, pv }, headers });
+    await call("POST", "track", { body: { type: "engage", path: "/", session_id: sid, pv, events: [
+      { k: "event", l: `scan_completed · site: ${site} · score: 50` }, { k: "event", l: `scan_completed · site: www.${site} · score: 52` },
+    ] }, headers });
+  }
+  assert.equal(await count(), before + 2);
+});
+
+test("a scanned site that isn't a hostname is not linked in admin", async () => {
+  const sid = "sess_badhost1", pv = "pv_badhost001", headers = { "x-real-ip": "198.51.100.10" };
+  await call("POST", "track", { body: { path: "/", session_id: sid, pv }, headers });
+  await call("POST", "track", { body: { type: "engage", path: "/", session_id: sid, pv, events: [{ k: "event", l: "scan_completed · site: javascript:alert(1)" }] }, headers });
+  const { data } = await call("GET", "admin/analytics?days=7", { cookie: admin });
+  assert.equal(data.sessions.find(x => x.session_id === sid).scanned_site, null);
+});
+
+test("engagement from admins is not stored", async () => {
+  const before = (await env.DB.prepare("SELECT COUNT(*) AS n FROM visit_events").first()).n;
+  await call("POST", "track", { cookie: admin, body: { type: "engage", path: "/", session_id: "sess_admin001", pv: "pv_admin00001", events: [{ k: "click", l: "x" }] } });
+  assert.equal((await env.DB.prepare("SELECT COUNT(*) AS n FROM visit_events").first()).n, before);
+});
+
+test("interest scoring", () => {
+  assert.equal(interestOf({ pages: [{ path: "/" }], duration_s: 4 }).level, "cold");
+  assert.ok(interestOf({ pages: [{ path: "/" }], duration_s: 4 }).bounced);
+  const paid = interestOf({ pages: [{ path: "/" }, { path: "/payment" }], events: [{ kind: "event", label: "purchase · plan: 180day" }] });
+  assert.equal(paid.level, "hot");
+  assert.deepEqual(paid.tags.slice(0, 2), ["Paid", "Checkout"]);
+  assert.equal(scrubText("mail a@b.co"), "mail [email]");
 });
