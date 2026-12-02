@@ -258,14 +258,26 @@ Modelled on the market_forecast_web analytics page. It shows:
 - top pages, referrers and UTM campaigns;
 - devices, browsers and operating systems;
 - countries, cities and traffic by hour (IST);
-- recent sessions, with CSV export.
+- engagement: average time on screen, bounce rate and scroll depth;
+- **Visitor activity**: the latest 100 visits, each with a Hot/Warm/Cold interest score, tags, the website
+  they scanned and a timeline (pages with time and scroll, sections reached, clicks, FAQ opens, site events),
+  with filters and CSV export;
+- what visitors do, how far they read the homepage, most-clicked links, FAQ questions opened and chat questions.
+
+Activity comes from `assets/track.js` (`type: "engage"` posts to `/api/track`), stored in `visit_events`:
+- **Nothing typed into a form** is sent. Chat questions are kept with emails and phone numbers removed.
+- It's stored only for a page view that was really recorded, with at most 200 events per page view.
+- The browser sends updates every 15 s for 2 minutes, then every minute, and none after 30 minutes on a page
+  (hiding or leaving the page still sends a final update).
+- Google Analytics gets page addresses without query strings (except `utm_*`, `gclid`, `gbraid`, `wbraid`,
+  `_gl`, `plan`), and never the chat text (`q`) or the scanned website (`site`).
 
 Unlike market_forecast_web, it's private by design:
 - **No IP address is stored.** Unique visitors use a hash of IP + browser that changes every day.
 - **No third-party lookup.** Location comes from Vercel/Cloudflare geo headers, not an IP lookup service.
 - **Minimal referrers.** Only the referring host name is kept, not the full URL.
-- **No cookies.**
-- **Limited retention.** Rows are deleted after about 13 months.
+- **No cookies** of our own (Google Analytics, when on, sets its own).
+- **Limited retention.** Rows (visits and activity) are deleted after about 13 months.
 
 Bots, headless browsers and admins aren't counted. The public pages load `assets/track.js`; the
 dashboard and admin pages aren't tracked.

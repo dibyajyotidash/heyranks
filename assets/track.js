@@ -55,12 +55,20 @@
     if (!buf.length && state === lastSent) return;
     lastSent = state;
     const now = Date.now();
-    beacon(JSON.stringify({
-      type: "engage", path: location.pathname, pv, session_id: sid, duration_s: secs, scroll_pct: maxScroll,
-      events: buf.splice(0, 40).map(e => ({ k: e.k, l: e.l, ago: Math.round((now - e.t) / 1000) })),
-    }));
+    do {
+      beacon(JSON.stringify({
+        type: "engage", path: location.pathname, pv, session_id: sid, duration_s: secs, scroll_pct: maxScroll,
+        events: buf.splice(0, 40).map(e => ({ k: e.k, l: e.l, ago: Math.round((now - e.t) / 1000) })),
+      }));
+    } while (buf.length);
   };
-  setInterval(() => { if (document.visibilityState === "visible") flush(); }, 15000);
+  // Every 15 s for the first 2 minutes, then every minute, and none after 30 minutes (hiding or leaving the page
+  // still sends a final update), so a tab left open on screen doesn't keep calling the server.
+  let ticks = 0;
+  setInterval(() => {
+    ticks++;
+    if (document.visibilityState === "visible" && (ticks <= 8 || (ticks <= 120 && ticks % 4 === 0))) flush();
+  }, 15000);
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") {
       if (visibleSince !== null) { visibleMs += performance.now() - visibleSince; visibleSince = null; }
@@ -107,10 +115,25 @@
   const META_EVENTS = { sign_up: "CompleteRegistration", purchase: "Purchase", generate_lead: "Lead", begin_checkout: "InitiateCheckout" };
   // Event details worth keeping in the admin log (others, such as order ids, are left out).
   const LOG_KEYS = ["site", "score", "plan", "method", "source", "type", "answer", "mentioned", "q", "from", "outcome", "platform", "pages", "value"];
+  // Free text (chat questions) and the website someone checked stay in our own log: Google and Meta don't get them.
+  const PRIVATE_KEYS = ["q", "site"];
   let ready = false;
   const send = (name, params = {}) => {
-    if (window.gtag) window.gtag("event", name, params);
-    if (window.fbq) META_EVENTS[name] ? window.fbq("track", META_EVENTS[name], params) : window.fbq("trackCustom", name, params);
+    const p = { ...params };
+    PRIVATE_KEYS.forEach(k => delete p[k]);
+    if (window.gtag) window.gtag("event", name, p);
+    if (window.fbq) META_EVENTS[name] ? window.fbq("track", META_EVENTS[name], p) : window.fbq("trackCustom", name, p);
+  };
+  // Page addresses for Google without query strings (one can carry the website someone typed, e.g. /signup?website=…),
+  // except the campaign and ad-click tags attribution needs.
+  const KEEP_PARAMS = /^(utm_[a-z]+|gclid|gbraid|wbraid|_gl|plan)$/;
+  const cleanUrl = u => {
+    try {
+      const x = new URL(u);
+      [...x.searchParams.keys()].forEach(k => { if (!KEEP_PARAMS.test(k)) x.searchParams.delete(k); });
+      x.hash = "";
+      return x.href;
+    } catch { return null; }
   };
   window.hrEvent = (name, params) => {
     try {
@@ -129,7 +152,12 @@
       window.dataLayer = window.dataLayer || [];
       window.gtag = function () { window.dataLayer.push(arguments); };
       window.gtag("js", new Date());
-      window.gtag("config", a.ga4);
+      const page = {};
+      const loc = cleanUrl(location.href), ref = document.referrer && cleanUrl(document.referrer);
+      if (loc) page.page_location = loc;
+      if (ref) page.page_referrer = ref;
+      window.gtag("set", page); // applies to the page view and every later event on this page
+      window.gtag("config", a.ga4, page);
       if (a.google_ads && /^AW-\d+$/.test(a.google_ads)) window.gtag("config", a.google_ads);
     }
     if (a.meta_pixel && /^\d+$/.test(a.meta_pixel)) {

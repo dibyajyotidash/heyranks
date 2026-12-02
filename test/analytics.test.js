@@ -138,6 +138,29 @@ test("engagement for a page view that was never recorded is dropped", async () =
   assert.equal((await env.DB.prepare("SELECT COUNT(*) AS n FROM visit_events").first()).n, before);
 });
 
+test("one page view can't store more than 200 activity events", async () => {
+  const sid = "sess_flood001", pv = "pv_flood00001", headers = { "x-real-ip": "198.51.100.11" };
+  await call("POST", "track", { body: { path: "/", session_id: sid, pv }, headers });
+  const events = Array.from({ length: 40 }, (_, i) => ({ k: "click", l: `button ${i}` }));
+  for (let i = 0; i < 7; i++) await call("POST", "track", { body: { type: "engage", path: "/", session_id: sid, pv, events }, headers });
+  assert.equal((await env.DB.prepare("SELECT COUNT(*) AS n FROM visit_events WHERE pv = ?").bind(pv).first()).n, 200);
+  const { data } = await call("GET", "admin/analytics?days=7", { cookie: admin });
+  assert.ok(data.sessions.find(x => x.session_id === sid).timeline.length <= 120);
+});
+
+test("site events are counted by name across their details, once per visit", async () => {
+  const count = async () => (await call("GET", "admin/analytics?days=7", { cookie: admin })).data.actions.events.find(a => a.label === "scan_completed")?.sessions || 0;
+  const before = await count();
+  for (const [i, site] of ["one.example", "two.example"].entries()) {
+    const sid = `sess_scans00${i}`, pv = `pv_scans0000${i}`, headers = { "x-real-ip": `198.51.100.2${i}` };
+    await call("POST", "track", { body: { path: "/", session_id: sid, pv }, headers });
+    await call("POST", "track", { body: { type: "engage", path: "/", session_id: sid, pv, events: [
+      { k: "event", l: `scan_completed · site: ${site} · score: 50` }, { k: "event", l: `scan_completed · site: www.${site} · score: 52` },
+    ] }, headers });
+  }
+  assert.equal(await count(), before + 2);
+});
+
 test("a scanned site that isn't a hostname is not linked in admin", async () => {
   const sid = "sess_badhost1", pv = "pv_badhost001", headers = { "x-real-ip": "198.51.100.10" };
   await call("POST", "track", { body: { path: "/", session_id: sid, pv }, headers });
