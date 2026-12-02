@@ -28,9 +28,9 @@
     <a href="#overview" class="link" data-nav="overview">Overview</a>
     <a href="/report" class="link" id="report-link">Full report</a>
     <a href="#account" class="link" data-nav="account">Account</a>
-    <a href="/admin" class="link hidden hide-sm" id="admin-link">Admin</a>
+    <a href="/admin" class="link hidden" id="admin-link">Admin</a>
     <span class="avatar hide-sm" id="avatar" title=""></span>
-    <button class="link hide-sm" id="logout">Log out</button>
+    <button class="link" id="logout">Log out</button>
   </div>
 </header>
 
@@ -248,9 +248,20 @@ const deltaHtml = (n, suffix) => n === null || n === undefined ? `<span class="m
   : `<b class="${n > 0 ? "up" : n < 0 ? "down" : ""}">${n > 0 ? "▲" : n < 0 ? "▼" : "■"} ${Math.abs(n)}</b> ${suffix || ""}`;
 
 // ─── boot ─────────────────────────────────────────────────────────────────────
+// Data for the last-viewed site, requested at boot alongside /me and /sites so the
+// overview needs no extra round trip. Each promise resolves to null on error (then we refetch).
+let warm = null;
+const fetchReports = siteId => Promise.all([
+  api(`sites/${siteId}/reports?type=${period}`),
+  period === "monthly" ? null : api(`sites/${siteId}/reports?type=monthly`),
+]);
 async function boot() {
-  ({ user: me } = await api("me"));
-  ({ sites } = await api("sites"));
+  const saved = store.get("hr-site");
+  if (saved) {
+    const soft = p => p.catch(() => null);
+    warm = { id: saved, detail: soft(api(`sites/${saved}`)), journey: soft(api(`sites/${saved}/journey`)), reports: soft(fetchReports(saved)) };
+  }
+  [{ user: me }, { sites }] = await Promise.all([api("me"), api("sites")]);
   document.getElementById("avatar").textContent = initials(me);
   document.getElementById("avatar").title = me.email;
   document.getElementById("admin-link").classList.toggle("hidden", !me.is_admin);
@@ -297,7 +308,7 @@ function renderSiteSelect() {
   sel.innerHTML = sites.map(s => `<option value="${esc(s.id)}">${esc(s.hostname)}</option>`).join("");
   const saved = store.get("hr-site");
   current = sites.find(s => s.id === saved)?.id || sites[0]?.id || null;
-  if (current) sel.value = current;
+  if (current) { sel.value = current; store.set("hr-site", current); } // lets the next visit prefetch this site at boot
 }
 document.getElementById("site-select").addEventListener("change", e => {
   current = e.target.value; store.set("hr-site", current); detail = null; renderOverview();
@@ -309,14 +320,21 @@ async function renderOverview() {
   document.getElementById("site-view").classList.toggle("hidden", !sites.length);
   if (!current) return;
   setTab(tab);
-  if (!detail || detail.site.id !== current) {
-    if (!journey || journey.site_id !== current) document.getElementById("site-name").textContent = sites.find(s => s.id === current)?.hostname || "";
-    detail = await api(`sites/${current}`);
+  const siteId = current;
+  const w = warm?.id === siteId ? warm : null;
+  warm = null;
+  // Start journey + reports now instead of after the site detail arrives.
+  const journeyP = w ? w.journey : api(`sites/${siteId}/journey`).catch(() => null);
+  const reportsP = w ? w.reports : fetchReports(siteId).catch(() => null);
+  if (!detail || detail.site.id !== siteId) {
+    if (!journey || journey.site_id !== siteId) document.getElementById("site-name").textContent = sites.find(s => s.id === siteId)?.hostname || "";
+    detail = (w && await w.detail) || await api(`sites/${siteId}`);
+    if (siteId !== current) return; // switched site meanwhile
   }
   renderSite();
-  loadJourney();
+  loadJourney(journeyP);
   if (!detail.latest) return rescan(true);
-  loadReports();
+  loadReports(reportsP);
 }
 
 function renderSite() {
@@ -495,13 +513,10 @@ document.querySelectorAll("#period-tabs button").forEach(b => b.addEventListener
   period = b.dataset.type; store.set("hr-period", period); showAll = false; loadReports();
 }));
 
-async function loadReports() {
+async function loadReports(pre) {
   document.querySelectorAll("#period-tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.type === period));
   const siteId = current;
-  const [{ reports: list }, monthly] = await Promise.all([
-    api(`sites/${siteId}/reports?type=${period}`),
-    period === "monthly" ? null : api(`sites/${siteId}/reports?type=monthly`),
-  ]);
+  const [{ reports: list }, monthly] = (pre && await pre) || await fetchReports(siteId);
   if (siteId !== current) return; // user switched site meanwhile
   reports = list;
   const thisMonth = (period === "monthly" ? list : monthly.reports).find(r => r.status === "in_progress");
@@ -607,11 +622,11 @@ document.getElementById("view-tabs").addEventListener("keydown", e => {
   document.getElementById(`tabbtn-${tab}`).focus();
 });
 
-async function loadJourney() {
+async function loadJourney(pre) {
   const siteId = current;
   clearTimeout(jPoll);
   let j;
-  try { j = await api(`sites/${siteId}/journey`); } catch (err) { if (siteId === current) toast(err.message); return; }
+  try { j = (pre && await pre) || await api(`sites/${siteId}/journey`); } catch (err) { if (siteId === current) toast(err.message); return; }
   if (siteId !== current) return; // switched site meanwhile
   const wasRunning = !!journey?.audit.current && journey.site_id === siteId;
   journey = { ...j, site_id: siteId };
