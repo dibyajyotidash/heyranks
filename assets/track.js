@@ -145,7 +145,15 @@
   };
 
   const load = src => { const s = document.createElement("script"); s.async = true; s.src = src; document.head.append(s); };
-  fetch("/api/config").then(r => (r.ok ? r.json() : null)).then(c => {
+  // Cache /api/config within the session so page 2+ skips the serverless round-trip.
+  const getConfig = () => {
+    try { const v = sessionStorage.getItem("hr_cfg"); if (v) return Promise.resolve(JSON.parse(v)); } catch {}
+    return fetch("/api/config").then(r => r.ok ? r.json() : null).then(c => {
+      try { if (c) sessionStorage.setItem("hr_cfg", JSON.stringify(c)); } catch {}
+      return c;
+    });
+  };
+  getConfig().then(c => {
     const a = (c && c.analytics) || {};
     if (a.ga4 && /^G-[A-Z0-9]+$/.test(a.ga4)) {
       load(`https://www.googletagmanager.com/gtag/js?id=${a.ga4}`);
