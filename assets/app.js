@@ -57,9 +57,12 @@
   /**
    * Opens Cashfree's checkout for a paid plan. Cashfree sends the buyer back to
    * /payment?order_id=..., which confirms the payment. Throws if checkout can't start.
+   * couponCode is optional; pass null/undefined to skip.
    */
-  async function checkout(plan) {
-    const order = await api("checkout", { method: "POST", body: { plan } });
+  async function checkout(plan, couponCode) {
+    const body = { plan };
+    if (couponCode) body.coupon_code = couponCode;
+    const order = await api("checkout", { method: "POST", body });
     if (!window.Cashfree) {
       await new Promise((resolve, reject) => {
         const s = document.createElement("script");

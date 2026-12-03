@@ -67,6 +67,15 @@
           </div>
           <div class="hint">We'll track how you show up for these. You can add them later too.</div></details>
         </div>
+        <div class="field hidden" id="coupon-field">
+          <details id="coupon-details"><summary style="cursor:pointer;font-weight:600;font-size:.93rem">+ Have a coupon code?</summary>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <input id="coupon" class="input" placeholder="Enter code" style="flex:1;text-transform:uppercase" autocomplete="off">
+            <button type="button" id="apply-coupon" class="btn" style="white-space:nowrap">Apply</button>
+          </div>
+          <div id="coupon-msg" style="font-size:.88rem;margin-top:6px"></div>
+          </details>
+        </div>
         <button class="btn primary block" id="submit">Create account →</button>
         <p class="hint" style="text-align:center;margin-top:10px">By signing up you agree to our <a href="/terms">Terms &amp; Conditions</a>, <a href="/refund">Refunds &amp; Cancellations</a> and <a href="/privacy">Privacy policy</a>.</p>
       </form>
@@ -82,16 +91,42 @@ const PLAN_NAMES = { "180day": "180-Day Pass (₹849)" };
 const msg = document.getElementById("msg");
 const say = text => { msg.innerHTML = text ? `<div class="alert error">${esc(text)}</div>` : ""; };
 
+// Coupon state
+let validatedCoupon = null; // { code, discount_pct, final_amount_inr }
+const couponMsg = document.getElementById("coupon-msg");
+const couponInput = document.getElementById("coupon");
+
 if (plan) {
   document.getElementById("plan-note").textContent = `Step 1 of 2: create your account. Next, you'll pay for the ${PLAN_NAMES[plan]}.`;
   document.getElementById("side-title").textContent = `You picked the ${PLAN_NAMES[plan]}`;
   document.getElementById("side-sub").textContent = "Create your account first, then pay securely with UPI, card or net banking through Cashfree. Your plan switches on as soon as the payment goes through.";
+  document.getElementById("coupon-field").classList.remove("hidden");
 }
+
+// Coupon apply button
+document.getElementById("apply-coupon").addEventListener("click", async () => {
+  const code = couponInput.value.trim().toUpperCase();
+  if (!code) { couponMsg.style.color = "#ef4444"; couponMsg.textContent = "Enter a coupon code first."; return; }
+  couponMsg.style.color = "#64748b"; couponMsg.textContent = "Checking…";
+  try {
+    const r = await api(`coupon?code=${encodeURIComponent(code)}&plan=${plan || "180day"}`);
+    validatedCoupon = { code, ...r };
+    couponMsg.style.color = "#16a34a";
+    couponMsg.textContent = `✓ ${r.discount_pct}% off applied — you'll pay ₹${Math.round(r.final_amount_inr)}`;
+    couponInput.disabled = true;
+    document.getElementById("apply-coupon").textContent = "Applied";
+    document.getElementById("apply-coupon").disabled = true;
+  } catch (err) {
+    validatedCoupon = null;
+    couponMsg.style.color = "#ef4444";
+    couponMsg.textContent = err.message || "Invalid coupon code.";
+  }
+});
 
 /** After signup (or for someone already logged in): pay with Cashfree, else a payment link, else the dashboard. */
 async function continueToPayment(email) {
   const config = await api("config");
-  if (plan && config.cashfree) return HR.checkout(plan);
+  if (plan && config.cashfree) return HR.checkout(plan, validatedCoupon?.code || null);
   const link = plan && config.payment_links[plan];
   if (link) { location.href = link + (link.includes("?") ? "&" : "?") + "prefilled_email=" + encodeURIComponent(email); return; }
   // No online payment configured: the dashboard's Plan card shows how to upgrade (it scrolls there for ?plan=).
