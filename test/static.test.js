@@ -40,5 +40,5 @@ test("vercel.json caches fonts for a year and assets briefly", () => {
   const v = JSON.parse(read("vercel.json"));
   const cc = src => v.headers.find(h => h.source === src)?.headers.find(h => h.key === "Cache-Control")?.value;
   assert.match(cc("/assets/fonts/(.*)"), /max-age=31536000, immutable/);
-  assert.match(cc("/assets/(.*)"), /max-age=600/);
+  assert.match(cc("/assets/(.*)"), /max-age=3600,/);
 });
