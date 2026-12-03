@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0f1720">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="HeyRanks">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script src="/assets/pwa.js" defer></script>
+<title>AI search optimization (AEO): rank in ChatGPT, Gemini &amp; Perplexity | HeyRanks</title>
+<meta name="description" content="Answer engine optimization explained: how ChatGPT, Gemini and Perplexity decide who to recommend, and the practical steps that help any business show up.">
+<link rel="canonical" href="https://www.heyranks.com/ai-search-optimization">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AI search optimization (AEO): rank in ChatGPT, Gemini &amp; Perplexity">
+<meta name="twitter:description" content="How AI assistants decide who to recommend, and the practical steps that help your business show up.">
+<meta name="twitter:image" content="https://www.heyranks.com/og.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="HeyRanks">
+<meta property="og:url" content="https://www.heyranks.com/ai-search-optimization">
+<meta property="og:title" content="AI search optimization (AEO): rank in ChatGPT, Gemini &amp; Perplexity">
+<meta property="og:description" content="How AI assistants decide who to recommend, and the practical steps that help your business show up.">
+<meta property="og:image" content="https://www.heyranks.com/og.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230f1720'/%3E%3Cpath d='M4 18 L9 12 L13 15 L20 6' stroke='%23d9f99d' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="/assets/fonts/fraunces-600.woff2" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:Fraunces;src:url(/assets/fonts/fraunces-600.woff2) format("woff2");font-weight:400 900;font-display:swap}</style>
+<link rel="stylesheet" href="/assets/partners.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"Article","headline":"AI search optimization (AEO): how to rank in ChatGPT, Gemini and Perplexity","datePublished":"2026-12-03","dateModified":"2026-12-03","author":{"@type":"Person","name":"Dibyajyoti Dash","url":"https://www.heyranks.com/about"},"publisher":{"@type":"Organization","name":"HeyRanks","url":"https://www.heyranks.com/","logo":"https://www.heyranks.com/apple-touch-icon.png"},"mainEntityOfPage":"https://www.heyranks.com/ai-search-optimization"},
+ {"@type":"FAQPage","mainEntity":[
+  {"@type":"Question","name":"What is AEO (answer engine optimization)?","acceptedAnswer":{"@type":"Answer","text":"AEO, also called GEO (generative engine optimization) or LLMO (large language model optimization), is the practice of making a website easier for AI assistants — ChatGPT, Gemini, Perplexity and others — to understand, trust and recommend. It builds on traditional SEO but adds emphasis on factual clarity, structured data, entity recognition and third-party citations."}},
+  {"@type":"Question","name":"Is AEO different from SEO?","acceptedAnswer":{"@type":"Answer","text":"They share the same foundation: a well-indexed, fast, accessible site that clearly explains what the business does and where. AEO adds three extra layers: structured data so AI can parse facts without guessing, an llms.txt file as a plain-language summary, and third-party mentions that give AI a reason to trust what your site says. A site that ranks well in Google is halfway there; the extra steps are targeted at the AI layer on top."}},
+  {"@type":"Question","name":"How long does AI search optimization take?","acceptedAnswer":{"@type":"Answer","text":"Technical changes — structured data, robots.txt, llms.txt — take effect within days of Googlebot or an AI crawler re-reading your pages. What an AI assistant actually says about your business changes only when its training data is updated or when it performs a live web search. Check monthly and look for a trend over 90–180 days rather than expecting overnight results."}},
+  {"@type":"Question","name":"Does Google SEO still matter for AI search?","acceptedAnswer":{"@type":"Answer","text":"Yes. Google's AI Overviews are built on pages in Google's index. Microsoft Copilot uses Bing. OpenAI's ChatGPT search uses third-party search providers. A site that search engines can't index is also hard for AI search to surface. Classic SEO — indexing, speed, mobile, content — remains the base layer."}},
+  {"@type":"Question","name":"Can I pay to appear in ChatGPT answers?","acceptedAnswer":{"@type":"Answer","text":"No. ChatGPT, Gemini and Claude do not sell positions in their answers. Any service that promises a guaranteed spot in an AI answer is not being honest with you."}}
+ ]}
+]}
+</script>
+<style>
+.prose{max-width:760px}
+.prose p,.prose li{font-size:1.02rem;color:#334155;margin-top:12px}
+.prose h2{font-size:clamp(1.5rem,3vw,2rem);margin:36px 0 8px}
+.prose h3{font-size:1.1rem;margin:24px 0 6px;color:#0f1720}
+.prose ul,.prose ol{padding-left:22px;margin-top:10px}
+.prose li+li{margin-top:6px}
+.prose a{color:#ff5a1f;text-decoration:underline;text-underline-offset:3px}
+.prose strong{color:#0f1720}
+.prose .lead{font-size:1.15rem;color:#334155;margin-top:16px}
+.cta-box{background:#0f1720;color:#fff;border-radius:20px;padding:28px 32px;margin-top:40px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.cta-box p{margin:0;font-size:1rem;max-width:460px}
+.cta-box a{flex:none}
+.signal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:22px}
+.signal{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:18px}
+.signal .num{font-size:1.6rem;font-weight:700;color:#ff5a1f;font-family:Fraunces,Georgia,serif}
+.signal h3{font-size:.95rem;font-weight:700;color:#0f1720;margin:6px 0 4px}
+.signal p{font-size:.87rem;color:#64748b;margin:0}
+.compare{width:100%;border-collapse:collapse;margin-top:18px;font-size:.93rem}
+.compare th{text-align:left;padding:10px 14px;border-bottom:2px solid #e2e8f0;font-weight:700;font-size:.85rem;color:#64748b;text-transform:uppercase;letter-spacing:.06em}
+.compare td{padding:10px 14px;border-bottom:1px solid #f1f5f9;color:#334155}
+.compare tr:last-child td{border-bottom:0}
+.compare .yes{color:#15803d;font-weight:700}
+.compare .yes::before{content:"✓ "}
+.compare .partial{color:#b45309}
+.sources{font-size:.82rem;color:#94a3b8;margin-top:32px}
+.sources a{color:#94a3b8}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Main">
+  <div class="wrap">
+    <a href="/" class="logo"><span class="logo-mark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 18 L9 12 L13 15 L20 6" stroke="#d9f99d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="logo-text">HeyRanks</span></a>
+    <div class="nav-links">
+      <a href="/pricing">Pricing</a>
+      <a href="/#scan" class="btn primary sm">Free AI check</a>
+    </div>
+  </div>
+</nav>
+
+<main id="main">
+<article class="block" style="padding-top:48px">
+  <div class="wrap prose">
+    <span class="eyebrow">Guide · AEO / GEO / AI search</span>
+    <h1 style="font-size:clamp(2.1rem,5vw,3.2rem);margin:12px 0 14px">AI search optimization: how to rank in ChatGPT, Gemini and Perplexity</h1>
+    <p class="lead">Traditional SEO gets you into Google. Answer engine optimization (AEO) gets you into the AI answer on top of it — and into the standalone responses ChatGPT, Gemini and Perplexity give when no browser is involved. This guide explains how they work and what you can actually change.</p>
+
+    <div class="cta-box">
+      <p>See whether ChatGPT recommends your business right now — takes 20 seconds, no sign-up needed.</p>
+      <a href="/#scan" class="btn" style="background:#d9f99d;color:#0f1720;border-color:#d9f99d">Free AI check →</a>
+    </div>
+
+    <h2 id="what">What is AI search optimization?</h2>
+    <p>AI assistants — ChatGPT, Google Gemini, Perplexity, Microsoft Copilot — answer questions in natural language instead of returning a list of links. When someone asks "best accountant near me" or "which yoga studio in Pune should I go to?", the AI picks a few businesses to name. That picking is what AI search optimization tries to influence.</p>
+    <p>The practice goes by several names: <strong>AEO</strong> (answer engine optimization), <strong>GEO</strong> (generative engine optimization) and <strong>LLMO</strong> (large language model optimization). They all describe the same idea: making your business legible to AI, not just to search crawlers.</p>
+
+    <h2 id="vs-seo">How it differs from traditional SEO</h2>
+    <p>The foundations are the same. A site that is not indexed, not fast, and not mobile-friendly is hard for AI and hard for Google. But AEO adds three layers that classic SEO doesn't emphasize:</p>
+    <table class="compare">
+      <thead><tr><th>Factor</th><th>Classic SEO</th><th>AI search (AEO)</th></tr></thead>
+      <tbody>
+        <tr><td>Crawlability and indexation</td><td class="yes">Core</td><td class="yes">Core</td></tr>
+        <tr><td>Page speed and mobile</td><td class="yes">Core</td><td class="yes">Core</td></tr>
+        <tr><td>Keywords and content</td><td class="yes">Core</td><td class="partial">Important, but intent clarity beats keyword density</td></tr>
+        <tr><td>Backlinks</td><td class="yes">Core</td><td class="partial">Third-party mentions matter more than link equity</td></tr>
+        <tr><td>Structured data (schema.org)</td><td class="partial">Useful for rich results</td><td class="yes">Critical — AI parses entities and facts from it</td></tr>
+        <tr><td>llms.txt</td><td class="partial">Not relevant</td><td class="yes">New — a plain-language summary AI can read directly</td></tr>
+        <tr><td>AI-crawler access</td><td class="partial">Not relevant</td><td class="yes">Needed — block GPTBot or ClaudeBot and they can't learn from your site</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="signals">The 5 signals AI assistants use</h2>
+    <div class="signal-grid">
+      <div class="signal"><div class="num">01</div><h3>Crawlability</h3><p>AI crawlers (GPTBot, ClaudeBot, PerplexityBot) must be allowed in robots.txt. Many hosting services block them by default.</p></div>
+      <div class="signal"><div class="num">02</div><h3>Clear facts on your pages</h3><p>Name, address, phone, hours, what you do and where. Plain text, not images or PDFs. The more precisely you state it, the more precisely an AI can repeat it.</p></div>
+      <div class="signal"><div class="num">03</div><h3>Structured data</h3><p>Schema.org markup lets an AI read "this is a LocalBusiness, in this city, with this phone number" without guessing. LocalBusiness, Service, FAQPage and Product are the most useful types.</p></div>
+      <div class="signal"><div class="num">04</div><h3>Third-party mentions</h3><p>AI assistants trust what multiple sources agree on. Reviews on Google, Justdial and industry directories, press mentions, and links from other sites all reinforce your facts.</p></div>
+      <div class="signal"><div class="num">05</div><h3>llms.txt</h3><p>A plain-text file at /llms.txt that describes your site in a few lines. Some AI crawlers read it as a summary before the full site. Small step, worth doing. <a href="/llms-txt">More about llms.txt →</a></p></div>
+    </div>
+
+    <h2 id="steps">The practical checklist</h2>
+    <ol>
+      <li><strong>Check robots.txt.</strong> Open yoursite.com/robots.txt and confirm GPTBot, ClaudeBot, PerplexityBot and Google-Extended are not in a Disallow rule. Also check your CDN or firewall settings — Cloudflare and some WAFs block AI crawlers at the network level.</li>
+      <li><strong>Get indexed in Google and Bing.</strong> Use Google Search Console and Bing Webmaster Tools to submit a sitemap and check for crawl errors. AI search features that do live web searches use these indexes.</li>
+      <li><strong>Write the facts plainly.</strong> Your homepage should state, in plain text: what you do, where you're based, who you serve and what makes you different. If your city name only appears in an image or in CSS, AI won't find it.</li>
+      <li><strong>Add schema.org markup.</strong> At minimum: LocalBusiness (or a more specific type like DentalClinic, Restaurant, LegalService) with name, address, telephone, openingHours and url. Use Google's Rich Results Test to check it after adding.</li>
+      <li><strong>Add an llms.txt file.</strong> Use the <a href="/llms-txt-generator">free llms.txt generator</a> to draft one from your site in 30 seconds, then upload it to your server root. See the <a href="/llms-txt">llms.txt guide</a> for what goes inside it.</li>
+      <li><strong>Build third-party signals.</strong> Claim your Google Business Profile. Get listed on Justdial, Sulekha and your industry's main directory. Ask customers for reviews. Each mention is a source AI can cross-check your site against.</li>
+      <li><strong>Keep the site fast and working.</strong> Broken pages, slow TTFB and expired SSL certificates all reduce how often crawlers can read your content. Check Core Web Vitals in Google Search Console.</li>
+      <li><strong>Check again each month.</strong> Ask the same question your customers would ask in ChatGPT, Gemini and Perplexity. Look for the trend over 90–180 days. The <a href="/get-recommended-by-chatgpt">full step-by-step guide</a> covers each of these in depth.</li>
+    </ol>
+
+    <h2 id="what-not">What doesn't work</h2>
+    <ul>
+      <li><strong>Paying for a spot.</strong> ChatGPT, Gemini and Claude don't sell positions in their answers. If someone offers to guarantee your placement, they can't deliver it.</li>
+      <li><strong>Keyword stuffing.</strong> AI assistants read for meaning, not keyword density. Clear sentences beat keyword-heavy paragraphs every time.</li>
+      <li><strong>Fake reviews.</strong> They violate platform rules and can get your listing removed. AI also cross-references multiple sources — a cluster of sudden five-star reviews without other signals looks anomalous.</li>
+      <li><strong>llms.txt alone.</strong> It's a small, cheap step, not a switch. It helps AI read your site more easily; it doesn't create trust or authority on its own.</li>
+    </ul>
+
+    <h2 id="verticals">By business type</h2>
+    <p>The same signals matter for every business, but the specific schema types and query patterns differ. See these guides for details:</p>
+    <ul>
+      <li><a href="/for-dentists">AI visibility for dental clinics</a> — schema types, typical patient queries, local citation sources</li>
+      <li><a href="/for-restaurants">AI visibility for restaurants and cafes</a> — menu markup, review sources, delivery platform signals</li>
+      <li><a href="/get-recommended-by-chatgpt">The full step-by-step guide for any small business</a></li>
+    </ul>
+
+    <h2 id="faq">Questions</h2>
+    <h3>What is AEO (answer engine optimization)?</h3>
+    <p>AEO is the practice of making a website easier for AI assistants to understand, trust and recommend. It builds on SEO with extra emphasis on structured data, factual clarity, llms.txt and third-party citations. Also called GEO (generative engine optimization) and LLMO (large language model optimization).</p>
+
+    <h3>Is AEO different from SEO?</h3>
+    <p>They share the same base. AEO adds three layers SEO doesn't require: AI-crawler access in robots.txt, structured data for entity recognition, and an llms.txt summary. A site that ranks well in Google is halfway there.</p>
+
+    <h3>How long does AI search optimization take to show results?</h3>
+    <p>Technical changes (structured data, robots.txt, llms.txt) take effect within days of a crawler re-reading your pages. What an AI assistant says changes when its training data updates or when it does a live search. Check monthly and look for a 90–180 day trend.</p>
+
+    <h3>Does Google SEO still matter?</h3>
+    <p>Yes. Google's AI Overviews, Bing Copilot and ChatGPT's web search mode all build on traditional search indexes. A site that isn't indexed can't appear in AI-powered results that use live search.</p>
+
+    <h3>Can I pay to appear in ChatGPT answers?</h3>
+    <p>No. AI assistants don't sell positions. Any guarantee is false.</p>
+
+    <div class="cta-box" style="margin-top:48px">
+      <div>
+        <p style="font-weight:700;font-size:1.05rem">See where you stand — free in 20 seconds</p>
+        <p style="margin-top:6px;font-size:.9rem;color:#94a3b8">We ask an AI assistant the question your customers ask. You see who it names and what to fix.</p>
+      </div>
+      <a href="/#scan" class="btn" style="background:#d9f99d;color:#0f1720;border-color:#d9f99d">Free AI check →</a>
+    </div>
+
+    <p class="sources">Sources: <a href="https://platform.openai.com/docs/bots" rel="noopener" target="_blank">OpenAI: its crawlers and robots.txt</a> · <a href="https://developers.google.com/search/docs/appearance/ai-features" rel="noopener" target="_blank">Google: AI features and your website</a> · <a href="https://docs.perplexity.ai/docs/resources/perplexity-crawlers" rel="noopener" target="_blank">Perplexity: its crawlers</a> · <a href="https://llmstxt.org" rel="noopener" target="_blank">llmstxt.org specification</a>.</p>
+  </div>
+</article>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>© 2026 HeyRanks · a product of DexoSoft Solutions, Bhubaneswar, India · Udyam Reg. No. UDYAM-OD-19-0169974</div>
+    <div class="links"><a href="/pricing">Pricing</a><a href="/white-label">For agencies</a><a href="/business">For businesses</a><a href="/ai-search-optimization">AEO guide</a><a href="/get-recommended-by-chatgpt">ChatGPT guide</a><a href="/llms-txt-generator">Free llms.txt generator</a><a href="/llms-txt">llms.txt guide</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refund">Refunds</a><a href="/about">About us</a><a href="/contact">Contact us</a></div>
+  </div>
+</footer>
+<script src="/assets/track.js" defer></script>
+<script src="/assets/support.js" defer></script>
+</body>
+</html>
