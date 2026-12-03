@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0f1720">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script src="/assets/pwa.js" defer></script>
+<title>Review your order — HeyRanks</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230f1720'/%3E%3Cpath d='M4 18 L9 12 L13 15 L20 6' stroke='%23d9f99d' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="/assets/fonts/fraunces-600.woff2" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:Fraunces;src:url(/assets/fonts/fraunces-600.woff2) format("woff2");font-weight:400 900;font-display:swap}</style>
+<link rel="stylesheet" href="/assets/app.css">
+<script src="/assets/app.js"></script>
+<style>
+.co-wrap{max-width:460px;margin:0 auto;padding:40px 20px 80px}
+.co-logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.1rem;margin-bottom:32px;color:#0f1720;text-decoration:none}
+.co-logo-mark{width:30px;height:30px;border-radius:8px;background:#0f1720;display:grid;place-items:center}
+.co-card{background:#fff;border:1px solid #e2e8f0;border-radius:20px;padding:28px;margin-bottom:16px}
+.co-plan-name{font-family:Fraunces,serif;font-size:1.5rem;margin:0 0 4px}
+.co-plan-sub{font-size:.88rem;color:#64748b;margin:0 0 20px}
+.co-line{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid #f1f5f9;font-size:.95rem}
+.co-line:first-child{border-top:0}
+.co-total{font-weight:700;font-size:1.1rem}
+.co-strike{text-decoration:line-through;color:#94a3b8;font-size:.88rem;margin-left:6px}
+.co-saving{background:#dcfce7;color:#15803d;border-radius:6px;font-size:.8rem;font-weight:700;padding:2px 8px;margin-left:8px}
+.co-coupon-wrap{margin:16px 0 0}
+.co-coupon-toggle{background:none;border:none;cursor:pointer;font-size:.88rem;color:#ff5a1f;font-weight:600;padding:0;font-family:inherit}
+.co-coupon-toggle:hover{text-decoration:underline}
+.co-coupon-row{display:flex;gap:8px;margin-top:10px}
+.co-coupon-row input{flex:1;padding:10px 14px;border:1.5px solid #e2e8f0;border-radius:12px;font:inherit;font-size:.95rem;text-transform:uppercase}
+.co-coupon-row input:focus{outline:none;border-color:#0f1720}
+.co-coupon-row .btn{padding:10px 16px;font-size:.88rem}
+.co-coupon-msg{font-size:.85rem;margin-top:7px}
+.co-pay{width:100%;margin-top:20px;padding:16px;font-size:1rem}
+.co-feat{list-style:none;padding:0;margin:16px 0 0;display:flex;flex-direction:column;gap:7px}
+.co-feat li{font-size:.88rem;color:#334155;display:flex;gap:8px;align-items:flex-start}
+.co-feat li::before{content:"✓";color:#15803d;font-weight:700;flex:none}
+.co-secure{text-align:center;font-size:.8rem;color:#94a3b8;margin-top:12px}
+.co-login{text-align:center;margin-top:20px;font-size:.88rem;color:#64748b}
+</style>
+</head>
+<body style="background:#faf8f4;min-height:100vh">
+<div class="co-wrap">
+  <a href="/" class="co-logo">
+    <span class="co-logo-mark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 18 L9 12 L13 15 L20 6" stroke="#d9f99d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    HeyRanks
+  </a>
+
+  <div id="msg" role="alert" style="margin-bottom:12px"></div>
+
+  <div class="co-card" id="order-card">
+    <h1 class="co-plan-name">180-Day Pass</h1>
+    <p class="co-plan-sub">26 weekly reports · Full-site audit · AI check every month</p>
+    <ul class="co-feat">
+      <li>AI answers about you re-checked every month</li>
+      <li>A website report every Monday for 180 days</li>
+      <li>Up to 5 fixes a week with copy-paste code</li>
+      <li>Full-site audit: up to 50 pages, 55+ checks</li>
+      <li>Score history, dashboard and monthly summaries</li>
+      <li><b>Full refund if AI still doesn't name you at day 180</b></li>
+    </ul>
+
+    <div class="co-line co-total" style="margin-top:16px">
+      <span>Total</span>
+      <span id="price-display">₹849</span>
+    </div>
+
+    <div class="co-coupon-wrap">
+      <button class="co-coupon-toggle" id="coupon-toggle">🏷 Have a coupon code?</button>
+      <div id="coupon-row" class="co-coupon-row hidden">
+        <input id="coupon" placeholder="Enter code" autocomplete="off">
+        <button class="btn" id="apply-coupon">Apply</button>
+      </div>
+      <div class="co-coupon-msg" id="coupon-msg"></div>
+    </div>
+
+    <button class="btn primary co-pay" id="pay-btn">Pay ₹849 →</button>
+    <div class="co-secure">🔒 Secure payment via Cashfree · UPI, card, net banking</div>
+  </div>
+
+  <div class="co-login">Wrong account? <a href="/api/auth/logout" style="color:#ff5a1f;font-weight:600">Log out</a></div>
+</div>
+
+<script>
+const { api, esc } = HR;
+const params = new URLSearchParams(location.search);
+const plan = "180day"; // only plan sold
+const BASE_INR = 849;
+const BASE_PAISE = 84900;
+
+const msg = document.getElementById("msg");
+const say = t => { msg.innerHTML = t ? `<div class="alert error">${esc(t)}</div>` : ""; };
+const payBtn = document.getElementById("pay-btn");
+const priceDisplay = document.getElementById("price-display");
+const couponMsg = document.getElementById("coupon-msg");
+const couponInput = document.getElementById("coupon");
+
+let validatedCoupon = null; // { code, discount_pct, final_amount_inr }
+let finalPaise = BASE_PAISE;
+
+function updatePriceDisplay() {
+  const inr = finalPaise / 100;
+  if (validatedCoupon) {
+    priceDisplay.innerHTML = `<span class="co-strike">₹${BASE_INR}</span> <span style="color:#15803d">₹${Math.round(inr)}</span> <span class="co-saving">${validatedCoupon.discount_pct}% off</span>`;
+    payBtn.textContent = `Pay ₹${Math.round(inr)} →`;
+  } else {
+    priceDisplay.textContent = `₹${BASE_INR}`;
+    payBtn.textContent = `Pay ₹${BASE_INR} →`;
+  }
+}
+
+// Coupon toggle
+document.getElementById("coupon-toggle").addEventListener("click", () => {
+  const row = document.getElementById("coupon-row");
+  row.classList.toggle("hidden");
+  if (!row.classList.contains("hidden")) couponInput.focus();
+});
+
+// Apply coupon
+document.getElementById("apply-coupon").addEventListener("click", async () => {
+  const code = couponInput.value.trim().toUpperCase();
+  if (!code) { couponMsg.style.color = "#ef4444"; couponMsg.textContent = "Enter a code first."; return; }
+  couponMsg.style.color = "#64748b"; couponMsg.textContent = "Checking…";
+  try {
+    const r = await api(`coupon?code=${encodeURIComponent(code)}&plan=${plan}`);
+    validatedCoupon = { code, ...r };
+    finalPaise = r.final_amount_paise;
+    couponMsg.style.color = "#16a34a";
+    couponMsg.textContent = `✓ ${r.discount_pct}% off applied — saving ₹${Math.round((BASE_PAISE - finalPaise) / 100)}`;
+    couponInput.disabled = true;
+    document.getElementById("apply-coupon").textContent = "Applied ✓";
+    document.getElementById("apply-coupon").disabled = true;
+    updatePriceDisplay();
+  } catch (err) {
+    validatedCoupon = null; finalPaise = BASE_PAISE;
+    couponMsg.style.color = "#ef4444";
+    couponMsg.textContent = err.message || "Invalid coupon code.";
+    updatePriceDisplay();
+  }
+});
+
+// Pay button
+payBtn.addEventListener("click", async () => {
+  payBtn.disabled = true; payBtn.textContent = "Opening payment…"; say("");
+  try {
+    const config = await api("config");
+    if (!config.cashfree) {
+      const link = config.payment_links?.[plan];
+      if (link) { location.href = link; return; }
+      throw new Error("Online payment isn't set up yet. Email hello@dexosoftsolutions.com.");
+    }
+    await HR.checkout(plan, validatedCoupon?.code || null);
+  } catch (err) {
+    say(err.message);
+    payBtn.disabled = false; updatePriceDisplay();
+  }
+});
+
+// Require login — redirect to /login if not signed in
+api("me").then(d => {
+  if (!d?.user) { location.replace("/login?next=" + encodeURIComponent(location.pathname + location.search)); return; }
+  // Auto-fill coupon from sessionStorage (set by homepage popup)
+  try {
+    const stored = sessionStorage.getItem("hr_coupon");
+    if (stored) {
+      sessionStorage.removeItem("hr_coupon");
+      couponInput.value = stored;
+      document.getElementById("coupon-row").classList.remove("hidden");
+      document.getElementById("apply-coupon").click();
+    }
+  } catch {}
+}).catch(() => {
+  location.replace("/login?next=" + encodeURIComponent(location.pathname + location.search));
+});
+</script>
+<script src="/assets/track.js" defer></script>
+</body>
+</html>
