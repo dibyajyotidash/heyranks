@@ -3,7 +3,7 @@
 // Pure functions only — no live network.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { extractIdentity, pickPages, phoneKey, hostingNetwork, footprintSummary, MAX_PAGES } from "../lib/footprint.js";
+import { extractIdentity, pickPages, phoneKey, hostingNetwork, footprintSummary, MAX_PAGES, dnsRecords, dnsSummary, parseArchive, parseCtLog } from "../lib/footprint.js";
 import { registrantFromRdap } from "../lib/domain.js";
 import { parseRobots } from "../lib/crawler.js";
 
@@ -177,6 +177,84 @@ test("hostingNetwork returns null when the host has no A record", async () => {
   assert.equal(await hostingNetwork("ghost.invalid", async () => ({ ok: true, answers: [] })), null);
 });
 
+// ─── DNS records ─────────────────────────────────────────────────────────────
+test("dnsRecords reads the public records; dnsSummary names verified services, IPv6, CAA and aliases", async () => {
+  const zone = {
+    "www.sunrisedental.in CNAME": [{ data: "cname.vercel-dns.com." }, { data: "second.hop.example." }],
+    "sunrisedental.in A": [{ data: "76.76.21.21" }],
+    "sunrisedental.in NS": [{ data: "ns41.domaincontrol.com." }],
+    "sunrisedental.in MX": [{ data: "1 aspmx.l.google.com." }],
+    "sunrisedental.in CAA": [{ data: '0 issue "letsencrypt.org"' }, { data: '0 issuewild "pki.goog"' }, { data: '0 iodef "mailto:x@y.z"' }],
+    "sunrisedental.in TXT": [{ data: '"google-site-verification=abc"' }, { data: '"facebook-domain-verification=xyz"' }, { data: '"MS=ms12345678"' },
+      { data: '"canva-site-verification=q"' }, { data: '"v=spf1 include:_spf.google.com ~all"' }],
+  };
+  const asked = [];
+  const dns = async (name, type) => { asked.push(type); return { ok: true, answers: zone[`${name} ${type}`] || [] }; };
+  const d = await dnsRecords("www.sunrisedental.in", dns);
+  assert.equal(d.org, "sunrisedental.in");
+  assert.ok(!asked.includes("SOA"), "SOA (whose contact can be a person's mailbox) is never asked for");
+  assert.equal(d.records.filter(r => r.type === "CNAME").length, 1, "only the first hop of a CNAME chain");
+  assert.ok(d.records.some(r => r.type === "MX" && r.value === "1 aspmx.l.google.com"));
+  const s = dnsSummary(d);
+  assert.deepEqual(s.services, ["Google", "Meta (Facebook) Business", "Microsoft 365", "canva"]);
+  assert.equal(s.ipv6, false);
+  assert.deepEqual(s.caa, ["letsencrypt.org", "pki.goog"]);
+  assert.deepEqual(s.aliases, [{ name: "www.sunrisedental.in", target: "cname.vercel-dns.com" }]);
+});
+
+test("dnsRecords: IPv6 unknown when AAAA wasn't answered; null when DNS doesn't answer at all or the host is an IP", async () => {
+  const flaky = async (name, type) => (type === "AAAA" ? { ok: false, answers: [] } : { ok: true, answers: [] });
+  assert.equal(dnsSummary(await dnsRecords("x.in", flaky)).ipv6, null);
+  assert.equal(await dnsRecords("x.in", async () => ({ ok: false, answers: [] })), null);
+  assert.equal(await dnsRecords("x.in", async () => { throw new Error("boom"); }), null);
+  assert.equal(await dnsRecords("93.184.216.34", flaky), null);
+});
+
+// ─── Internet Archive ────────────────────────────────────────────────────────
+test("parseArchive: first copy, the years with copies, and the oldest good copy (skipping redirects)", () => {
+  const raw = JSON.stringify([["timestamp", "original", "statuscode"], ["20040407014924", "http://sunrisedental.in:80/", "301"],
+    ["20050101000000", "http://www.sunrisedental.in:80/", "200"], ["20210312045718", "https://sunrisedental.in/", "200"]]);
+  const a = parseArchive(raw, "sunrisedental.in");
+  assert.equal(a.status, "ok");
+  assert.equal(a.first, "2004-04-07T01:49:24Z");
+  assert.deepEqual(a.years, [2004, 2005, 2021]);
+  assert.equal(a.oldest.url, "https://web.archive.org/web/20050101000000/http://www.sunrisedental.in:80/");
+  assert.equal(a.calendar, "https://web.archive.org/web/*/sunrisedental.in");
+  assert.equal(parseArchive('[["timestamp","original","statuscode"]]', "x.in").status, "none");
+  assert.equal(parseArchive("<html>error</html>", "x.in"), null);
+  // A captured address that isn't a plain http(s) URL never becomes a link.
+  assert.equal(parseArchive(JSON.stringify([[], ["20200101000000", "javascript:alert(1)", "200"]]), "x.in").oldest, null);
+});
+
+// ─── certificate-transparency log ────────────────────────────────────────────
+test("parseCtLog keeps only the domain's own hostnames from shared certificates, dates them and spots test-like names", () => {
+  const now = Date.parse("2026-12-01T00:00:00Z");
+  const raw = JSON.stringify([
+    { name_value: "careers.sunrisedental.in\ncareers.kiaindia.net\ncareers.example.com", not_before: "2025-06-01T00:00:00", not_after: "2027-06-01T00:00:00" },
+    { name_value: "*.sunrisedental.in\nsunrisedental.in", not_before: "2024-05-01T00:00:00", not_after: "2026-08-01T00:00:00" },
+    { name_value: "www.sunrisedental.in\nstaging.sunrisedental.in", not_before: "2019-02-01T00:00:00", not_after: "2019-05-01T00:00:00" },
+    { name_value: "staging.sunrisedental.in", not_before: "2020-02-01T00:00:00", not_after: "2020-05-01T00:00:00" },
+    { name_value: "evil.sunrisedental.in.attacker.com\n<b>x</b>.sunrisedental.in", not_before: "2020-06-01T00:00:00", not_after: "2030-06-01T00:00:00" },
+  ]);
+  const c = parseCtLog(raw, "sunrisedental.in", now);
+  assert.deepEqual(c.names.map(n => n.name), ["careers.sunrisedental.in", "staging.sunrisedental.in"], "other companies' names, apex, www and junk dropped");
+  assert.equal(c.names[0].current, true);
+  assert.deepEqual([c.names[1].since, c.names[1].until, c.names[1].current], [2019, 2020, false]);
+  assert.equal(c.wildcard, true);
+  assert.equal(c.test_like, 1);
+  assert.equal(c.truncated, false);
+});
+
+test("parseCtLog reads the whole entries of an answer cut short, and rejects an error page", () => {
+  const entry = n => ({ name_value: n, not_before: "2024-03-01T00:00:00", not_after: "2099-03-01T00:00:00" });
+  const full = JSON.stringify([entry("a.x.in"), entry("b.x.in")]);
+  const c = parseCtLog(full.slice(0, full.length - 20), "x.in");
+  assert.equal(c.truncated, true);
+  assert.deepEqual(c.names.map(n => n.name), ["a.x.in"]);
+  assert.equal(parseCtLog("<html>502 Bad Gateway</html>", "x.in"), null);
+  assert.deepEqual(parseCtLog("[]", "x.in").names, []);
+});
+
 // ─── the merged panel ────────────────────────────────────────────────────────
 function fakeData(overrides = {}) {
   const home = extractIdentity(PAGE, HOME);
@@ -214,6 +292,26 @@ test("footprintSummary flags a stale copyright, exposed versions, and a domain o
   assert.match(text, /© 2018/, "stale copyright year flagged");
   assert.match(text, /1\.18\.0/, "exposed nginx version flagged");
   assert.match(text, /PixelForge/, "domain registered to the web designer, not the business, is flagged");
+});
+
+test("footprintSummary: archive copies older than the registration hint at a previous owner; DNS summary passed through", () => {
+  const d = fakeData();
+  d.footprint.archive = { status: "ok", calendar: "https://web.archive.org/web/*/sunrisedental.in", first: "2004-04-07T01:49:24Z", years: [2004, 2021], oldest: null };
+  d.footprint.dns = { org: "sunrisedental.in", checked: ["A", "AAAA"], records: [{ name: "sunrisedental.in", type: "TXT", value: "google-site-verification=abc" }] };
+  const s = footprintSummary(d);
+  assert.match(s.flags.map(f => f.text).join(" | "), /from 2004, before the domain's current registration in 2009/);
+  assert.deepEqual(s.dns.services, ["Google"]);
+  assert.equal(s.dns.ipv6, false);
+  assert.equal(s.archive.years.length, 2);
+  // The oldest copy was a different site: its title is quoted.
+  d.footprint.archive.oldest = { date: "2004-04-07T01:49:24Z", url: "https://web.archive.org/web/20040407014924/http://sunrisedental.in/", title: "Cheap Loans Online" };
+  assert.match(footprintSummary(d).flags.map(f => f.text).join(" | "), /oldest is titled “Cheap Loans Online”/);
+  // The oldest copy carries this business's name: the domain lapsed and came back, it wasn't someone else's. No flag.
+  d.footprint.archive.oldest.title = "Sunrise Dental Clinic - Home";
+  assert.doesNotMatch(footprintSummary(d).flags.map(f => f.text).join(" | "), /Internet Archive/);
+  d.footprint.archive.oldest = null;
+  d.footprint.archive.first = "2012-01-01T00:00:00Z"; // registered (2009) before the first copy: nothing to say
+  assert.doesNotMatch(footprintSummary(d).flags.map(f => f.text).join(" | "), /Internet Archive/);
 });
 
 test("footprintSummary returns null when the footprint wasn't gathered", () => {
