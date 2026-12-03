@@ -182,6 +182,11 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:6
 .preview .ai-how li b{display:inline}
 .ai-box .fine{font-size:.75rem;color:var(--muted);margin-top:8px}
 .scan-premium{background:#ecfccb;border-radius:12px;padding:12px 14px;font-size:.86rem;margin-top:14px;color:#1f2937}
+.lead-form{margin-top:16px;background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:.88rem;color:var(--ink2)}
+.lead-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.lead-row input{flex:1 1 200px;min-width:0;padding:10px 14px;border:1px solid var(--line);border-radius:999px;font:inherit;font-size:.95rem;color:var(--ink);background:#fff}
+.lead-row input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.lead-row .btn{padding:10px 20px}
 .preview .btn{display:inline-flex}
 .btn:disabled{opacity:.6;cursor:wait}
 
@@ -686,6 +691,23 @@ const PROFILE_HOSTS=/(^|\.)(instagram\.com|facebook\.com|fb\.com|linkedin\.com|x
 const isGoogleMaps=raw=>/^(www\.)?google\.[a-z.]+\/maps/i.test(raw)||/^business\.google\.com/i.test(raw);
 
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// "Email me these results": only offered when the scan was saved, because the email is built from the saved scan.
+const leadForm=id=>id?`<form class="lead-form" data-scan="${esc(id)}"><label for="lead-email"><b>Email me these results</b> with the top fixes, plus 4 short tips over the next 2 weeks. Unsubscribe any time.</label>
+  <div class="lead-row"><input id="lead-email" type="email" required autocomplete="email" placeholder="you@yourbusiness.com"><button class="btn primary" type="submit">Email me</button></div>
+  <div class="scan-sub" role="status" aria-live="polite" style="margin:6px 0 0"></div></form>`:'';
+document.addEventListener('submit',async e=>{
+  const f=e.target.closest('.lead-form');if(!f)return;
+  e.preventDefault();
+  const btn=f.querySelector('button'),msg=f.querySelector('[role=status]');
+  btn.disabled=true;msg.textContent='Sending…';
+  try{
+    const r=await fetch('/api/lead',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:f.querySelector('input').value.trim(),scan_id:f.dataset.scan})});
+    const d=await r.json().catch(()=>null);
+    if(!r.ok) throw new Error(d?.error||`We couldn't send it right now. Please try again in a minute.`);
+    f.innerHTML=`<div style="color:#166534"><b>Sent.</b> Your results are on their way. If they're not in your inbox in a few minutes, check the spam folder.</div>`;
+    window.hrEvent&&hrEvent('generate_lead',{method:'email_results'});
+  }catch(err){msg.textContent=err.message;btn.disabled=false}
+});
 document.getElementById('scan').addEventListener('submit',async e=>{
   e.preventDefault();
   const raw=document.getElementById('url').value.trim().replace(/^https?:\/\//i,'');
@@ -714,7 +736,7 @@ document.getElementById('scan').addEventListener('submit',async e=>{
       // The site blocks bots, so there's no health score, but the AI check still runs from the domain name.
       out.innerHTML=`<div class="scan-alert"><b>We couldn't read ${esc(d.site)}'s pages.</b> ${esc(d.message)}</div>
         <div class="scan-premium"><b>What we can still check:</b> whether AI assistants recommend you. Many big sites block crawlers, and blocking them can also stop AI tools from reading your site.</div>
-        <a class="btn primary" style="margin-top:16px" href="/signup?website=${encodeURIComponent(d.site)}" onclick="window.hrEvent&&hrEvent('generate_lead',{method:'free_scan_blocked'})">Get the full report free →</a>`;
+        <a class="btn primary" style="margin-top:16px" href="/signup?website=${encodeURIComponent(d.site)}" onclick="window.hrEvent&&hrEvent('generate_lead',{method:'free_scan_blocked'})">Get the full report free →</a>${leadForm(d.scan_id)}`;
       window.hrEvent&&hrEvent('scan_blocked',{site:d.site});
       if(d.ai_check&&d.scan_id) aiCheck(d.scan_id,d.site,out);
       return;
@@ -740,7 +762,7 @@ document.getElementById('scan').addEventListener('submit',async e=>{
       ${d.more_issues?`<div class="scan-sub" style="margin-top:10px">+ ${d.more_issues} more issue${d.more_issues>1?'s':''} on your homepage, each with a fix.</div>`:''}
       <div class="scan-premium"><b>The ₹849 full audit goes further:</b> up to 50 pages crawled (broken links, redirects, duplicates, thin pages, canonicals), mobile and desktop Lighthouse speed tests (mobile counts toward the score), comparison with the competitors you choose, a step-by-step fix for every issue with evidence, and a 30-day plan.</div>
       <a class="btn primary" style="margin-top:16px" href="/signup?website=${encodeURIComponent(d.site)}" onclick="window.hrEvent&&hrEvent('generate_lead',{method:'free_scan'})">Save my report free and see all ${d.top_issues.length+d.more_issues} fixes →</a>
-      <div class="scan-sub" style="margin-top:8px">Free account, no card. We'll keep this scan and track your score over time.</div>`;
+      <div class="scan-sub" style="margin-top:8px">Free account, no card. We'll keep this scan and track your score over time.</div>${leadForm(d.scan_id)}`;
     if(d.coverage<40) out.insertAdjacentHTML('afterbegin',`<div class="scan-alert"><b>We could only read ${d.coverage}% of the checks.</b> Your site may be down, have an HTTPS problem, or block scanners, so this score is incomplete. Fix the alerts below and scan again.</div>`);
     window.hrEvent&&hrEvent('scan_completed',{site:d.site,score:d.score});
     if(d.ai_check&&d.scan_id) aiCheck(d.scan_id,d.site,out);
