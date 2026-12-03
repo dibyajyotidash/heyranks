@@ -101,6 +101,16 @@ if (plan) {
   document.getElementById("side-title").textContent = `You picked the ${PLAN_NAMES[plan]}`;
   document.getElementById("side-sub").textContent = "Create your account first, then pay securely with UPI, card or net banking through Cashfree. Your plan switches on as soon as the payment goes through.";
   document.getElementById("coupon-field").classList.remove("hidden");
+  // Auto-fill coupon entered on the homepage
+  try {
+    const stored = sessionStorage.getItem("hr_coupon");
+    if (stored) {
+      sessionStorage.removeItem("hr_coupon");
+      couponInput.value = stored;
+      document.getElementById("coupon-details").open = true;
+      document.getElementById("apply-coupon").click();
+    }
+  } catch {}
 }
 
 // Coupon apply button

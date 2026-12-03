@@ -345,7 +345,7 @@ footer a:hover{color:var(--ink)}
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
-<div class="topbar">🛡️ <b>₹849 for 180 days.</b> Full refund if AI still doesn't recommend you. No auto-renewal.</div>
+<div class="topbar">🛡️ <b><span class="px" data-inr="₹849" data-usd="$10">₹849</span> for 180 days.</b> Full refund if AI still doesn't recommend you. No auto-renewal.</div>
 
 <nav>
   <div class="wrap">
@@ -360,7 +360,7 @@ footer a:hover{color:var(--ink)}
       <a href="#faq">FAQ</a>
       <a href="/login" class="keep">Log in</a>
       <span class="coupon-tag" title="Enter your coupon code at checkout">Coupon available</span>
-      <a href="/signup?plan=180day" class="btn primary"><span>Start<span class="xs-hide"> for</span> ₹849</span></a>
+      <a href="/signup?plan=180day" class="btn primary"><span>Start<span class="xs-hide"> for</span> <span class="px" data-inr="₹849" data-usd="$10">₹849</span></span></a>
     </div>
   </div>
 </nav>
@@ -454,12 +454,12 @@ footer a:hover{color:var(--ink)}
     <div class="sec-head">
       <div class="mono">Compare</div>
       <h2>Agency results, without the agency bill</h2>
-      <p>Everything a small business needs to show up in AI answers, for less than ₹5 a day.</p>
+      <p>Everything a small business needs to show up in AI answers, for less than <span class="px" data-inr="₹5 a day" data-usd="$0.06 a day">₹5 a day</span>.</p>
     </div>
     <div class="cmp-wrap"><table class="cmp">
       <thead><tr><th></th><th class="us">HeyRanks</th><th>Typical SEO / AEO agency</th><th>Doing nothing</th></tr></thead>
       <tbody>
-        <tr><td>Price</td><td class="us"><b>₹849 once</b> for 180 days</td><td>Monthly retainer</td><td>Free, but customers go to competitors</td></tr>
+        <tr><td>Price</td><td class="us"><b><span class="px" data-inr="₹849" data-usd="$10">₹849</span> once</b> for 180 days</td><td>Monthly retainer</td><td>Free, but customers go to competitors</td></tr>
         <tr><td>See which competitors AI recommends</td><td class="us">✓ Free, in 30 seconds</td><td>Sometimes, after a sales call</td><td>✗</td></tr>
         <tr><td>Reports</td><td class="us">✓ Every week (26)</td><td>Usually monthly</td><td>✗</td></tr>
         <tr><td>Fixes you can paste yourself</td><td class="us">✓ Code and text included</td><td>Done for you, at extra cost</td><td>✗</td></tr>
@@ -475,7 +475,7 @@ footer a:hover{color:var(--ink)}
   <div class="wrap">
     <div class="sec-head">
       <div class="mono">Pricing</div>
-      <h2>One price. 180 days. Less than ₹5 a day.</h2>
+      <h2>One price. 180 days. Less than <span class="px" data-inr="₹5" data-usd="$0.06">₹5</span> a day.</h2>
       <p>One payment, no auto-renewal and no surprise charges.</p>
     </div>
     <div class="price-grid">
@@ -493,8 +493,8 @@ footer a:hover{color:var(--ink)}
       </div>
       <div class="plan feat">
         <h3>180-Day Pass</h3>
-        <div class="amt">₹849</div>
-        <div class="per">one-time · 180 days · approx. US$10</div>
+        <div class="amt"><span class="px" data-inr="₹849" data-usd="$10">₹849</span></div>
+        <div class="per">one-time · 180 days · <span class="px" data-inr="approx. US$10" data-usd="approx. ₹849">approx. US$10</span></div>
         <ul>
           <li>AI answers about you re-checked every month</li>
           <li>A website report every Monday (26 in total)</li>
@@ -503,8 +503,17 @@ footer a:hover{color:var(--ink)}
           <li>Score history, dashboard and monthly summaries</li>
           <li><b>Full refund if AI still doesn't name you at day 180</b></li>
         </ul>
-        <a href="/signup?plan=180day" class="btn primary">Start for ₹849 →</a>
-        <div style="margin-top:10px"><span class="coupon-tag" title="Enter your coupon code at the next step">Coupon available — enter at checkout</span></div>
+        <a href="/signup?plan=180day" class="btn primary" id="pricing-cta">Start for <span class="px" data-inr="₹849" data-usd="$10">₹849</span> →</a>
+        <div style="margin-top:12px" id="home-coupon-wrap">
+          <details id="home-coupon-details" style="font-size:.88rem">
+            <summary style="cursor:pointer;color:var(--accent-ink);font-weight:700">🏷 Have a coupon code?</summary>
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <input id="home-coupon" class="input" placeholder="Enter code" style="flex:1;text-transform:uppercase;font-size:.9rem;padding:6px 10px" autocomplete="off">
+              <button type="button" id="home-apply-coupon" class="btn" style="white-space:nowrap;font-size:.9rem">Apply</button>
+            </div>
+            <div id="home-coupon-msg" style="font-size:.85rem;margin-top:6px"></div>
+          </details>
+        </div>
       </div>
     </div>
     <p style="margin-top:14px;color:var(--muted);font-size:.9rem">All prices are in Indian rupees (INR) and are one-time payments. See <a href="/pricing" style="text-decoration:underline">all products and pricing</a>.
@@ -814,6 +823,38 @@ async function aiCheck(id,site,out){
     window.hrEvent&&hrEvent('exit_intent_shown');
   };
   document.addEventListener('mouseleave',onLeave);
+})();
+
+// ─── Geo price swap: show $10 to non-India visitors, ₹849 to India ───────────
+fetch('/api/config').then(r=>r.ok?r.json():null).then(c=>{
+  if(!c||c.country==='IN'||!c.country) return;
+  document.querySelectorAll('.px').forEach(el=>{if(el.dataset.usd)el.textContent=el.dataset.usd});
+}).catch(()=>{});
+
+// ─── Homepage coupon input ────────────────────────────────────────────────────
+(()=>{
+  const inp=document.getElementById('home-coupon');
+  const btn=document.getElementById('home-apply-coupon');
+  const msgEl=document.getElementById('home-coupon-msg');
+  if(!inp||!btn) return;
+  btn.addEventListener('click',async()=>{
+    const code=inp.value.trim().toUpperCase();
+    if(!code){msgEl.style.color='#ef4444';msgEl.textContent='Enter a code first.';return;}
+    msgEl.style.color='#64748b';msgEl.textContent='Checking…';
+    try{
+      const r=await fetch(`/api/coupon?code=${encodeURIComponent(code)}&plan=180day`).then(res=>{
+        if(!res.ok) return res.json().then(d=>{throw new Error(d.error||'Invalid code')});
+        return res.json();
+      });
+      try{sessionStorage.setItem('hr_coupon',code)}catch{}
+      msgEl.style.color='#16a34a';
+      msgEl.textContent=`✓ ${r.discount_pct}% off — click Start to pay at the discounted price`;
+      inp.disabled=true;btn.textContent='Applied ✓';btn.disabled=true;
+    }catch(err){
+      msgEl.style.color='#ef4444';
+      msgEl.textContent=err.message||'Invalid coupon code.';
+    }
+  });
 })();
 
 // Live counters: real totals, shown only once there's enough activity.
