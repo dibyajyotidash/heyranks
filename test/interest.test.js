@@ -115,6 +115,14 @@ test("country hint comes from country-code domains only", async () => {
   assert.equal(countryFromHost("bookmyshow.com"), null);
 });
 
+test("the certificate-log lookup only runs for a free scan from the last hour", async () => {
+  assert.equal((await call("POST", "scan/certs", { scan_id: "nope" })).status, 404);
+  assert.equal((await call("POST", "scan/certs", {})).status, 404);
+  await env.DB.prepare("INSERT INTO free_scans (id, hostname, score, issues, context, created_at) VALUES ('old', 'cafe.example', 60, 7, '{}', ?)")
+    .bind(new Date(Date.now() - 2 * 3600e3).toISOString()).run();
+  assert.equal((await call("POST", "scan/certs", { scan_id: "old" })).status, 404);
+});
+
 test("a homepage that refuses us (403) is reported straight away, without waiting for the other checks", async () => {
   const { collectSite } = await import("../lib/scan.js");
   const realFetch = globalThis.fetch;

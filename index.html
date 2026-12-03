@@ -81,6 +81,9 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:6
 @keyframes coupon-blink{0%,100%{opacity:1}50%{opacity:.4}}
 .coupon-tag{display:inline-flex;align-items:center;gap:5px;background:#fff3e0;color:#c2410c;border:1px solid #fed7aa;border-radius:20px;font-size:.78rem;font-weight:700;padding:3px 10px;white-space:nowrap;animation:coupon-blink 1.6s ease-in-out infinite;cursor:default}
 .coupon-tag::before{content:"🏷";font-size:.85em}
+/* Phones: the tag shrinks to its icon so the top bar fits (with the words it was 70px wider than a 390px screen,
+   which made phones zoom the whole page out). The words stay in the markup for screen readers. */
+@media(max-width:520px){.coupon-tag{font-size:0;gap:0;padding:4px 8px}.coupon-tag::before{font-size:.9rem}}
 /* launch offer popup */
 @keyframes pop-in{from{opacity:0;transform:translateY(32px) scale(.96)}to{opacity:1;transform:none}}
 @keyframes badge-pop{0%,100%{transform:rotate(-6deg) scale(1)}50%{transform:rotate(-6deg) scale(1.08)}}
@@ -189,7 +192,7 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:6
 .fp-sec:last-child{padding-bottom:0}
 .fp-sec h5{margin:0 0 6px;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
 .fp-row{font-size:.88rem;margin:3px 0;word-break:break-word}
-.fp-row .fp-k{color:var(--muted)}
+.fp .fp-k{color:var(--muted)}
 .fp-chips{display:flex;flex-wrap:wrap;gap:6px;margin:5px 0}
 .fp-chip{background:#f1f5f9;border-radius:999px;padding:3px 11px;font-size:.8rem;text-decoration:none;color:var(--ink);display:inline-block}
 a.fp-chip:hover{background:#e2e8f0;text-decoration:underline}
@@ -197,6 +200,12 @@ a.fp-chip:hover{background:#e2e8f0;text-decoration:underline}
 .fp-flag.info{background:#f1f5f9;color:var(--ink2)}
 .fp-badge{font-size:.68rem;background:#dcfce7;color:#166534;border-radius:5px;padding:1px 6px;margin-left:5px;white-space:nowrap}
 .fp-off{font-size:.68rem;color:var(--muted);margin-left:5px}
+.fp-chip.fp-old{opacity:.6}
+.preview .fp-dns{margin-top:4px;padding:0;border:0}
+.preview .fp-dns summary{font-size:.85rem;font-weight:600;min-height:40px;justify-content:flex-start;color:var(--muted)}
+.preview .fp-dns summary::after{content:none}
+.fp-pre{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.74rem;background:#f8fafc;border-radius:8px;padding:8px 10px;margin-top:6px;max-height:280px;overflow:auto;word-break:break-all}
+.fp-pre div{margin:2px 0}
 .lead-form{margin-top:16px;background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:.88rem;color:var(--ink2)}
 .lead-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .lead-row input{flex:1 1 200px;min-width:0;padding:10px 14px;border:1px solid var(--line);border-radius:999px;font:inherit;font-size:.95rem;color:var(--ink);background:#fff}
@@ -725,7 +734,7 @@ document.addEventListener('submit',async e=>{
 });
 // "What anyone can find out": renders the public-footprint panel from /api/scan. Everything is escaped; the data is
 // built on the server from the site's own pages and public records (see lib/footprint.js).
-function footprintPanel(fp,site){
+function footprintPanel(fp,site,scanId){
   if(!fp||!fp.business) return '';
   const b=fp.business,secs=[];
   const fdate=s=>{try{return new Date(s).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}catch{return esc(s)}};
@@ -778,6 +787,18 @@ function footprintPanel(fp,site){
     sec('Domain',dom);
   }
 
+  const ar=fp.archive;
+  if(ar){
+    const wb=`<div class="fp-row"><a href="${esc(ar.calendar)}" target="_blank" rel="nofollow noopener">See every saved copy on the Wayback Machine ↗</a></div>`;
+    if(ar.status==='ok'){
+      const n=(ar.years||[]).length;
+      let hist=row('First saved by the Internet Archive',`${fdate(ar.first)}${n?` <span class="fp-k">(copies from ${n} different year${n===1?'':'s'})</span>`:''}`);
+      if(ar.oldest&&ar.oldest.title) hist+=row('Its oldest copy was titled',`<a href="${esc(ar.oldest.url)}" target="_blank" rel="nofollow noopener">“${esc(ar.oldest.title)}”</a> <span class="fp-k">(${fdate(ar.oldest.date)})</span>`);
+      sec('Website history',hist+wb);
+    }else if(ar.status==='none') sec('Website history',row('Internet Archive','no saved copies of your site yet'));
+    else if(ar.status==='excluded') sec('Website history',row('Internet Archive','your site has asked the archive to hide its copies'));
+  }
+
   const h=fp.hosting;
   if(h){
     let host='';
@@ -797,6 +818,19 @@ function footprintPanel(fp,site){
     if(c.other_names&&c.other_names.length) cert+=row('Other hostnames on the certificate',esc(c.other_names.join(', ')));
     sec('SSL certificate',cert);
   }
+  // Filled in by certLog() once the (slow) public certificate log answers.
+  if(scanId) secs.push(`<div class="fp-sec" id="fp-ct"><h5>Hostnames in public certificate logs</h5><div class="fp-ct-body"><div class="fp-row fp-k">Searching the public certificate logs… they're slow, so this can take up to 40 seconds.</div></div></div>`);
+
+  const dn=fp.dns;
+  if(dn&&dn.records&&dn.records.length){
+    let dd='';
+    if(dn.services&&dn.services.length) dd+=row('Domain verified with',esc(dn.services.join(', ')));
+    for(const a of dn.aliases||[]) dd+=row(`${esc(a.name)} points to`,esc(a.target));
+    if(dn.ipv6!==null&&dn.ipv6!==undefined) dd+=row('IPv6',dn.ipv6?'yes':'no');
+    if(dn.caa&&dn.caa.length) dd+=row('Only these may issue its SSL certificates',esc(dn.caa.join(', ')));
+    dd+=`<details class="fp-dns"><summary>Show all ${dn.records.length} public DNS records</summary><div class="fp-pre">${dn.records.map(r=>`<div><b>${esc(r.type)}</b> ${esc(r.name)} → ${esc(r.value)}</div>`).join('')}</div></details>`;
+    sec('DNS records',dd);
+  }
 
   const em=fp.email;
   if(em&&(em.provider||(em.senders&&em.senders.length))){
@@ -813,6 +847,28 @@ function footprintPanel(fp,site){
   return `<div class="fp"><h4>🔎 What anyone can find out about ${esc(site)}</h4>
     <p class="fp-intro">All of this is public. We read your pages and public records the way a customer, competitor or AI assistant would, in about 30 seconds — no logins, nothing hacked. Here's what turned up.</p>
     ${flags}${secs.join('')}</div>`;
+}
+// Hostnames under the domain that have ever had an SSL certificate, from the public certificate-transparency logs
+// (crt.sh, via /api/scan/certs). Asked after the scan is shown because the log often takes 10-30 seconds.
+async function certLog(id,site){
+  const box=document.querySelector('#fp-ct .fp-ct-body');
+  if(!box) return;
+  let a=null;
+  try{
+    const r=await fetch('/api/scan/certs',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({scan_id:id})});
+    a=await r.json().catch(()=>null);
+    if(!r.ok) a={status:'error',error:a&&a.error};
+  }catch{a={status:'error'}}
+  const url=(a&&a.search_url)||`https://crt.sh/?q=${encodeURIComponent('%.'+site.replace(/^www\./,''))}`;
+  const link=`<a href="${esc(url)}" target="_blank" rel="nofollow noopener">search the log yourself on crt.sh ↗</a>`;
+  if(!a||a.status!=='ok'){box.innerHTML=`<div class="fp-row fp-k">${a&&a.error?esc(a.error):`The certificate logs didn't answer in time (they're often busy).`} You can ${link}.</div>`;return}
+  const total=Number(a.total)||0,names=a.names||[];
+  if(!total){box.innerHTML=`<div class="fp-row">No subdomains in the certificate logs${a.wildcard?' apart from a wildcard certificate, which covers names we can\'t list':''}. ${link}</div>`;return}
+  const yrs=n=>n.current?(n.since?`since ${esc(n.since)}`:''):`${esc(n.since)}–${esc(n.until)}`;
+  box.innerHTML=`<div class="fp-row">${a.truncated?'At least ':''}${total} hostname${total>1?'s':''} under ${esc(a.domain)} ${total>1?'have':'has'} had an SSL certificate. Certificate logs are public, so anyone can list them.</div>
+    <div class="fp-chips">${names.map(n=>`<span class="fp-chip${n.current?'':' fp-old'}">${esc(n.name)} <span class="fp-k">${yrs(n)}</span></span>`).join('')}</div>
+    ${total>names.length?`<div class="fp-row fp-k">+ ${total-names.length} more: ${link}</div>`:''}${a.wildcard?`<div class="fp-row fp-k">Plus a wildcard certificate (*.${esc(a.domain)}), which covers names nobody can list.</div>`:''}
+    ${a.test_like?`<div class="fp-flag info">Some of these look like test, staging or admin sites. Anyone can find these names, so make sure none of them is open to the public without a password.</div>`:''}`;
 }
 document.getElementById('scan').addEventListener('submit',async e=>{
   e.preventDefault();
@@ -866,12 +922,13 @@ document.getElementById('scan').addEventListener('submit',async e=>{
       ${alerts}<div class="scan-cats">${cats}</div>${plat}${em}${dom}
       ${d.top_issues.map((x,i)=>`<div class="task"><i class="${x.severity==='critical'||x.severity==='high'?'p1':'p2'}">${i+1}</i><div><b>${esc(x.label)}</b> <span style="color:var(--muted);font-size:.8rem">${esc(SEVL[x.severity]||'')} · ${esc(x.category||'')}</span><br>${esc(x.fix)}</div></div>`).join('')}
       ${d.more_issues?`<div class="scan-sub" style="margin-top:10px">+ ${d.more_issues} more issue${d.more_issues>1?'s':''} on your homepage, each with a fix.</div>`:''}
-      ${footprintPanel(d.footprint,d.site)}
+      ${footprintPanel(d.footprint,d.site,d.scan_id)}
       <div class="scan-premium"><b>The ₹849 full audit goes further:</b> up to 50 pages crawled (broken links, redirects, duplicates, thin pages, canonicals), mobile and desktop Lighthouse speed tests (mobile counts toward the score), comparison with the competitors you choose, a step-by-step fix for every issue with evidence, and a 30-day plan.</div>
       <a class="btn primary" style="margin-top:16px" href="/signup?website=${encodeURIComponent(d.site)}" onclick="window.hrEvent&&hrEvent('generate_lead',{method:'free_scan'})">Save my report free and see all ${d.top_issues.length+d.more_issues} fixes →</a>
       <div class="scan-sub" style="margin-top:8px">Free account, no card. We'll keep this scan and track your score over time.</div>${leadForm(d.scan_id)}`;
     if(d.coverage<40) out.insertAdjacentHTML('afterbegin',`<div class="scan-alert"><b>We could only read ${d.coverage}% of the checks.</b> Your site may be down, have an HTTPS problem, or block scanners, so this score is incomplete. Fix the alerts below and scan again.</div>`);
     window.hrEvent&&hrEvent('scan_completed',{site:d.site,score:d.score});
+    if(d.scan_id&&d.footprint) certLog(d.scan_id,d.site);
     if(d.ai_check&&d.scan_id) aiCheck(d.scan_id,d.site,out);
   }catch(err){
     // Always say the scan didn't work, then show what the weekly report covers.
