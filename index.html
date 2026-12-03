@@ -182,6 +182,21 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:6
 .preview .ai-how li b{display:inline}
 .ai-box .fine{font-size:.75rem;color:var(--muted);margin-top:8px}
 .scan-premium{background:#ecfccb;border-radius:12px;padding:12px 14px;font-size:.86rem;margin-top:14px;color:#1f2937}
+.fp{border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:16px;background:#fff}
+.fp h4{margin:0 0 4px;font-size:1rem}
+.fp>.fp-intro{color:var(--muted);font-size:.85rem;margin:0 0 4px}
+.fp-sec{border-top:1px dashed var(--line);padding:10px 0}
+.fp-sec:last-child{padding-bottom:0}
+.fp-sec h5{margin:0 0 6px;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.fp-row{font-size:.88rem;margin:3px 0;word-break:break-word}
+.fp-row .fp-k{color:var(--muted)}
+.fp-chips{display:flex;flex-wrap:wrap;gap:6px;margin:5px 0}
+.fp-chip{background:#f1f5f9;border-radius:999px;padding:3px 11px;font-size:.8rem;text-decoration:none;color:var(--ink);display:inline-block}
+a.fp-chip:hover{background:#e2e8f0;text-decoration:underline}
+.fp-flag{background:#fef9c3;border-radius:8px;padding:8px 11px;font-size:.84rem;margin:6px 0;color:#713f12}
+.fp-flag.info{background:#f1f5f9;color:var(--ink2)}
+.fp-badge{font-size:.68rem;background:#dcfce7;color:#166534;border-radius:5px;padding:1px 6px;margin-left:5px;white-space:nowrap}
+.fp-off{font-size:.68rem;color:var(--muted);margin-left:5px}
 .lead-form{margin-top:16px;background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:.88rem;color:var(--ink2)}
 .lead-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .lead-row input{flex:1 1 200px;min-width:0;padding:10px 14px;border:1px solid var(--line);border-radius:999px;font:inherit;font-size:.95rem;color:var(--ink);background:#fff}
@@ -708,6 +723,97 @@ document.addEventListener('submit',async e=>{
     window.hrEvent&&hrEvent('generate_lead',{method:'email_results'});
   }catch(err){msg.textContent=err.message;btn.disabled=false}
 });
+// "What anyone can find out": renders the public-footprint panel from /api/scan. Everything is escaped; the data is
+// built on the server from the site's own pages and public records (see lib/footprint.js).
+function footprintPanel(fp,site){
+  if(!fp||!fp.business) return '';
+  const b=fp.business,secs=[];
+  const fdate=s=>{try{return new Date(s).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}catch{return esc(s)}};
+  const sec=(title,html)=>{if(html)secs.push(`<div class="fp-sec"><h5>${title}</h5>${html}</div>`)};
+  const row=(k,v)=>v?`<div class="fp-row"><span class="fp-k">${k}:</span> ${v}</div>`:'';
+  const badge=s=>s?'<span class="fp-badge">in structured data</span>':'';
+  const flags=(fp.flags||[]).map(f=>`<div class="fp-flag ${f.level==='info'?'info':''}">${f.level==='warn'?'⚠ ':''}${esc(f.text)}</div>`).join('');
+
+  let biz='';
+  if(b.names&&b.names.length) biz+=row('Name',esc(b.names.join(' · ')));
+  if(b.legal_names&&b.legal_names.length) biz+=row('Legal name',esc(b.legal_names.join(', ')));
+  if(b.founders&&b.founders.length) biz+=row('People named',esc(b.founders.join(', ')));
+  if(b.founded) biz+=row('Founded',esc(b.founded));
+  if(b.rating) biz+=row('Rating shown',`${esc(b.rating.value)}${b.rating.count?` from ${esc(b.rating.count)} reviews`:''}`);
+  if(b.price_range) biz+=row('Price range',esc(b.price_range));
+  sec('Business',biz);
+
+  let contact='';
+  if(b.phones&&b.phones.length) contact+=row('Phone'+(b.phones.length>1?'s':''),b.phones.map(p=>`${esc(p.display)}${badge(p.schema)}`).join(' · '));
+  if(b.whatsapp&&b.whatsapp.length) contact+=row('WhatsApp',b.whatsapp.map(w=>esc('+'+w)).join(', '));
+  if(b.emails&&b.emails.length) contact+=row('Email'+(b.emails.length>1?'s':''),b.emails.map(e=>`${esc(e.value)}${badge(e.schema)}`).join(' · '));
+  if(b.hidden_emails) contact+=row('Protected emails',`${b.hidden_emails} address${b.hidden_emails>1?'es':''} hidden from scrapers (we only counted them)`);
+  if(b.addresses&&b.addresses.length) contact+=b.addresses.map(a=>row('Address',`${esc(a.value)}${badge(a.schema)}`)).join('');
+  if(b.hours&&b.hours.length) contact+=row('Opening hours',esc(b.hours.join(' · ')));
+  sec('Contact &amp; location',contact);
+
+  let pres='';
+  if(fp.profiles&&fp.profiles.length) pres+=`<div class="fp-chips">${fp.profiles.map(p=>`<a class="fp-chip" href="${esc(p.url)}" target="_blank" rel="nofollow noopener">${esc(p.network)} ↗</a>`).join('')}</div>`;
+  if(b.maps&&(b.maps.link||b.maps.embed||b.maps.geo)){
+    const g=b.maps.geo;
+    pres+=row('Map',(b.maps.link?`<a href="${esc(b.maps.link)}" target="_blank" rel="nofollow noopener">Google Maps listing ↗</a>`:(b.maps.embed?'embedded Google Map':''))+(g?` <span class="fp-k">(${g.lat.toFixed(4)}, ${g.lng.toFixed(4)})</span>`:''));
+  }
+  sec('Online presence',pres);
+
+  if(b.registrations&&b.registrations.length)
+    sec('Registration numbers',b.registrations.map(r=>row(esc(r.label),`<b>${esc(r.value)}</b>${r.detail?` <span class="fp-k">— ${esc(r.detail)}</span>`:''}`)).join(''));
+
+  const d=fp.domain;
+  if(d){
+    let dom=row('Domain',esc(d.name)),o=d.owner;
+    if(o&&o.status==='shown') dom+=row('Registered to',`${esc(o.org)}${o.region||o.country?` <span class="fp-k">(${esc([o.region,o.country].filter(Boolean).join(', '))})</span>`:''}`);
+    else if(o&&o.status==='partial') dom+=row('Owner location',`${esc([o.region,o.country].filter(Boolean).join(', '))} <span class="fp-k">(name withheld)</span>`);
+    else if(o&&o.status==='hidden') dom+=row('Owner',o.privacy?`hidden by ${esc(o.privacy)}`:'hidden by a privacy service');
+    if(d.registrar) dom+=row('Registrar',esc(d.registrar));
+    if(d.created) dom+=row('Registered',`${fdate(d.created)}${d.age_years!=null?` <span class="fp-k">(${d.age_years} year${d.age_years===1?'':'s'} old)</span>`:''}`);
+    if(d.expires) dom+=row('Expires',`${fdate(d.expires)}${d.days_left!=null?` <span class="fp-k">(${d.days_left} days)</span>`:''}`);
+    if(d.transfer_lock===true) dom+=row('Transfer lock','on ✓');
+    else if(d.transfer_lock===false) dom+=row('Transfer lock','<b>off</b> — anyone who gets into your registrar account could move the domain away');
+    if(d.dns_host) dom+=row('DNS managed by',esc(d.dns_host));
+    sec('Domain',dom);
+  }
+
+  const h=fp.hosting;
+  if(h){
+    let host='';
+    if(h.ip) host+=row('Server IP',`${esc(h.ip)}${h.country?` <span class="fp-k">(${esc(h.country)})</span>`:''}`);
+    if(h.network) host+=row('Hosted on',esc(h.network));
+    if(h.edge&&h.edge.length) host+=row('CDN / proxy',esc(h.edge.join(', ')));
+    if(h.software&&h.software.length) host+=row('Server software',esc(h.software.join(', '))+(h.versions_exposed&&h.versions_exposed.length?' <span class="fp-off">— version numbers visible</span>':''));
+    if(fp.tracking&&fp.tracking.tools&&fp.tracking.tools.length) host+=row('Analytics',esc(fp.tracking.tools.join(', ')));
+    sec('Hosting &amp; technology',host);
+  }
+
+  const c=fp.certificate;
+  if(c&&(c.issuer||c.verified_org||(c.other_names&&c.other_names.length))){
+    let cert='';
+    if(c.issuer) cert+=row('Certificate from',esc(c.issuer));
+    if(c.verified_org) cert+=row('Verified business',`${esc(c.verified_org)}${c.verified_place?` <span class="fp-k">(${esc(c.verified_place)})</span>`:''}`);
+    if(c.other_names&&c.other_names.length) cert+=row('Other hostnames on the certificate',esc(c.other_names.join(', ')));
+    sec('SSL certificate',cert);
+  }
+
+  const em=fp.email;
+  if(em&&(em.provider||(em.senders&&em.senders.length))){
+    let mail='';
+    if(em.provider) mail+=row('Email provider',esc(em.provider));
+    if(em.senders&&em.senders.length) mail+=row('Sends email via',esc(em.senders.join(', ')));
+    sec('Email setup',mail);
+  }
+
+  const pr=fp.pages_read||[];
+  if(pr.length) sec('Pages we read',`<div class="fp-chips">${pr.map(p=>`<span class="fp-chip">${esc(p.path)}${p.read?'':' ✗'}</span>`).join('')}</div>${fp.pages_in_sitemap!=null?`<div class="fp-row fp-k">Your sitemap lists ${fp.pages_in_sitemap} page${fp.pages_in_sitemap===1?'':'s'} in total.</div>`:''}`);
+
+  if(!secs.length&&!flags) return '';
+  return `<div class="fp"><h4>🔎 What anyone can find out about ${esc(site)}</h4>
+    <p class="fp-intro">All of this is public. We read your pages and public records the way a customer, competitor or AI assistant would, in about 30 seconds — no logins, nothing hacked. Here's what turned up.</p>
+    ${flags}${secs.join('')}</div>`;
+}
 document.getElementById('scan').addEventListener('submit',async e=>{
   e.preventDefault();
   const raw=document.getElementById('url').value.trim().replace(/^https?:\/\//i,'');
@@ -760,6 +866,7 @@ document.getElementById('scan').addEventListener('submit',async e=>{
       ${alerts}<div class="scan-cats">${cats}</div>${plat}${em}${dom}
       ${d.top_issues.map((x,i)=>`<div class="task"><i class="${x.severity==='critical'||x.severity==='high'?'p1':'p2'}">${i+1}</i><div><b>${esc(x.label)}</b> <span style="color:var(--muted);font-size:.8rem">${esc(SEVL[x.severity]||'')} · ${esc(x.category||'')}</span><br>${esc(x.fix)}</div></div>`).join('')}
       ${d.more_issues?`<div class="scan-sub" style="margin-top:10px">+ ${d.more_issues} more issue${d.more_issues>1?'s':''} on your homepage, each with a fix.</div>`:''}
+      ${footprintPanel(d.footprint,d.site)}
       <div class="scan-premium"><b>The ₹849 full audit goes further:</b> up to 50 pages crawled (broken links, redirects, duplicates, thin pages, canonicals), mobile and desktop Lighthouse speed tests (mobile counts toward the score), comparison with the competitors you choose, a step-by-step fix for every issue with evidence, and a 30-day plan.</div>
       <a class="btn primary" style="margin-top:16px" href="/signup?website=${encodeURIComponent(d.site)}" onclick="window.hrEvent&&hrEvent('generate_lead',{method:'free_scan'})">Save my report free and see all ${d.top_issues.length+d.more_issues} fixes →</a>
       <div class="scan-sub" style="margin-top:8px">Free account, no card. We'll keep this scan and track your score over time.</div>${leadForm(d.scan_id)}`;

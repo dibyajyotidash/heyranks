@@ -71,6 +71,11 @@ test("platform detection recognises common website builders", async () => {
   assert.equal(detectPlatform("<html></html>", { "X-Wix-Request-Id": "1" }), "Wix");
   assert.equal(detectPlatform('<script src="/_next/static/chunks/a.js"></script>'), "Next.js");
   assert.equal(detectPlatform("<html><body>hand made</body></html>"), null);
+  // A third-party logo hosted on someone else's WordPress site must not make this site look like WordPress.
+  assert.equal(detectPlatform('<img src="https://partner.com/wp-content/uploads/logo.png">', {}, "mysite.com"), null);
+  // ...but the site's own same-host WordPress assets still count.
+  assert.equal(detectPlatform('<img src="https://mysite.com/wp-content/uploads/logo.png">', {}, "mysite.com"), "WordPress");
+  assert.equal(detectPlatform('<meta name="generator" content="WordPress 6.4">', {}, "mysite.com"), "WordPress");
 });
 
 test("free AI check asks the question several times and counts how often the business is named", async () => {
