@@ -77,6 +77,9 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:6
 .live .dot{display:inline-flex;align-items:center;gap:8px;color:var(--mint);font-weight:600}
 .live .dot::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--mint);animation:pulse 2s infinite}
 @keyframes pulse{50%{opacity:.35}}
+@keyframes coupon-blink{0%,100%{opacity:1}50%{opacity:.4}}
+.coupon-tag{display:inline-flex;align-items:center;gap:5px;background:#fff3e0;color:#c2410c;border:1px solid #fed7aa;border-radius:20px;font-size:.78rem;font-weight:700;padding:3px 10px;white-space:nowrap;animation:coupon-blink 1.6s ease-in-out infinite;cursor:default}
+.coupon-tag::before{content:"🏷";font-size:.85em}
 
 /* hero */
 .hero{padding:80px 0 64px;text-align:center}
@@ -356,6 +359,7 @@ footer a:hover{color:var(--ink)}
       <a href="#partners">For partners</a>
       <a href="#faq">FAQ</a>
       <a href="/login" class="keep">Log in</a>
+      <span class="coupon-tag" title="Enter your coupon code at checkout">Coupon available</span>
       <a href="/signup?plan=180day" class="btn primary"><span>Start<span class="xs-hide"> for</span> ₹849</span></a>
     </div>
   </div>
@@ -500,6 +504,7 @@ footer a:hover{color:var(--ink)}
           <li><b>Full refund if AI still doesn't name you at day 180</b></li>
         </ul>
         <a href="/signup?plan=180day" class="btn primary">Start for ₹849 →</a>
+        <div style="margin-top:10px"><span class="coupon-tag" title="Enter your coupon code at the next step">Coupon available — enter at checkout</span></div>
       </div>
     </div>
     <p style="margin-top:14px;color:var(--muted);font-size:.9rem">All prices are in Indian rupees (INR) and are one-time payments. See <a href="/pricing" style="text-decoration:underline">all products and pricing</a>.
