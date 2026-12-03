@@ -1,6 +1,7 @@
 // Copies the public site files into ./public for Vercel, so source files
 // (lib/, schema, README.md, etc.) are never served as static files.
-import { mkdirSync, readdirSync, copyFileSync, rmSync, cpSync } from "node:fs";
+import { mkdirSync, readdirSync, copyFileSync, rmSync, cpSync, writeFileSync } from "node:fs";
+import { execSync } from "node:child_process";
 
 const PUBLIC_EXT = /\.(html|txt|xml|ico|png|jpg|jpeg|svg|webp|css)$/i;
 // Named, not by extension: other root .js files (e.g. _worker.js) are server code and must stay private.
@@ -10,4 +11,36 @@ mkdirSync("public");
 const files = readdirSync(".").filter(f => PUBLIC_EXT.test(f) || PUBLIC_FILES.has(f));
 for (const f of files) copyFileSync(f, `public/${f}`);
 cpSync("assets", "public/assets", { recursive: true }); // shared app CSS/JS for login, dashboard, admin
+
+// Regenerate sitemap.xml with per-file last-commit dates from git log.
+// Falls back to today's date for any file not yet committed.
+function gitDate(file) {
+  try {
+    const d = execSync(`git log -1 --format=%as -- ${file}`, { encoding: "utf8" }).trim();
+    return d || new Date().toISOString().slice(0, 10);
+  } catch {
+    return new Date().toISOString().slice(0, 10);
+  }
+}
+const SITEMAP_URLS = [
+  { loc: "https://www.heyranks.com/",                              file: "index.html",                      priority: "1.0" },
+  { loc: "https://www.heyranks.com/get-recommended-by-chatgpt",   file: "get-recommended-by-chatgpt.html", priority: "0.8" },
+  { loc: "https://www.heyranks.com/pricing",                      file: "pricing.html",                    priority: "0.8" },
+  { loc: "https://www.heyranks.com/llms-txt-generator",           file: "llms-txt-generator.html",         priority: "0.6" },
+  { loc: "https://www.heyranks.com/llms-txt",                     file: "llms-txt.html",                   priority: "0.6" },
+  { loc: "https://www.heyranks.com/white-label",                  file: "white-label.html",                priority: "0.6" },
+  { loc: "https://www.heyranks.com/business",                     file: "business.html",                   priority: "0.6" },
+  { loc: "https://www.heyranks.com/contact",                      file: "contact.html",                    priority: "0.5" },
+  { loc: "https://www.heyranks.com/about",                        file: "about.html",                      priority: "0.5" },
+  { loc: "https://www.heyranks.com/terms",                        file: "terms.html",                      priority: "0.3" },
+  { loc: "https://www.heyranks.com/privacy",                      file: "privacy.html",                    priority: "0.3" },
+  { loc: "https://www.heyranks.com/refund",                       file: "refund.html",                     priority: "0.3" },
+];
+const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${SITEMAP_URLS.map(u => `  <url><loc>${u.loc}</loc><lastmod>${gitDate(u.file)}</lastmod><priority>${u.priority}</priority></url>`).join("\n")}
+</urlset>
+`;
+writeFileSync("public/sitemap.xml", sitemapXml);
 console.log(`Copied ${files.length} files + assets/ to public/: ${files.join(", ")}`);
+console.log("Regenerated sitemap.xml with per-file git dates.");
