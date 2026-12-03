@@ -80,6 +80,26 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:6
 @keyframes coupon-blink{0%,100%{opacity:1}50%{opacity:.4}}
 .coupon-tag{display:inline-flex;align-items:center;gap:5px;background:#fff3e0;color:#c2410c;border:1px solid #fed7aa;border-radius:20px;font-size:.78rem;font-weight:700;padding:3px 10px;white-space:nowrap;animation:coupon-blink 1.6s ease-in-out infinite;cursor:default}
 .coupon-tag::before{content:"🏷";font-size:.85em}
+/* launch offer popup */
+@keyframes pop-in{from{opacity:0;transform:translateY(32px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes badge-pop{0%,100%{transform:rotate(-6deg) scale(1)}50%{transform:rotate(-6deg) scale(1.08)}}
+.lp{position:fixed;inset:0;z-index:10002;display:flex;align-items:flex-end;justify-content:center;padding:16px;pointer-events:none}
+.lp-bg{position:absolute;inset:0;background:rgba(15,23,32,.5);pointer-events:all}
+.lp-box{position:relative;max-width:420px;width:100%;background:#faf8f4;border-radius:24px;padding:0;overflow:hidden;box-shadow:0 40px 100px rgba(0,0,0,.4);animation:pop-in .45s cubic-bezier(.22,1,.36,1);pointer-events:all}
+@media(min-width:600px){.lp{align-items:center}}
+.lp-top{background:var(--ink);padding:28px 28px 24px;text-align:center;position:relative}
+.lp-badge{display:inline-block;background:var(--accent);color:#fff;font-family:Fraunces,serif;font-size:3rem;font-weight:700;line-height:1;padding:14px 22px;border-radius:18px;transform:rotate(-6deg);animation:badge-pop 2s ease-in-out infinite;margin-bottom:14px}
+.lp-top h3{font-family:Fraunces,serif;color:#fff;font-size:1.6rem;margin:0 0 6px}
+.lp-top p{color:#94a3b8;font-size:.92rem;margin:0}
+.lp-body{padding:24px 28px}
+.lp-code{display:flex;align-items:center;justify-content:space-between;background:#fff;border:2px dashed var(--accent);border-radius:14px;padding:14px 18px;margin-bottom:16px;gap:12px}
+.lp-code span{font-family:ui-monospace,Menlo,monospace;font-size:1.3rem;font-weight:800;letter-spacing:.08em;color:var(--ink)}
+.lp-copy{background:none;border:none;cursor:pointer;font-size:.82rem;font-weight:700;color:var(--accent-ink);padding:4px 10px;border-radius:8px;transition:.15s;white-space:nowrap}
+.lp-copy:hover{background:#fff3e0}
+.lp-cta{width:100%;margin-bottom:10px}
+.lp-fine{text-align:center;font-size:.78rem;color:var(--muted)}
+.lp-x{position:absolute;top:10px;right:14px;width:36px;height:36px;border:0;background:rgba(255,255,255,.12);color:#fff;border-radius:50%;font-size:1.1rem;cursor:pointer;display:grid;place-items:center;transition:.15s}
+.lp-x:hover{background:rgba(255,255,255,.25)}
 
 /* hero */
 .hero{padding:80px 0 64px;text-align:center}
@@ -823,6 +843,49 @@ async function aiCheck(id,site,out){
     window.hrEvent&&hrEvent('exit_intent_shown');
   };
   document.addEventListener('mouseleave',onLeave);
+})();
+
+// ─── Launch offer popup (LAUNCH70: 70% off, first visit only) ────────────────
+(()=>{
+  const CODE='LAUNCH70', KEY='hr_lp_v1';
+  let seen=false; try{seen=!!sessionStorage.getItem(KEY)}catch{}
+  if(seen) return;
+  const show=()=>{
+    try{sessionStorage.setItem(KEY,'1')}catch{}
+    const el=document.createElement('div'); el.className='lp'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label','Launch offer');
+    el.innerHTML=`<div class="lp-bg"></div>
+<div class="lp-box">
+  <div class="lp-top">
+    <button class="lp-x" aria-label="Close">✕</button>
+    <div class="lp-badge">70% off</div>
+    <h3>Launch offer — today only</h3>
+    <p>Get 180 days of AI visibility fixes for a fraction of the price.</p>
+  </div>
+  <div class="lp-body">
+    <div class="lp-code">
+      <span>${CODE}</span>
+      <button class="lp-copy" id="lp-copy-btn">Copy code</button>
+    </div>
+    <a href="/signup?plan=180day" class="btn primary lp-cta" id="lp-go">Use code &amp; get started →</a>
+    <div class="lp-fine">One-time use · 180-day pass · Full refund guarantee</div>
+  </div>
+</div>`;
+    document.body.append(el);
+    const close=()=>el.remove();
+    el.querySelector('.lp-bg').addEventListener('click',close);
+    el.querySelector('.lp-x').addEventListener('click',close);
+    document.addEventListener('keydown',function k(e){if(e.key==='Escape'){close();document.removeEventListener('keydown',k)}});
+    el.querySelector('#lp-copy-btn').addEventListener('click',function(){
+      try{navigator.clipboard.writeText(CODE)}catch{}
+      this.textContent='Copied!';
+      try{sessionStorage.setItem('hr_coupon',CODE)}catch{}
+    });
+    el.querySelector('#lp-go').addEventListener('click',()=>{
+      try{sessionStorage.setItem('hr_coupon',CODE)}catch{}
+    });
+  };
+  // Show after 4 seconds on first visit
+  setTimeout(show, 4000);
 })();
 
 // ─── Geo price swap: show $10 to non-India visitors, ₹849 to India ───────────
