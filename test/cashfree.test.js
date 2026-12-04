@@ -105,6 +105,7 @@ test("checkout creates a ₹849 Cashfree order and reuses it on a retry", async 
 test("an unpaid order changes nothing", async () => {
   const r = await call("GET", `checkout/${orderId}`, { cookie: priya });
   assert.equal(r.data.status, "pending");
+  assert.equal(r.data.amount, 84900);
   assert.equal(r.data.user.plan_active, "free");
   assert.equal((await call("GET", `checkout/${orderId}`, { cookie: ravi })).status, 404, "other users can't see it");
 });
@@ -192,4 +193,30 @@ test("the daily job settles a paid order whose webhook never arrived, once", asy
   assert.equal((await call("GET", "me", { cookie: late })).data.user.plan_active, "180day");
   const second = await runDaily(env);
   assert.equal(second.cashfree_settled, 0, "nothing left to settle; the plan isn't extended twice");
+});
+
+test("the public launch offer is advertised only until the code expires", async () => {
+  const { publicOffer, COUPON_CONFIG } = await import("../lib/plans.js");
+  const launch = COUPON_CONFIG.find(c => c.code === "LAUNCH70");
+  const before = new Date(Date.parse(launch.expires_at) - 864e5).toISOString();
+  const after = new Date(Date.parse(launch.expires_at) + 1000).toISOString();
+  assert.deepEqual(publicOffer(before), { code: "LAUNCH70", plan: "180day", discount_pct: 70, base_paise: 84900, price_paise: 25470, ends_at: launch.expires_at });
+  assert.equal(publicOffer(after), null, "an expired code is never shown");
+  const { data } = await call("GET", "config");
+  assert.deepEqual(data.offer, publicOffer(), "config sends whatever is valid right now");
+});
+
+test("a coupon order charges the discounted price and the return page reports what was paid", async (t) => {
+  const { publicOffer } = await import("../lib/plans.js");
+  const offer = publicOffer();
+  if (!offer) return t.skip("no public offer is running");
+  const buyer = (await call("POST", "auth/signup", { body: { email: "offer@example.com", password: "offer password" } })).cookie;
+  const r = await call("POST", "checkout", { cookie: buyer, body: { plan: "180day", coupon_code: offer.code.toLowerCase() } });
+  assert.equal(r.status, 200, JSON.stringify(r.data));
+  assert.equal(orders.get(r.data.order_id).order_amount, offer.price_paise / 100, "₹254.70, not rounded");
+  orders.get(r.data.order_id).order_status = "PAID";
+  const s = await call("GET", `checkout/${r.data.order_id}`, { cookie: buyer });
+  assert.equal(s.data.status, "paid");
+  assert.equal(s.data.amount, offer.price_paise, "analytics gets the real amount, not ₹849");
+  assert.equal(s.data.currency, "INR");
 });

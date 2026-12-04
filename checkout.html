@@ -16,34 +16,38 @@
 <link rel="stylesheet" href="/assets/app.css">
 <script src="/assets/app.js"></script>
 <style>
+/* Colours come from app.css's theme variables, so the card, the price and the Pay button stay readable in dark mode too. */
 .co-wrap{max-width:460px;margin:0 auto;padding:40px 20px 80px}
-.co-logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.1rem;margin-bottom:32px;color:#0f1720;text-decoration:none}
-.co-logo-mark{width:30px;height:30px;border-radius:8px;background:#0f1720;display:grid;place-items:center}
-.co-card{background:#fff;border:1px solid #e2e8f0;border-radius:20px;padding:28px;margin-bottom:16px}
+.co-logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.1rem;margin-bottom:32px;color:var(--ink);text-decoration:none}
+.co-logo-mark{width:30px;height:30px;border-radius:8px;background:var(--brand-dark);border:1px solid var(--line);display:grid;place-items:center}
+.co-card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:28px;margin-bottom:16px;box-shadow:var(--shadow)}
 .co-plan-name{font-family:Fraunces,serif;font-size:1.5rem;margin:0 0 4px}
-.co-plan-sub{font-size:.88rem;color:#64748b;margin:0 0 20px}
-.co-line{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid #f1f5f9;font-size:.95rem}
-.co-line:first-child{border-top:0}
+.co-plan-sub{font-size:.88rem;color:var(--muted);margin:0 0 20px}
+.co-line{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line-2);font-size:.95rem}
 .co-total{font-weight:700;font-size:1.1rem}
-.co-strike{text-decoration:line-through;color:#94a3b8;font-size:.88rem;margin-left:6px}
-.co-saving{background:#dcfce7;color:#15803d;border-radius:6px;font-size:.8rem;font-weight:700;padding:2px 8px;margin-left:8px}
+.co-strike{text-decoration:line-through;color:var(--muted);font-size:.88rem;margin-left:6px}
+.co-final{color:var(--good)}
+.co-saving{background:var(--good-bg);color:var(--good);border-radius:6px;font-size:.8rem;font-weight:700;padding:2px 8px;margin-left:8px}
 .co-coupon-wrap{margin:16px 0 0}
-.co-coupon-toggle{background:none;border:none;cursor:pointer;font-size:.88rem;color:#ff5a1f;font-weight:600;padding:0;font-family:inherit}
-.co-coupon-toggle:hover{text-decoration:underline}
+.co-coupon-toggle{background:none;border:none;cursor:pointer;font-size:.88rem;color:var(--ink-2);font-weight:600;padding:0;font-family:inherit;text-decoration:underline;text-underline-offset:3px}
+.co-offer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--good-bg);color:var(--ink);border-radius:12px;padding:10px 12px;font-size:.88rem;margin-bottom:12px}
+.co-offer .btn{padding:6px 12px;font-size:.82rem}
 .co-coupon-row{display:flex;gap:8px;margin-top:10px}
-.co-coupon-row input{flex:1;padding:10px 14px;border:1.5px solid #e2e8f0;border-radius:12px;font:inherit;font-size:.95rem;text-transform:uppercase}
-.co-coupon-row input:focus{outline:none;border-color:#0f1720}
+.co-coupon-row input{flex:1;min-width:0;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);font:inherit;font-size:.95rem;text-transform:uppercase}
+.co-coupon-row input:focus{outline:none;border-color:var(--ink)}
 .co-coupon-row .btn{padding:10px 16px;font-size:.88rem}
 .co-coupon-msg{font-size:.85rem;margin-top:7px}
+.co-coupon-msg.ok{color:var(--good)}.co-coupon-msg.bad{color:var(--bad)}.co-coupon-msg.wait{color:var(--muted)}
 .co-pay{width:100%;margin-top:20px;padding:16px;font-size:1rem}
 .co-feat{list-style:none;padding:0;margin:16px 0 0;display:flex;flex-direction:column;gap:7px}
-.co-feat li{font-size:.88rem;color:#334155;display:flex;gap:8px;align-items:flex-start}
-.co-feat li::before{content:"✓";color:#15803d;font-weight:700;flex:none}
-.co-secure{text-align:center;font-size:.8rem;color:#94a3b8;margin-top:12px}
-.co-login{text-align:center;margin-top:20px;font-size:.88rem;color:#64748b}
+.co-feat li{font-size:.88rem;color:var(--ink-2);display:flex;gap:8px;align-items:flex-start}
+.co-feat li::before{content:"✓";color:var(--good);font-weight:700;flex:none}
+.co-secure{text-align:center;font-size:.8rem;color:var(--muted);margin-top:12px}
+.co-login{text-align:center;margin-top:20px;font-size:.88rem;color:var(--muted)}
+.co-login a{color:var(--ink);font-weight:600}
 </style>
 </head>
-<body style="background:#faf8f4;min-height:100vh">
+<body>
 <div class="co-wrap">
   <a href="/" class="co-logo">
     <span class="co-logo-mark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 18 L9 12 L13 15 L20 6" stroke="#d9f99d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
@@ -60,37 +64,40 @@
       <li>A website report every Monday for 180 days</li>
       <li>Up to 5 fixes a week with copy-paste code</li>
       <li>Full-site audit: up to 50 pages, 55+ checks</li>
+      <li>A daily check that emails you if your site goes down or a fix goes missing</li>
       <li>Score history, dashboard and monthly summaries</li>
       <li><b>Full refund if AI still doesn't name you at day 180</b></li>
     </ul>
 
     <div class="co-line co-total" style="margin-top:16px">
-      <span>Total</span>
+      <span>Total <span class="small muted" style="font-weight:400">· one-time, no auto-renewal</span></span>
       <span id="price-display">₹849</span>
     </div>
 
     <div class="co-coupon-wrap">
-      <button class="co-coupon-toggle" id="coupon-toggle">🏷 Have a coupon code?</button>
+      <div class="co-offer hidden" id="offer"></div>
+      <button type="button" class="co-coupon-toggle" id="coupon-toggle" aria-expanded="false" aria-controls="coupon-row">Have a coupon code?</button>
       <div id="coupon-row" class="co-coupon-row hidden">
-        <input id="coupon" placeholder="Enter code" autocomplete="off">
-        <button class="btn" id="apply-coupon">Apply</button>
+        <input id="coupon" placeholder="Enter code" autocomplete="off" aria-label="Coupon code">
+        <button type="button" class="btn" id="apply-coupon">Apply</button>
       </div>
-      <div class="co-coupon-msg" id="coupon-msg"></div>
+      <div class="co-coupon-msg" id="coupon-msg" role="status" aria-live="polite"></div>
     </div>
 
-    <button class="btn primary co-pay" id="pay-btn">Pay ₹849 →</button>
+    <button type="button" class="btn primary co-pay" id="pay-btn">Pay ₹849 →</button>
     <div class="co-secure">🔒 Secure payment via Cashfree · UPI, card, net banking</div>
   </div>
 
-  <div class="co-login">Wrong account? <a href="/api/auth/logout" style="color:#ff5a1f;font-weight:600">Log out</a></div>
+  <div class="co-login">Wrong account? <a href="/api/auth/logout">Log out</a></div>
 </div>
 
 <script>
 const { api, esc } = HR;
 const params = new URLSearchParams(location.search);
 const plan = "180day"; // only plan sold
-const BASE_INR = 849;
 const BASE_PAISE = 84900;
+// Exact rupees: a 70% discount on ₹849 is ₹254.70, and that's what Cashfree charges, so don't round it to ₹255.
+const inr = p => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: p % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(p / 100);
 
 const msg = document.getElementById("msg");
 const say = t => { msg.innerHTML = t ? `<div class="alert error">${esc(t)}</div>` : ""; };
@@ -98,50 +105,65 @@ const payBtn = document.getElementById("pay-btn");
 const priceDisplay = document.getElementById("price-display");
 const couponMsg = document.getElementById("coupon-msg");
 const couponInput = document.getElementById("coupon");
+const couponRow = document.getElementById("coupon-row");
+const couponToggle = document.getElementById("coupon-toggle");
+const note = (text, kind) => { couponMsg.className = `co-coupon-msg ${kind}`; couponMsg.textContent = text; };
 
-let validatedCoupon = null; // { code, discount_pct, final_amount_inr }
+let validatedCoupon = null; // { code, discount_pct, final_amount_paise }
 let finalPaise = BASE_PAISE;
 
 function updatePriceDisplay() {
-  const inr = finalPaise / 100;
   if (validatedCoupon) {
-    priceDisplay.innerHTML = `<span class="co-strike">₹${BASE_INR}</span> <span style="color:#15803d">₹${Math.round(inr)}</span> <span class="co-saving">${validatedCoupon.discount_pct}% off</span>`;
-    payBtn.textContent = `Pay ₹${Math.round(inr)} →`;
+    priceDisplay.innerHTML = `<span class="co-strike">${inr(BASE_PAISE)}</span> <span class="co-final">${inr(finalPaise)}</span> <span class="co-saving">${Number(validatedCoupon.discount_pct)}% off</span>`;
+    payBtn.textContent = `Pay ${inr(finalPaise)} →`;
   } else {
-    priceDisplay.textContent = `₹${BASE_INR}`;
-    payBtn.textContent = `Pay ₹${BASE_INR} →`;
+    priceDisplay.textContent = inr(BASE_PAISE);
+    payBtn.textContent = `Pay ${inr(BASE_PAISE)} →`;
   }
 }
 
-// Coupon toggle
-document.getElementById("coupon-toggle").addEventListener("click", () => {
-  const row = document.getElementById("coupon-row");
-  row.classList.toggle("hidden");
-  if (!row.classList.contains("hidden")) couponInput.focus();
+function openCouponRow(open) {
+  couponRow.classList.toggle("hidden", !open);
+  couponToggle.setAttribute("aria-expanded", String(open));
+}
+couponToggle.addEventListener("click", () => {
+  const open = couponRow.classList.contains("hidden");
+  openCouponRow(open);
+  if (open) couponInput.focus();
 });
 
-// Apply coupon
-document.getElementById("apply-coupon").addEventListener("click", async () => {
-  const code = couponInput.value.trim().toUpperCase();
-  if (!code) { couponMsg.style.color = "#ef4444"; couponMsg.textContent = "Enter a code first."; return; }
-  couponMsg.style.color = "#64748b"; couponMsg.textContent = "Checking…";
+async function applyCoupon(code) {
+  code = code.trim().toUpperCase();
+  if (!code) return note("Enter a code first.", "bad");
+  note("Checking…", "wait");
   try {
     const r = await api(`coupon?code=${encodeURIComponent(code)}&plan=${plan}`);
     validatedCoupon = { code, ...r };
     finalPaise = r.final_amount_paise;
-    couponMsg.style.color = "#16a34a";
-    couponMsg.textContent = `✓ ${r.discount_pct}% off applied — saving ₹${Math.round((BASE_PAISE - finalPaise) / 100)}`;
+    note(`✓ ${r.discount_pct}% off applied: you save ${inr(BASE_PAISE - finalPaise)}`, "ok");
+    couponInput.value = code;
     couponInput.disabled = true;
     document.getElementById("apply-coupon").textContent = "Applied ✓";
     document.getElementById("apply-coupon").disabled = true;
-    updatePriceDisplay();
+    document.getElementById("offer").classList.add("hidden");
   } catch (err) {
     validatedCoupon = null; finalPaise = BASE_PAISE;
-    couponMsg.style.color = "#ef4444";
-    couponMsg.textContent = err.message || "Invalid coupon code.";
-    updatePriceDisplay();
+    note(err.message || "Invalid coupon code.", "bad");
   }
-});
+  updatePriceDisplay();
+}
+document.getElementById("apply-coupon").addEventListener("click", () => applyCoupon(couponInput.value));
+couponInput.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); applyCoupon(couponInput.value); } });
+
+// The launch offer, while it lasts (the server only sends it before the code expires).
+function showOffer(o) {
+  if (!o || validatedCoupon || !(o.ends_at > new Date().toISOString())) return;
+  const box = document.getElementById("offer");
+  const ends = new Date(o.ends_at).toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" });
+  box.innerHTML = `<span><b>Launch offer:</b> code <b>${esc(o.code)}</b> takes ${Number(o.discount_pct)}% off until ${esc(ends)}.</span><button type="button" class="btn">Apply ${esc(o.code)}</button>`;
+  box.querySelector("button").addEventListener("click", () => { openCouponRow(true); applyCoupon(o.code); });
+  box.classList.remove("hidden");
+}
 
 // Pay button
 payBtn.addEventListener("click", async () => {
@@ -163,16 +185,11 @@ payBtn.addEventListener("click", async () => {
 // Require login — redirect to /login if not signed in
 api("me").then(d => {
   if (!d?.user) { location.replace("/login?next=" + encodeURIComponent(location.pathname + location.search)); return; }
-  // Auto-fill coupon from sessionStorage (set by homepage popup)
-  try {
-    const stored = sessionStorage.getItem("hr_coupon");
-    if (stored) {
-      sessionStorage.removeItem("hr_coupon");
-      couponInput.value = stored;
-      document.getElementById("coupon-row").classList.remove("hidden");
-      document.getElementById("apply-coupon").click();
-    }
-  } catch {}
+  // A code the visitor already applied on the homepage or at signup comes with them.
+  let stored = null;
+  try { stored = sessionStorage.getItem("hr_coupon"); sessionStorage.removeItem("hr_coupon"); } catch {}
+  if (stored) { openCouponRow(true); applyCoupon(stored); }
+  else api("config").then(c => showOffer(c.offer)).catch(() => {});
 }).catch(() => {
   location.replace("/login?next=" + encodeURIComponent(location.pathname + location.search));
 });
