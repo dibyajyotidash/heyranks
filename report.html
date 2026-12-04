@@ -408,6 +408,10 @@ function visibilitySection() {
     ${R.findings.filter(f => f.category === "ai_visibility").map(issueCard).join("")}
     <div class="card" style="margin-top:12px"><h3>By assistant</h3><div class="table-wrap"><table style="margin-top:8px"><thead><tr><th>Assistant</th><th>Model</th><th class="num">Answers</th><th class="num">Mentioned you</th><th>Mode</th></tr></thead><tbody>
       ${d.providers.map(p => `<tr><td>${esc(p.label)}</td><td>${esc(p.model || "–")}</td><td class="num">${p.answered}${p.errors ? ` <span class="muted">(${p.errors} failed)</span>` : ""}</td><td class="num">${p.mentioned}${p.rate !== null ? ` (${p.rate}%)` : ""}</td><td>${p.grounded ? "web search + citations" : "model knowledge"}</td></tr>`).join("")}</tbody></table></div></div>
+    ${(d.share_of_voice || []).some(r => r.answers) ? `<div class="card" style="margin-top:12px"><h3>Share of voice (you vs the competitors you track)</h3>
+      <p class="small muted" style="margin-top:4px">Each business counted once per answer. Based on ${d.sample_size} answer${d.sample_size === 1 ? "" : "s"} to your questions, not the whole market.${d.avg_position ? ` When you're named, you're named <b>#${d.avg_position}</b> on average among these businesses (1 = first).` : ""}</p>
+      <div class="table-wrap"><table style="margin-top:8px"><thead><tr><th>Business</th><th class="num">Answers naming them</th><th class="num">Share</th></tr></thead><tbody>
+      ${d.share_of_voice.map(r => `<tr><td>${r.you ? `<b>${esc(r.name)} (you)</b>` : esc(r.name)}</td><td class="num">${r.answers} of ${d.sample_size}</td><td class="num">${r.share ?? "–"}%</td></tr>`).join("")}</tbody></table></div></div>` : ""}
     ${d.competitors.length ? `<div class="card" style="margin-top:12px"><h3>Competitors mentioned</h3><div class="table-wrap"><table style="margin-top:8px"><thead><tr><th>Competitor</th><th class="num">Answers mentioning them</th></tr></thead><tbody>${d.competitors.map(c => `<tr><td>${esc(c.domain)}</td><td class="num">${c.mentioned}${c.rate !== null ? ` (${c.rate}%)` : ""}</td></tr>`).join("")}</tbody></table></div></div>` : ""}
     ${alternativesCard(d.alternatives || [])}
     ${wrongFactsCard(R.modules.wrong_facts)}
@@ -455,7 +459,7 @@ function gbpSection() {
   const intro = "Your Google Maps listing: what Google Maps, AI Overviews and Gemini read when someone asks for a business like yours nearby.";
   if (!m || m.status !== "ok") return section("local", "Google Business Profile", intro, unavailable(m) + form);
   const d = m.data, p = d.place;
-  const row = c => `<tr><td>${c.ok ? `<span class="badge good">OK</span>` : `<span class="badge warn">Fix</span>`}</td><td class="wrap"><b>${esc(c.label)}</b><div class="small muted">${esc(c.actual)}</div>${c.fix ? `<div class="small" style="margin-top:4px">${esc(c.fix)}</div>` : ""}</td></tr>`;
+  const row = c => `<tr><td style="vertical-align:top">${c.ok ? `<span class="badge good">OK</span>` : `<span class="badge warn">Fix</span>`}</td><td class="wrap"><b>${esc(c.label)}</b><div class="small muted">${esc(c.actual)}</div>${c.fix ? `<div class="small" style="margin-top:4px">${esc(c.fix)}</div>` : ""}</td></tr>`;
   const star = r => r === null || r === undefined ? "–" : `${Number(r).toFixed(1)}★`;
   return section("local", "Google Business Profile", `${intro} Read on ${date(m.fetched_at)}${m.reused ? " (reused from an earlier audit to keep costs down)" : ""}.`, `
     <div class="grid cols-3">
