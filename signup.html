@@ -21,6 +21,14 @@
 <style>@font-face{font-family:Fraunces;src:url(/assets/fonts/fraunces-600.woff2) format("woff2");font-weight:400 900;font-display:swap}</style>
 <link rel="stylesheet" href="/assets/app.css">
 <script src="/assets/app.js"></script>
+<style>
+.order-sum{border:1px solid var(--line);background:var(--surface);border-radius:var(--r-sm);padding:12px 14px;margin:-8px 0 20px;font-size:.9rem}
+.order-sum .row{justify-content:space-between;gap:8px}
+.order-sum .price{font-weight:700;font-size:1.05rem;white-space:nowrap}
+.order-sum s{color:var(--muted);font-weight:400;font-size:.88rem;margin-right:4px}
+.order-sum .price .now{color:var(--good)}
+.order-sum .offer{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);color:var(--ink-2)}
+</style>
 </head>
 <body>
 <div class="auth">
@@ -30,7 +38,7 @@
       <h2 id="side-title">Start free. Upgrade when you're ready.</h2>
       <p id="side-sub">Your account starts on the Free plan: scan your site and see exactly what to fix. Upgrade for a full report every Monday.</p>
       <ul>
-        <li>Scan your site in about 20 seconds</li>
+        <li>Your first scan in under a minute</li>
         <li>Plain-English fixes with copy-paste code</li>
         <li>Score history: weekly, monthly, quarterly, half-yearly and yearly</li>
         <li>Full refund if AI still doesn't name you after 180 days</li>
@@ -43,6 +51,7 @@
     <div class="auth-box">
       <h1>Create your account</h1>
       <p class="sub" id="plan-note">Takes 60 seconds. No card needed.</p>
+      <div class="order-sum hidden" id="order-sum" aria-label="Your order"></div>
       <div id="msg" role="alert"></div>
       <a class="btn block google hidden" id="google" href="/api/auth/google"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Continue with Google</a>
       <p class="hint hidden" id="google-hint" style="text-align:center;margin-top:8px">Your Google email is already confirmed, so there's nothing to check in your inbox.</p>
@@ -87,6 +96,35 @@ if (plan) {
   document.getElementById("plan-note").textContent = `Step 1 of 2: create your account. Next, review your order and pay.`;
   document.getElementById("side-title").textContent = `You picked the ${PLAN_NAMES[plan]}`;
   document.getElementById("side-sub").textContent = "Create your account first. On the next screen you can enter a coupon code and pay securely with UPI, card or net banking.";
+  showOrder();
+}
+
+// What they're buying stays on screen on every width (the side panel with the plan name is hidden on phones).
+async function showOrder() {
+  const BASE = 84900;
+  const inr = p => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: p % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(p / 100);
+  const box = document.getElementById("order-sum");
+  const render = (price, extra) => {
+    box.innerHTML = `<div class="row"><span><b>180-Day Pass</b><br><span class="muted small">One-time payment · 180 days · no auto-renewal</span></span><span class="price">${price}</span></div>${extra || ""}`;
+    box.classList.remove("hidden");
+  };
+  render(inr(BASE));
+  let code = null;
+  try { code = sessionStorage.getItem("hr_coupon"); } catch {}
+  if (code) {
+    try {
+      const r = await api(`coupon?code=${encodeURIComponent(code)}&plan=180day`);
+      render(`<s>${inr(BASE)}</s><span class="now">${inr(r.final_amount_paise)}</span>`, `<div class="offer">Code <b>${esc(code)}</b> applied: ${Number(r.discount_pct)}% off. You'll see it again before you pay.</div>`);
+      return;
+    } catch { /* expired or mistyped: fall back to the current offer, if any */ }
+  }
+  try {
+    const o = (await api("config")).offer;
+    if (o && o.ends_at > new Date().toISOString()) {
+      const ends = new Date(o.ends_at).toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" });
+      render(inr(BASE), `<div class="offer"><b>Launch offer:</b> code <b>${esc(o.code)}</b> takes ${Number(o.discount_pct)}% off (${inr(o.price_paise)}) on the next screen, until ${esc(ends)}.</div>`);
+    }
+  } catch { /* the plain summary above is still right */ }
 }
 
 /** After signup (or for someone already logged in): go to checkout review page. */
