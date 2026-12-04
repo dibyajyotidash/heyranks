@@ -54,7 +54,7 @@ async function poll(tries = 0) {
         // Count each order once, even if the visitor reloads this page.
         if (window.hrEvent && !sessionStorage.getItem("hr_paid_" + orderId)) {
           sessionStorage.setItem("hr_paid_" + orderId, "1");
-          hrEvent("purchase", { transaction_id: orderId, value: 849, currency: "INR", plan: r.plan });
+          hrEvent("purchase", { transaction_id: orderId, value: r.amount ? r.amount / 100 : 849, currency: r.currency || "INR", plan: r.plan });
         }
       } catch {}
       return show("🎉", `You're on the ${u.plan_label}!`,
