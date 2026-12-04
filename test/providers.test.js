@@ -112,6 +112,17 @@ test("AI visibility: unavailable without providers; samples every configured pro
   });
 });
 
+test("AI visibility: no share of voice or mention position without competitors to compare against", async () => {
+  const env = { OPENAI_API_KEY: "k", OPENAI_MODEL: "test-model" };
+  await withFetch(() => Response.json({ model: "test-model", choices: [{ message: { content: "Example Dental and SmileCare are popular." } }] }), async () => {
+    const v = await aiVisibilityModule(env, { domain: "example.com", brand: "Example Dental", questions: ["Best dentist in town?"], competitors: [] }, new Budget(1));
+    assert.equal(v.status, "ok");
+    assert.equal(v.data.score, 100, "the business is still found in the answer");
+    assert.deepEqual(v.data.share_of_voice, [], "not 100% of nothing");
+    assert.equal(v.data.avg_position, null, "not #1 of one");
+  });
+});
+
 test("Claude: request shape, structured output, refusal, schema mismatch and budget", async () => {
   const env = { ANTHROPIC_API_KEY: "sk-test" };
   const schema = { type: "object", additionalProperties: false, required: ["a"], properties: { a: { type: "string" } } };
