@@ -213,6 +213,8 @@ test("scores, coverage, summary, roadmap and modules", () => {
   assert.equal(vis.sample_size, 2, "1 question × (Claude + OpenAI)");
   assert.equal(vis.providers.find(p => p.provider === "anthropic").mentioned, 1);
   assert.equal(vis.competitors[0].mentioned, 1);
+  assert.deepEqual(vis.share_of_voice.map(r => [r.you, r.answers, r.share]), [[true, 1, 50], [false, 1, 50]], "each named once: 50/50");
+  assert.equal(vis.avg_position, 1);
   assert.ok(net.claude.every(b => b.model === "claude-opus-5-5"));
   assert.equal(report.summary.cost_usd, undefined, "internal cost isn't shown to customers");
   assert.ok(report.methodology.limitations.length && report.integrations.dataforseo.configured === false);
