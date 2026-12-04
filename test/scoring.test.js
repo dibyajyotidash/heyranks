@@ -118,3 +118,25 @@ test("robots.txt that blocks Googlebot is critical; blocking only others is high
   const ai = blocked.find(c => c.id === "ai");
   assert.equal(ai.status, "fail", "AI crawlers fall under * too");
 });
+
+test("6-month path: starts at today's score, fixes the worst first, never goes down, ends where every fix is made", async () => {
+  const { improvementPath } = await import("../lib/analysis.js");
+  const home = { ...page("http://example.com/", `<p>${words(40)}</p>`), isHome: true, depth: 0 };
+  const checks = runChecks(base({ home, pages: [home], llms: { measured: true, found: false } }), "scan");
+  const path = improvementPath(checks);
+  assert.equal(path[0].month, 0);
+  assert.equal(path[0].score, scoreChecks(checks).overall, "month 0 is the score the scan gave");
+  assert.ok(path.length >= 2 && path.length <= 7, "at most 6 months of fixes");
+  assert.ok(path[1].fixes.includes(CHECKS.https.title), "the critical HTTPS problem is in month 1");
+  assert.ok(path[1].score > path[0].score, "month 1 moves the score");
+  for (let i = 1; i < path.length; i++) {
+    assert.ok(path[i].score >= path[i - 1].score, `month ${i} doesn't go down`);
+    if (i < path.length - 1) assert.ok(path[i].fixes.length >= 3, "a few fixes each month, not one");
+  }
+  const open = checks.filter(c => (c.status === "fail" || c.status === "warn") && c.weight > 0 && CATEGORIES[c.category]?.weight);
+  assert.equal(path.slice(1).reduce((n, s) => n + s.fixes.length, 0), open.length, "every scored problem is planned once");
+  const allFixed = scoreChecks(checks.map(c => (open.includes(c) ? { ...c, status: "pass", credit: 1 } : c))).overall;
+  assert.equal(path[path.length - 1].score, allFixed);
+
+  assert.deepEqual(improvementPath(checks.map(c => (c.status === "na" ? c : { ...c, status: "pass", credit: 1 }))).length, 1, "nothing to fix: just today");
+});

@@ -14,7 +14,7 @@ const { runAudit } = await import("../lib/audit.js");
 
 const SITE = "93.184.216.34", COMP = "93.184.216.35", EXT_OK = "93.184.216.40", EXT_GONE = "93.184.216.41";
 const S = `https://${SITE}`;
-const env = { ...process.env, DB: d1(process.env), ANTHROPIC_API_KEY: "sk-test", OPENAI_API_KEY: "ok", OPENAI_MODEL: "test-model", PSI_KEY: "psi" };
+const env = { ...process.env, DB: d1(process.env), ANTHROPIC_API_KEY: "sk-test", OPENAI_API_KEY: "ok", OPENAI_MODEL: "test-model", PSI_KEY: "psi", GOOGLE_PLACES_API_KEY: "gk" };
 const jobs = [];
 const ctx = { waitUntil: p => jobs.push(p) };
 const drain = async () => { while (jobs.length) await jobs.shift(); };
@@ -63,12 +63,18 @@ globalThis.fetch = async (url, init = {}) => {
     } else if (props.alternatives) {
       // One real name from the answers, and one the model made up (must be dropped).
       text = JSON.stringify({ alternatives: [{ name: COMP, website: "", reason: "Suggested by name." }, { name: "Made Up Dental", website: "madeup.example", reason: "Invented." }] });
+    } else if (props.alerts) {
+      text = JSON.stringify({ alerts: [] }); // wrong-facts check: nothing contradicts the site's own facts
     } else if (props.items) {
       text = JSON.stringify({ items: [...body.messages[0].content.matchAll(/"ref":"(A\d+)"/g)].map(m => ({ ref: m[1], sentiment: "positive", reason: "well reviewed" })) });
     } else text = "Example Dental and a few other clinics are well reviewed.";
     return Response.json({ model: "claude-opus-5-5", stop_reason: "end_turn", usage: { input_tokens: 2000, output_tokens: 800 }, content: [{ type: "text", text }] });
   }
   if (u === "https://api.openai.com/v1/chat/completions") return Response.json({ model: "test-model", choices: [{ message: { content: `Try ${COMP} or a local clinic.` } }] });
+  if (u.startsWith("https://places.googleapis.com/v1/places/")) return Response.json({ id: "ChIJexample0000000001", displayName: { text: "Example Dental" },
+    websiteUri: `${S}/`, businessStatus: "OPERATIONAL", primaryType: "dental_clinic", primaryTypeDisplayName: { text: "Dental clinic" },
+    addressComponents: [{ longText: "Bhubaneswar", types: ["locality"] }], rating: 4.5, userRatingCount: 8, photos: [{}, {}], nationalPhoneNumber: "0674 000000" });
+  if (u === "https://places.googleapis.com/v1/places:searchText") return Response.json({ places: [{ id: "ChIJrival00000000001", displayName: { text: "Rival Dental" }, rating: 4.7, userRatingCount: 90, photos: Array(10).fill({}) }] });
   const p = new URL(u);
   if (p.hostname === EXT_OK) return new Response("ok", { headers: { "content-type": "text/html" } });
   if (p.hostname === EXT_GONE) return new Response("gone", { status: 404 });
@@ -105,6 +111,8 @@ before(async () => {
   other = (await call("POST", "auth/signup", { body: { email: "other@example.com", password: "other password" } })).cookie;
   await env.DB.prepare("UPDATE users SET plan = '180day', plan_expires_at = ? WHERE email = 'owner@example.com'").bind(new Date(Date.now() + 90 * 864e5).toISOString()).run();
   siteId = (await call("GET", "sites", { cookie: paid })).data.sites[0].id;
+  assert.equal((await call("PATCH", `sites/${siteId}`, { cookie: paid, body: { gbp_place_id: "https://maps.app.goo.gl/x" } })).status, 400, "a Maps link isn't a Place ID");
+  assert.equal((await call("PATCH", `sites/${siteId}`, { cookie: paid, body: { gbp_place_id: "ChIJexample0000000001" } })).data.site.gbp_place_id, "ChIJexample0000000001");
 });
 
 test("free plans can't start a full audit", async () => {
@@ -193,6 +201,14 @@ test("scores, coverage, summary, roadmap and modules", () => {
   const comp = report.modules.competitors.data;
   assert.equal(comp.sites[0].host, COMP);
   assert.ok(finding("competitor_gap")?.items.some(i => /llms\.txt/i.test(i.actual)), "competitor has llms.txt, we don't");
+  const gbp = report.modules.gbp;
+  assert.equal(gbp.status, "ok");
+  assert.equal(gbp.data.matched_by, "place_id");
+  assert.equal(gbp.data.peers[0].name, "Rival Dental");
+  assert.equal(report.settings.gbp_place_id, "ChIJexample0000000001");
+  const g = finding("gbp_gaps");
+  assert.ok(g?.items.some(i => i.check === "hours") && g.items.some(i => i.check === "reviews"), "no hours; 8 reviews vs a rival's 90");
+  assert.ok(g.steps.length && g.category === "local");
   const vis = report.modules.ai_visibility.data;
   assert.equal(vis.sample_size, 2, "1 question × (Claude + OpenAI)");
   assert.equal(vis.providers.find(p => p.provider === "anthropic").mentioned, 1);
@@ -297,6 +313,8 @@ test("cost controls: weekly audits reuse recent AI work; past the monthly cap no
   const w = (await call("GET", `audits/${weekly}`, { cookie: paid })).data;
   assert.equal(w.audit.status, "complete");
   assert.equal(w.modules.ai_visibility.reused, true, "AI answers reused");
+  assert.equal(w.modules.wrong_facts.reused, true, "wrong-facts verdict reused with the answers");
+  assert.equal(w.modules.gbp.reused, true, "Business Profile data reused (no new Places calls)");
   assert.equal(w.summary.analysts.strategist.status, "skipped");
   assert.ok(w.summary.content?.reused_from, "content suggestions carried over");
   assert.equal(net.claude.length, before, "no new Claude calls for a weekly audit");

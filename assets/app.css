@@ -169,6 +169,8 @@ tbody tr.clickable:hover, tbody tr[aria-selected="true"] { background: var(--sur
 .chart .series-line { fill: none; stroke: var(--series); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .chart .series-area { fill: var(--series-wash); }
 .chart .series-dot { fill: var(--series); stroke: var(--surface); stroke-width: 2; }
+.chart .series-line.projected { stroke-dasharray: 6 5; }
+.chart .series-dot.projected { fill: var(--surface); stroke: var(--series); }
 .chart .series-bar { fill: var(--series); transition: opacity .12s; }
 .chart .series-bar.dim { opacity: .45; }
 .chart .end-label { fill: var(--ink); font-size: 12px; font-weight: 700; }

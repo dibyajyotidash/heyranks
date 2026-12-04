@@ -129,7 +129,8 @@
 
   /**
    * points: [{ x: "label for axis", tip: "label for tooltip", y: number }], oldest first.
-   * opts: { yMax, ticks, format(v), height, label, empty }
+   * opts: { yMax, ticks, format(v), height, label, empty, measuredUntil }
+   * measuredUntil: index of the last measured point; later points are a projection, drawn dashed with no area.
    */
   function lineChart(box, points, opts = {}) {
     const H = opts.height || 220, M = { t: 14, r: 44, b: 26, l: 34 };
@@ -157,13 +158,19 @@
         el("text", { x: X(i), y: H - 6, "text-anchor": anchor, class: "axis-text" }, svg).textContent = points[i].x;
       });
 
-      const d = points.map((p, i) => `${i ? "L" : "M"}${X(i).toFixed(1)},${Y(p.y).toFixed(1)}`).join("");
-      if (points.length > 1) {
-        el("path", { d: `${d}L${X(points.length - 1)},${Y(0)}L${X(0)},${Y(0)}Z`, class: "series-area" }, svg);
+      const li = points.length - 1;
+      const seg = (a, b) => points.slice(a, b + 1).map((p, k) => `${k ? "L" : "M"}${X(a + k).toFixed(1)},${Y(p.y).toFixed(1)}`).join("");
+      const lm = Math.max(0, Math.min(li, opts.measuredUntil ?? li));
+      if (lm > 0) {
+        const d = seg(0, lm);
+        el("path", { d: `${d}L${X(lm)},${Y(0)}L${X(0)},${Y(0)}Z`, class: "series-area" }, svg);
         el("path", { d, class: "series-line" }, svg);
       }
-      const li = points.length - 1;
-      el("circle", { cx: X(li), cy: Y(points[li].y), r: 4.5, class: "series-dot" }, svg);
+      if (lm < li) {
+        el("path", { d: seg(lm, li), class: "series-line projected" }, svg);
+        el("circle", { cx: X(lm), cy: Y(points[lm].y), r: 4.5, class: "series-dot" }, svg);
+      }
+      el("circle", { cx: X(li), cy: Y(points[li].y), r: 4.5, class: lm < li ? "series-dot projected" : "series-dot" }, svg);
       el("text", { x: X(li) + 9, y: Y(points[li].y) + 4, class: "end-label" }, svg).textContent = format(points[li].y);
 
       // Hover / keyboard layer: crosshair snaps to the nearest period.

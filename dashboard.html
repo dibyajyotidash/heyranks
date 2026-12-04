@@ -112,6 +112,20 @@
       <div id="alerts"></div>
       <div class="grid cols-4" id="kpis"></div>
 
+      <div class="card hidden" id="path-card" style="margin-top:16px">
+        <div class="card-head">
+          <div>
+            <h2>Your 6-month path</h2>
+            <p>Your website score now, and the score you reach as you make the fixes below, a few each month.</p>
+          </div>
+          <span class="badge" id="path-badge"></span>
+        </div>
+        <div class="chart" id="path-chart"></div>
+        <div id="path-plan"></div>
+        <p class="small" id="path-ai" style="margin-top:10px"></p>
+        <p class="small muted" id="path-note" style="margin-top:8px">A plan, not a promise: each month shows the score our checks give once that month's fixes are live on your site. The score can also move for reasons outside this plan, such as a slower server or a new page with problems.</p>
+      </div>
+
       <div class="grid cols-2" style="margin-top:16px;align-items:start">
         <div class="card" id="audit-card"></div>
         <div class="card" id="cat-card">
@@ -185,7 +199,8 @@
           <form id="profile-form">
             <div class="field"><label for="p-name">Name</label><input id="p-name" autocomplete="name"></div>
             <div class="field"><label for="p-company">Business name</label><input id="p-company" autocomplete="organization"></div>
-            <div class="field"><label for="p-whatsapp">WhatsApp number</label><input id="p-whatsapp" type="tel" placeholder="+91 98765 43210"><div class="hint">With country code. Not used yet: reports come by email. We'll only use it for alerts if we add WhatsApp alerts and you turn them on.</div></div>
+            <div class="field"><label for="p-whatsapp">WhatsApp number</label><input id="p-whatsapp" type="tel" placeholder="+91 98765 43210"><div class="hint">With country code.</div>
+              <label style="display:flex;gap:8px;align-items:flex-start;margin-top:8px;font-weight:400;font-size:.88rem"><input id="p-whatsapp-weekly" type="checkbox" style="width:auto;margin-top:3px"> <span>Send me a short weekly summary of my report on WhatsApp too (paid plans). Untick to stop.</span></label></div>
             <button class="btn primary sm">Save profile</button>
           </form>
         </div>
@@ -346,6 +361,7 @@ function renderSite() {
   document.getElementById("report-link").href = document.getElementById("report-link2").href = `/report?site=${encodeURIComponent(site.id)}`;
   renderKpis();
   renderIntelligence();
+  renderPath();
   renderAlerts();
   renderCategories();
   renderAudit();
@@ -385,6 +401,61 @@ function renderIntelligence() {
   } else {
     domCard.classList.add("hidden");
   }
+}
+
+// The 6-month path: today's score, then the score after each month's fixes (scored by the scan itself, see
+// improvementPath in lib/analysis.js). Months after the last fix carry the final score.
+function renderPath() {
+  const card = document.getElementById("path-card");
+  const latest = detail.latest;
+  card.classList.toggle("hidden", !latest);
+  if (!latest) return;
+  const box = document.getElementById("path-chart"), plan = document.getElementById("path-plan"), badge = document.getElementById("path-badge");
+  renderPathAi();
+  const path = latest.details?.path;
+  if (!path?.length) { // scans saved before the plan existed
+    box._ro?.disconnect(); box.replaceChildren();
+    badge.textContent = ""; badge.className = "badge";
+    plan.innerHTML = `<p class="small muted">Your month-by-month plan appears after your next scan. <button class="btn ghost sm" id="path-rescan">Scan now</button></p>`;
+    document.getElementById("path-rescan").addEventListener("click", () => document.getElementById("rescan").click());
+    return;
+  }
+  const now = new Date();
+  const monthName = m => {
+    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + m, 1));
+    return d.toLocaleString("en-GB", { month: "short", timeZone: "UTC" }) + (d.getUTCFullYear() !== now.getUTCFullYear() ? ` '${String(d.getUTCFullYear()).slice(2)}` : "");
+  };
+  const steps = path.slice(1);
+  const start = path[0].score, end = steps.length ? steps[steps.length - 1].score : start;
+  let done = 0, score = start;
+  const points = [{ x: "Now", tip: "Your score now", y: start }];
+  for (let m = 1; m <= 6; m++) {
+    const s = steps.find(x => x.month === m);
+    if (s) { done += s.fixes.length; score = s.score; }
+    points.push({ x: monthName(m), tip: s ? `By ${monthName(m)}: ${done} fix${done === 1 ? "" : "es"} made` : `By ${monthName(m)}: ${steps.length ? "every fix made" : "nothing to fix"}`, y: score });
+  }
+  badge.textContent = end > start ? `${start} → ${end}` : `${start}/100`;
+  badge.className = `badge ${scoreClass(end)}`;
+  lineChart(box, points, { yMax: 100, ticks: [0, 25, 50, 75, 100], height: 220, measuredUntil: 0,
+    label: `Website score ${start} now${end > start ? `, ${end} once the planned fixes are made` : ""}` });
+  let prev = start;
+  plan.innerHTML = steps.length
+    ? `<div style="display:grid;gap:10px;margin-top:14px">${steps.map(s => {
+        const gain = s.score - prev; prev = s.score;
+        return `<div class="week"><b>By ${esc(monthName(s.month))}</b> · score ${s.score}${gain > 0 ? ` <span class="up">+${gain}</span>` : ""}
+          <div class="small muted" style="margin-top:2px">Fix: ${s.fixes.map(esc).join(" · ")}</div></div>`;
+      }).join("")}</div>`
+    : `<p class="small up" style="margin-top:12px"><b>Nothing left to fix on your homepage.</b> Your weekly scan watches for new problems.</p>`;
+}
+
+// AI visibility is a different measure (share of AI answers naming you), so it's stated here, not drawn on the same axis.
+function renderPathAi() {
+  const ai = detail.ai_history || [], el = document.getElementById("path-ai");
+  if (!ai.length) { el.textContent = ""; return; }
+  const last = ai[ai.length - 1], first = ai[0];
+  el.innerHTML = `<b>AI visibility:</b> assistants named you in ${last.score}% of answers in your latest audit`
+    + (ai.length > 1 ? ` (${first.score}% on ${esc(date(first.at))}).` : ".")
+    + ` Fixes in the AI-readiness and structured-data checks make your business easier for them to read; each weekly audit measures it again.`;
 }
 
 function renderAlerts() {
@@ -1058,6 +1129,7 @@ function renderAccount() {
   document.getElementById("p-name").value = me.name || "";
   document.getElementById("p-company").value = me.company || "";
   document.getElementById("p-whatsapp").value = me.whatsapp || "";
+  document.getElementById("p-whatsapp-weekly").checked = !!me.whatsapp_weekly;
   document.getElementById("pw-current-field").classList.toggle("hidden", !me.has_password);
   document.getElementById("pw-title").textContent = me.has_password ? "Change password" : "Set a password";
   renderPlan();
@@ -1151,7 +1223,7 @@ document.getElementById("profile-form").addEventListener("submit", async e => {
   try {
     ({ user: me } = await api("me", { method: "PATCH", body: {
       name: document.getElementById("p-name").value, company: document.getElementById("p-company").value,
-      whatsapp: document.getElementById("p-whatsapp").value } }));
+      whatsapp: document.getElementById("p-whatsapp").value, whatsapp_weekly: document.getElementById("p-whatsapp-weekly").checked } }));
     document.getElementById("avatar").textContent = initials(me);
     formMsg("profile-msg", "Saved.", "ok");
   } catch (err) { formMsg("profile-msg", err.message, "error"); }

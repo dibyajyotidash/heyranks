@@ -168,6 +168,9 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:6
 .preview .ai-how li{background:none;border-radius:0;padding:0;margin:4px 0;font-size:.85rem}
 .preview .ai-how li b{display:inline}
 .ai-box .fine{font-size:.75rem;color:var(--muted);margin-top:8px}
+.ai-box .engines{font-size:.88rem;margin:4px 0 8px}
+.ai-box .engines .yes{color:#15803d;font-weight:700}
+.ai-box .engines .no{color:#b91c1c;font-weight:700}
 .scan-premium{background:#ecfccb;border-radius:12px;padding:12px 14px;font-size:.86rem;margin-top:14px;color:#1f2937}
 /* Public footprint: a closed panel under the AI answer, so the result opens on the score, fixes and AI answer */
 .preview details.fp{border:1px solid var(--line);border-radius:14px;padding:0;margin-top:16px;background:#fff}
@@ -1019,19 +1022,25 @@ async function aiCheck(id,site,out){
         :(a.recommendations||[]).length
           ?`<div class="verdict no">✗ The AI didn't name you in ${many?`any of the ${n} answers`:`this answer`}. It named the businesses above instead.</div>`
           :`<div class="verdict no">✗ The AI couldn't name any business for this question in ${ans}.</div>`;
+    // Other assistants were asked the same question once each (free text, so only "named you or not").
+    const others=(a.providers||[]).filter(p=>p.id!=='anthropic');
+    const SHORT={openai:`ChatGPT`,gemini:`Gemini`,perplexity:`Perplexity`};
+    const engines=others.length?`<div class="engines"><b>Also asked once each:</b> ${others.map(p=>`${esc(SHORT[p.id]||p.label)} ${p.error?`<span class="scan-sub">(no answer in time)</span>`:p.mentioned?`<span class="yes">✓ named you</span>`:`<span class="no">✗ did not name you</span>`}`).join(` · `)}</div>`:``;
+    const asked=others.filter(p=>!p.error);
     const when=new Date(a.checked_at||Date.now()).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
     const raw=(a.answers||[]).map((l,i)=>`<li><b>Answer ${i+1}:</b> ${l.length?l.map(r=>esc(r.name)+(r.is_you?' (you)':'')).join(', '):'no specific businesses named'}</li>`).join('');
     box.innerHTML=`<h3>🤖 Would an AI assistant recommend ${esc(a.brand||site)}?</h3>
       <div class="q">We asked: “${esc(a.question)}”${many?` (${n} times, separately)`:''}</div>
-      ${list?`<ol>${list}</ol>`:''}${verdict}
+      ${list?`<ol>${list}</ol>`:''}${verdict}${engines}
       <details class="ai-how"><summary>How this was measured</summary><ul>
         <li><b>Question:</b> “${esc(a.question)}”</li>
-        <li><b>Assistant:</b> ${esc(a.model||'Claude')} (Anthropic), via its API on ${esc(when)}</li>
+        <li><b>Assistant:</b> ${esc(a.model||'Claude')} (Anthropic), via its API on ${esc(when)}. The list and verdict above are its answers.</li>
+        ${asked.length?`<li><b>Also asked:</b> ${asked.map(p=>`${esc(SHORT[p.id]||p.label)} (${esc(p.model||p.label)})`).join(`, `)}, once each through their APIs, with the same question. We only checked whether each answer names you.</li>`:``}
         <li><b>Location:</b> ${a.city||a.country?`the question names ${esc(a.city||a.country)}; the AI was not given any other location`:`no place in the question; the AI was not given a location`}</li>
-        <li><b>Sources:</b> none. This assistant answered from what it already knows, without searching the web, so it cited no pages.</li>
-        <li><b>Repeats:</b> ${many?`asked ${n} times; each answer is separate`:`asked once`}.</li>
+        <li><b>Sources:</b> ${asked.some(p=>p.grounded)?`Claude answered from what it already knows, without searching the web. Perplexity searches the web before answering.`:asked.length?`none. The assistants answered from what they already know, without searching the web, so they cited no pages.`:`none. This assistant answered from what it already knows, without searching the web, so it cited no pages.`}</li>
+        <li><b>Repeats:</b> ${many?`Claude was asked ${n} times; each answer is separate`:`asked once`}.</li>
         ${raw?`<li><b>Each answer:</b><ul>${raw}</ul></li>`:''}
-        <li><b>Uncertainty:</b> this is a small sample from one assistant on one day. ChatGPT, Gemini, AI search with live web results, other wordings and other days can give different answers. Treat it as a signal, not a verdict.</li>
+        <li><b>Uncertainty:</b> this is a small sample on one day. The consumer apps (with memory, personalisation and live web results), other wordings and other days can give different answers. Treat it as a signal, not a verdict.</li>
       </ul></details>
       <div class="scan-sub">The 180-Day Pass shows you exactly what to fix so AI assistants understand and recommend your business, and re-checks what AI says about you every month so you can see when it starts working. Full refund if AI still doesn't name you at day 180.</div>
       <a class="btn primary" style="margin-top:10px" href="/signup?plan=180day&website=${encodeURIComponent(site)}" onclick="window.hrEvent&&hrEvent('begin_checkout',{source:'ai_check'})">Get my AI visibility fixes, ₹849 for 180 days →</a>

@@ -149,7 +149,7 @@ function bindStart() {
 const SECTIONS = [
   ["summary", "Executive summary"], ["health", "Website health"], ["critical", "Critical issues"],
   ["technical", "Technical SEO"], ["onpage", "On-page SEO"], ["content", "Content"], ["keywords", "Keywords"],
-  ["competitors", "Competitors"], ["ai_visibility", "AI search visibility"], ["performance", "Performance"],
+  ["competitors", "Competitors"], ["ai_visibility", "AI search visibility"], ["local", "Google profile"], ["performance", "Performance"],
   ["backlinks", "Backlinks"], ["security", "Security & domain"], ["email", "Email security"], ["ux", "User experience"],
   ["conversion", "Conversion"], ["ai", "AI readiness"], ["roadmap", "30-day roadmap"], ["issues", "All issues"], ["evidence", "Audit evidence"],
 ];
@@ -169,7 +169,7 @@ function render() {
     catSection("technical", "Crawlability, indexing, links, redirects, duplicates and site structure."),
     catSection("onpage", "Titles, descriptions, headings and images on every crawled page."),
     catSection("content", "Depth, duplication and overlap of your content, plus AI content suggestions.", contentExtra()),
-    keywordsSection(), competitorsSection(), visibilitySection(),
+    keywordsSection(), competitorsSection(), visibilitySection(), gbpSection(),
     catSection("performance", "Google Lighthouse lab tests (mobile and desktop) and real-user Core Web Vitals where Google has them.", performanceExtra()),
     backlinksSection(),
     catSection("security", "HTTPS, certificate, security headers, mixed content, DNSSEC and domain registration. Configuration gaps, not confirmed vulnerabilities.", securityExtra()),
@@ -409,10 +409,66 @@ function visibilitySection() {
     <div class="card" style="margin-top:12px"><h3>By assistant</h3><div class="table-wrap"><table style="margin-top:8px"><thead><tr><th>Assistant</th><th>Model</th><th class="num">Answers</th><th class="num">Mentioned you</th><th>Mode</th></tr></thead><tbody>
       ${d.providers.map(p => `<tr><td>${esc(p.label)}</td><td>${esc(p.model || "–")}</td><td class="num">${p.answered}${p.errors ? ` <span class="muted">(${p.errors} failed)</span>` : ""}</td><td class="num">${p.mentioned}${p.rate !== null ? ` (${p.rate}%)` : ""}</td><td>${p.grounded ? "web search + citations" : "model knowledge"}</td></tr>`).join("")}</tbody></table></div></div>
     ${d.competitors.length ? `<div class="card" style="margin-top:12px"><h3>Competitors mentioned</h3><div class="table-wrap"><table style="margin-top:8px"><thead><tr><th>Competitor</th><th class="num">Answers mentioning them</th></tr></thead><tbody>${d.competitors.map(c => `<tr><td>${esc(c.domain)}</td><td class="num">${c.mentioned}${c.rate !== null ? ` (${c.rate}%)` : ""}</td></tr>`).join("")}</tbody></table></div></div>` : ""}
+    ${alternativesCard(d.alternatives || [])}
+    ${wrongFactsCard(R.modules.wrong_facts)}
     <div class="card" style="margin-top:12px"><h3>Every answer</h3>${d.results.map(r => `<details class="ans"><summary>${r.error ? `<span class="badge">Failed</span>` : r.brand_mentioned ? `<span class="badge good">Mentioned</span>` : `<span class="badge">Not mentioned</span>`} <b>${esc(r.provider_label)}</b> · ${esc(r.question)}</summary>
       ${r.error ? `<p class="small muted">${esc(r.error)}</p>` : `<p class="small muted">${esc(r.model || "")} · ${date(r.asked_at)}${r.sentiment ? ` · sentiment: <b>${esc(r.sentiment)}</b>${r.sentiment_reason ? ` (“${esc(r.sentiment_reason)}”)` : ""}` : ""}${r.competitors.length ? ` · competitors named: ${r.competitors.map(esc).join(", ")}` : ""}</p>
       <blockquote>${esc(r.answer)}</blockquote>${r.citations.length ? `<p class="small">Citations: ${r.citations.map(u => link(u)).join(" · ")}</p>` : ""}`}</details>`).join("")}</div>
     ${brandQ.length ? `<p class="source">The “What do you know about…” question checks whether assistants recognise your business; it isn't counted in the mention rate.</p>` : ""}
+    ${form}`);
+}
+
+/** Businesses the assistants named instead of you, and the directories the web-searching ones cited for them. */
+function alternativesCard(alts) {
+  if (!alts.length) return "";
+  const host = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return null; } };
+  const sources = a => {
+    const sm = a.source_map || [];
+    const dirs = [...new Set(sm.map(s => s.directory).filter(Boolean))];
+    if (dirs.length) return dirs.map(esc).join(", ");
+    return sm.slice(0, 3).map(s => link(s.url, host(s.url) || s.url)).join(" · ") || "–";
+  };
+  const anyDir = alts.some(a => (a.source_map || []).some(s => s.directory));
+  return `<div class="card" style="margin-top:12px"><h3>Who the assistants named instead</h3><div class="table-wrap"><table style="margin-top:8px"><thead><tr><th>Business</th><th class="num">Answers</th><th>Named by</th><th>Sources cited</th></tr></thead><tbody>
+    ${alts.slice(0, 10).map(a => `<tr><td>${a.website ? link(`https://${a.website}/`, a.name) : esc(a.name)}</td><td class="num">${a.answers}</td><td class="small wrap">${esc((a.named_by || []).join(", "))}</td><td class="small wrap">${sources(a)}</td></tr>`).join("")}</tbody></table></div>
+    <p class="source">Sources come only from assistants that search the web (such as Perplexity).${anyDir ? " A directory listed here is likely where the assistant found that business: a complete listing there helps you too." : ""}</p></div>`;
+}
+
+/** Answers that contradict the name, phone or address in the homepage's JSON-LD (Claude compares them). */
+function wrongFactsCard(m) {
+  if (!m || m.status !== "ok") return "";
+  const alerts = m.alerts || [];
+  const LABEL = { phone: "Phone", address: "Address", hours: "Hours", name: "Name", status: "Open or closed", other: "Other" };
+  return `<div class="card" style="margin-top:12px"><h3>Wrong facts in AI answers</h3>${alerts.length
+    ? `<div class="table-wrap"><table style="margin-top:8px"><thead><tr><th>Fact</th><th>An assistant said</th><th>Your website says</th><th>What to do</th></tr></thead><tbody>
+      ${alerts.map(x => `<tr><td>${esc(LABEL[x.fact_type] || x.fact_type)}${x.severity === "high" ? ` <span class="badge bad">High</span>` : ""}</td><td class="wrap">${esc(x.claimed_in_answer)}</td><td class="wrap">${esc(x.expected)}</td><td class="small wrap">${esc(x.fix)}</td></tr>`).join("")}</tbody></table></div>`
+    : `<p class="small muted" style="margin-top:6px">No answer contradicted the name, phone number or address in your homepage's structured data.</p>`}
+    <p class="source">Claude compared the answers above with the facts in your homepage's JSON-LD${m.model ? ` (${esc(m.model)})` : ""}.</p></div>`;
+}
+
+function gbpSection() {
+  const m = R.modules.gbp;
+  const form = `<form class="card no-print" id="gbp-form" style="margin-top:12px"><h3>Google Business Profile settings</h3>
+    <div class="field" style="margin-top:10px"><label for="gbp-id">Google Place ID (optional)</label><input id="gbp-id" value="${esc(R.settings.gbp_place_id || "")}" placeholder="ChIJ…" autocomplete="off" spellcheck="false">
+      <div class="hint">Leave empty and we'll find the listing that links to your website. If we pick the wrong one or can't find it, look up your ID with <a href="https://developers.google.com/maps/documentation/places/web-service/place-id" target="_blank" rel="noopener">Google's Place ID finder</a> and paste it here. Used from your next audit.</div></div>
+    <button class="btn sm">Save</button></form>`;
+  const intro = "Your Google Maps listing: what Google Maps, AI Overviews and Gemini read when someone asks for a business like yours nearby.";
+  if (!m || m.status !== "ok") return section("local", "Google Business Profile", intro, unavailable(m) + form);
+  const d = m.data, p = d.place;
+  const row = c => `<tr><td>${c.ok ? `<span class="badge good">OK</span>` : `<span class="badge warn">Fix</span>`}</td><td class="wrap"><b>${esc(c.label)}</b><div class="small muted">${esc(c.actual)}</div>${c.fix ? `<div class="small" style="margin-top:4px">${esc(c.fix)}</div>` : ""}</td></tr>`;
+  const star = r => r === null || r === undefined ? "–" : `${Number(r).toFixed(1)}★`;
+  return section("local", "Google Business Profile", `${intro} Read on ${date(m.fetched_at)}${m.reused ? " (reused from an earlier audit to keep costs down)" : ""}.`, `
+    <div class="grid cols-3">
+      <div class="card tile"><div class="label">Profile score</div><div class="value">${d.score}<small>/100</small></div><div class="delta">${d.checks.filter(c => c.ok).length} of ${d.checks.length} checks passed</div></div>
+      <div class="card tile"><div class="label">Rating</div><div class="value">${star(p.rating)}</div><div class="delta">${p.reviews} review${p.reviews === 1 ? "" : "s"}${d.peer_median?.reviews !== null && d.peer_median?.reviews !== undefined ? ` · rivals' median ${Math.round(d.peer_median.reviews)}` : ""}</div></div>
+      <div class="card tile"><div class="label">Listing</div><div class="value" style="font-size:1.05rem">${esc(p.name)}</div><div class="delta">${esc(p.category || "No category")}${p.maps_url ? ` · ${link(p.maps_url, "Open in Maps")}` : ""}</div></div>
+    </div>
+    <div class="card" style="margin-top:12px"><h3>Profile checks</h3><div class="table-wrap"><table style="margin-top:8px"><tbody>${d.checks.map(row).join("")}</tbody></table></div></div>
+    ${d.peers.length ? `<div class="card" style="margin-top:12px"><h3>Nearby rivals on Google${d.query_area ? ` (${esc(p.category || "")} in ${esc(d.query_area)})` : ""}</h3><div class="table-wrap"><table style="margin-top:8px"><thead><tr><th>Business</th><th class="num">Rating</th><th class="num">Reviews</th><th class="num">Photos</th></tr></thead><tbody>
+      <tr><td><b>${esc(p.name)} (you)</b></td><td class="num">${star(p.rating)}</td><td class="num">${p.reviews}</td><td class="num">${p.photos >= 10 ? "10+" : p.photos}</td></tr>
+      ${d.peers.map(x => `<tr><td>${x.maps_url ? link(x.maps_url, x.name) : esc(x.name)}</td><td class="num">${star(x.rating)}</td><td class="num">${x.reviews}</td><td class="num">${x.photos >= 10 ? "10+" : x.photos}</td></tr>`).join("")}</tbody></table></div>
+      <p class="source">Google returns at most 10 photos per listing, so "10+" means ten or more.</p></div>` : ""}
+    <p class="source">Source: ${esc(m.source)}${d.matched_by === "search" ? " · listing found by matching your website" : ""}.</p>
     ${form}`);
 }
 
@@ -604,6 +660,10 @@ function bindReport() {
       if (e.target.id === "kw-form") {
         const r = await api(`sites/${siteId}`, { method: "PATCH", body: { market: document.getElementById("kw-market").value || null, keywords: document.getElementById("kw-list").value } });
         Object.assign(R.settings, { market: r.site.market, keywords: r.site.keywords }); toast("Saved. Used from your next audit.");
+      }
+      if (e.target.id === "gbp-form") {
+        const r = await api(`sites/${siteId}`, { method: "PATCH", body: { gbp_place_id: document.getElementById("gbp-id").value.trim() } });
+        R.settings.gbp_place_id = r.site.gbp_place_id; toast("Saved. Used from your next audit.");
       }
       if (e.target.id === "vis-form") {
         const r = await api(`sites/${siteId}`, { method: "PATCH", body: { brand: document.getElementById("vis-brand").value, ai_questions: document.getElementById("vis-q").value } });
