@@ -130,6 +130,18 @@
         </div>
       </div>
 
+      <div class="card hidden" id="ai-trajectory-card" style="margin-top:16px">
+        <div class="card-head">
+          <div>
+            <h2>AI visibility trajectory</h2>
+            <p id="ai-traj-sub">How often AI engines mention your business — and where you could be in 6 months.</p>
+          </div>
+          <span class="badge" id="ai-traj-badge"></span>
+        </div>
+        <div class="chart" id="ai-trajectory-chart"></div>
+        <p class="small muted" id="ai-traj-note" style="margin-top:8px"></p>
+      </div>
+
       <div class="card" style="margin-top:16px">
         <div class="card-head">
           <div>
@@ -185,7 +197,7 @@
           <form id="profile-form">
             <div class="field"><label for="p-name">Name</label><input id="p-name" autocomplete="name"></div>
             <div class="field"><label for="p-company">Business name</label><input id="p-company" autocomplete="organization"></div>
-            <div class="field"><label for="p-whatsapp">WhatsApp number</label><input id="p-whatsapp" type="tel" placeholder="+91 98765 43210"><div class="hint">With country code. Not used yet: reports come by email. We'll only use it for alerts if we add WhatsApp alerts and you turn them on.</div></div>
+            <div class="field"><label for="p-whatsapp">WhatsApp number</label><input id="p-whatsapp" type="tel" placeholder="+91 98765 43210"><div class="hint">With country code. Saving a number means you agree to get a short weekly summary of your report on WhatsApp (paid plans), on top of the email. Clear the field to stop.</div></div>
             <button class="btn primary sm">Save profile</button>
           </form>
         </div>
@@ -346,6 +358,7 @@ function renderSite() {
   document.getElementById("report-link").href = document.getElementById("report-link2").href = `/report?site=${encodeURIComponent(site.id)}`;
   renderKpis();
   renderIntelligence();
+  renderAiTrajectory();
   renderAlerts();
   renderCategories();
   renderAudit();
@@ -385,6 +398,107 @@ function renderIntelligence() {
   } else {
     domCard.classList.add("hidden");
   }
+}
+
+function renderAiTrajectory() {
+  const card = document.getElementById("ai-trajectory-card");
+  const hist = detail.ai_history || [];
+  if (!hist.length) { card.classList.add("hidden"); return; }
+  card.classList.remove("hidden");
+  const cur = hist[hist.length - 1].score;
+  const cls = cur >= 60 ? "good" : cur >= 30 ? "warn" : "bad";
+  document.getElementById("ai-traj-badge").textContent = `${cur}% now`;
+  document.getElementById("ai-traj-badge").className = `badge ${cls}`;
+
+  // Compute projected trajectory: slope from history (ms units), capped 0–95
+  const slope = (() => {
+    if (hist.length < 3) return 0; // two points are too few to call a trend
+    const xs = hist.map(p => new Date(p.at).getTime());
+    const ys = hist.map(p => p.score);
+    const n = xs.length, xm = xs.reduce((s, x) => s + x, 0) / n, ym = ys.reduce((s, y) => s + y, 0) / n;
+    const num = xs.reduce((s, x, i) => s + (x - xm) * (ys[i] - ym), 0);
+    const den = xs.reduce((s, x) => s + (x - xm) ** 2, 0);
+    return den ? num / den : 0;
+  })();
+  // Weekly projected points beyond the last actual date (26 weeks = ~6 months)
+  const lastMs = new Date(hist[hist.length - 1].at).getTime();
+  const WEEK_MS = 7 * 86400e3;
+  const projPts = Array.from({ length: 26 }, (_, i) => {
+    const ms = lastMs + (i + 1) * WEEK_MS;
+    const y = Math.min(95, Math.max(0, Math.round(cur + slope * (ms - lastMs))));
+    return { ms, y };
+  });
+  const target = projPts[projPts.length - 1].y;
+  const gain = target - cur;
+  document.getElementById("ai-traj-note").textContent =
+    gain > 2 ? `At your current improvement rate, AI engines could mention you ${target}% of the time — up ${gain} points in 6 months.`
+    : gain > 0 ? `Slow progress so far. Work through the fixes in your weekly report to speed it up.`
+    : `No recent improvement detected. Act on the audit findings to start climbing.`;
+
+  const monthLabels = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const fmtDate = ms => { const d = new Date(ms); return `${monthLabels[d.getUTCMonth()]} '${String(d.getUTCFullYear()).slice(2)}`; };
+  const actPts = hist.map(p => ({ x: fmtDate(new Date(p.at).getTime()), y: p.score }));
+  const projFmt = projPts.map(p => ({ x: fmtDate(p.ms), y: p.y }));
+  renderTrajectoryChart(document.getElementById("ai-trajectory-chart"), actPts, projFmt);
+}
+
+function renderTrajectoryChart(box, actual, projected) {
+  const H = 220, M = { t: 14, r: 48, b: 26, l: 34 };
+  const all = [...actual, ...projected];
+  const el = (tag, attrs, parent) => {
+    const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    parent?.append(e);
+    return e;
+  };
+  const draw = () => {
+    const W = box.clientWidth || 600;
+    box.replaceChildren();
+    if (!W) return;
+    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "AI visibility trajectory chart" });
+    box.append(svg);
+    const ticks = [0, 25, 50, 75, 100];
+    const pw = W - M.l - M.r, ph = H - M.t - M.b;
+    const X = i => M.l + (all.length < 2 ? pw / 2 : (i / (all.length - 1)) * pw);
+    const Y = v => M.t + ph - (v / 100) * ph;
+    for (const t of ticks) {
+      el("line", { x1: M.l, x2: W - M.r, y1: Y(t), y2: Y(t), stroke: "var(--line)", "stroke-width": "1", opacity: ".35" }, svg);
+      el("text", { x: M.l - 6, y: Y(t) + 4, "text-anchor": "end", "font-size": "10", fill: "var(--muted)" }, svg).textContent = t;
+    }
+    if (!all.length) return;
+    // X-axis labels (3 spread across)
+    [0, Math.floor((all.length - 1) / 2), all.length - 1].forEach((i, k, arr) => {
+      const anchor = k === 0 ? "start" : k === arr.length - 1 ? "end" : "middle";
+      el("text", { x: X(i), y: H - 6, "text-anchor": anchor, "font-size": "10", fill: "var(--muted)" }, svg).textContent = all[i].x;
+    });
+    // "today" divider line
+    const divX = X(actual.length - 1).toFixed(1);
+    el("line", { x1: divX, x2: divX, y1: M.t, y2: M.t + ph, stroke: "var(--muted)", "stroke-width": "1", "stroke-dasharray": "3,3" }, svg);
+    el("text", { x: +divX + 4, y: M.t + 10, "font-size": "9", fill: "var(--muted)" }, svg).textContent = "today";
+    // Actual series area + line
+    if (actual.length > 1) {
+      const da = actual.map((p, i) => `${i ? "L" : "M"}${X(i).toFixed(1)},${Y(p.y).toFixed(1)}`).join("");
+      el("path", { d: `${da}L${X(actual.length - 1)},${Y(0)}L${X(0)},${Y(0)}Z`, fill: "var(--series)", opacity: ".15" }, svg);
+      el("path", { d: da, fill: "none", stroke: "var(--series)", "stroke-width": "2" }, svg);
+    }
+    // Projected series line (dashed)
+    if (projected.length > 0) {
+      const offset = actual.length - 1;
+      const dp = [`M${X(offset).toFixed(1)},${Y(actual[actual.length - 1].y).toFixed(1)}`,
+        ...projected.map((p, i) => `L${X(offset + i + 1).toFixed(1)},${Y(p.y).toFixed(1)}`)].join("");
+      el("path", { d: dp, fill: "none", stroke: "var(--series)", "stroke-width": "2", "stroke-dasharray": "5,4", opacity: ".7" }, svg);
+      // Target dot at 6 months
+      const li = projected.length - 1;
+      el("circle", { cx: X(offset + li + 1), cy: Y(projected[li].y), r: "4.5", fill: "var(--series)", opacity: ".8" }, svg);
+      el("text", { x: X(offset + li + 1) + 7, y: Y(projected[li].y) + 4, "font-size": "11", fill: "var(--series)", "font-weight": "600" }, svg).textContent = `${projected[li].y}%`;
+    }
+    // Actual end dot
+    if (actual.length) {
+      el("circle", { cx: X(actual.length - 1), cy: Y(actual[actual.length - 1].y), r: "4.5", fill: "var(--series)" }, svg);
+    }
+  };
+  draw();
+  if (typeof ResizeObserver !== "undefined") new ResizeObserver(draw).observe(box);
 }
 
 function renderAlerts() {

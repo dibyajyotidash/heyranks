@@ -1,0 +1,7 @@
+# Normalise line endings: the repo stores LF; Windows checkouts may use CRLF in the working tree.
+* text=auto
+*.png binary
+*.ico binary
+*.jpg binary
+*.webp binary
+*.woff2 binary

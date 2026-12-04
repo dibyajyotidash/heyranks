@@ -169,6 +169,8 @@ audit while one is running joins it.
 | `USER_MONTHLY_COST_CAP_USD` | optional | Hard cap on paid calls per customer per 30 days (default 3.00). Past it, audits still run but skip paid modules |
 | `ANALYTICS_SALT` | optional | Any random string, mixed into the daily anonymous visitor ID |
 | `PSI_KEY` | recommended | Google PageSpeed Insights API key. Without it Google's shared quota usually refuses, so scans have no speed score (`speed: null`) |
+| `GOOGLE_PLACES_API_KEY` | optional | Google Business Profile audit (`lib/gbp.js`), read through Places API (New). Enable "Places API (New)" on the key's Google Cloud project. `GOOGLE_API_KEY` also works. Up to 3 requests per audit, reused for 27 days on weekly audits. `GBP_CALL_USD` sets the cost recorded per request (default 0.035) |
+| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_WHATSAPP_FROM` (or `TWILIO_MESSAGING_SERVICE_SID`), `TWILIO_WHATSAPP_WEEKLY_TEMPLATE_SID` | optional | Weekly WhatsApp summary to paying users who saved a WhatsApp number. The template SID (HX…) is required outside the Twilio sandbox: see "WhatsApp weekly summary" below. Test with `node --env-file=.env.local scripts/whatsapp-test.mjs +91…` |
 
 ## Cost model (per full audit)
 
@@ -452,3 +454,21 @@ If you take a payment some other way, record it in Admin → Users → Manage so
    and data providers that receive site data).
 6. Before adding features to the landing page, ship and test them. Keyword, backlink and AI-answer data
    are described as "where those data sources are switched on".
+
+
+## WhatsApp weekly summary
+
+Paying users who save a WhatsApp number in Account get a short summary after their weekly email (best effort: a failed WhatsApp never re-sends the email).
+
+WhatsApp only delivers free text within 24 hours of the customer's last message to you, so the weekly summary is sent as an approved template:
+
+1. Twilio Console → Messaging → Senders → WhatsApp senders: register your WhatsApp Business sender (needs a Meta Business account; use a number that isn't on the WhatsApp app).
+2. Twilio Console → Messaging → Content Template Builder → Create: name `heyranks_weekly`, language English, type Text, category **Utility**, body:
+
+   ```
+   Your HeyRanks weekly report for {{1}} is ready. Website score: {{2}}. Fix first: {{3}}. Then: {{4}}. Full report: {{5}} To stop these messages, remove your number in HeyRanks account settings.
+   ```
+
+   Sample values: `sunrisedental.in`, `72/100 (up 6)`, `Add opening hours to your Google profile`, `Add a FAQ page`, `https://www.heyranks.com/report?site=sample`. Submit for WhatsApp approval.
+3. Set `TWILIO_WHATSAPP_WEEKLY_TEMPLATE_SID` to the template's HX… SID, plus `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and `TWILIO_WHATSAPP_FROM` (`whatsapp:+…`).
+4. Check it: `node --env-file=.env.local scripts/whatsapp-test.mjs +919876543210`.
