@@ -170,7 +170,7 @@ audit while one is running joins it.
 | `ANALYTICS_SALT` | optional | Any random string, mixed into the daily anonymous visitor ID |
 | `PSI_KEY` | recommended | Google PageSpeed Insights API key. Without it Google's shared quota usually refuses, so scans have no speed score (`speed: null`) |
 | `GOOGLE_PLACES_API_KEY` | optional | Google Business Profile audit (`lib/gbp.js`), read through Places API (New). Enable "Places API (New)" on the key's Google Cloud project. `GOOGLE_API_KEY` also works. Up to 3 requests per audit, reused for 27 days on weekly audits. `GBP_CALL_USD` sets the cost recorded per request (default 0.035) |
-| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_WHATSAPP_FROM` (or `TWILIO_MESSAGING_SERVICE_SID`), `TWILIO_WHATSAPP_WEEKLY_TEMPLATE_SID` | optional | Weekly WhatsApp summary to paying users who saved a WhatsApp number. The template SID (HX…) is required outside the Twilio sandbox: see "WhatsApp weekly summary" below. Test with `node --env-file=.env.local scripts/whatsapp-test.mjs +91…` |
+| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_WHATSAPP_FROM` (or `TWILIO_MESSAGING_SERVICE_SID`), `TWILIO_WHATSAPP_WEEKLY_TEMPLATE_SID` | optional | Weekly WhatsApp summary to paying users who saved a WhatsApp number and ticked the weekly-summary box. The template SID (HX…) is required outside the Twilio sandbox: see "WhatsApp weekly summary" below. Test with `node --env-file=.env.local scripts/whatsapp-test.mjs +91…` |
 
 ## Cost model (per full audit)
 
@@ -458,7 +458,7 @@ If you take a payment some other way, record it in Admin → Users → Manage so
 
 ## WhatsApp weekly summary
 
-Paying users who save a WhatsApp number in Account get a short summary after their weekly email (best effort: a failed WhatsApp never re-sends the email).
+Paying users who save a WhatsApp number in Account and tick "Send me a short weekly summary on WhatsApp" (`users.whatsapp_weekly_at`) get a short summary after their weekly email (best effort: a failed WhatsApp never re-sends the email). Numbers saved before the box existed get nothing until the user ticks it: they were saved under "we don't send WhatsApp messages yet".
 
 WhatsApp only delivers free text within 24 hours of the customer's last message to you, so the weekly summary is sent as an approved template:
 

@@ -25,7 +25,7 @@ const run = (sql, ...a) => env.DB.prepare(sql).bind(...a).run();
 const one = (sql, ...a) => env.DB.prepare(sql).bind(...a).first();
 
 // ─── fake network ─────────────────────────────────────────────────────────────
-const net = { resend: [], psi: null, calls: [] };
+const net = { resend: [], psi: null, calls: [], twilio: [] };
 const PAGE = `<html><head><title>Sunrise Dental Clinic Bhubaneswar</title><meta name=viewport content="width=device-width"></head><body><h1>Dentist</h1></body></html>`;
 globalThis.fetch = async (url, init = {}) => {
   const u = String(url);
@@ -33,6 +33,10 @@ globalThis.fetch = async (url, init = {}) => {
   if (u.startsWith("https://api.resend.com/")) {
     const status = net.resend.length ? net.resend.shift() : 200;
     return Response.json(status === 200 ? { id: "em_" + net.calls.length } : { message: "rate limited" }, { status });
+  }
+  if (u.startsWith("https://api.twilio.com/")) {
+    net.twilio.push(new URLSearchParams(init.body).get("To"));
+    return Response.json({ sid: "SM" + net.calls.length }, { status: 201 });
   }
   if (u.includes("pagespeedonline")) {
     return net.psi === null ? new Response("quota", { status: 429 })
@@ -97,6 +101,29 @@ test("#2 a weekly report the email provider rejects isn't marked sent, and the r
   assert.ok((await one("SELECT last_weekly_at FROM sites WHERE id = ?", siteId)).last_weekly_at);
   assert.ok((await one("SELECT emailed_at FROM reports WHERE site_id = ? AND period_type = 'weekly'", siteId)).emailed_at);
   assert.equal((await runWeekly(env)).due, 0, "done for this week");
+});
+
+test("WhatsApp summary: only numbers saved with the weekly box ticked get it, never a number saved before the box existed", async () => {
+  const cookie = (await call("POST", "auth/signup", { body: { email: "wa-optin@example.com", password: "wa optin pw" } })).cookie;
+  const save = body => call("PATCH", "me", { cookie, body });
+  const consentAt = async () => (await one("SELECT whatsapp_weekly_at FROM users WHERE email = 'wa-optin@example.com'")).whatsapp_weekly_at;
+  assert.equal((await save({ whatsapp: "98765 00003" })).data.user.whatsapp_weekly, false, "a number alone isn't consent");
+  assert.equal((await save({ whatsapp: "", whatsapp_weekly: true })).status, 400, "the box needs a number");
+  assert.equal((await save({ whatsapp: "98765 00003", whatsapp_weekly: true })).data.user.whatsapp_weekly, true);
+  const at = await consentAt();
+  await save({ whatsapp: "+91 98765 00003", whatsapp_weekly: true });
+  assert.equal(await consentAt(), at, "re-saving the same number keeps when consent was given");
+  await save({ whatsapp: "98765 00004" });
+  assert.equal(await consentAt(), null, "a new number without the box ticked isn't opted in");
+
+  const legacy = await paidUserWithSite("wa-legacy@example.com");
+  await run("UPDATE users SET whatsapp = '+919876500001' WHERE id = ?", legacy.id);
+  const opted = await paidUserWithSite("wa-opted@example.com");
+  await run("UPDATE users SET whatsapp = '+919876500002', whatsapp_weekly_at = ? WHERE id = ?", new Date().toISOString(), opted.id);
+  net.twilio = [];
+  const r = await runWeekly({ ...env, TWILIO_ACCOUNT_SID: "AC1", TWILIO_AUTH_TOKEN: "tok", TWILIO_WHATSAPP_FROM: "+14155238886" });
+  assert.ok(r.sent >= 2, "both get the email");
+  assert.deepEqual(net.twilio, ["whatsapp:+919876500002"], "only the opted-in number gets WhatsApp");
 });
 
 test("#2 without an email key nothing pretends to be sent", async () => {

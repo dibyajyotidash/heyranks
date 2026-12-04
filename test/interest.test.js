@@ -107,6 +107,42 @@ test("free AI check asks the question several times and counts how often the bus
   } finally { globalThis.fetch = realFetch; }
 });
 
+test("free AI check: other assistants are charged to the check's budget, skipped when it can't cover them, and a failure isn't fatal", async () => {
+  const { aiRecommendationCheck, Budget } = await import("../lib/ai.js");
+  const claude = [
+    { business_name: "Sunrise Dental", business_type: "dental clinic", city: "Bhubaneswar", country: "India", customer_question: "Best dental clinics in Bhubaneswar?" },
+    { recommendations: [{ name: "Smile Dental", website: "smiledental.com" }] },
+  ];
+  const realFetch = globalThis.fetch;
+  let i = 0;
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    model: "claude-test", stop_reason: "end_turn", usage: { input_tokens: 10, output_tokens: 10 },
+    content: [{ type: "text", text: JSON.stringify(claude[Math.min(i++, 1)]) }],
+  }), { status: 200, headers: { "content-type": "application/json" } });
+  const asked = [];
+  const prov = (id, ask) => ({ id, label: id, grounded: id === "perplexity", configured: () => true, ask: async (env, q) => { asked.push(id); return ask(q); } });
+  const extras = [
+    prov("openai", () => ({ text: "1. Sunrise Dental (sunrisedental.in) 2. Smile Dental", model: "gpt-test" })),
+    prov("perplexity", () => { throw new Error("HTTP 500"); }),
+  ];
+  try {
+    const events = [];
+    const r = await aiRecommendationCheck({ ANTHROPIC_API_KEY: "k", FREE_AI_SAMPLES: "1" }, { host: "sunrisedental.in", title: "Sunrise Dental" }, new Budget(1, e => events.push(e)), extras);
+    assert.equal(r.status, "ok");
+    assert.deepEqual(r.providers.map(p => [p.id, p.mentioned, !!p.error]), [["anthropic", false, false], ["openai", true, false], ["perplexity", false, true]]);
+    assert.deepEqual(events.filter(e => e.estimated).map(e => e.provider).sort(), ["openai", "perplexity"], "each call made is recorded");
+
+    i = 0; asked.length = 0;
+    const tight = new Budget(1); // room for Claude's calls, none for the other assistants' flat $0.01 estimate
+    const allows = tight.allows.bind(tight);
+    tight.allows = usd => usd !== 0.01 && allows(usd);
+    const r2 = await aiRecommendationCheck({ ANTHROPIC_API_KEY: "k", FREE_AI_SAMPLES: "1" }, { host: "sunrisedental.in", title: "Sunrise Dental" }, tight, extras);
+    assert.equal(r2.status, "ok", "Claude still answers");
+    assert.deepEqual(asked, [], "the other assistants aren't called");
+    assert.deepEqual(r2.providers.map(p => p.id), ["anthropic"]);
+  } finally { globalThis.fetch = realFetch; }
+});
+
 test("country hint comes from country-code domains only", async () => {
   const { countryFromHost } = await import("../lib/ai.js");
   assert.equal(countryFromHost("rlsassociates.in"), "India");
