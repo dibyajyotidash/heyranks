@@ -239,6 +239,10 @@ tbody tr.clickable:hover, tbody tr[aria-selected="true"] { background: var(--sur
   .rp-nav a { flex: none; white-space: nowrap; }
 }
 .rp-section { scroll-margin-top: 84px; }
+/* support.js floats the WhatsApp and help-chat buttons 16px from the right edge (52px wide). Where the report reaches
+   that edge (up to ~1360px wide) they covered the right-aligned table columns, so keep a gutter as wide as the buttons.
+   Phones show only the chat button and keep the full width. */
+@media screen and (min-width: 768px) { .fab-clear { padding-right: max(16px, calc(88px - max(0px, (100vw - 1180px) / 2))); } }
 .rp-section + .rp-section { margin-top: 36px; }
 .rp-section > header { margin-bottom: 14px; }
 .rp-section > header p { color: var(--muted); font-size: .9rem; margin-top: 4px; max-width: 760px; }
