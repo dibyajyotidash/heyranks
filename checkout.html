@@ -29,6 +29,7 @@
 .co-final{color:var(--good)}
 .co-saving{background:var(--good-bg);color:var(--good);border-radius:6px;font-size:.8rem;font-weight:700;padding:2px 8px;margin-left:8px}
 .co-coupon-wrap{margin:16px 0 0}
+.co-for{margin:6px 0 0;font-weight:700;font-size:.95rem}
 .co-coupon-toggle{background:none;border:none;cursor:pointer;font-size:.88rem;color:var(--ink-2);font-weight:600;padding:0;font-family:inherit;text-decoration:underline;text-underline-offset:3px}
 .co-offer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--good-bg);color:var(--ink);border-radius:12px;padding:10px 12px;font-size:.88rem;margin-bottom:12px}
 .co-offer .btn{padding:6px 12px;font-size:.82rem}
@@ -59,6 +60,7 @@
   <div class="co-card" id="order-card">
     <h1 class="co-plan-name">180-Day Pass</h1>
     <p class="co-plan-sub">26 weekly reports · Full-site audit · AI check every month</p>
+    <p class="co-for hidden" id="for-site"></p>
     <ul class="co-feat">
       <li>AI answers about you re-checked every month</li>
       <li>A website report every Monday for 180 days</li>
@@ -155,9 +157,11 @@ async function applyCoupon(code) {
 document.getElementById("apply-coupon").addEventListener("click", () => applyCoupon(couponInput.value));
 couponInput.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); applyCoupon(couponInput.value); } });
 
-// The launch offer, while it lasts (the server only sends it before the code expires).
+// The launch offer, while it lasts (the server only sends it before the code expires). It's applied automatically,
+// so the price here matches the launch price shown on the homepage.
 function showOffer(o) {
   if (!o || validatedCoupon || !(o.ends_at > new Date().toISOString())) return;
+  if (o.plan === plan) { openCouponRow(true); applyCoupon(o.code); return; }
   const box = document.getElementById("offer");
   const ends = new Date(o.ends_at).toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" });
   box.innerHTML = `<span><b>Launch offer:</b> code <b>${esc(o.code)}</b> takes ${Number(o.discount_pct)}% off until ${esc(ends)}.</span><button type="button" class="btn">Apply ${esc(o.code)}</button>`;
@@ -181,6 +185,15 @@ payBtn.addEventListener("click", async () => {
     payBtn.disabled = false; updatePriceDisplay();
   }
 });
+
+// The website this pass is for (from the free check), shown on the order and kept for the dashboard after payment.
+const forSite = (new URLSearchParams(location.search).get("website") || "").trim().slice(0, 120);
+if (forSite) {
+  const el = document.getElementById("for-site");
+  el.textContent = `For ${forSite.replace(/^https?:\/\//i, "").replace(/\/.*$/, "")}`;
+  el.classList.remove("hidden");
+  try { sessionStorage.setItem("hr_site", forSite); } catch {}
+}
 
 // Require login — redirect to /login if not signed in
 api("me").then(d => {

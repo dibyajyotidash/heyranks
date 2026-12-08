@@ -95,7 +95,9 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:6
 .hero h1 em{font-style:italic;color:var(--accent-ink)}
 .hero h1 .nowrap{white-space:nowrap}
 .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.ai-icon{display:inline-block;width:1.3em;height:1.3em;vertical-align:-.3em;margin:0 .04em 0 -.06em;filter:drop-shadow(0 .08em .16em rgba(139,92,246,.28))}
+/* "AI" stays real text (search engines, link previews and screen readers read the headline as written). */
+.ai-word{position:relative;background:linear-gradient(120deg,#38bdf8,#8b5cf6 55%,#d61fd6);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.14em}
+.ai-spark{position:absolute;top:-.02em;right:-.18em;width:.36em;height:.36em}
 @media(max-width:420px){.hero h1{font-size:2.2rem}}
 .hero p.lead{font-size:1.18rem;color:var(--ink2);max-width:720px;margin:0 auto 34px;text-wrap:balance}
 /* hero search: warm gradient border + soft glow that matches the page's orange accent */
@@ -146,6 +148,11 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:6
 .scan-score{display:flex;align-items:baseline;gap:8px;margin-top:14px}
 .scan-score b{font-family:Fraunces,serif;font-size:3rem;line-height:1}
 .scan-score span{color:var(--muted)}
+.scan-score.small b{font-size:2rem}
+s.was{opacity:.6;font-weight:400}
+.amt s.was{font-size:.45em;display:block;line-height:1.2}
+.health-slot{margin-top:22px;padding-top:6px}
+.health-h{font-family:inherit;letter-spacing:0;font-size:1rem;margin:0}
 .scan-sub{color:var(--muted);font-size:.88rem;margin:4px 0 8px}
 .scan-cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:12px 0}
 .scan-cat{display:flex;justify-content:space-between;gap:8px;background:#f8fafc;border-radius:10px;padding:8px 12px;font-size:.84rem}
@@ -360,6 +367,9 @@ details p{margin-top:12px;color:var(--ink2)}
 .survey-more input{flex:1;min-width:0;font:inherit;padding:10px 14px;border:1px solid var(--line);border-radius:999px}
 .survey-more .btn{padding:10px 18px}
 .survey-done{color:#15803d;font-weight:600}
+.survey.float{position:fixed;left:12px;right:84px;bottom:12px;z-index:60;max-width:520px;margin:0;border-style:solid;box-shadow:0 20px 50px -15px rgba(15,23,32,.4);animation:up .35s ease;max-height:70vh;overflow:auto}
+@media(max-width:600px){.survey.float{right:12px;bottom:84px;padding:12px 14px}.survey.float .survey-q{font-size:.9rem;padding-right:22px;margin-bottom:8px}
+  .survey.float .survey-opts{display:grid;grid-template-columns:1fr 1fr;gap:6px}.survey.float .survey-opts button{font-size:.76rem;padding:6px 8px;border-radius:12px;line-height:1.25}}
 /* in-page links (#scan, #pricing, ...) land below the sticky header, not under it */
 section[id],#scan{scroll-margin-top:84px}
 .survey-x{position:absolute;top:2px;right:4px;width:44px;height:44px;border:0;background:none;font-size:1.3rem;cursor:pointer;color:var(--muted)}
@@ -412,7 +422,7 @@ footer a:hover{color:var(--ink)}
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
-<div class="topbar">🛡️ <b><span class="px" data-inr="₹849" data-usd="$10">₹849</span> for 180 days.</b> Full refund if AI still doesn't recommend you. No auto-renewal.</div>
+<div class="topbar">🛡️ <b><span class="px" data-inr="₹849" data-usd="$10">₹849</span> for 180 days.</b><span id="topbar-offer" hidden></span> Full refund if AI still doesn't recommend you. No auto-renewal.</div>
 
 <nav>
   <div class="wrap">
@@ -445,7 +455,7 @@ footer a:hover{color:var(--ink)}
 <main id="main">
 <header class="hero">
   <div class="wrap">
-    <h1>Be the business <br><span class="nowrap"><span class="sr">AI</span><svg class="ai-icon" aria-hidden="true" viewBox="0 0 100 100" fill="none"><defs><linearGradient id="ai-g" gradientUnits="userSpaceOnUse" x1="10" y1="12" x2="90" y2="92"><stop offset="0" stop-color="#38bdf8"/><stop offset=".55" stop-color="#8b5cf6"/><stop offset="1" stop-color="#d61fd6"/></linearGradient></defs><g stroke="url(#ai-g)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M50 27H27a13 13 0 0 0-13 13v34a13 13 0 0 0 13 13h28a13 13 0 0 0 13-13V47"/><path d="M24 75l11-29 11 29M28 65h14M55 46v29"/></g><path fill="url(#ai-g)" d="M72 8c1.6 8.6 4.4 11.4 13 13-8.6 1.6-11.4 4.4-13 13-1.6-8.6-4.4-11.4-13-13 8.6-1.6 11.4-4.4 13-13z"/></svg> recommends.</span></h1>
+    <h1>Be the business <br><span class="nowrap"><span class="ai-word">AI<svg class="ai-spark" aria-hidden="true" viewBox="0 0 26 26"><path fill="url(#ai-g)" d="M13 0c1.6 8.6 4.4 11.4 13 13-8.6 1.6-11.4 4.4-13 13-1.6-8.6-4.4-11.4-13-13 8.6-1.6 11.4-4.4 13-13z"/><defs><linearGradient id="ai-g" x1="0" y1="0" x2="26" y2="26" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#d61fd6"/></linearGradient></defs></svg></span> recommends.</span></h1>
     <p class="lead">When customers ask AI for the best business like yours, does it name you? We check for free in under a minute, then send you simple weekly fixes that help AI recommend you.</p>
 
     <form class="search" id="scan">
@@ -468,7 +478,7 @@ footer a:hover{color:var(--ink)}
         <li><b>✅ Up to 5 fixes a week</b>Most important first, each with copy-paste code or text</li>
       </ul>
       </template>
-      <a href="#pricing" style="margin-top:18px" class="btn" id="paycta">Or get weekly reports for ₹849 →</a>
+      <a href="#pricing" style="margin-top:18px" class="btn" id="paycta"><span>Or get weekly reports for <span class="px" data-inr="₹849" data-usd="$10">₹849</span> →</span></a>
     </div>
 
     <div class="ais">
@@ -619,7 +629,7 @@ footer a:hover{color:var(--ink)}
           <li>Score history, dashboard and monthly summaries</li>
           <li><b>Full refund if AI still doesn't name you at day 180</b></li>
         </ul>
-        <a href="/signup?plan=180day" class="btn primary" id="pricing-cta">Start for <span class="px" data-inr="₹849" data-usd="$10">₹849</span> →</a>
+        <a href="/signup?plan=180day" class="btn primary" id="pricing-cta"><span>Start for <span class="px" data-inr="₹849" data-usd="$10">₹849</span> →</span></a>
         <div class="offer-line" id="offer" hidden></div>
         <details id="home-coupon-details" style="font-size:.88rem;padding:12px 0 0;border:0">
           <summary style="font-size:.88rem;min-height:40px;justify-content:flex-start;color:var(--ink2)">Have a coupon code?</summary>
@@ -739,7 +749,7 @@ footer a:hover{color:var(--ink)}
   <div class="wrap">
     <div class="cta">
       <h2>Is AI sending your customers to competitors?</h2>
-      <p>Find out free in under a minute. Fix it for ₹849, with a full refund if AI still doesn't name you at day 180.</p>
+      <p>Find out free in under a minute. Fix it for <span class="px" data-inr="₹849" data-usd="$10">₹849</span>, with a full refund if AI still doesn't name you at day 180.</p>
       <form class="cta-form" id="cta-scan"><input type="text" placeholder="https://www.example.com" autocomplete="off" aria-label="Your website"><button class="btn" type="submit">Start free analysis →</button></form>
       <div style="margin-top:20px;font-size:.92rem"><a href="mailto:hello@dexosoftsolutions.com" style="text-decoration:underline">hello@dexosoftsolutions.com</a> · <a href="https://wa.me/917325883395" target="_blank" rel="noopener" style="text-decoration:underline"><span class="nowrap">WhatsApp +91&nbsp;73258&nbsp;83395</span></a></div>
     </div>
@@ -943,24 +953,49 @@ document.getElementById('scan').addEventListener('submit',async e=>{
     out.innerHTML='<div class="scan-sub" style="color:#b91c1c">That looks like a social, maps or app store page. The free scan checks your own website, so please enter its address (like www.example.com).</div>';
     document.getElementById('url').focus();return;
   }
-  out.innerHTML='<div class="scan-load">Scanning '+esc(v)+'… checking SEO, AI crawler access, schema and speed (usually under a minute, including Google\'s speed test)</div>';
+  out.innerHTML='<div class="scan-load">Opening '+esc(v)+'…</div>';
+  out.dataset.ai='';
   btn.disabled=true;
   try{
-    // Give up after 90s (Google's speed test can take 40-60s) so the button can't stay stuck if the scanner hangs.
+    // Step 1 (a few seconds): read the homepage, so the AI check can start straight away. A site that's down or
+    // misspelled is reported here instead of after a minute.
+    const r=await fetch('/api/scan/start',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:v})});
+    let s=await r.json().catch(()=>null);
+    if(r.status===404&&!s?.scan_id) s={site:v,scan_id:null,ai_check:false}; // older server: health scan only
+    else if(!r.ok||!s) throw new Error(s?.error||"We couldn't start the check right now. Please try again in a minute.");
+    // The AI answer is the headline result, so it gets the top slot; the 40-check health scan fills in below it.
+    out.innerHTML=`<div class="ai-slot"></div><div class="health-slot"><h3 class="health-h">Homepage health</h3>
+      <div class="scan-load">Running 40 checks on your homepage, including Google's speed test (about 30–50 seconds)…</div></div>`;
+    const aiSlot=out.querySelector('.ai-slot'),health=out.querySelector('.health-slot');
+    const aiP=s.ai_check&&s.scan_id?aiCheck(s.scan_id,s.site||v,aiSlot,out):(aiSlot.remove(),Promise.resolve());
+    const healthP=runHealth(v,s.scan_id,health,out);
+    await Promise.allSettled([aiP,healthP]);
+  }catch(err){
+    // Always say the scan didn't work, then show what the weekly report covers.
+    const msg=err instanceof TypeError?"We couldn't reach the scanner. Check your connection and try again.":err.message;
+    out.innerHTML=`<div class="scan-sub" role="alert" style="color:#b91c1c">${esc(msg)}</div>`+document.getElementById('fb').innerHTML;
+  }finally{btn.disabled=false}
+});
+
+// The 40-check homepage scan, shown under the AI answer. A failure here only affects this section.
+async function runHealth(v,scanId,slot,out){
+  const h='<h3 class="health-h">Homepage health</h3>';
+  try{
+    // Give up after 90s (Google's speed test can take 40-60s) so the section can't spin forever if the scanner hangs.
     const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),90000);
     let r,d=null;
     try{
-      r=await fetch('/api/scan',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:v}),signal:ctrl.signal});
+      r=await fetch('/api/scan',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:v,scan_id:scanId||undefined}),signal:ctrl.signal});
       d=await r.json().catch(()=>null);
     }finally{clearTimeout(timer)}
-    if(!r.ok||!d) throw new Error(d?.error||"We couldn't finish the scan right now. Please try again in a minute.");
+    if(!r.ok||!d) throw new Error(d?.error||"We couldn't finish the health check right now. Please try again in a minute.");
     if(d.blocked){
-      // The site blocks bots, so there's no health score, but the AI check still runs from the domain name.
-      out.innerHTML=`<div class="scan-alert"><b>We couldn't read ${esc(d.site)}'s pages.</b> ${esc(d.message)}</div>
-        <div class="scan-premium"><b>What we can still check:</b> whether AI assistants recommend you. Many big sites block crawlers, and blocking them can also stop AI tools from reading your site.</div>
-        <a class="btn primary" style="margin-top:16px" href="/signup?website=${encodeURIComponent(d.site)}" onclick="window.hrEvent&&hrEvent('generate_lead',{method:'free_scan_blocked'})">Get the full report free →</a>${leadForm(d.scan_id)}`;
+      // The site blocks bots, so there's no health score, but the AI check above still runs from the domain name.
+      slot.innerHTML=`${h}<div class="scan-alert"><b>We couldn't read ${esc(d.site)}'s pages.</b> ${esc(d.message)}</div>
+        <div class="scan-premium"><b>What we can still check:</b> whether AI assistants recommend you (above). Many big sites block crawlers, and blocking them can also stop AI tools from reading your site.</div>
+        <a class="btn ${out.dataset.ai?'':'primary '}save-cta" style="margin-top:16px" href="/signup?website=${encodeURIComponent(d.site)}" onclick="window.hrEvent&&hrEvent('generate_lead',{method:'free_scan_blocked'})">Get the full report free →</a>${leadForm(d.scan_id)}`;
       window.hrEvent&&hrEvent('scan_blocked',{site:d.site});
-      if(d.ai_check&&d.scan_id) aiCheck(d.scan_id,d.site,out);
+      if(!scanId&&d.ai_check&&d.scan_id) aiCheck(d.scan_id,d.site,slot.insertAdjacentElement('beforebegin',document.createElement('div')),out);
       return;
     }
     const tone=s=>s===null||s===undefined?'#94a3b8':s>=75?'#16a34a':s>=45?'#d97706':'#dc2626';
@@ -977,35 +1012,32 @@ document.getElementById('scan').addEventListener('submit',async e=>{
       Framer:`Fixes are in Site Settings → General (SEO) and Custom Code.`,Blogger:`Fixes are in Settings → Crawlers and indexing.`,
       'Next.js':`Your developer can paste the ready-made code from the report (app/robots.ts, metadata and JSON-LD).`};
     const plat=d.platform?`<div class="scan-sub" style="margin-top:10px">🧩 Built with <b>${esc(d.platform)}</b>. ${PLAT[d.platform]||''}</div>`:'';
-    out.innerHTML=`<div class="scan-score"><b style="color:${tone(d.score)}">${d.score}</b><span>/100 homepage health${d.capped?' (capped by a critical issue)':''}</span></div>
-      <div class="scan-sub">${d.passed.length} checks passed · ${d.top_issues.length+d.more_issues} need work · ${d.coverage}% of checks could be measured</div>
+    slot.innerHTML=`${h}<div class="scan-score small"><b style="color:${tone(d.score)}">${d.score}</b><span>/100${d.capped?' (capped by a critical issue)':''}</span></div>
+      <div class="scan-sub">${d.passed.length} checks passed · ${d.top_issues.length+d.more_issues} need work · ${d.coverage}% of checks could be measured. This scores your homepage's technical health; whether AI actually names you is the check above.</div>
       ${alerts}<div class="scan-cats">${cats}</div>${plat}${em}${dom}
       ${d.top_issues.map((x,i)=>`<div class="task"><i class="${x.severity==='critical'||x.severity==='high'?'p1':'p2'}">${i+1}</i><div><b>${esc(x.label)}</b> <span style="color:var(--muted);font-size:.8rem">${esc(SEVL[x.severity]||'')} · ${esc(x.category||'')}</span><br>${esc(x.fix)}</div></div>`).join('')}
       ${d.more_issues?`<div class="scan-sub" style="margin-top:10px">+ ${d.more_issues} more issue${d.more_issues>1?'s':''} on your homepage, each with a fix.</div>`:''}
       ${footprintPanel(d.footprint,d.site,d.scan_id)}
-      <div class="scan-premium"><b>The ₹849 full audit goes further:</b> up to 50 pages crawled (broken links, redirects, duplicates, thin pages, canonicals), mobile and desktop Lighthouse speed tests (mobile counts toward the score), comparison with the competitors you choose, a step-by-step fix for every issue with evidence, and a 30-day plan.</div>
-      <a class="btn primary save-cta" style="margin-top:16px" href="/signup?website=${encodeURIComponent(d.site)}" onclick="window.hrEvent&&hrEvent('generate_lead',{method:'free_scan'})">Save my report free and see all ${d.top_issues.length+d.more_issues} fixes →</a>
+      <div class="scan-premium"><b>The 180-Day Pass full audit goes further:</b> up to 50 pages crawled (broken links, redirects, duplicates, thin pages, canonicals), mobile and desktop Lighthouse speed tests (mobile counts toward the score), comparison with the competitors you choose, a step-by-step fix for every issue with evidence, and a 30-day plan.</div>
+      <a class="btn ${out.dataset.ai?'':'primary '}save-cta" style="margin-top:16px" href="/signup?website=${encodeURIComponent(d.site)}" onclick="window.hrEvent&&hrEvent('generate_lead',{method:'free_scan'})">Save my report free and see all ${d.top_issues.length+d.more_issues} fixes →</a>
       <div class="scan-sub" style="margin-top:8px">Optional free account, no card. We'll keep this scan and track your score over time.</div>${leadForm(d.scan_id)}`;
-    if(d.coverage<40) out.insertAdjacentHTML('afterbegin',`<div class="scan-alert"><b>We could only read ${d.coverage}% of the checks.</b> Your site may be down, have an HTTPS problem, or block scanners, so this score is incomplete. Fix the alerts below and scan again.</div>`);
+    if(d.coverage<40) slot.querySelector('.health-h').insertAdjacentHTML('afterend',`<div class="scan-alert"><b>We could only read ${d.coverage}% of the checks.</b> Your site may be down, have an HTTPS problem, or block scanners, so this score is incomplete. Fix the alerts below and scan again.</div>`);
     window.hrEvent&&hrEvent('scan_completed',{site:d.site,score:d.score});
     if(d.scan_id&&d.footprint) certLog(d.scan_id,d.site);
-    if(d.ai_check&&d.scan_id) aiCheck(d.scan_id,d.site,out);
+    // Older server without /api/scan/start: the AI check runs from this scan's id, above the health section.
+    if(!scanId&&d.ai_check&&d.scan_id){const b=document.createElement('div');slot.before(b);aiCheck(d.scan_id,d.site,b,out)}
   }catch(err){
-    // Always say the scan didn't work, then show what the weekly report covers.
-    const msg=err.name==='AbortError'?'The scan took too long. Please try again in a minute.'
-      :err instanceof TypeError?"We couldn't reach the scanner. Check your connection and try again."
-      :err.message;
-    out.innerHTML=`<div class="scan-sub" role="alert" style="color:#b91c1c">${esc(msg)}</div>`+document.getElementById('fb').innerHTML;
-  }finally{btn.disabled=false}
-});
+    const msg=err.name==='AbortError'?'The health check took too long. Please try again in a minute.'
+      :err instanceof TypeError?"We couldn't reach the scanner. Check your connection and try again.":err.message;
+    slot.innerHTML=`${h}<div class="scan-sub" role="alert" style="color:#b91c1c">${esc(msg)}</div>`;
+  }
+}
 
 // "Would an AI assistant recommend you?": asked after the scan results are on screen, so they never wait for it.
 // Note: text in this function uses template literals only, so apostrophes can't break the script.
-async function aiCheck(id,site,out){
-  const box=document.createElement('div');box.className='ai-box';
-  box.innerHTML=`<h3>🤖 Would an AI assistant recommend ${esc(site)}?</h3><div class="scan-sub">Asking an AI assistant the question your customers ask, 3 times over… (about 15–30 seconds)</div>`;
-  // The AI answer is the headline result, so it goes above the (closed) public-footprint panel and the upsell.
-  const anchor=out.querySelector(':scope > .fp')||out.querySelector(':scope > .scan-premium'); anchor?out.insertBefore(box,anchor):out.appendChild(box);
+async function aiCheck(id,site,box,out){
+  box.className='ai-box';
+  box.innerHTML=`<h3>🤖 Would an AI assistant recommend ${esc(site)}?</h3><div class="scan-load">Asking an AI assistant the question your customers ask, 3 times over (about 15–30 seconds)…</div>`;
   try{
     const r=await fetch('/api/scan/ai',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({scan_id:id})});
     const a=await r.json().catch(()=>null);
@@ -1020,7 +1052,7 @@ async function aiCheck(id,site,out){
       :hit>0
         ?`<div class="verdict mid">◐ The AI named you in ${hit} of ${n} answers. You're on its radar, but not reliably yet.</div>`
         :(a.recommendations||[]).length
-          ?`<div class="verdict no">✗ The AI didn't name you in ${many?`any of the ${n} answers`:`this answer`}. It named the businesses above instead.</div>`
+          ?`<div class="verdict no">✗ The AI didn't name you in ${many?`any of the ${n} answers`:`this answer`}. It named these businesses instead:</div>`
           :`<div class="verdict no">✗ The AI couldn't name any business for this question in ${ans}.</div>`;
     // Other assistants were asked the same question once each (free text, so only "named you or not").
     const others=(a.providers||[]).filter(p=>p.id!=='anthropic');
@@ -1031,7 +1063,7 @@ async function aiCheck(id,site,out){
     const raw=(a.answers||[]).map((l,i)=>`<li><b>Answer ${i+1}:</b> ${l.length?l.map(r=>esc(r.name)+(r.is_you?' (you)':'')).join(', '):'no specific businesses named'}</li>`).join('');
     box.innerHTML=`<h3>🤖 Would an AI assistant recommend ${esc(a.brand||site)}?</h3>
       <div class="q">We asked: “${esc(a.question)}”${many?` (${n} times, separately)`:''}</div>
-      ${list?`<ol>${list}</ol>`:''}${verdict}${engines}
+      ${verdict}${list?`<ol>${list}</ol>`:''}${engines}
       <details class="ai-how"><summary>How this was measured</summary><ul>
         <li><b>Question:</b> “${esc(a.question)}”</li>
         <li><b>Assistant:</b> ${esc(a.model||'Claude')} (Anthropic), via its API on ${esc(when)}. The list and verdict above are its answers.</li>
@@ -1043,10 +1075,10 @@ async function aiCheck(id,site,out){
         <li><b>Uncertainty:</b> this is a small sample on one day. The consumer apps (with memory, personalisation and live web results), other wordings and other days can give different answers. Treat it as a signal, not a verdict.</li>
       </ul></details>
       <div class="scan-sub">The 180-Day Pass shows you exactly what to fix so AI assistants understand and recommend your business, and re-checks what AI says about you every month so you can see when it starts working. Full refund if AI still doesn't name you at day 180.</div>
-      <a class="btn primary" style="margin-top:10px" href="/signup?plan=180day&website=${encodeURIComponent(site)}" onclick="window.hrEvent&&hrEvent('begin_checkout',{source:'ai_check'})">Get my AI visibility fixes, ₹849 for 180 days →</a>
+      <a class="btn primary" style="margin-top:10px" href="/signup?plan=180day&website=${encodeURIComponent(site)}" onclick="window.hrEvent&&hrEvent('begin_checkout',{source:'ai_check'})"><span>Get my AI visibility fixes, ${priceHtml()} for 180 days →</span></a>
       <div class="fine">Answers from ${esc(a.model||'an AI assistant')}, ${esc(when)}. No one can guarantee an AI will recommend a business.</div>`;
     // One main button per result: the paid next step above takes over, the free save becomes the quieter option.
-    out.querySelector('.save-cta')?.classList.remove('primary');
+    out.dataset.ai='1'; out.querySelector('.save-cta')?.classList.remove('primary');
     window.hrEvent&&hrEvent('ai_check',{site,mentioned:!!a.mentioned,mentioned_in:hit,samples:n});
   }catch{box.innerHTML=`<h3>🤖 Would an AI assistant recommend you?</h3><div class="scan-sub">We couldn't run the AI check this time. Your weekly report checks this for you.</div>`}
 }
@@ -1057,7 +1089,22 @@ async function aiCheck(id,site,out){
   const KEY='hr_voc_objection_v1';
   let asked=false; try{asked=!!localStorage.getItem(KEY)}catch{}
   if(asked) return;
-  box.hidden=false;
+  // Few visitors scroll down to the pricing section, so the question floats in at the bottom of the screen once:
+  // 20 s into the visit, or 15 s after a free check finishes (they've seen the result and haven't bought).
+  // Not while a dialog or the chat is open, and never on top of the exit pop-up.
+  let shown=false;
+  const pop=()=>{
+    if(shown||document.querySelector('.exit,.hrs-panel')) return;
+    shown=true; box.classList.add('float'); box.hidden=false;
+    window.hrEvent&&hrEvent('survey_shown',{survey:'objection'});
+  };
+  // While a check is running, the 20 s prompt waits: it would cover the results being read.
+  let scanning=false;
+  setTimeout(()=>{if(!scanning)pop()},20000);
+  document.getElementById('scan').addEventListener('submit',()=>{scanning=true;setTimeout(pop,45000)},{once:true});
+  // Someone who scrolls to pricing sees it there, in place.
+  const pr=document.getElementById('pricing');
+  if(pr&&'IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)&&!shown){shown=true;box.hidden=false;io.disconnect()}});io.observe(box.parentElement||pr)}
   const mark=()=>{try{localStorage.setItem(KEY,String(Date.now()))}catch{}};
   let picked=null;
   const send=async comment=>{
@@ -1066,6 +1113,7 @@ async function aiCheck(id,site,out){
       if(!r.ok) throw 0;
       mark(); box.querySelector('.survey-opts').hidden=true; box.querySelector('.survey-more').hidden=true; box.querySelector('.survey-q').hidden=true;
       box.querySelector('.survey-done').hidden=false;
+      if(box.classList.contains('float')) setTimeout(()=>{box.hidden=true},2500);
       window.hrEvent&&hrEvent('survey_answer',{survey:'objection',answer:picked});
     }catch{ box.querySelector('.survey-done').hidden=false; box.querySelector('.survey-done').textContent=`Sorry, that didn't send. Please try again.` }
   };
@@ -1135,21 +1183,37 @@ document.getElementById('cta-scan').addEventListener('submit',e=>{
   let cached=null; try{cached=JSON.parse(sessionStorage.getItem('hr_cfg')||'null')}catch{}
   (cached?Promise.resolve(cached):fetch('/api/config').then(r=>r.ok?r.json():null)).then(c=>{
     if(!c) return;
-    if(c.country&&c.country!=='IN') document.querySelectorAll('.px').forEach(el=>{if(el.dataset.usd)el.textContent=el.dataset.usd});
+    // Payments are in rupees, so the launch price only shows to visitors in India; others see $10.
+    if(c.country&&c.country!=='IN'){PRICE={html:'$10'};document.querySelectorAll('.px').forEach(el=>{if(el.dataset.usd)el.textContent=el.dataset.usd});return}
     showOffer(c.offer);
   }).catch(()=>{});
 })();
 
-const inrFmt=p=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',minimumFractionDigits:p%100?2:0,maximumFractionDigits:2}).format(p/100);
-// The offer is shown in the price card, never as a popup. The server only sends it while the code is valid, and the
-// end date shown is the code's real expiry.
+function inrFmt(p){return new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',minimumFractionDigits:p%100?2:0,maximumFractionDigits:2}).format(p/100)}
+// The price every button and heading shows: ₹849, $10 outside India, or the launch price while the offer lasts.
+let PRICE={html:'₹849'};
+function priceHtml(){return PRICE.html}
+// While the launch offer lasts, every ₹849 on the page shows the real launch price (struck-through ₹849 next to it),
+// and the code is carried to signup and checkout automatically, so nobody sees ₹849 first and leaves. The server
+// only sends the offer while the code is valid; the end date shown is the code's real expiry.
 function showOffer(o){
   const box=document.getElementById('offer');
-  if(!box||!o||!(o.ends_at>new Date().toISOString())) return;
+  if(!o||!(o.ends_at>new Date().toISOString())) return;
   const ends=new Date(o.ends_at).toLocaleDateString('en-GB',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'});
-  box.innerHTML=`<span><b>Launch offer:</b> ${Number(o.discount_pct)}% off with code <b>${esc(o.code)}</b>, so ${inrFmt(o.price_paise)} instead of ${inrFmt(o.base_paise)}. Ends ${esc(ends)}.</span><button type="button">Apply ${esc(o.code)}</button>`;
-  box.querySelector('button').addEventListener('click',()=>applyCoupon(o.code));
-  box.hidden=false;
+  const now=inrFmt(o.price_paise),was=inrFmt(o.base_paise);
+  PRICE={html:`<s class="was">${was}</s> ${now}`,code:o.code};
+  document.querySelectorAll('.px[data-inr="₹849"]').forEach(el=>{el.innerHTML=PRICE.html});
+  const perDay=Math.ceil(o.price_paise/100/180);
+  document.querySelectorAll('.px[data-inr="₹5 a day"]').forEach(el=>{el.textContent=`₹${perDay} a day`});
+  document.querySelectorAll('.px[data-inr="₹5"]').forEach(el=>{el.textContent=`₹${perDay}`});
+  document.querySelectorAll('.px[data-inr="approx. US$10"]').forEach(el=>{el.textContent='launch price'});
+  const tb=document.getElementById('topbar-offer');
+  if(tb){tb.textContent=` Launch price until ${ends}.`;tb.hidden=false}
+  try{if(!sessionStorage.getItem('hr_coupon'))sessionStorage.setItem('hr_coupon',o.code)}catch{}
+  if(box){
+    box.innerHTML=`<span><b>Launch offer:</b> ${Number(o.discount_pct)}% off, so ${now} instead of ${was} until ${esc(ends)}. Applied automatically at checkout (code <b>${esc(o.code)}</b>).</span>`;
+    box.hidden=false;
+  }
 }
 
 // ─── Coupon: checked here, then carried to signup and checkout ───────────────
