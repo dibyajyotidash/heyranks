@@ -249,7 +249,7 @@
 const { api, esc, fmt, date, ago, toast, initials, scoreClass, scoreWord, signed, lineChart } = HR;
 const TYPE_NAMES = { weekly: "Weekly", monthly: "Monthly", quarterly: "Quarterly", half_yearly: "Half-yearly", yearly: "Yearly" };
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} }, del(k) { try { localStorage.removeItem(k); } catch {} } };
 
 let me, sites = [], current = null, detail = null, period = store.get("hr-period") || "weekly", reports = [], showAll = false, config = null;
 
@@ -292,7 +292,7 @@ async function boot() {
     setTimeout(() => document.getElementById("plan-card")?.scrollIntoView({ block: "center" }), 300);
   } else if (q.get("welcome") === "google") toast("Welcome to HeyRanks! You're signed in with Google.");
   else if (q.get("welcome")) toast("Welcome to HeyRanks! Check your inbox to confirm your email.");
-  if (q.get("welcome") || q.get("plan")) history.replaceState(null, "", location.pathname + location.hash);
+  if (q.get("welcome") || q.get("plan") || q.get("website")) history.replaceState(null, "", location.pathname + location.hash);
 }
 
 function route() {
@@ -325,6 +325,13 @@ function renderSiteSelect() {
   const saved = store.get("hr-site");
   current = sites.find(s => s.id === saved)?.id || sites[0]?.id || null;
   if (current) { sel.value = current; store.set("hr-site", current); } // lets the next visit prefetch this site at boot
+  else store.del("hr-site"); // a site from another account or a deleted one: don't prefetch it (404s) next time
+  // No site yet: fill in the one checked on the homepage, so it's one tap to add.
+  if (!sites.length) {
+    let pending = new URLSearchParams(location.search).get("website");
+    try { pending = pending || sessionStorage.getItem("hr_site"); } catch {}
+    if (pending) document.getElementById("first-site").value = pending;
+  }
 }
 document.getElementById("site-select").addEventListener("change", e => {
   current = e.target.value; store.set("hr-site", current); detail = null; renderOverview();

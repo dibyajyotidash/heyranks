@@ -122,21 +122,25 @@ async function showOrder() {
     const o = (await api("config")).offer;
     if (o && o.ends_at > new Date().toISOString()) {
       const ends = new Date(o.ends_at).toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" });
-      render(inr(BASE), `<div class="offer"><b>Launch offer:</b> code <b>${esc(o.code)}</b> takes ${Number(o.discount_pct)}% off (${inr(o.price_paise)}) on the next screen, until ${esc(ends)}.</div>`);
+      render(`<s>${inr(BASE)}</s><span class="now">${inr(o.price_paise)}</span>`, `<div class="offer"><b>Launch price</b> until ${esc(ends)}: ${Number(o.discount_pct)}% off, applied automatically on the next screen.</div>`);
     }
   } catch { /* the plain summary above is still right */ }
 }
 
 /** After signup (or for someone already logged in): go to checkout review page. */
+// The website checked on the homepage comes along, so checkout says what's being paid for and the dashboard
+// doesn't ask for it again.
 function continueToPayment() {
-  if (plan) { location.replace(`/checkout?plan=${plan}`); return; }
-  location.replace("/dashboard?welcome=1");
+  const website = (document.getElementById("website").value || params.get("website") || "").trim();
+  const w = website ? `&website=${encodeURIComponent(website)}` : "";
+  if (plan) { location.replace(`/checkout?plan=${plan}${w}`); return; }
+  location.replace(`/dashboard?welcome=1${w}`);
 }
 
 // Already logged in: no need for a second account.
 fetch("/api/me", { credentials: "same-origin" }).then(r => r.ok ? r.json() : null).then(d => {
   if (!d) return;
-  if (!plan) return location.replace("/dashboard");
+  if (!plan) return location.replace(params.get("website") ? `/dashboard?website=${encodeURIComponent(params.get("website"))}` : "/dashboard");
   document.getElementById("form").classList.add("hidden");
   document.getElementById("plan-note").textContent = `You're logged in as ${d.user.email}. Taking you to payment…`;
   continueToPayment();

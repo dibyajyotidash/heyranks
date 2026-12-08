@@ -160,6 +160,7 @@ audit while one is running joins it.
 | `CURRENCY` | optional | Main currency in the admin revenue view (default `INR`) |
 | `ANTHROPIC_API_KEY` | recommended | Claude: executive summary, content suggestions, sentiment, and Claude as an AI-visibility provider. Without it, summaries are written from the findings and those sections say "not configured" |
 | `HEYRANKS_CLAUDE_MODEL` | optional | Claude model for all of the above (default `claude-opus-5-5`). `claude-sonnet-5-5` or `claude-haiku-5-5` cost less; see the cost model below |
+| `FREE_AI_MODEL` | optional | Claude model for the homepage's free "would AI recommend you?" check only (defaults to `HEYRANKS_CLAUDE_MODEL`). A larger model (e.g. `claude-sonnet-5-5`) knows more real local businesses, so the competitors it lists look right to owners |
 | `DATAFORSEO_LOGIN`, `DATAFORSEO_PASSWORD` | optional | Keyword volumes/difficulty/rankings, competitor suggestions, keyword overlap and backlinks. Without them those sections say "not configured" (nothing is estimated) |
 | `OPENAI_API_KEY` + `OPENAI_MODEL` | optional | ChatGPT (OpenAI API) as an AI-visibility provider. Both must be set |
 | `GEMINI_API_KEY` + `GEMINI_MODEL` | optional | Gemini as an AI-visibility provider |
