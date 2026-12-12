@@ -66,6 +66,8 @@ test("fitsQuestion drops names the model marks off-topic or in another city, kee
   assert.equal(fitsQuestion({ name: "No details" }, "Jaipur"), true, "missing fields are kept");
   assert.equal(fitsQuestion({ name: "National app", location: "Mumbai", fits: true }, ""), true, "no city: no location filter");
   assert.equal(fitsQuestion({ name: "You", location: "Delhi", fits: false, is_you: true }, "Jaipur"), true);
+  assert.equal(fitsQuestion({ name: "Local rival", location: "Bhubaneswar", fits: true }, "Bhubaneswar, Odisha"), true, "profile city with a state");
+  assert.equal(fitsQuestion({ name: "Rival", location: "Bhubaneswar, Odisha", fits: true }, "Bhubaneswar"), true);
 });
 
 test("the AI check leaves out off-topic names before counting", async () => {
@@ -74,15 +76,19 @@ test("the AI check leaves out off-topic names before counting", async () => {
     { recommendations: [{ name: "Digital Vidya", website: "digitalvidya.com", location: "Delhi", fits: false }, { name: "Webtech Jaipur", website: "webtech.in", location: "Jaipur", fits: true }] },
   ];
   const realFetch = globalThis.fetch;
-  let i = 0, sentModel = null;
+  let i = 0, sentModel = null, lastPrompt = "";
   globalThis.fetch = async (url, init) => {
     sentModel = JSON.parse(init.body).model;
+    lastPrompt = JSON.stringify(JSON.parse(init.body).messages);
     return new Response(JSON.stringify({ model: "claude-test", stop_reason: "end_turn", usage: { input_tokens: 10, output_tokens: 10 },
       content: [{ type: "text", text: JSON.stringify(replies[Math.min(i++, 1)]) }] }), { status: 200, headers: { "content-type": "application/json" } });
   };
   try {
     const r = await aiRecommendationCheck({ ANTHROPIC_API_KEY: "k", FREE_AI_SAMPLES: "1", FREE_AI_MODEL: "claude-sonnet-5-5" }, { host: "todayinfotech.com", title: "Today Infotech" });
     assert.deepEqual(r.recommendations.map(x => x.name), ["Webtech Jaipur"]);
+    assert.equal(r.left_out, 1, "the off-topic name is counted, not silently lost");
+    assert.match(lastPrompt, /looking for: web agency/, "the question says what kind of business counts");
+    assert.doesNotMatch(lastPrompt, /software tools/, "software isn't excluded: for a software business, rivals are software");
     assert.ok(!("fits" in r.answers[0][0]) && !("location" in r.answers[0][0]), "internal fields aren't returned");
     assert.equal(sentModel, "claude-sonnet-5-5", "FREE_AI_MODEL is used for the free check");
   } finally { globalThis.fetch = realFetch; }
