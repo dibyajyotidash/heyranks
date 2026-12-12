@@ -17,7 +17,7 @@ cpSync("assets", "public/assets", { recursive: true }); // shared app CSS/JS for
 const priced = [...files.filter(f => /\.(html|txt)$/i.test(f)), "assets/support.js"];
 for (const f of priced) {
   const out = `public/${f}`, text = readFileSync(out, "utf8"), filled = fillPrices(text);
-  if (/\{\{P180_/.test(filled)) throw new Error(`${f}: unknown price token ${filled.match(/\{\{P180_[A-Z_]*\}\}/)[0]}`);
+  if (/\{\{P180/.test(filled)) throw new Error(`${f}: unknown price token ${filled.match(/\{\{P180[A-Z_]*\}\}/)[0]}`);
   if (filled !== text) writeFileSync(out, filled);
 }
 console.log(`Prices: 180-Day Pass ${PRICE_TOKENS.P180_INR} / ${PRICE_TOKENS.P180_USD}`);
