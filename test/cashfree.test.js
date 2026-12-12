@@ -259,3 +259,16 @@ test("prices come from one place and every page token is known", async () => {
     if (f !== "admin.html") assert.doesNotMatch(text, /₹849/, `${f} hard-codes the price; use {{P180_INR}}`);
   }
 });
+
+test("PRICE_DISPLAY=USD shows dollars on every page and still charges rupees", async () => {
+  const { execFileSync } = await import("node:child_process");
+  const out = execFileSync(process.execPath, ["--input-type=module", "-e",
+    `const m = await import(${JSON.stringify(new URL("../lib/plans.js", import.meta.url).href)}); console.log(JSON.stringify(m.PRICE_TOKENS))`],
+    { env: { ...process.env, PRICE_DISPLAY: "USD", PRICE_180DAY_USD: "5", PRICE_180DAY_INR: "475" } }).toString();
+  const t = JSON.parse(out);
+  assert.equal(t.P180, "$5");
+  assert.equal(t.P180_CUR, "USD");
+  assert.equal(t.P180_NUM, "5");
+  assert.equal(t.P180_ALT, "charged as ₹475 in Indian rupees");
+  assert.equal(t.P180_PAISE, "47500", "what Cashfree charges in India");
+});

@@ -88,7 +88,7 @@
 const { api, esc } = HR;
 const params = new URLSearchParams(location.search);
 const plan = params.get("plan") === "180day" ? "180day" : null;
-const PLAN_NAMES = { "180day": "180-Day Pass ({{P180_INR}})" };
+const PLAN_NAMES = { "180day": "180-Day Pass ({{P180}})" };
 const msg = document.getElementById("msg");
 const say = text => { msg.innerHTML = text ? `<div class="alert error">${esc(text)}</div>` : ""; };
 
@@ -103,7 +103,9 @@ if (plan) {
 async function showOrder() {
   // What this visitor is charged (rupees in India; dollars elsewhere once international payments are on).
   const cfg = await api("config").catch(() => null);
-  const BASE = cfg?.price?.amount || {{P180_PAISE}}, CUR = cfg?.price?.currency || "INR";
+  // Shown in the display currency (dollars when PRICE_DISPLAY=USD); checkout shows the exact charge.
+  const show = cfg?.display?.amount ? cfg.display : cfg?.price;
+  const BASE = show?.amount || {{P180_PAISE}}, CUR = show?.currency || "INR";
   const inr = p => new Intl.NumberFormat(CUR === "USD" ? "en-US" : "en-IN", { style: "currency", currency: CUR, minimumFractionDigits: p % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(p / 100);
   const box = document.getElementById("order-sum");
   const render = (price, extra) => {
@@ -116,12 +118,12 @@ async function showOrder() {
   if (code) {
     try {
       const r = await api(`coupon?code=${encodeURIComponent(code)}&plan=180day`);
-      render(`<s>${inr(BASE)}</s><span class="now">${inr(r.final_amount_paise)}</span>`, `<div class="offer">Code <b>${esc(code)}</b> applied: ${Number(r.discount_pct)}% off. You'll see it again before you pay.</div>`);
+      render(`<s>${inr(BASE)}</s><span class="now">${inr(Math.round(BASE * (1 - r.discount_pct / 100)))}</span>`, `<div class="offer">Code <b>${esc(code)}</b> applied: ${Number(r.discount_pct)}% off. You'll see it again before you pay.</div>`);
       return;
     } catch { /* expired or mistyped: fall back to the current offer, if any */ }
   }
   try {
-    const o = cfg?.offer;
+    const o = cfg?.offer_display || cfg?.offer;
     if (o && o.ends_at > new Date().toISOString()) {
       const ends = new Date(o.ends_at).toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" });
       render(`<s>${inr(BASE)}</s><span class="now">${inr(o.price_paise)}</span>`, `<div class="offer"><b>Launch price</b> until ${esc(ends)}: ${Number(o.discount_pct)}% off, applied automatically on the next screen.</div>`);
