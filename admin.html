@@ -106,6 +106,13 @@
           <div class="tabs" role="tablist" id="p-status" aria-label="Filter by status"></div></div>
         <div id="p-list"></div>
       </div>
+      <div class="card" style="margin-top:16px">
+        <div class="card-head"><div><h2>"Feature my site" requests</h2><p>Owners who asked, after a free scan, to be listed on the homepage as recently audited. Only approved sites are shown. Open the site and make sure it's a real business before approving.</p></div></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Asked</th><th>Website</th><th class="num">Score</th><th>Status</th><th></th></tr></thead>
+          <tbody id="f-list"></tbody>
+        </table></div>
+      </div>
     </section>
 
     <!-- ─── Visitors ─── -->
@@ -584,7 +591,7 @@ function loadView() {
   document.getElementById("demo-wrap").classList.toggle("hidden", view !== "business");
   document.querySelector(".filters #range").classList.toggle("hidden", view === "partners");
   document.getElementById("view-title").textContent = { visitors: "Visitor analytics", partners: "Partner requests" }[view] || "Business overview";
-  return view === "visitors" ? loadVisitors() : view === "partners" ? loadPartners() : loadOverview();
+  return view === "visitors" ? loadVisitors() : view === "partners" ? Promise.all([loadPartners(), loadFeatured()]) : loadOverview();
 }
 
 // ─── Partners view ────────────────────────────────────────────────────────────
@@ -611,6 +618,26 @@ async function loadPartners() {
       </div></div>`;
   }).join("") : `<p class="muted small">No requests${pStatus ? " with this status" : " yet"}.</p>`;
 }
+const F_STATUS = { pending: ["warn", "Waiting"], approved: ["good", "Shown"], rejected: ["", "Not shown"] };
+async function loadFeatured() {
+  const d = await api("admin/featured");
+  document.getElementById("f-list").innerHTML = d.sites.length ? d.sites.map(f => `<tr data-host="${esc(f.hostname)}">
+    <td>${esc(ago(f.requested_at))}</td>
+    <td><a href="https://${esc(f.hostname)}" target="_blank" rel="noopener noreferrer">${esc(f.hostname)}</a></td>
+    <td class="num">${f.score ?? "–"}</td>
+    <td><span class="badge ${F_STATUS[f.status]?.[0] || ""}">${esc(F_STATUS[f.status]?.[1] || f.status)}</span></td>
+    <td>${f.status !== "approved" ? `<button class="btn sm" data-f="approved" type="button">Show</button>` : ""}
+      ${f.status !== "rejected" ? `<button class="btn ghost sm" data-f="rejected" type="button">${f.status === "approved" ? "Remove" : "Decline"}</button>` : ""}</td></tr>`).join("")
+    : `<tr><td colspan="5" class="muted small">No requests yet.</td></tr>`;
+}
+document.getElementById("f-list").addEventListener("click", async e => {
+  const b = e.target.closest("[data-f]"); if (!b) return;
+  b.disabled = true;
+  try {
+    await api(`admin/featured/${encodeURIComponent(b.closest("[data-host]").dataset.host)}`, { method: "PATCH", body: { status: b.dataset.f } });
+    toast(b.dataset.f === "approved" ? "Shown on the homepage." : "Not shown."); await loadFeatured();
+  } catch (err) { toast(err.message); b.disabled = false; }
+});
 document.getElementById("p-status").addEventListener("click", e => {
   const b = e.target.closest("[data-ps]"); if (!b) return;
   pStatus = b.dataset.ps; loadPartners().catch(err => toast(err.message));
