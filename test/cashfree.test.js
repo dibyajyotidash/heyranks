@@ -255,7 +255,7 @@ test("prices come from one place and every page token is known", async () => {
   assert.equal(PRICE_TOKENS.P180_USD, "$10");
   for (const f of [...readdirSync(".").filter(f => /\.(html|txt)$/.test(f)), "assets/support.js"]) {
     const text = readFileSync(f, "utf8");
-    assert.doesNotMatch(fillPrices(text), /\{\{P180_/, `${f} has an unknown price token`);
+    assert.doesNotMatch(fillPrices(text), /\{\{P180/, `${f} has an unknown price token`);
     if (f !== "admin.html") assert.doesNotMatch(text, /₹849/, `${f} hard-codes the price; use {{P180_INR}}`);
   }
 });
