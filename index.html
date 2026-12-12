@@ -1089,19 +1089,18 @@ async function aiCheck(id,site,box,out){
   const KEY='hr_voc_objection_v1';
   let asked=false; try{asked=!!localStorage.getItem(KEY)}catch{}
   if(asked) return;
-  // Few visitors scroll down to the pricing section, so the question floats in at the bottom of the screen once:
-  // 20 s into the visit, or 15 s after a free check finishes (they've seen the result and haven't bought).
-  // Not while a dialog or the chat is open, and never on top of the exit pop-up.
+  // The question floats in once, only after someone has run a free check and had time to read it (45 s), so it
+  // never interrupts a visitor who hasn't tried the product. Not while they're typing in any field (it used to
+  // open over the URL box and swallow keystrokes), not while a dialog or the chat is open, never over the exit pop-up.
   let shown=false;
   const pop=()=>{
-    if(shown||document.querySelector('.exit,.hrs-panel')) return;
+    if(shown) return;
+    const typing=document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+    if(typing||document.querySelector('.exit,.hrs-panel')){setTimeout(pop,10000);return}
     shown=true; box.classList.add('float'); box.hidden=false;
     window.hrEvent&&hrEvent('survey_shown',{survey:'objection'});
   };
-  // While a check is running, the 20 s prompt waits: it would cover the results being read.
-  let scanning=false;
-  setTimeout(()=>{if(!scanning)pop()},20000);
-  document.getElementById('scan').addEventListener('submit',()=>{scanning=true;setTimeout(pop,45000)},{once:true});
+  document.getElementById('scan').addEventListener('submit',()=>setTimeout(pop,45000),{once:true});
   // Someone who scrolls to pricing sees it there, in place.
   const pr=document.getElementById('pricing');
   if(pr&&'IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)&&!shown){shown=true;box.hidden=false;io.disconnect()}});io.observe(box.parentElement||pr)}
@@ -1239,10 +1238,11 @@ document.getElementById('home-apply-coupon').addEventListener('click',()=>applyC
 document.getElementById('home-coupon').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();applyCoupon(e.target.value)}});
 
 // Live counters: real totals, shown only once there's enough activity.
-// Every number comes straight from the database; the strip appears once 25+ websites have been checked.
+// Every number comes straight from the database. Small numbers ("27 websites checked") tell visitors almost
+// nobody uses the product, so the strip appears only once 500+ websites have been checked.
 fetch('/api/stats').then(r=>r.ok?r.json():null).then(s=>{
   const sites=s?(s.sites||0)+(s.free_sites||0):0;
-  if(!s||sites<25)return;
+  if(!s||sites<500)return;
   const n=v=>Number(v).toLocaleString('en-IN');
   document.getElementById('live-sites').textContent=n(sites);
   document.getElementById('live-ai').textContent=n(s.ai_checks||0);
