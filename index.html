@@ -126,6 +126,22 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:6
 .hint{margin-top:14px;font-size:.85rem;color:var(--muted)}
 .trust{margin-top:26px;font-size:.88rem;color:var(--ink2);display:flex;gap:20px;justify-content:center;flex-wrap:wrap}
 .trust span::before{content:"✓ ";color:#16a34a;font-weight:700}
+.mq{max-width:880px;margin:22px auto 0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.mq-label{display:block;font-size:.74rem;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
+.mq-track{display:flex;width:max-content;animation:mq 48s linear infinite}
+.mq:hover .mq-track{animation-play-state:paused}
+.mq-group{display:flex;align-items:center;gap:10px;padding-right:10px}
+.mq-item{white-space:nowrap;font-size:.86rem;font-weight:600;color:var(--ink2);padding:5px 12px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.mq-item.mq-tool{font-weight:500}
+.mq-sep{white-space:nowrap;font-size:.74rem;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;padding:0 6px}
+@keyframes mq{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.mq{-webkit-mask-image:none;mask-image:none}.mq-track{width:auto;flex-wrap:wrap;justify-content:center}.mq-group{flex-wrap:wrap;justify-content:center;row-gap:8px}.mq-group[aria-hidden]{display:none}}
+.featured{max-width:880px;margin:18px auto 0}
+.featured-list{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.featured-list a{font-size:.84rem;color:var(--ink2);padding:4px 11px;border:1px dashed var(--line);border-radius:8px;background:#fff}
+.feature-form{margin-top:12px;font-size:.86rem;color:var(--ink2)}
+.feature-form label{display:flex;gap:8px;align-items:flex-start;cursor:pointer}
+.feature-form input{margin-top:3px}
 .ais{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;max-width:1040px;margin:30px auto 0}
 .ais-label{width:100%;font-size:.78rem;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
 .ai{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:6px 13px;font-size:.84rem;font-weight:600;color:var(--ink2)}
@@ -465,6 +481,17 @@ footer a:hover{color:var(--ink)}
     </form>
     <div class="hint">Free, no signup, results in under a minute. We ask an AI assistant (Claude) your customers' question 3 times and run 40 checks on your homepage.</div>
 
+    <!-- What the free check works on and measures with. Facts about the tool, not customers or endorsements. -->
+    <div class="mq" aria-label="Works on any website, including WordPress, Shopify, Wix, Squarespace and Webflow. Checked with Google PageSpeed Insights, Lighthouse, Claude by Anthropic, Schema.org, llms.txt and RDAP domain records.">
+      <span class="mq-label">Works on any website, including</span>
+      <div class="mq-track"><div class="mq-group"><span class="mq-item">WordPress</span><span class="mq-item">Shopify</span><span class="mq-item">Wix</span><span class="mq-item">Squarespace</span><span class="mq-item">Webflow</span><span class="mq-item">Custom-built sites</span><span class="mq-sep">Checked with</span><span class="mq-item mq-tool">Google PageSpeed Insights</span><span class="mq-item mq-tool">Lighthouse</span><span class="mq-item mq-tool">Claude by Anthropic</span><span class="mq-item mq-tool">Schema.org</span><span class="mq-item mq-tool">llms.txt</span><span class="mq-item mq-tool">RDAP domain records</span></div><div class="mq-group" aria-hidden="true"><span class="mq-item">WordPress</span><span class="mq-item">Shopify</span><span class="mq-item">Wix</span><span class="mq-item">Squarespace</span><span class="mq-item">Webflow</span><span class="mq-item">Custom-built sites</span><span class="mq-sep">Checked with</span><span class="mq-item mq-tool">Google PageSpeed Insights</span><span class="mq-item mq-tool">Lighthouse</span><span class="mq-item mq-tool">Claude by Anthropic</span><span class="mq-item mq-tool">Schema.org</span><span class="mq-item mq-tool">llms.txt</span><span class="mq-item mq-tool">RDAP domain records</span></div></div>
+    </div>
+    <!-- Websites whose owners asked to be listed, after an admin approved each one. Hidden until there is one. -->
+    <div class="featured" id="featured" hidden>
+      <span class="mq-label">Recently audited, listed with the owner's permission</span>
+      <div class="featured-list"></div>
+    </div>
+
     <div class="preview" id="preview">
       <h2>Free check: <span class="dom" id="dom"></span></h2>
       <div id="scanres" role="status" aria-live="polite"></div>
@@ -784,6 +811,27 @@ const PROFILE_HOSTS=/(^|\.)(instagram\.com|facebook\.com|fb\.com|linkedin\.com|x
 const isGoogleMaps=raw=>/^(www\.)?google\.[a-z.]+\/maps/i.test(raw)||/^business\.google\.com/i.test(raw);
 
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// "Feature my site": the owner asks to be listed as recently audited; an admin approves each one before it shows.
+const featureForm=id=>id?`<form class="feature-form" data-scan="${esc(id)}"><label><input type="checkbox" required> <span>I own or manage this website. HeyRanks may list it on its homepage as a recently audited site (we check every request before it appears, and you can ask us to remove it any time).</span></label>
+  <button class="btn" type="submit" style="margin-top:8px">Feature my site</button> <span class="scan-sub" role="status" aria-live="polite"></span></form>`:'';
+document.addEventListener('submit',async e=>{
+  const f=e.target.closest('.feature-form');if(!f)return;
+  e.preventDefault();
+  const btn=f.querySelector('button'),msg=f.querySelector('[role=status]');
+  btn.disabled=true;msg.textContent='Sending…';
+  try{
+    const r=await fetch('/api/scan/feature',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({scan_id:f.dataset.scan,owner:f.querySelector('input').checked})});
+    const d=await r.json().catch(()=>null);
+    if(!r.ok) throw new Error(d?.error||`We couldn't send it right now. Please try again in a minute.`);
+    f.innerHTML=d.status==='approved'?`<b>Your site is already listed.</b> Thanks!`:`<b>Thanks.</b> We'll check your site and add it to the list within a few days.`;
+  }catch(err){msg.textContent=err.message;btn.disabled=false}
+});
+fetch('/api/featured').then(r=>r.ok?r.json():null).then(d=>{
+  const sites=(d&&d.sites)||[];if(!sites.length)return;
+  const box=document.getElementById('featured');
+  box.querySelector('.featured-list').innerHTML=sites.map(h=>`<a href="https://${esc(h)}" target="_blank" rel="noopener nofollow">${esc(h.replace(/^www\./,''))}</a>`).join('');
+  box.hidden=false;
+}).catch(()=>{});
 // "Email me these results": only offered when the scan was saved, because the email is built from the saved scan.
 const leadForm=id=>id?`<form class="lead-form" data-scan="${esc(id)}"><label for="lead-email"><b>Email me these results</b> with the top fixes, plus 4 short tips over the next 2 weeks. Unsubscribe any time.</label>
   <div class="lead-row"><input id="lead-email" type="email" required autocomplete="email" placeholder="you@yourbusiness.com"><button class="btn" type="submit">Email me</button></div>
@@ -1020,7 +1068,7 @@ async function runHealth(v,scanId,slot,out){
       ${footprintPanel(d.footprint,d.site,d.scan_id)}
       <div class="scan-premium"><b>The 180-Day Pass full audit goes further:</b> up to 50 pages crawled (broken links, redirects, duplicates, thin pages, canonicals), mobile and desktop Lighthouse speed tests (mobile counts toward the score), comparison with the competitors you choose, a step-by-step fix for every issue with evidence, and a 30-day plan.</div>
       <a class="btn ${out.dataset.ai?'':'primary '}save-cta" style="margin-top:16px" href="/signup?website=${encodeURIComponent(d.site)}" onclick="window.hrEvent&&hrEvent('generate_lead',{method:'free_scan'})">Save my report free and see all ${d.top_issues.length+d.more_issues} fixes →</a>
-      <div class="scan-sub" style="margin-top:8px">Optional free account, no card. We'll keep this scan and track your score over time.</div>${leadForm(d.scan_id)}`;
+      <div class="scan-sub" style="margin-top:8px">Optional free account, no card. We'll keep this scan and track your score over time.</div>${leadForm(d.scan_id)}${featureForm(d.scan_id)}`;
     if(d.coverage<40) slot.querySelector('.health-h').insertAdjacentHTML('afterend',`<div class="scan-alert"><b>We could only read ${d.coverage}% of the checks.</b> Your site may be down, have an HTTPS problem, or block scanners, so this score is incomplete. Fix the alerts below and scan again.</div>`);
     window.hrEvent&&hrEvent('scan_completed',{site:d.site,score:d.score});
     if(d.scan_id&&d.footprint) certLog(d.scan_id,d.site);
