@@ -1,6 +1,7 @@
 // Copies the public site files into ./public for Vercel, so source files
 // (lib/, schema, README.md, etc.) are never served as static files.
-import { mkdirSync, readdirSync, copyFileSync, rmSync, cpSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, copyFileSync, rmSync, cpSync, writeFileSync, readFileSync } from "node:fs";
+import { fillPrices, PRICE_TOKENS } from "../lib/plans.js";
 import { execSync } from "node:child_process";
 
 const PUBLIC_EXT = /\.(html|txt|xml|ico|png|jpg|jpeg|svg|webp|css)$/i;
@@ -11,6 +12,15 @@ mkdirSync("public");
 const files = readdirSync(".").filter(f => PUBLIC_EXT.test(f) || PUBLIC_FILES.has(f));
 for (const f of files) copyFileSync(f, `public/${f}`);
 cpSync("assets", "public/assets", { recursive: true }); // shared app CSS/JS for login, dashboard, admin
+
+// Prices live in lib/plans.js (PRICE_180DAY_INR / PRICE_180DAY_USD). Pages say {{P180_INR}} etc.; fill them in here.
+const priced = [...files.filter(f => /\.(html|txt)$/i.test(f)), "assets/support.js"];
+for (const f of priced) {
+  const out = `public/${f}`, text = readFileSync(out, "utf8"), filled = fillPrices(text);
+  if (/\{\{P180_/.test(filled)) throw new Error(`${f}: unknown price token ${filled.match(/\{\{P180_[A-Z_]*\}\}/)[0]}`);
+  if (filled !== text) writeFileSync(out, filled);
+}
+console.log(`Prices: 180-Day Pass ${PRICE_TOKENS.P180_INR} / ${PRICE_TOKENS.P180_USD}`);
 
 // Regenerate sitemap.xml with per-file last-commit dates from git log.
 // Falls back to today's date for any file not yet committed.

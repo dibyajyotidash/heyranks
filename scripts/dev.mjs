@@ -12,6 +12,7 @@ if (!process.env.TURSO_DATABASE_URL) {
 }
 const { handleApi } = await import("../lib/api.js");
 const { d1 } = await import("../lib/db.js");
+const { fillPrices } = await import("../lib/plans.js");
 
 const ROOT = resolve(".");
 const PORT = Number(process.env.PORT) || 8787;
@@ -44,7 +45,9 @@ createServer(async (req, res) => {
     if (!extname(path)) path += ".html";
     const file = join(ROOT, path);
     if (!file.startsWith(ROOT)) { res.writeHead(403).end(); return; }
-    const data = await readFile(file);
+    let data = await readFile(file);
+    // Same price tokens the build fills in (lib/plans.js).
+    if (/\.(html|txt)$/.test(file) || file.endsWith("support.js")) data = Buffer.from(fillPrices(data.toString("utf8")));
     res.writeHead(200, { "content-type": TYPES[extname(file)] || "application/octet-stream" }).end(data);
   } catch (err) {
     if (err.code === "ENOENT") { res.writeHead(404).end("Not found"); return; }
