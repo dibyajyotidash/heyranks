@@ -79,6 +79,7 @@
 
   <div id="app" class="hidden">
     <div id="setup-warn"></div>
+    <div id="ai-warn"></div>
     <div class="page-head">
       <div><h1 id="view-title">Business overview</h1><p class="muted small" id="as-of">Live from the database</p></div>
       <div class="tabs" role="tablist" id="views" aria-label="Admin views">
@@ -243,6 +244,14 @@ async function loadOverview() {
   const o = await api(`admin/overview?days=${days}&demo=${demo ? 1 : 0}`);
   content.classList.remove("loading");
   const k = o.kpis, cur = o.currency;
+  // The homepage's main hook: say plainly when the free AI check is failing, with Anthropic's own error text.
+  const ai = o.ai_check || {};
+  document.getElementById("ai-warn").innerHTML = !ai.configured
+    ? `<div class="alert error"><b>The free AI check is OFF.</b> Set ANTHROPIC_API_KEY in Vercel, then redeploy.</div>`
+    : ai.failing ? `<div class="alert error"><b>The free AI check is failing</b> (model ${esc(ai.model || "?")}, since ${esc(date(ai.last_error.at))}).
+        Last error: <code>${esc(ai.last_error.detail || ai.last_error.status || "unknown")}</code>.
+        Check the Anthropic key, credit balance and the FREE_AI_MODEL / HEYRANKS_CLAUDE_MODEL settings.${ai.last_ok_at ? ` Last success ${esc(date(ai.last_ok_at))}.` : ""}</div>`
+    : "";
   const rev = o.revenue.find(r => r.currency === cur) || { total: 0, recent: 0, n: 0 };
   const signups = o.series.reduce((a, d) => a + d.signups, 0);
   const label = days === 365 ? "12 months" : `${days} days`;

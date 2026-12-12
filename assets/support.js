@@ -14,16 +14,16 @@
   // ─── answers: first matching rule wins ────────────────────────────────────
   const RULES = [
     { k: /^(hi|hello|hey|hii|namaste|good (morning|afternoon|evening))\b/i, a: () => ({
-      t: "Hi! 👋 I'm the HeyRanks guide. I can explain:\n• How the free AI check works\n• What the ₹849 180-Day Pass includes\n• Our results guarantee\n• How to get started\n\nWhat would you like to know?",
+      t: "Hi! 👋 I'm the HeyRanks guide. I can explain:\n• How the free AI check works\n• What the ₹849 180-Day Pass includes\n• Our money-back guarantee\n• How to get started\n\nWhat would you like to know?",
       l: [L("Run a free check", "/#scan"), L("Pricing", "/#pricing")] }) },
     { k: /guarantee.*(rank|top|first)|rank|top of|number one|#1|position/i, a: () => ({
-      t: "Nobody can honestly guarantee what Google or an AI will show. What we guarantee is our fee: if AI still doesn't name you after 180 days, you get the full ₹849 back.",
+      t: "Nobody can honestly guarantee what Google or an AI will show. What we guarantee is our fee: if HeyRanks isn't useful to you, ask within 14 days of paying and you get the full amount back.",
       l: [L("Refund terms", "/refund")] }) },
     { k: /refund|money.?back|guarantee|not.?happy|cancel|return/i, a: () => ({
-      t: "**Results guarantee:** at the end of your 180 days we ask an AI assistant your main customer question. If it still doesn't name your business, email us within 14 days and we refund the full **₹849**.\n\nThere's nothing to cancel: it's a one-time payment that never renews.",
+      t: "**14-day money-back guarantee:** if HeyRanks isn't useful to you, email us within 14 days of paying and we refund the full amount you paid. No reason needed.\n\nThere's nothing to cancel: it's a one-time payment that never renews.",
       l: [L("Full refund terms", "/refund")] }) },
     { k: /what.*(get|include)|feature|report|weekly|monday|fix(es)?\b|audit|dashboard/i, a: () => ({
-      t: "With the **180-Day Pass** you get:\n• A website report every Monday (26 in total)\n• Up to 5 fixes a week, with code or text to paste\n• AI answers about you re-checked every month\n• A full-site audit of up to 50 pages\n• Score history and a progress dashboard\n• **Full refund if AI still doesn't name you at day 180**",
+      t: "With the **180-Day Pass** you get:\n• A website report every Monday (26 in total)\n• Up to 5 fixes a week, with code or text to paste\n• AI answers about you re-checked every month\n• A full-site audit of up to 50 pages\n• Score history and a progress dashboard\n• **14-day money-back guarantee**",
       l: [L("Start for ₹849", "/signup?plan=180day"), L("How it works", "/#how")] }) },
     { k: /price|cost|how much|₹|rs\.?|rupee|fee|cheap|expensive|discount|offer|plan/i, a: () => ({
       t: "There's one plan: the **180-Day Pass, ₹849 one-time** (about US$10, less than ₹5 a day). No subscription and no auto-renewal.\n\nThe AI check on the homepage is **free**, with no signup.",
