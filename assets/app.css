@@ -4,7 +4,7 @@
   --ink: #0f1720; --ink-2: #334155; --muted: #64748b; --faint: #94a3b8;
   --accent: #ff5a1f; --accent-ink: #ffffff; --mint: #d9f99d; --brand-dark: #0f1720;
   --series: #1f6fff; --series-wash: rgba(31, 111, 255, .10); --grid: #eef0f3; --axis: #94a3b8;
-  --good: #15803d; --good-bg: #dcfce7; --warn: #b45309; --warn-bg: #fef3c7; --bad: #b91c1c; --bad-bg: #fee2e2;
+  --good: #15803d; --good-bg: #dcfce7; --warn: #b45309; --warn-bg: #fef3c7; --bad: #b91c1c; --bad-bg: #fee2e2; --sev-1: #7f1d1d; --sev-2: #dc2626; --sev-3: #fca5a5; --sev-4: #cbd5e1;
   --info-bg: #e8efff; --code-bg: #0f1720; --code-ink: #d9f99d;
   --shadow: 0 1px 2px rgba(15, 23, 32, .04), 0 8px 24px -12px rgba(15, 23, 32, .12);
   --r: 16px; --r-sm: 10px;
@@ -16,7 +16,7 @@
     --ink: #e6edf3; --ink-2: #c3cdd8; --muted: #8b98a8; --faint: #6b7787;
     --series: #5b8cff; --series-wash: rgba(91, 140, 255, .14); --grid: #222c39; --axis: #6b7787;
     --good: #4ade80; --good-bg: rgba(74, 222, 128, .12); --warn: #fbbf24; --warn-bg: rgba(251, 191, 36, .12);
-    --bad: #f87171; --bad-bg: rgba(248, 113, 113, .12); --info-bg: rgba(91, 140, 255, .14); --code-bg: #0a0f14;
+    --bad: #f87171; --bad-bg: rgba(248, 113, 113, .12); --sev-1: #fecaca; --sev-2: #f87171; --sev-3: #b91c1c; --sev-4: #7c8a9c; --info-bg: rgba(91, 140, 255, .14); --code-bg: #0a0f14;
     --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px -12px rgba(0, 0, 0, .5);
     color-scheme: dark;
   }
@@ -26,7 +26,7 @@
   --ink: #e6edf3; --ink-2: #c3cdd8; --muted: #8b98a8; --faint: #6b7787;
   --series: #5b8cff; --series-wash: rgba(91, 140, 255, .14); --grid: #222c39; --axis: #6b7787;
   --good: #4ade80; --good-bg: rgba(74, 222, 128, .12); --warn: #fbbf24; --warn-bg: rgba(251, 191, 36, .12);
-  --bad: #f87171; --bad-bg: rgba(248, 113, 113, .12); --info-bg: rgba(91, 140, 255, .14); --code-bg: #0a0f14;
+  --bad: #f87171; --bad-bg: rgba(248, 113, 113, .12); --sev-1: #fecaca; --sev-2: #f87171; --sev-3: #b91c1c; --sev-4: #7c8a9c; --info-bg: rgba(91, 140, 255, .14); --code-bg: #0a0f14;
   --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px -12px rgba(0, 0, 0, .5);
   color-scheme: dark;
 }
@@ -180,6 +180,30 @@ tbody tr.clickable:hover, tbody tr[aria-selected="true"] { background: var(--sur
 .tooltip b { font-size: .95rem; display: block; }
 .tooltip .k { display: inline-block; width: 12px; height: 2px; background: var(--series); vertical-align: middle; margin-right: 6px; }
 .tooltip span { color: var(--muted); }
+
+/* ─── horizontal bars, segment bar, Core Web Vitals ─── */
+.hbars { display: grid; gap: 8px; }
+.hbar { display: grid; grid-template-columns: minmax(90px, 32%) 1fr 64px; align-items: center; gap: 10px; font-size: .86rem; }
+.hbar-label { color: var(--ink-2); overflow-wrap: anywhere; }
+.hbar.you .hbar-label { color: var(--ink); font-weight: 700; }
+.hbar-track { height: 10px; background: var(--surface-2); border-radius: 4px; overflow: hidden; }
+.hbar-fill { display: block; height: 100%; background: var(--axis); border-radius: 0 4px 4px 0; }
+.hbar.you .hbar-fill { background: var(--series); }
+.hbar-value { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; color: var(--ink); }
+.segbar { display: flex; gap: 2px; height: 14px; border-radius: 4px; overflow: hidden; background: var(--surface-2); }
+.seg { display: inline-block; min-width: 4px; background: var(--axis); }
+/* Severity is ordinal, so it is one hue, darkest = most severe (lightest in dark mode), not four unrelated hues. */
+.seg.critical { background: var(--sev-1); } .seg.high { background: var(--sev-2); } .seg.medium { background: var(--sev-3); } .seg.low { background: var(--sev-4); }
+.seg-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font-size: .82rem; color: var(--ink-2); }
+.seg-legend i.seg { width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.vitals { display: grid; gap: 16px; }
+.vital-head, .vital-foot { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: .86rem; }
+.vital-foot { margin-top: 4px; font-size: .74rem; }
+.vital-track { position: relative; display: flex; gap: 2px; height: 8px; margin-top: 8px; }
+.vital-track .z { display: block; height: 100%; opacity: .35; }
+.vital-track .z.good { background: var(--good); border-radius: 4px 0 0 4px; } .vital-track .z.warn { background: var(--warn); } .vital-track .z.bad { background: var(--bad); border-radius: 0 4px 4px 0; }
+.vital-mark { position: absolute; top: -4px; width: 4px; height: 16px; margin-left: -2px; background: var(--ink); border-radius: 2px; box-shadow: 0 0 0 2px var(--surface); }
+@media (max-width: 560px) { .hbar { grid-template-columns: 1fr 56px; } .hbar-label { grid-column: 1 / -1; } }
 
 /* ─── fixes list ─── */
 .fix { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }

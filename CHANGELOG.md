@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased (branch `claude/report-charts`)
+
+### Added
+- Full-site report charts, all drawn from data the audit measured (nothing estimated):
+  open issues by severity and by category; crawled pages by HTTP status, click depth and words per
+  page; pages with the most issues; Core Web Vitals against Google's good / needs-improvement / poor
+  thresholds (real-user p75 where Google has it, lab otherwise, labelled); keyword position
+  distribution; homepage score and mobile speed vs competitors; AI share of voice.
+- CSV export of all issues, crawled pages and ranked keywords (spreadsheet formula injection escaped).
+
+### Fixed
+- The report crashed for a site that never saved AI questions: the NULL column came back as `null`
+  and the page called `.join()` on it. `parseJson` now returns the fallback for NULL.
+
+
 ## Unreleased (branch `claude/project-thread-tvxpmy`, 12 December 2026)
 
 ### Fixed

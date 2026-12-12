@@ -50,7 +50,7 @@
 </aside>
 
 <script>
-const { api, esc, fmt, date, ago, toast, lineChart } = HR;
+const { api, esc, fmt, date, ago, toast, lineChart, hbarChart, segmentBar, vitalsChart, downloadCsv } = HR;
 const q = new URLSearchParams(location.search);
 let me, R = null, auditId = q.get("audit"), siteId = q.get("site"), pollTimer = null, printPending = q.get("print") === "1";
 
@@ -166,7 +166,7 @@ function render() {
   document.getElementById("nav").innerHTML = SECTIONS.map(([id, label]) => `<a href="#${id}">${esc(label)}<span class="n">${counts(id) || ""}</span></a>`).join("");
   document.getElementById("main").innerHTML = [
     summarySection(), healthSection(), criticalSection(),
-    catSection("technical", "Crawlability, indexing, links, redirects, duplicates and site structure."),
+    catSection("technical", "Crawlability, indexing, links, redirects, duplicates and site structure.", structureExtra()),
     catSection("onpage", "Titles, descriptions, headings and images on every crawled page."),
     catSection("content", "Depth, duplication and overlap of your content, plus AI content suggestions.", contentExtra()),
     keywordsSection(), competitorsSection(), visibilitySection(), gbpSection(),
@@ -181,6 +181,7 @@ function render() {
   ].join("");
   if (R.history.length > 1) lineChart(document.getElementById("history-chart"), R.history.map(h => ({ x: date(h.finished_at, { day: "numeric", month: "short" }), tip: date(h.finished_at), y: h.score })),
     { yMax: 100, ticks: [0, 25, 50, 75, 100], height: 180, label: "Website Growth Health Score per audit" });
+  drawCharts();
   bindReport();
   renderIssueList();
   const m = location.hash.match(/^#issue=(.+)$/);
@@ -230,6 +231,10 @@ function summarySection() {
     </div>
     <div class="grid cols-4" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr));margin-top:12px">
       ${tiles.map(([l, v, k]) => `<div class="card tile"><div class="label">${l}</div><div class="value ${v && k === "good" ? "up" : v && k === "bad" ? "down" : ""}">${v ?? 0}</div></div>`).join("")}
+    </div>
+    <div class="grid cols-2" style="margin-top:12px;align-items:start">
+      <div class="card"><h3>Open issues by severity</h3><div id="ch-severity" style="margin-top:10px"></div></div>
+      <div class="card"><h3>Open issues by category</h3><div id="ch-category" style="margin-top:10px"></div></div>
     </div>
     <div class="card" style="margin-top:12px">
       <h3>Summary</h3>
@@ -288,7 +293,10 @@ function performanceExtra() {
   const sc = (r, k) => (r?.scores?.[k] ?? "–");
   const fieldNote = mobile.field ? `Field data: real Chrome users over the last 28 days (${mobile.field.source === "url" ? "this page" : "whole site, not enough data for this page"}).` : "No real-user (field) data: Google doesn't have enough Chrome traffic for this site, so only lab results are shown.";
   const row = (label, lab, field, good) => `<tr><td>${label}</td><td class="num">${lab}</td><td class="num">${field}</td><td class="num muted">${good}</td></tr>`;
-  return `<div class="grid cols-2" style="margin-top:14px;align-items:start">
+  return `<div class="card" style="margin-top:14px"><h3>Core Web Vitals against Google's thresholds (mobile)</h3>
+    <p class="small muted" style="margin-top:4px">${mobile.field ? "Real Chrome users (75th percentile) where Google has them; otherwise the lab test." : "Lab test only: Google has no real-user data for this site yet."}</p>
+    <div id="ch-vitals" style="margin-top:12px"></div></div>
+  <div class="grid cols-2" style="margin-top:12px;align-items:start">
     <div class="card"><h3>Lighthouse scores (lab)</h3><div class="table-wrap"><table style="margin-top:8px"><thead><tr><th></th><th class="num">Mobile</th><th class="num">Desktop</th></tr></thead><tbody>
       ${[["Performance", "performance"], ["Accessibility", "accessibility"], ["Best practices", "best_practices"], ["SEO", "seo"]].map(([l, k]) => `<tr><td>${l}</td><td class="num">${sc(mobile, k)}</td><td class="num">${sc(desktop, k)}</td></tr>`).join("")}</tbody></table></div></div>
     <div class="card"><h3>Core Web Vitals (mobile)</h3><div class="table-wrap"><table style="margin-top:8px"><thead><tr><th>Metric</th><th class="num">Lab</th><th class="num">Field p75</th><th class="num">Good</th></tr></thead><tbody>
@@ -351,8 +359,9 @@ function keywordsSection() {
     <div class="grid cols-3"><div class="card tile"><div class="label">Search visibility</div><div class="value">${d.visibility_score ?? "–"}<small>${d.visibility_score !== null ? "%" : ""}</small></div><div class="delta">Share of your ranked keywords' search volume where you're on page one.</div></div>
       <div class="card tile"><div class="label">Keywords you rank for</div><div class="value">${fmt(d.total_ranked)}</div><div class="delta">in ${esc(d.market)}</div></div>
       <div class="card tile"><div class="label">On page one</div><div class="value">${d.ranked.filter(k => k.position <= 10).length}</div><div class="delta">of the ${d.ranked.length} shown</div></div></div>
+    ${d.ranked.length ? `<div class="card" style="margin-top:12px"><h3>Where your keywords rank</h3><p class="small muted" style="margin-top:4px">Google positions of the ${d.ranked.length} ranked keywords in this report (of ${fmt(d.total_ranked)} in total).</p><div id="ch-positions" style="margin-top:10px"></div></div>` : ""}
     ${opp.map(issueCard).join("")}
-    <div class="card" style="margin-top:12px"><h3>Keywords you rank for</h3>${table(d.ranked.slice(0, 40), [["Keyword", r => esc(r.keyword), "wrap"], ["Position", r => r.position, "num"], ["Volume", r => fmt(r.volume), "num"], ["Difficulty", r => r.difficulty ?? "–", "num"], ["Intent", r => esc(r.intent || "–")], ["Ranking URL", r => r.url ? link(r.url, new URL(r.url).pathname) : "–", "wrap"]])}</div>
+    <div class="card" style="margin-top:12px"><div class="row between"><h3>Keywords you rank for</h3><button type="button" class="btn ghost sm no-print" data-csv="keywords">Export CSV</button></div>${table(d.ranked.slice(0, 40), [["Keyword", r => esc(r.keyword), "wrap"], ["Position", r => r.position, "num"], ["Volume", r => fmt(r.volume), "num"], ["Difficulty", r => r.difficulty ?? "–", "num"], ["Intent", r => esc(r.intent || "–")], ["Ranking URL", r => r.url ? link(r.url, new URL(r.url).pathname) : "–", "wrap"]])}</div>
     <div class="card" style="margin-top:12px"><h3>Related keyword ideas</h3>${table(d.ideas.slice(0, 30), [["Keyword", r => esc(r.keyword), "wrap"], ["Volume", r => fmt(r.volume), "num"], ["Difficulty", r => r.difficulty ?? "–", "num"], ["CPC", r => (r.cpc ? `$${r.cpc.toFixed(2)}` : "–"), "num"], ["Intent", r => esc(r.intent || "–")]])}</div>
     ${settings}`);
 }
@@ -371,6 +380,10 @@ function competitorsSection() {
   const capped = v => (v === null || v === undefined ? "–" : v >= 500 ? "500+" : v); // sitemaps are read up to 500 URLs
   const gaps = R.findings.filter(f => f.category === "competitors");
   return section("competitors", "Competitor analysis", `Homepage checks run by HeyRanks on ${date(m.fetched_at)}. Scores use the same method as yours.`, `
+    <div class="grid cols-2" style="margin-top:12px;align-items:start">
+      <div class="card"><h3>Homepage score</h3><div id="ch-comp-score" style="margin-top:10px"></div></div>
+      <div class="card"><h3>Mobile speed (Lighthouse)</h3><div id="ch-comp-speed" style="margin-top:10px"></div></div>
+    </div>
     ${gaps.map(issueCard).join("")}
     <div class="card" style="margin-top:12px"><h3>Side by side</h3><div class="table-wrap"><table style="margin-top:8px"><thead><tr><th></th><th class="num">You</th>${sites.map(s => `<th class="num">${esc(s.host)}</th>`).join("")}</tr></thead><tbody>
       <tr><td><b>Homepage score</b></td><td class="num"><b>${cell(d.self.score)}</b></td>${sites.map(s => `<td class="num">${cell(s.score)}</td>`).join("")}</tr>
@@ -409,7 +422,8 @@ function visibilitySection() {
     <div class="card" style="margin-top:12px"><h3>By assistant</h3><div class="table-wrap"><table style="margin-top:8px"><thead><tr><th>Assistant</th><th>Model</th><th class="num">Answers</th><th class="num">Mentioned you</th><th>Mode</th></tr></thead><tbody>
       ${d.providers.map(p => `<tr><td>${esc(p.label)}</td><td>${esc(p.model || "–")}</td><td class="num">${p.answered}${p.errors ? ` <span class="muted">(${p.errors} failed)</span>` : ""}</td><td class="num">${p.mentioned}${p.rate !== null ? ` (${p.rate}%)` : ""}</td><td>${p.grounded ? "web search + citations" : "model knowledge"}</td></tr>`).join("")}</tbody></table></div></div>
     ${(d.share_of_voice || []).some(r => r.answers) ? `<div class="card" style="margin-top:12px"><h3>Share of voice (you vs the competitors you track)</h3>
-      <p class="small muted" style="margin-top:4px">Each business counted once per answer. Based on ${d.sample_size} answer${d.sample_size === 1 ? "" : "s"} to your questions, not the whole market.${d.avg_position ? ` When you're named, you're named <b>#${d.avg_position}</b> on average among these businesses (1 = first).` : ""}</p>
+      <div id="ch-sov" style="margin-top:10px"></div>
+      <p class="small muted" style="margin-top:10px">Each business counted once per answer. Based on ${d.sample_size} answer${d.sample_size === 1 ? "" : "s"} to your questions, not the whole market.${d.avg_position ? ` When you're named, you're named <b>#${d.avg_position}</b> on average among these businesses (1 = first).` : ""}</p>
       <div class="table-wrap"><table style="margin-top:8px"><thead><tr><th>Business</th><th class="num">Answers naming them</th><th class="num">Share</th></tr></thead><tbody>
       ${d.share_of_voice.map(r => `<tr><td>${r.you ? `<b>${esc(r.name)} (you)</b>` : esc(r.name)}</td><td class="num">${r.answers} of ${d.sample_size}</td><td class="num">${r.share ?? "–"}%</td></tr>`).join("")}</tbody></table></div></div>` : ""}
     ${d.competitors.length ? `<div class="card" style="margin-top:12px"><h3>Competitors mentioned</h3><div class="table-wrap"><table style="margin-top:8px"><thead><tr><th>Competitor</th><th class="num">Answers mentioning them</th></tr></thead><tbody>${d.competitors.map(c => `<tr><td>${esc(c.domain)}</td><td class="num">${c.mentioned}${c.rate !== null ? ` (${c.rate}%)` : ""}</td></tr>`).join("")}</tbody></table></div></div>` : ""}
@@ -509,6 +523,92 @@ function roadmapSection() {
       ${w.more ? `<p class="small muted" style="margin-top:6px">+ ${w.more} more in <a href="#issues">All issues</a>.</p>` : ""}</div>`).join(""));
 }
 
+/** Charts for the technical section, from the pages this audit actually crawled. */
+function structureExtra() {
+  if (!R.pages?.length) return "";
+  return `<div class="grid cols-2" style="margin-top:12px;align-items:start">
+    <div class="card"><h3>Crawled pages by HTTP status</h3><div id="ch-status" style="margin-top:10px"></div></div>
+    <div class="card"><h3>Pages by clicks from the homepage</h3><div id="ch-depth" style="margin-top:10px"></div><p class="source">Pages more than 3 clicks deep are harder for search engines and visitors to find.</p></div>
+    <div class="card"><h3>Words per page</h3><div id="ch-words" style="margin-top:10px"></div><p class="source">Thin pages (under 300 words) often struggle to rank for anything competitive.</p></div>
+    <div class="card"><h3>Pages with the most issues</h3><div id="ch-page-issues" style="margin-top:10px"></div></div>
+  </div>
+  <div class="row no-print" style="justify-content:flex-end;margin-top:8px"><button type="button" class="btn ghost sm" data-csv="pages">Export crawled pages (CSV)</button></div>`;
+}
+
+const SEV_ORDER = [["critical", "Critical"], ["high", "High"], ["medium", "Medium"], ["low", "Low"]];
+const bucket = (values, edges) => edges.map(([label, lo, hi]) => ({ label, value: values.filter(v => v >= lo && v <= hi).length }));
+const pathOf = u => { try { const x = new URL(u); return (x.pathname + x.search) || "/"; } catch { return u; } };
+const STATUS_LABEL = { "2xx": "2xx OK", "3xx": "3xx Redirect", "4xx": "4xx Not found / blocked", "5xx": "5xx Server error" };
+
+/** Every chart is drawn from data already in this report; anything not measured is left out, never estimated. */
+function drawCharts() {
+  const box = id => document.getElementById(id);
+  const open = openFindings().filter(f => f.severity !== "info");
+  if (box("ch-severity")) segmentBar(box("ch-severity"), SEV_ORDER.map(([k, label]) => ({ label, cls: k, value: open.filter(f => f.severity === k).length })),
+    { label: "Open issues by severity", empty: "No open issues." });
+  if (box("ch-category")) {
+    const counts = {};
+    open.forEach(f => { counts[f.category] = (counts[f.category] || 0) + 1; });
+    hbarChart(box("ch-category"), Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 8)
+      .map(([c, n]) => ({ label: catLabel(c), value: n, tip: `${catLabel(c)}: ${n} open issue${n === 1 ? "" : "s"}` })),
+      { label: "Open issues by category", empty: "No open issues." });
+  }
+  if (box("ch-status") && R.pages?.length) {
+    const P = R.pages;
+    const byStatus = P.reduce((m, p) => { const k = p.status ? `${String(p.status)[0]}xx` : "No response"; m[k] = (m[k] || 0) + 1; return m; }, {});
+    hbarChart(box("ch-status"), Object.entries(byStatus).sort().map(([k, n]) => ({ label: STATUS_LABEL[k] || k, value: n, you: k === "2xx" })), { label: "Crawled pages by HTTP status" });
+    const depths = P.map(p => p.depth).filter(d => d !== null && d !== undefined);
+    hbarChart(box("ch-depth"), bucket(depths, [["Homepage", 0, 0], ["1 click", 1, 1], ["2 clicks", 2, 2], ["3 clicks", 3, 3], ["4+ clicks", 4, Infinity]]), { label: "Pages by click depth" });
+    const words = P.map(p => p.words).filter(w => w !== null && w !== undefined);
+    hbarChart(box("ch-words"), bucket(words, [["Under 300", 0, 299], ["300–599", 300, 599], ["600–1,199", 600, 1199], ["1,200+", 1200, Infinity]]), { label: "Words per page" });
+    hbarChart(box("ch-page-issues"), P.filter(p => p.issues).sort((a, b) => b.issues - a.issues).slice(0, 8).map(p => ({ label: pathOf(p.url), value: p.issues, tip: p.url })),
+      { label: "Pages with the most issues", empty: "No page-level issues found." });
+  }
+  const perf = R.modules.performance;
+  if (box("ch-vitals") && perf?.status === "ok") {
+    const m = perf.data.mobile, f = m.field || {};
+    const has = v => v !== null && v !== undefined;
+    const pick = (field, lab) => (has(field) ? [field, "real users, p75"] : has(lab) ? [lab, "lab test"] : [null, ""]);
+    const row = (name, [value, source], good, poor, unit, scaleMax) => ({ name, value, source, good, poor, unit, scaleMax });
+    vitalsChart(box("ch-vitals"), [
+      row("Largest Contentful Paint", pick(f.lcp_ms, m.lab.lcp_ms), 2500, 4000, "ms", 6000),
+      row("Interaction to Next Paint", pick(f.inp_ms, null), 200, 500, "ms", 800),
+      row("Cumulative Layout Shift", pick(f.cls, m.lab.cls), 0.1, 0.25, "", 0.4),
+      row("First Contentful Paint", pick(f.fcp_ms, m.lab.fcp_ms), 1800, 3000, "ms", 4500),
+      row("Total Blocking Time", pick(null, m.lab.tbt_ms), 200, 600, "ms", 1200),
+    ]);
+  }
+  const kw = R.modules.keywords;
+  if (box("ch-positions") && kw?.status === "ok")
+    hbarChart(box("ch-positions"), bucket(kw.data.ranked.map(k => k.position).filter(Boolean), [["Top 3", 1, 3], ["4–10 (page one)", 4, 10], ["11–20 (page two)", 11, 20], ["21–50", 21, 50], ["51–100", 51, 100]])
+      .map((r, i) => ({ ...r, you: i < 2 })), { label: "Keyword positions" });
+  const comp = R.modules.competitors;
+  if (box("ch-comp-score") && comp?.status === "ok") {
+    const d = comp.data, sites = d.sites.filter(x => !x.error);
+    const rows = key => [{ label: `${R.audit.hostname} (you)`, value: d.self[key] ?? null, you: true },
+      ...sites.map(x => ({ label: x.host, value: x[key] ?? null }))];
+    hbarChart(box("ch-comp-score"), rows("score"), { max: 100, label: "Homepage score, you vs competitors" });
+    hbarChart(box("ch-comp-speed"), rows("speed"), { max: 100, label: "Mobile Lighthouse performance, you vs competitors" });
+  }
+  const vis = R.modules.ai_visibility;
+  if (box("ch-sov") && vis?.data?.share_of_voice) {
+    const d = vis.data;
+    hbarChart(box("ch-sov"), d.share_of_voice.filter(r => r.answers || r.you).map(r => ({ label: r.you ? `${r.name} (you)` : r.name, value: r.share ?? 0,
+      display: `${r.share ?? 0}%`, you: !!r.you, tip: `${r.name}: named in ${r.answers} of ${d.sample_size} answers` })), { max: 100, label: "AI share of voice" });
+  }
+}
+
+/** CSV downloads of what the report shows. */
+function exportCsv(kind) {
+  const host = R.audit.hostname, day = String(R.audit.finished_at || "").slice(0, 10);
+  if (kind === "issues") downloadCsv(`${host}-issues-${day}.csv`, ["Severity", "Category", "Issue", "Status", "Evidence", "Pages affected", "Affected URLs", "Estimated time", "Who can fix it"],
+    R.findings.map(f => [f.severity, f.category_label, f.title, f.progress, f.evidence?.detected || "", (f.items || []).length, (f.items || []).map(i => i.url).filter(Boolean).slice(0, 50).join(" "), f.time || "", f.expertise || ""]));
+  if (kind === "pages" && R.pages) downloadCsv(`${host}-pages-${day}.csv`, ["URL", "HTTP status", "Clicks from homepage", "Redirects", "Title", "Words", "H1 count", "Description length", "Noindex", "Canonical", "Issues"],
+    R.pages.map(p => [p.url, p.status, p.depth ?? "", p.redirects, p.title ?? "", p.words ?? "", p.h1 ?? "", p.description_length ?? "", p.noindex ? "yes" : "no", p.canonical ?? "", p.issues]));
+  if (kind === "keywords" && R.modules.keywords?.status === "ok") downloadCsv(`${host}-keywords-${day}.csv`, ["Keyword", "Position", "Monthly volume", "Difficulty", "Intent", "Ranking URL"],
+    R.modules.keywords.data.ranked.map(k => [k.keyword, k.position, k.volume ?? "", k.difficulty ?? "", k.intent || "", k.url || ""]));
+}
+
 function issuesSection() {
   const cats = [...new Set(R.findings.map(f => f.category))];
   return section("issues", "All issues", "Every finding with its evidence. Click one for the fix, code and how to check it.", `
@@ -519,6 +619,7 @@ function issuesSection() {
       <select id="f-status" aria-label="Status"><option value="open">Open</option><option value="">All</option><option value="done">Done</option><option value="ignored">Ignored</option></select>
       <select id="f-sort" aria-label="Sort"><option value="severity">Most severe first</option><option value="affected">Most pages affected</option><option value="category">By category</option></select>
     </div>
+    <div class="row no-print" style="justify-content:flex-end;margin-bottom:8px"><button type="button" class="btn ghost sm" data-csv="issues">Export all issues (CSV)</button></div>
     <div id="issue-list"></div>`);
 }
 
@@ -635,6 +736,8 @@ function refresh(fp) {
 function bindReport() {
   const main = document.getElementById("main");
   main.addEventListener("click", async e => {
+    const csv = e.target.closest("[data-csv]");
+    if (csv) return exportCsv(csv.dataset.csv);
     const card = e.target.closest(".issue[data-fp]");
     if (card) return openIssue(card.dataset.fp);
     const open = e.target.closest("[data-open]");

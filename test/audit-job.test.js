@@ -206,6 +206,8 @@ test("scores, coverage, summary, roadmap and modules", () => {
   assert.equal(gbp.data.matched_by, "place_id");
   assert.equal(gbp.data.peers[0].name, "Rival Dental");
   assert.equal(report.settings.gbp_place_id, "ChIJexample0000000001");
+  // report.html calls .join() on these, so they must always be arrays (a NULL column used to come back as null).
+  assert.ok(Array.isArray(report.settings.ai_questions) && Array.isArray(report.settings.keywords));
   const g = finding("gbp_gaps");
   assert.ok(g?.items.some(i => i.check === "hours") && g.items.some(i => i.check === "reviews"), "no hours; 8 reviews vs a rival's 90");
   assert.ok(g.steps.length && g.category === "local");
