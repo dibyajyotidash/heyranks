@@ -47,3 +47,4 @@
 - `CASHFREE_USD=1` charges visitors outside India in US dollars through Cashfree. Set it only after Cashfree has approved international payments on the account. Without it everyone is charged in rupees, as before.
 - `/api/config` returns the visitor's `price` {currency, amount}; checkout, signup and coupons use it. An open order is reused only at the same currency and amount.
 - "approx. US$10" wording replaced with "$X outside India", since the two prices are set separately.
+- `PRICE_DISPLAY=USD` shows every visitor the dollar price (and the launch offer in dollars). Indian cards are still charged the rupee price; checkout says "You'll be charged ₹X (Indian rupees) for $Y USD" before paying.
