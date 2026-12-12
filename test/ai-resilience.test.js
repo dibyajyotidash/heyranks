@@ -68,3 +68,11 @@ test("clientIp: cf-connecting-ip is ignored off Cloudflare, so visitors can't pi
   assert.equal(clientIp(req({ "cf-connecting-ip": "1.1.1.1", "x-forwarded-for": "9.9.9.9" }, true)), "1.1.1.1");
   assert.equal(clientIp(req({})), "unknown");
 });
+
+test("assertSameOrigin: an opaque 'null' origin is blocked with 403, not a 500", async () => {
+  const { assertSameOrigin } = await import("../lib/http.js");
+  const req = origin => new Request("https://www.heyranks.com/api/x", { method: "POST", headers: { origin, host: "www.heyranks.com" } });
+  assert.throws(() => assertSameOrigin(req("null")), e => e.status === 403);
+  assert.throws(() => assertSameOrigin(req("https://evil.test")), e => e.status === 403);
+  assert.doesNotThrow(() => assertSameOrigin(req("https://www.heyranks.com")));
+});
