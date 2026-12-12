@@ -73,7 +73,7 @@
 
     <div class="co-line co-total" style="margin-top:16px">
       <span>Total <span class="small muted" style="font-weight:400">· one-time, no auto-renewal</span></span>
-      <span id="price-display">₹849</span>
+      <span id="price-display">{{P180_INR}}</span>
     </div>
 
     <div class="co-coupon-wrap">
@@ -86,8 +86,8 @@
       <div class="co-coupon-msg" id="coupon-msg" role="status" aria-live="polite"></div>
     </div>
 
-    <button type="button" class="btn primary co-pay" id="pay-btn">Pay ₹849 →</button>
-    <div class="co-secure">🔒 Secure payment via Cashfree · UPI, card, net banking</div>
+    <button type="button" class="btn primary co-pay" id="pay-btn">Pay {{P180_INR}} →</button>
+    <div class="co-secure" id="co-secure">🔒 Secure payment via Cashfree · UPI, card, net banking</div>
   </div>
 
   <div class="co-login">Wrong account? <a href="/api/auth/logout">Log out</a></div>
@@ -97,9 +97,11 @@
 const { api, esc } = HR;
 const params = new URLSearchParams(location.search);
 const plan = "180day"; // only plan sold
-const BASE_PAISE = 84900;
-// Exact rupees: a 70% discount on ₹849 is ₹254.70, and that's what Cashfree charges, so don't round it to ₹255.
-const inr = p => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: p % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(p / 100);
+// The price and currency this visitor is charged come from /api/config (rupees in India; dollars elsewhere once
+// international payments are on). Exact amounts: a 70% discount is charged to the paisa, so don't round it.
+let BASE_PAISE = {{P180_PAISE}}, CURRENCY = "INR";
+const inr = p => new Intl.NumberFormat(CURRENCY === "USD" ? "en-US" : "en-IN", { style: "currency", currency: CURRENCY, minimumFractionDigits: p % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(p / 100);
+const priceReady = api("config").then(c => { if (c?.price?.amount) { BASE_PAISE = c.price.amount; CURRENCY = c.price.currency; } return c; }).catch(() => null);
 
 const msg = document.getElementById("msg");
 const say = t => { msg.innerHTML = t ? `<div class="alert error">${esc(t)}</div>` : ""; };
@@ -113,6 +115,7 @@ const note = (text, kind) => { couponMsg.className = `co-coupon-msg ${kind}`; co
 
 let validatedCoupon = null; // { code, discount_pct, final_amount_paise }
 let finalPaise = BASE_PAISE;
+priceReady.then(() => { if (!validatedCoupon) finalPaise = BASE_PAISE; updatePriceDisplay(); });
 
 function updatePriceDisplay() {
   if (validatedCoupon) {
@@ -139,6 +142,7 @@ async function applyCoupon(code) {
   if (!code) return note("Enter a code first.", "bad");
   note("Checking…", "wait");
   try {
+    await priceReady;
     const r = await api(`coupon?code=${encodeURIComponent(code)}&plan=${plan}`);
     validatedCoupon = { code, ...r };
     finalPaise = r.final_amount_paise;
@@ -202,7 +206,8 @@ api("me").then(d => {
   let stored = null;
   try { stored = sessionStorage.getItem("hr_coupon"); sessionStorage.removeItem("hr_coupon"); } catch {}
   if (stored) { openCouponRow(true); applyCoupon(stored); }
-  else api("config").then(c => showOffer(c.offer)).catch(() => {});
+  else priceReady.then(c => c && showOffer(c.offer));
+  priceReady.then(() => { if (CURRENCY === "USD") document.getElementById("co-secure").textContent = "🔒 Secure payment via Cashfree · charged in US dollars by card"; });
 }).catch(() => {
   location.replace("/login?next=" + encodeURIComponent(location.pathname + location.search));
 });

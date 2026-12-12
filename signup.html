@@ -88,7 +88,7 @@
 const { api, esc } = HR;
 const params = new URLSearchParams(location.search);
 const plan = params.get("plan") === "180day" ? "180day" : null;
-const PLAN_NAMES = { "180day": "180-Day Pass (₹849)" };
+const PLAN_NAMES = { "180day": "180-Day Pass ({{P180_INR}})" };
 const msg = document.getElementById("msg");
 const say = text => { msg.innerHTML = text ? `<div class="alert error">${esc(text)}</div>` : ""; };
 
@@ -101,8 +101,10 @@ if (plan) {
 
 // What they're buying stays on screen on every width (the side panel with the plan name is hidden on phones).
 async function showOrder() {
-  const BASE = 84900;
-  const inr = p => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: p % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(p / 100);
+  // What this visitor is charged (rupees in India; dollars elsewhere once international payments are on).
+  const cfg = await api("config").catch(() => null);
+  const BASE = cfg?.price?.amount || {{P180_PAISE}}, CUR = cfg?.price?.currency || "INR";
+  const inr = p => new Intl.NumberFormat(CUR === "USD" ? "en-US" : "en-IN", { style: "currency", currency: CUR, minimumFractionDigits: p % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(p / 100);
   const box = document.getElementById("order-sum");
   const render = (price, extra) => {
     box.innerHTML = `<div class="row"><span><b>180-Day Pass</b><br><span class="muted small">One-time payment · 180 days · no auto-renewal</span></span><span class="price">${price}</span></div>${extra || ""}`;
@@ -119,7 +121,7 @@ async function showOrder() {
     } catch { /* expired or mistyped: fall back to the current offer, if any */ }
   }
   try {
-    const o = (await api("config")).offer;
+    const o = cfg?.offer;
     if (o && o.ends_at > new Date().toISOString()) {
       const ends = new Date(o.ends_at).toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" });
       render(`<s>${inr(BASE)}</s><span class="now">${inr(o.price_paise)}</span>`, `<div class="offer"><b>Launch price</b> until ${esc(ends)}: ${Number(o.discount_pct)}% off, applied automatically on the next screen.</div>`);

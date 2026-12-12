@@ -14,7 +14,7 @@
   // ─── answers: first matching rule wins ────────────────────────────────────
   const RULES = [
     { k: /^(hi|hello|hey|hii|namaste|good (morning|afternoon|evening))\b/i, a: () => ({
-      t: "Hi! 👋 I'm the HeyRanks guide. I can explain:\n• How the free AI check works\n• What the ₹849 180-Day Pass includes\n• Our money-back guarantee\n• How to get started\n\nWhat would you like to know?",
+      t: "Hi! 👋 I'm the HeyRanks guide. I can explain:\n• How the free AI check works\n• What the {{P180_INR}} 180-Day Pass includes\n• Our money-back guarantee\n• How to get started\n\nWhat would you like to know?",
       l: [L("Run a free check", "/#scan"), L("Pricing", "/#pricing")] }) },
     { k: /guarantee.*(rank|top|first)|rank|top of|number one|#1|position/i, a: () => ({
       t: "Nobody can honestly guarantee what Google or an AI will show. What we guarantee is our fee: if HeyRanks isn't useful to you, ask within 14 days of paying and you get the full amount back.",
@@ -24,13 +24,13 @@
       l: [L("Full refund terms", "/refund")] }) },
     { k: /what.*(get|include)|feature|report|weekly|monday|fix(es)?\b|audit|dashboard/i, a: () => ({
       t: "With the **180-Day Pass** you get:\n• A website report every Monday (26 in total)\n• Up to 5 fixes a week, with code or text to paste\n• AI answers about you re-checked every month\n• A full-site audit of up to 50 pages\n• Score history and a progress dashboard\n• **14-day money-back guarantee**",
-      l: [L("Start for ₹849", "/signup?plan=180day"), L("How it works", "/#how")] }) },
+      l: [L("Start for {{P180_INR}}", "/signup?plan=180day"), L("How it works", "/#how")] }) },
     { k: /price|cost|how much|₹|rs\.?|rupee|fee|cheap|expensive|discount|offer|plan/i, a: () => ({
-      t: "There's one plan: the **180-Day Pass, ₹849 one-time** (about US$10, less than ₹5 a day). No subscription and no auto-renewal.\n\nThe AI check on the homepage is **free**, with no signup.",
-      l: [L("Start for ₹849", "/signup?plan=180day"), L("All pricing", "/pricing")] }) },
+      t: "There's one plan: the **180-Day Pass, {{P180_INR}} one-time** ({{P180_USD}} outside India; less than {{P180_INR_DAY}} a day). No subscription and no auto-renewal.\n\nThe AI check on the homepage is **free**, with no signup.",
+      l: [L("Start for {{P180_INR}}", "/signup?plan=180day"), L("All pricing", "/pricing")] }) },
     { k: /pay|upi|card|net.?bank|cashfree|invoice|gst|receipt/i, a: () => ({
       t: "You pay securely through **Cashfree**: UPI, debit or credit card, or net banking. Your plan switches on as soon as the payment goes through, and a receipt is emailed to you.",
-      l: [L("Start for ₹849", "/signup?plan=180day")] }) },
+      l: [L("Start for {{P180_INR}}", "/signup?plan=180day")] }) },
     { k: /ai check|free check|how.*(work|check)|chatgpt|gemini|claude|perplexity|recommend|ai search|aeo|geo/i, a: () => ({
       t: "The free check reads your homepage to understand what you do and where, then asks an AI assistant the question your customers ask (like \"best dental clinic in Bhubaneswar\"), **without showing it your website**. You see who it recommends and whether you're one of them.\n\nThe fixes we send help every assistant understand you: ChatGPT, Gemini, Claude and Perplexity.",
       l: [L("Run the free check", "/#scan")] }) },
@@ -44,8 +44,8 @@
       t: "Agencies are welcome. Each account tracks one website and every report arrives by email, so you can forward it to your client. For several client sites, use one 180-Day Pass per site. For volume pricing, message us on WhatsApp.",
       l: [L("WhatsApp us", WA_URL)] }) },
     { k: /sign ?up|register|account|start|begin|get started|buy|purchase|subscribe/i, a: () => ({
-      t: "Getting started takes about a minute:\n1. Run the **free check** to see where you stand\n2. Click **Start for ₹849** and create your account\n3. Pay with UPI, card or net banking\n4. Your first report arrives on Monday",
-      l: [L("Start for ₹849", "/signup?plan=180day"), L("Free check first", "/#scan")] }) },
+      t: "Getting started takes about a minute:\n1. Run the **free check** to see where you stand\n2. Click **Start for {{P180_INR}}** and create your account\n3. Pay with UPI, card or net banking\n4. Your first report arrives on Monday",
+      l: [L("Start for {{P180_INR}}", "/signup?plan=180day"), L("Free check first", "/#scan")] }) },
     { k: /log ?in|password|forgot|reset|sign ?in/i, a: () => ({
       t: "You can log in with your password, or ask for a one-time login link by email. Forgot your password? Reset it in a few seconds.",
       l: [L("Log in", "/login"), L("Reset password", "/reset")] }) },
@@ -57,10 +57,10 @@
       l: [L("WhatsApp us", WA_URL), L("Contact page", "/contact")] }) },
   ];
   const FALLBACK = () => ({
-    t: "I'm not sure about that one, but a real person can help on WhatsApp, usually within a few minutes during the day.\n\nOr try asking:\n• \"How does the free check work?\"\n• \"What do I get for ₹849?\"\n• \"How does the refund work?\"",
+    t: "I'm not sure about that one, but a real person can help on WhatsApp, usually within a few minutes during the day.\n\nOr try asking:\n• \"How does the free check work?\"\n• \"What do I get for {{P180_INR}}?\"\n• \"How does the refund work?\"",
     l: [L("WhatsApp us", WA_URL), L("Run a free check", "/#scan")] });
   const answer = q => (RULES.find(r => r.k.test(q)) || { a: FALLBACK }).a(q);
-  const PROMPTS = ["How does the free check work?", "What do I get for ₹849?", "How does the refund work?", "Talk to a human"];
+  const PROMPTS = ["How does the free check work?", "What do I get for {{P180_INR}}?", "How does the refund work?", "Talk to a human"];
 
   // ─── styles ───────────────────────────────────────────────────────────────
   const css = `

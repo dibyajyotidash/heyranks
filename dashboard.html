@@ -494,7 +494,7 @@ function renderAudit() {
   clearTimeout(auditPoll);
   if (!paid) {
     box.innerHTML = `<div class="card-head"><div><h2>Full-site audit</h2><p>Up to 50 pages, every issue with evidence and a fix, competitor comparison and a 30-day plan.</p></div><span class="badge">180-Day Pass</span></div>
-      <a href="#account" class="btn primary sm">Upgrade for ₹849</a>`;
+      <a href="#account" class="btn primary sm">Upgrade for {{P180_INR}}</a>`;
     return;
   }
   if (!a || a.status === "failed" || a.status === "cancelled") {

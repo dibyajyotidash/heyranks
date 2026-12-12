@@ -200,7 +200,7 @@ test("the public launch offer is advertised only until the code expires", async 
   const launch = COUPON_CONFIG.find(c => c.code === "LAUNCH70");
   const before = new Date(Date.parse(launch.expires_at) - 864e5).toISOString();
   const after = new Date(Date.parse(launch.expires_at) + 1000).toISOString();
-  assert.deepEqual(publicOffer(before), { code: "LAUNCH70", plan: "180day", discount_pct: 70, base_paise: 84900, price_paise: 25470, ends_at: launch.expires_at });
+  assert.deepEqual(publicOffer(before), { code: "LAUNCH70", plan: "180day", discount_pct: 70, base_paise: 84900, price_paise: 25470, ends_at: launch.expires_at, currency: "INR" });
   assert.equal(publicOffer(after), null, "an expired code is never shown");
   const { data } = await call("GET", "config");
   assert.deepEqual(data.offer, publicOffer(), "config sends whatever is valid right now");
@@ -219,4 +219,43 @@ test("a coupon order charges the discounted price and the return page reports wh
   assert.equal(s.data.status, "paid");
   assert.equal(s.data.amount, offer.price_paise, "analytics gets the real amount, not ₹849");
   assert.equal(s.data.currency, "INR");
+});
+
+test("visitors outside India are charged in dollars only once CASHFREE_USD=1", async () => {
+  const us = { "x-vercel-ip-country": "US" };
+  const buyer = (await call("POST", "auth/signup", { body: { email: "usd@example.com", password: "usd password" } })).cookie;
+  // Off (default): rupees for everyone, as before.
+  assert.deepEqual((await call("GET", "config", { headers: us })).data.price, { currency: "INR", amount: 84900 });
+  env.CASHFREE_USD = "1";
+  try {
+    assert.deepEqual((await call("GET", "config", { headers: us })).data.price, { currency: "USD", amount: 1000 });
+    assert.deepEqual((await call("GET", "config", { headers: { "x-vercel-ip-country": "IN" } })).data.price, { currency: "INR", amount: 84900 }, "India stays in rupees");
+    const cfg = (await call("GET", "config", { headers: us })).data;
+    if (cfg.offer) assert.equal(cfg.offer.currency, "USD");
+    const r = await call("POST", "checkout", { cookie: buyer, body: { plan: "180day" }, headers: us });
+    assert.equal(r.status, 200, JSON.stringify(r.data));
+    assert.equal(r.data.currency, "USD");
+    const sent = orders.get(r.data.order_id);
+    assert.deepEqual([sent.order_amount, sent.order_currency], [10, "USD"]);
+    // Paid in dollars: the plan is granted after Cashfree confirms the amount and currency.
+    sent.order_status = "PAID";
+    const s = await call("GET", `checkout/${r.data.order_id}`, { cookie: buyer });
+    assert.equal(s.data.status, "paid");
+    assert.equal(s.data.currency, "USD");
+    // A coupon is priced in the visitor's currency too.
+    const c = await call("GET", "coupon?code=LAUNCH70&plan=180day", { headers: us });
+    if (c.status === 200) assert.deepEqual([c.data.currency, c.data.final_amount_paise], ["USD", 300]);
+  } finally { delete env.CASHFREE_USD; }
+});
+
+test("prices come from one place and every page token is known", async () => {
+  const { readFileSync, readdirSync } = await import("node:fs");
+  const { fillPrices, PRICE_TOKENS } = await import("../lib/plans.js");
+  assert.equal(PRICE_TOKENS.P180_INR, "₹849");
+  assert.equal(PRICE_TOKENS.P180_USD, "$10");
+  for (const f of [...readdirSync(".").filter(f => /\.(html|txt)$/.test(f)), "assets/support.js"]) {
+    const text = readFileSync(f, "utf8");
+    assert.doesNotMatch(fillPrices(text), /\{\{P180_/, `${f} has an unknown price token`);
+    if (f !== "admin.html") assert.doesNotMatch(text, /₹849/, `${f} hard-codes the price; use {{P180_INR}}`);
+  }
 });
