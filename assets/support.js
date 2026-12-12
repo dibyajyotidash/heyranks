@@ -102,7 +102,9 @@
 /* phone turned sideways: use the full height beside the buttons */
 @media(max-height:500px){.hrs-panel{bottom:8px;right:80px;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);width:min(380px,calc(100vw - 96px))}.hrs-body{min-height:0}.hrs-tip{display:none}}
 @media(min-width:768px){.hrs-head a.hrs-wa-mobile{display:none}}
-@media(prefers-reduced-motion:reduce){.hrs-fab{transition:none}}`;
+@media(prefers-reduced-motion:reduce){.hrs-fab{transition:none}}
+/* "Download PDF" prints the page: the WhatsApp button is a link, so the print rule that hides buttons missed it */
+@media print{.hrs-fab,.hrs-tip,.hrs-panel{display:none!important}}`;
   const style = document.createElement("style"); style.textContent = css; document.head.append(style);
 
   const WA_SVG = `<svg viewBox="0 0 24 24" width="26" height="26" fill="#fff" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/><path d="M12 0C5.37 0 0 5.37 0 12c0 2.12.55 4.12 1.53 5.85L.06 23.62a.75.75 0 00.92.92l5.77-1.47A11.94 11.94 0 0012 24c6.63 0 12-5.37 12-12S18.63 0 12 0zm0 21.75c-1.8 0-3.48-.49-4.93-1.35l-.35-.21-3.67.93.95-3.57-.23-.37A9.69 9.69 0 012.25 12C2.25 6.62 6.62 2.25 12 2.25S21.75 6.62 21.75 12 17.38 21.75 12 21.75z"/></svg>`;
