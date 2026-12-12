@@ -252,5 +252,71 @@
     });
   }
 
-  window.HR = { api, esc, fmt, compact, money, date, ago, toast, checkout, initials, scoreClass, scoreWord, signed, lineChart, barChart };
+  /**
+   * Horizontal bars, one per row, sharing one scale. HTML, so labels wrap and it prints.
+   * rows: [{ label, value (number|null), display?, tip?, you? }]. null = not measured (drawn as an empty track).
+   * opts: { max, format(v), label, empty }. "you" rows use the series colour; others are neutral.
+   */
+  function hbarChart(box, rows, opts = {}) {
+    const format = opts.format || (v => fmt(v));
+    const max = opts.max ?? Math.max(1, ...rows.map(r => r.value || 0));
+    if (!rows.length) { box.innerHTML = `<p class="muted small">${esc(opts.empty || "Nothing to show yet.")}</p>`; return; }
+    box.innerHTML = `<div class="hbars" role="list" aria-label="${esc(opts.label || "Bar chart")}">${rows.map(r => {
+      const pct = r.value === null || r.value === undefined ? 0 : Math.max(0, Math.min(100, (r.value / max) * 100));
+      const shown = r.display ?? (r.value === null || r.value === undefined ? "–" : format(r.value));
+      return `<div class="hbar${r.you ? " you" : ""}" role="listitem" title="${esc(r.tip || `${r.label}: ${shown}`)}">
+        <span class="hbar-label">${esc(r.label)}</span>
+        <span class="hbar-track"><span class="hbar-fill" style="width:${pct.toFixed(1)}%"></span></span>
+        <span class="hbar-value">${esc(String(shown))}</span></div>`;
+    }).join("")}</div>`;
+  }
+
+  /**
+   * One bar split into status segments (e.g. issues by severity), with a legend that carries the counts, so
+   * identity never depends on colour alone. segments: [{ label, value, cls }] where cls is a status class.
+   */
+  function segmentBar(box, segments, opts = {}) {
+    const total = segments.reduce((t, x) => t + (x.value || 0), 0);
+    if (!total) { box.innerHTML = `<p class="muted small">${esc(opts.empty || "Nothing to show.")}</p>`; return; }
+    box.innerHTML = `<div class="segbar" role="img" aria-label="${esc(opts.label || "")}: ${segments.map(x => `${x.value} ${x.label}`).join(", ")}">
+      ${segments.filter(x => x.value).map(x => `<span class="seg ${x.cls}" style="flex:${x.value}" title="${esc(`${x.label}: ${x.value}`)}"></span>`).join("")}</div>
+      <ul class="seg-legend">${segments.map(x => `<li><i class="seg ${x.cls}"></i>${esc(x.label)} <b>${fmt(x.value)}</b></li>`).join("")}</ul>`;
+  }
+
+  /**
+   * Core Web Vitals against Google's thresholds. metrics: [{ name, value, good, poor, unit: "ms"|"" , scaleMax, source }].
+   * The track shows the good / needs-improvement / poor zones; the marker is the measured value. Status is
+   * written out in words next to the number.
+   */
+  function vitalsChart(box, metrics) {
+    const show = (v, unit) => (v === null || v === undefined ? "–" : unit === "ms" ? (v >= 1000 ? `${(v / 1000).toFixed(1)} s` : `${Math.round(v)} ms`) : Number(v).toFixed(2));
+    box.innerHTML = `<div class="vitals">${metrics.map(m => {
+      const has = m.value !== null && m.value !== undefined;
+      const st = !has ? ["", "Not measured"] : m.value <= m.good ? ["good", "Good"] : m.value <= m.poor ? ["warn", "Needs improvement"] : ["bad", "Poor"];
+      const max = Math.max(m.scaleMax, has ? m.value : 0);
+      const at = v => Math.min(100, (v / max) * 100);
+      return `<div class="vital">
+        <div class="vital-head"><span>${esc(m.name)}</span><span><b>${show(m.value, m.unit)}</b> <span class="badge ${st[0]}">${st[1]}</span></span></div>
+        <div class="vital-track" aria-hidden="true"><span class="z good" style="width:${at(m.good)}%"></span><span class="z warn" style="width:${at(m.poor) - at(m.good)}%"></span><span class="z bad" style="flex:1"></span>
+          ${has ? `<span class="vital-mark" style="left:${at(m.value)}%"></span>` : ""}</div>
+        <div class="vital-foot muted small"><span>Good ≤ ${show(m.good, m.unit)}</span><span>${esc(m.source || "")}</span></div></div>`;
+    }).join("")}</div>`;
+  }
+
+  /** Download rows as CSV. Cells that a spreadsheet would run as a formula are prefixed with an apostrophe. */
+  function downloadCsv(filename, header, rows) {
+    const cell = v => {
+      let t = v === null || v === undefined ? "" : String(v);
+      if (/^[=+\-@\t\r]/.test(t)) t = "'" + t;
+      return /[",\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
+    };
+    const csv = [header, ...rows].map(r => r.map(cell).join(",")).join("\r\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
+    a.download = filename;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  window.HR = { api, esc, fmt, compact, money, date, ago, toast, checkout, initials, scoreClass, scoreWord, signed, lineChart, barChart, hbarChart, segmentBar, vitalsChart, downloadCsv };
 })();
