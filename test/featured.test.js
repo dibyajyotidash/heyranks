@@ -81,6 +81,7 @@ test("recent checks are anonymous, real, one per site, and hidden until there ar
     .bind(id, host, json, new Date(Date.now() - ageMs).toISOString()).run();
   await add("r1", "www.clinic.example.in", ai("dental clinic", "India", true));
   await add("r2", "cafe.co.uk", ai("cafe", "United Kingdom"));
+  await add("r2b", "global.io", ai("search engine", "Global"), 2000);
   await add("r3", "www.heyranks.com", ai("AI visibility service", "India"), 1000);
   assert.deepEqual((await call("GET", "recent-checks")).data.checks, [], "fewer than 5: nothing shown");
   await add("r4", "a.in", ai("accounting firm", "India"));
@@ -90,7 +91,8 @@ test("recent checks are anonymous, real, one per site, and hidden until there ar
   await add("r8", "old.in", ai("old shop", "India"), 40 * 86400_000);
   const r = await call("GET", "recent-checks");
   const kinds = r.data.checks.map(c => c.kind).sort();
-  assert.deepEqual(kinds, ["accounting firm", "bakery", "cafe", "dental clinic", "yoga studio"]);
+  assert.deepEqual(kinds, ["accounting firm", "bakery", "cafe", "dental clinic", "search engine", "yoga studio"]);
+  assert.equal(r.data.checks.find(c => c.kind === "search engine").country, null, "\"Global\" isn't shown as a place");
   const text = JSON.stringify(r.data);
   for (const leak of ["clinic.example", "cafe.co.uk", "Secret Brand", "Bhubaneswar", "heyranks", "hostname"]) assert.ok(!text.includes(leak), leak);
   assert.equal(r.data.checks.find(c => c.kind === "dental clinic").named, true);
