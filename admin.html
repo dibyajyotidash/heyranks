@@ -107,7 +107,8 @@
         <div id="p-list"></div>
       </div>
       <div class="card" style="margin-top:16px">
-        <div class="card-head"><div><h2>"Feature my site" requests</h2><p>Owners who asked, after a free scan, to be listed on the homepage as recently audited. Only approved sites are shown. Open the site and make sure it's a real business before approving.</p></div></div>
+        <div class="card-head"><div><h2>"Recently audited" on the homepage</h2><p>Sites shown in the homepage strip, with their own icon. Owners can ask after a free scan ("Feature my site"); only sites marked Shown appear. Add a site here only if its owner agreed.</p></div>
+          <form class="row" id="f-add" style="gap:6px"><input class="input" name="website" placeholder="example.com" aria-label="Website to show" required style="width:180px"><button class="btn sm" type="submit">Add and show</button></form></div>
         <div class="table-wrap"><table>
           <thead><tr><th>Asked</th><th>Website</th><th class="num">Score</th><th>Status</th><th></th></tr></thead>
           <tbody id="f-list"></tbody>
@@ -631,6 +632,16 @@ async function loadFeatured() {
       ${f.status !== "rejected" ? `<button class="btn ghost sm" data-f="rejected" type="button">${f.status === "approved" ? "Remove" : "Decline"}</button>` : ""}</td></tr>`).join("")
     : `<tr><td colspan="5" class="muted small">No requests yet.</td></tr>`;
 }
+document.getElementById("f-add").addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = e.target, b = f.querySelector("button");
+  b.disabled = true;
+  try {
+    await api("admin/featured", { method: "POST", body: { website: f.website.value } });
+    f.reset(); toast("Added to the homepage strip."); await loadFeatured();
+  } catch (err) { toast(err.message); }
+  b.disabled = false;
+});
 document.getElementById("f-list").addEventListener("click", async e => {
   const b = e.target.closest("[data-f]"); if (!b) return;
   b.disabled = true;
