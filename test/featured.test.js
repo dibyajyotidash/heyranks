@@ -74,3 +74,24 @@ test("the homepage strip says what it is and lists no scanned sites", () => {
   for (const brand of ["kiit.ac.in", "google.com\"", "instagram.com\""]) assert.ok(!html.includes(`>${brand.replace('"', "")}<`), brand);
   assert.match(html, /<div class="featured" id="featured" hidden>/, "hidden until an approved site exists");
 });
+
+test("recent checks are anonymous, real, one per site, and hidden until there are 5", async () => {
+  const ai = (type, country, mentioned = false) => JSON.stringify({ status: "ok", brand: "Secret Brand", business_type: type, city: "Bhubaneswar", country, mentioned });
+  const add = (id, host, json, ageMs = 0) => env.DB.prepare("INSERT INTO free_scans (id, hostname, score, issues, context, ai, created_at) VALUES (?, ?, 80, 5, '{}', ?, ?)")
+    .bind(id, host, json, new Date(Date.now() - ageMs).toISOString()).run();
+  await add("r1", "www.clinic.example.in", ai("dental clinic", "India", true));
+  await add("r2", "cafe.co.uk", ai("cafe", "United Kingdom"));
+  await add("r3", "www.heyranks.com", ai("AI visibility service", "India"), 1000);
+  assert.deepEqual((await call("GET", "recent-checks")).data.checks, [], "fewer than 5: nothing shown");
+  await add("r4", "a.in", ai("accounting firm", "India"));
+  await add("r5", "b.in", ai("bakery", "India"));
+  await add("r6", "c.in", ai("yoga studio", "India"));
+  await add("r7", "c.in", ai("yoga studio", "India"), 5000); // same site again
+  await add("r8", "old.in", ai("old shop", "India"), 40 * 86400_000);
+  const r = await call("GET", "recent-checks");
+  const kinds = r.data.checks.map(c => c.kind).sort();
+  assert.deepEqual(kinds, ["accounting firm", "bakery", "cafe", "dental clinic", "yoga studio"]);
+  const text = JSON.stringify(r.data);
+  for (const leak of ["clinic.example", "cafe.co.uk", "Secret Brand", "Bhubaneswar", "heyranks", "hostname"]) assert.ok(!text.includes(leak), leak);
+  assert.equal(r.data.checks.find(c => c.kind === "dental clinic").named, true);
+});
