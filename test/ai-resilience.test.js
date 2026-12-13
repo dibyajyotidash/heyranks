@@ -76,3 +76,27 @@ test("assertSameOrigin: an opaque 'null' origin is blocked with 403, not a 500",
   assert.throws(() => assertSameOrigin(req("https://evil.test")), e => e.status === 403);
   assert.doesNotThrow(() => assertSameOrigin(req("https://www.heyranks.com")));
 });
+
+test("AI: a key pasted with a newline, spaces or quotes is cleaned before it is sent", async () => {
+  const { cleanApiKey, apiKeyHint } = await import("../lib/ai.js");
+  const real = "sk-ant-api03-" + "a".repeat(80) + "-xyzAA";
+  for (const pasted of [real + "\n", ` ${real} `, `"${real}"`, `'${real}'\r\n`, `﻿${real}`, `ANTHROPIC_API_KEY=${real}`, `ANTHROPIC_API_KEY="${real}"`])
+    assert.equal(cleanApiKey(pasted), real, JSON.stringify(pasted));
+  assert.equal(cleanApiKey(real), real);
+  const h = apiKeyHint(`"${real}"\n`);
+  assert.equal(h.length, real.length);
+  assert.equal(h.cleaned, true);
+  assert.equal(h.looks_valid, true);
+  assert.ok(!h.hint.includes("a".repeat(20)), "the hint never shows the key");
+  assert.equal(apiKeyHint("oops").looks_valid, false);
+  assert.equal(apiKeyHint(undefined), null);
+});
+
+test("AI: handleApi sends the cleaned key to Anthropic", async () => {
+  const { handleApi } = await import("../lib/api.js");
+  const { cleanApiKey } = await import("../lib/ai.js");
+  // The cleaning happens once at the entry point, so every AI call (free check, audits, emails) gets it.
+  const src = handleApi.toString();
+  assert.match(src, /cleanApiKey\(env\.ANTHROPIC_API_KEY\)/);
+  assert.equal(cleanApiKey("sk-ant-x\n"), "sk-ant-x");
+});

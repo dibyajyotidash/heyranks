@@ -257,7 +257,8 @@ async function loadOverview() {
     ? `<div class="alert error"><b>The free AI check is OFF.</b> Set ANTHROPIC_API_KEY in Vercel, then redeploy.</div>`
     : ai.failing ? `<div class="alert error"><b>The free AI check is failing</b> (model ${esc(ai.model || "?")}, since ${esc(date(ai.last_error.at))}).
         Last error: <code>${esc(ai.last_error.detail || ai.last_error.status || "unknown")}</code>.
-        Check the Anthropic key, credit balance and the FREE_AI_MODEL / HEYRANKS_CLAUDE_MODEL settings.${ai.last_ok_at ? ` Last success ${esc(date(ai.last_ok_at))}.` : ""}</div>`
+        Check the Anthropic key, credit balance and the FREE_AI_MODEL / HEYRANKS_CLAUDE_MODEL settings.${ai.last_ok_at ? ` Last success ${esc(date(ai.last_ok_at))}.` : ""}
+        ${ai.key ? `<br>Key production is using: <code>${esc(ai.key.hint)}</code>, ${esc(String(ai.key.length))} characters${ai.key.cleaned ? " (spaces, line breaks or quotes were removed from the Vercel value)" : ""}${ai.key.looks_valid ? "" : ". <b>This doesn't look like an Anthropic key</b> (they start with sk-ant-)"}. Compare it with the key in the Anthropic Console.` : ""}</div>`
     : "";
   const rev = o.revenue.find(r => r.currency === cur) || { total: 0, recent: 0, n: 0 };
   const signups = o.series.reduce((a, d) => a + d.signups, 0);

@@ -1101,7 +1101,7 @@ async function aiCheck(id,site,box,out){
         ?`<div class="verdict mid">◐ The AI named you in ${hit} of ${n} answers. You're on its radar, but not reliably yet.</div>`
         :(a.recommendations||[]).length
           ?`<div class="verdict no">✗ The AI didn't name you in ${many?`any of the ${n} answers`:`this answer`}. It named these businesses instead:</div>`
-          :`<div class="verdict no">✗ The AI couldn't name any business for this question in ${ans}.</div>`;
+          :`<div class="verdict no">✗ The AI didn't name you, or any other ${esc(a.business_type||`business`)}${a.city?` in ${esc(a.city)}`:``}, in ${ans}.</div>`;
     // Other assistants were asked the same question once each (free text, so only "named you or not").
     const others=(a.providers||[]).filter(p=>p.id!=='anthropic');
     const SHORT={openai:`ChatGPT`,gemini:`Gemini`,perplexity:`Perplexity`};
@@ -1111,7 +1111,7 @@ async function aiCheck(id,site,box,out){
     const raw=(a.answers||[]).map((l,i)=>`<li><b>Answer ${i+1}:</b> ${l.length?l.map(r=>esc(r.name)+(r.is_you?' (you)':'')).join(', '):'no specific businesses named'}</li>`).join('');
     box.innerHTML=`<h3>🤖 Would an AI assistant recommend ${esc(a.brand||site)}?</h3>
       <div class="q">We asked: “${esc(a.question)}”${many?` (${n} times, separately)`:''}</div>
-      ${verdict}${list?`<ol>${list}</ol>`:''}${engines}
+      ${verdict}${list?`<ol>${list}</ol>`:''}${a.left_out?`<div class="scan-sub">The AI also named ${a.left_out} ${a.left_out===1?`business`:`businesses`} we left out because ${a.left_out===1?`it isn't`:`they aren't`} ${esc(a.business_type||`the same kind of business`)}${a.city?` in ${esc(a.city)}`:``}.</div>`:''}${engines}
       <details class="ai-how"><summary>How this was measured</summary><ul>
         <li><b>Question:</b> “${esc(a.question)}”</li>
         <li><b>Assistant:</b> ${esc(a.model||'Claude')} (Anthropic), via its API on ${esc(when)}. The list and verdict above are its answers.</li>
