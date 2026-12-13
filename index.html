@@ -136,12 +136,9 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:6
 .mq-sep{white-space:nowrap;font-size:.74rem;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;padding:0 6px}
 @keyframes mq{to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){.mq{-webkit-mask-image:none;mask-image:none}.mq-track{width:auto;flex-wrap:wrap;justify-content:center}.mq-group{flex-wrap:wrap;justify-content:center;row-gap:8px}.mq-group[aria-hidden]{display:none}}
-.recent .mq-item{font-weight:500}
-.recent .mq-item b{font-weight:600}
-.recent .mq-item small{color:var(--muted);font-size:.78rem;margin-left:6px}
-.featured{max-width:880px;margin:18px auto 0}
-.featured-list{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-.featured-list a{font-size:.84rem;color:var(--ink2);padding:4px 11px;border:1px dashed var(--line);border-radius:8px;background:#fff}
+.featured{margin-top:18px}
+.featured a.mq-item{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;font-size:.9rem}
+.featured img{width:20px;height:20px;border-radius:4px;object-fit:contain}
 .feature-form{margin-top:12px;font-size:.86rem;color:var(--ink2)}
 .feature-form label{display:flex;gap:8px;align-items:flex-start;cursor:pointer}
 .feature-form input{margin-top:3px}
@@ -490,14 +487,9 @@ footer a:hover{color:var(--ink)}
       <div class="mq-track"><div class="mq-group"><span class="mq-item">WordPress</span><span class="mq-item">Shopify</span><span class="mq-item">Wix</span><span class="mq-item">Squarespace</span><span class="mq-item">Webflow</span><span class="mq-item">Custom-built sites</span><span class="mq-sep">Checked with</span><span class="mq-item mq-tool">Google PageSpeed Insights</span><span class="mq-item mq-tool">Lighthouse</span><span class="mq-item mq-tool">Claude by Anthropic</span><span class="mq-item mq-tool">Schema.org</span><span class="mq-item mq-tool">llms.txt</span><span class="mq-item mq-tool">RDAP domain records</span></div><div class="mq-group" aria-hidden="true"><span class="mq-item">WordPress</span><span class="mq-item">Shopify</span><span class="mq-item">Wix</span><span class="mq-item">Squarespace</span><span class="mq-item">Webflow</span><span class="mq-item">Custom-built sites</span><span class="mq-sep">Checked with</span><span class="mq-item mq-tool">Google PageSpeed Insights</span><span class="mq-item mq-tool">Lighthouse</span><span class="mq-item mq-tool">Claude by Anthropic</span><span class="mq-item mq-tool">Schema.org</span><span class="mq-item mq-tool">llms.txt</span><span class="mq-item mq-tool">RDAP domain records</span></div></div>
     </div>
     <!-- Websites whose owners asked to be listed, after an admin approved each one. Hidden until there is one. -->
-    <!-- Real free checks from the last 30 days, anonymous: kind of business and country only, never a name or website. -->
-    <div class="mq recent" id="recent" hidden aria-label="Recent free checks">
-      <span class="mq-label">Recent free checks · no names shown</span>
+    <div class="mq featured" id="featured" hidden aria-label="Websites recently audited with HeyRanks">
+      <span class="mq-label">Recently audited with HeyRanks</span>
       <div class="mq-track"></div>
-    </div>
-    <div class="featured" id="featured" hidden>
-      <span class="mq-label">Recently audited, listed with the owner's permission</span>
-      <div class="featured-list"></div>
     </div>
 
     <div class="preview" id="preview">
@@ -834,20 +826,13 @@ document.addEventListener('submit',async e=>{
     f.innerHTML=d.status==='approved'?`<b>Your site is already listed.</b> Thanks!`:`<b>Thanks.</b> We'll check your site and add it to the list within a few days.`;
   }catch(err){msg.textContent=err.message;btn.disabled=false}
 });
-fetch('/api/recent-checks').then(r=>r.ok?r.json():null).then(d=>{
-  const list=(d&&d.checks)||[];if(!list.length)return;
-  const ago=t=>{const m=Math.max(1,Math.round((Date.now()-Date.parse(t))/60000));return m<60?`${m} min ago`:m<1440?`${Math.round(m/60)} h ago`:`${Math.round(m/1440)} d ago`};
-  const art=w=>/^[aeiou]/i.test(w)?'an':'a';
-  const chip=c=>`<span class="mq-item">Someone checked ${art(c.kind)} <b>${esc(c.kind)}</b>${c.country?` in ${esc(c.country)}`:''}${c.named?' · AI named it':''}<small>${ago(c.at)}</small></span>`;
-  const group=hidden=>`<div class="mq-group"${hidden?' aria-hidden="true"':''}>${list.map(chip).join('')}</div>`;
-  const box=document.getElementById('recent');
-  box.querySelector('.mq-track').innerHTML=group(false)+group(true);
-  box.hidden=false;
-}).catch(()=>{});
 fetch('/api/featured').then(r=>r.ok?r.json():null).then(d=>{
-  const sites=(d&&d.sites)||[];if(!sites.length)return;
+  const sites=((d&&d.sites)||[]).map(s=>typeof s==='string'?{host:s}:s);if(!sites.length)return;
+  // Each site with its own icon (from its homepage) and name. Repeated so a short list still fills the strip.
+  const item=s=>`<a class="mq-item" href="https://${esc(s.host)}" target="_blank" rel="noopener nofollow">${s.icon?`<img src="${esc(s.icon)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}${esc(s.host.replace(/^www\./,''))}</a>`;
+  let row=sites.map(item).join('');while(row.split('class="mq-item"').length-1<8)row+=sites.map(item).join('');
   const box=document.getElementById('featured');
-  box.querySelector('.featured-list').innerHTML=sites.map(h=>`<a href="https://${esc(h)}" target="_blank" rel="noopener nofollow">${esc(h.replace(/^www\./,''))}</a>`).join('');
+  box.querySelector('.mq-track').innerHTML=`<div class="mq-group">${row}</div><div class="mq-group" aria-hidden="true" inert>${row}</div>`;
   box.hidden=false;
 }).catch(()=>{});
 // "Email me these results": only offered when the scan was saved, because the email is built from the saved scan.

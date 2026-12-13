@@ -35,8 +35,16 @@ before(async () => {
   await scan("s-bystander", "www.bystander.example");
 });
 
-test("a scanned site is never listed on its own", async () => {
-  assert.deepEqual((await call("GET", "featured")).data.sites, []);
+const SEEDED = ["www.dexosoftsolutions.com", "www.checkmyplot.com", "www.futuregain.in", "pixoverstudios.com"];
+const shown = async () => (await call("GET", "featured")).data.sites.map(s => s.host).filter(h => !SEEDED.includes(h));
+// No network in tests: icons resolve to "" (none found).
+const realFetch = globalThis.fetch;
+globalThis.fetch = async () => new Response("", { status: 404 });
+
+test("the strip starts with the four sites the owner chose; a scanned site is never listed on its own", async () => {
+  const all = (await call("GET", "featured")).data.sites.map(s => s.host).sort();
+  assert.deepEqual(all, [...SEEDED].sort());
+  assert.deepEqual(await shown(), []);
 });
 
 test("asking needs the owner's confirmation and a fresh, finished scan", async () => {
@@ -47,53 +55,42 @@ test("asking needs the owner's confirmation and a fresh, finished scan", async (
   const r = await call("POST", "scan/feature", { body: { scan_id: "s-owner", owner: true } });
   assert.equal(r.status, 200);
   assert.equal(r.data.status, "pending");
-  assert.deepEqual((await call("GET", "featured")).data.sites, [], "pending requests aren't shown");
+  assert.deepEqual(await shown(), [], "pending requests aren't shown");
 });
 
 test("only an admin can approve, and only approved sites are shown", async () => {
   assert.equal((await call("GET", "admin/featured", { cookie: user })).status, 403);
   assert.equal((await call("PATCH", "admin/featured/www.owner.example", { cookie: user, body: { status: "approved" } })).status, 403);
   const list = await call("GET", "admin/featured", { cookie: admin });
-  assert.deepEqual(list.data.sites.map(s => [s.hostname, s.status, s.score]), [["www.owner.example", "pending", 80]]);
+  assert.deepEqual(list.data.sites.filter(s => !SEEDED.includes(s.hostname)).map(s => [s.hostname, s.status, s.score]), [["www.owner.example", "pending", 80]]);
   assert.equal((await call("PATCH", "admin/featured/www.owner.example", { cookie: admin, body: { status: "maybe" } })).status, 400);
   assert.equal((await call("PATCH", "admin/featured/unknown.example", { cookie: admin, body: { status: "approved" } })).status, 404);
   assert.equal((await call("PATCH", "admin/featured/www.owner.example", { cookie: admin, body: { status: "approved" } })).status, 200);
-  assert.deepEqual((await call("GET", "featured")).data.sites, ["www.owner.example"]);
+  assert.deepEqual(await shown(), ["www.owner.example"]);
   // Removing it takes it off the page, and asking again doesn't put it back in the queue.
   await call("PATCH", "admin/featured/www.owner.example", { cookie: admin, body: { status: "rejected" } });
-  assert.deepEqual((await call("GET", "featured")).data.sites, []);
+  assert.deepEqual(await shown(), []);
   await call("POST", "scan/feature", { body: { scan_id: "s-owner", owner: true }, ip: "8.8.8.8" });
   const again = await env.DB.prepare("SELECT status FROM featured_sites WHERE hostname = 'www.owner.example'").first();
   assert.equal(again.status, "rejected");
 });
 
-test("the homepage strip says what it is and lists no scanned sites", () => {
-  const html = readFileSync("index.html", "utf8");
-  assert.match(html, /listed with the owner's permission/);
-  assert.match(html, /\/api\/featured/);
-  for (const brand of ["kiit.ac.in", "google.com\"", "instagram.com\""]) assert.ok(!html.includes(`>${brand.replace('"', "")}<`), brand);
-  assert.match(html, /<div class="featured" id="featured" hidden>/, "hidden until an approved site exists");
+test("an admin can add a site directly, and remove it", async () => {
+  assert.equal((await call("POST", "admin/featured", { cookie: user, body: { website: "agreed.example.org" } })).status, 403);
+  assert.equal((await call("POST", "admin/featured", { cookie: admin, body: { website: "not a site" } })).status, 400);
+  const r = await call("POST", "admin/featured", { cookie: admin, body: { website: "https://www.Agreed.example.org/about" } });
+  assert.equal(r.status, 201, JSON.stringify(r.data));
+  assert.equal(r.data.hostname, "www.agreed.example.org");
+  assert.deepEqual(await shown(), ["www.agreed.example.org"]);
+  await call("PATCH", "admin/featured/www.agreed.example.org", { cookie: admin, body: { status: "rejected" } });
+  assert.deepEqual(await shown(), []);
 });
 
-test("recent checks are anonymous, real, one per site, and hidden until there are 5", async () => {
-  const ai = (type, country, mentioned = false) => JSON.stringify({ status: "ok", brand: "Secret Brand", business_type: type, city: "Bhubaneswar", country, mentioned });
-  const add = (id, host, json, ageMs = 0) => env.DB.prepare("INSERT INTO free_scans (id, hostname, score, issues, context, ai, created_at) VALUES (?, ?, 80, 5, '{}', ?, ?)")
-    .bind(id, host, json, new Date(Date.now() - ageMs).toISOString()).run();
-  await add("r1", "www.clinic.example.in", ai("dental clinic", "India", true));
-  await add("r2", "cafe.co.uk", ai("cafe", "United Kingdom"));
-  await add("r2b", "global.io", ai("search engine", "Global"), 2000);
-  await add("r3", "www.heyranks.com", ai("AI visibility service", "India"), 1000);
-  assert.deepEqual((await call("GET", "recent-checks")).data.checks, [], "fewer than 5: nothing shown");
-  await add("r4", "a.in", ai("accounting firm", "India"));
-  await add("r5", "b.in", ai("bakery", "India"));
-  await add("r6", "c.in", ai("yoga studio", "India"));
-  await add("r7", "c.in", ai("yoga studio", "India"), 5000); // same site again
-  await add("r8", "old.in", ai("old shop", "India"), 40 * 86400_000);
-  const r = await call("GET", "recent-checks");
-  const kinds = r.data.checks.map(c => c.kind).sort();
-  assert.deepEqual(kinds, ["accounting firm", "bakery", "cafe", "dental clinic", "search engine", "yoga studio"]);
-  assert.equal(r.data.checks.find(c => c.kind === "search engine").country, null, "\"Global\" isn't shown as a place");
-  const text = JSON.stringify(r.data);
-  for (const leak of ["clinic.example", "cafe.co.uk", "Secret Brand", "Bhubaneswar", "heyranks", "hostname"]) assert.ok(!text.includes(leak), leak);
-  assert.equal(r.data.checks.find(c => c.kind === "dental clinic").named, true);
+test("the homepage strip is labelled honestly and lists no other scanned sites", () => {
+  const html = readFileSync("index.html", "utf8");
+  assert.match(html, /Recently audited with HeyRanks/);
+  assert.match(html, /\/api\/featured/);
+  for (const brand of ["kiit.ac.in", "google.com", "instagram.com", "bookmyshow"]) assert.ok(!html.includes(brand), brand);
+  assert.match(html, /<div class="mq featured" id="featured" hidden/, "hidden until an approved site exists");
 });
+
