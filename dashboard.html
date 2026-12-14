@@ -90,6 +90,7 @@
             <details class="jr-more hidden" id="later"><summary id="later-sum"></summary><ol id="later-list"></ol></details>
             <details class="jr-more hidden" id="done-box"><summary id="done-sum"></summary><ul id="done-list"></ul></details>
             <div class="card hidden" id="ai-box" style="margin-top:20px"></div>
+            <div class="card hidden" id="gsc-box" style="margin-top:20px"></div>
           </div>
           <aside class="card jr-feed" aria-labelledby="feed-title">
             <h2 class="eyebrow" id="feed-title">Work we did for you</h2>
@@ -295,6 +296,10 @@ async function boot() {
     setTimeout(() => document.getElementById("plan-card")?.scrollIntoView({ block: "center" }), 300);
   } else if (q.get("welcome") === "google") toast("Welcome to HeyRanks! You're signed in with Google.");
   else if (q.get("welcome")) toast("Welcome to HeyRanks! Check your inbox to confirm your email.");
+  const GSC_MSG = { connected: "Search Console connected. Your Google searches are below.", noproperty: "Connected, but that Google account has no Search Console property for this site.",
+    cancelled: "Search Console wasn't connected.", expired: "That took too long. Please try connecting again.", scope: "Please tick the Search Console box on Google's screen, then try again.",
+    failed: "Google didn't finish connecting. Please try again.", off: "Search Console isn't available right now.", rate: "Too many tries. Please wait a bit." };
+  if (q.get("gsc")) { toast(GSC_MSG[q.get("gsc")] || "Search Console: please try again."); history.replaceState(null, "", location.pathname + location.hash); }
   if (q.get("welcome") || q.get("plan") || q.get("website")) history.replaceState(null, "", location.pathname + location.hash);
 }
 
@@ -704,6 +709,63 @@ document.getElementById("view-tabs").addEventListener("keydown", e => {
   document.getElementById(`tabbtn-${tab}`).focus();
 });
 
+// ─── Google searches, from the owner's own Search Console (real data, last 28 days) ───
+const nf = n => Number(n || 0).toLocaleString();
+let gscFor = null;
+async function loadGsc(siteId, refresh = false) {
+  const box = document.getElementById("gsc-box");
+  if (!refresh && gscFor === siteId && !box.classList.contains("hidden")) return;
+  gscFor = siteId;
+  let d;
+  try { d = await api(`sites/${siteId}/gsc${refresh ? "?refresh=1" : ""}`); } catch (err) { d = { error: err.message }; }
+  if (siteId !== current) return;
+  const head = `<div class="card-head"><div><h2>Your Google searches</h2><p class="small muted">Real numbers from your own Google Search Console. We never estimate them.</p></div></div>`;
+  if (d.error) box.innerHTML = head + `<p class="small">${esc(d.error)}</p>`;
+  else if (!d.connected) {
+    if (d.available === false) { box.classList.add("hidden"); return; }
+    box.innerHTML = head + `${d.message ? `<p class="small">${esc(d.message)}</p>` : ""}
+      <p class="small">See which Google searches show your site, how often people click, and your average position. Read-only: we can't change anything in your Google account, and you can disconnect any time.</p>
+      <a class="btn sm" href="/api/sites/${encodeURIComponent(siteId)}/gsc/connect">Connect Google Search Console</a>`;
+  } else if (!d.property) {
+    box.innerHTML = head + `<p class="small">Connected, but this Google account has no Search Console property for <b>${esc(d.hostname || "")}</b>. Add and verify your site at <a href="https://search.google.com/search-console" target="_blank" rel="noopener">search.google.com/search-console</a>, or connect the Google account that already has it.</p>
+      <div class="row"><button class="btn ghost sm" data-gsc="refresh">Check again</button><button class="btn ghost sm" data-gsc="off">Disconnect</button></div>`;
+  } else {
+    const t = d.totals || {}, days = d.days || [];
+    const max = Math.max(1, ...days.map(x => x.clicks));
+    const W = 560, H = 90, step = days.length > 1 ? W / (days.length - 1) : W;
+    const pts = days.map((x, i) => `${(i * step).toFixed(1)},${(H - 6 - (x.clicks / max) * (H - 16)).toFixed(1)}`).join(" ");
+    const chart = days.length > 1 ? `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="Clicks from Google per day, ${esc(d.start)} to ${esc(d.end)}" style="display:block;margin:6px 0 2px">
+      <line x1="0" x2="${W}" y1="${H - 6}" y2="${H - 6}" stroke="var(--axis)" stroke-width="1"/>
+      <polyline points="${pts}" fill="none" stroke="var(--series)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      ${days.map((x, i) => `<circle cx="${(i * step).toFixed(1)}" cy="${(H - 6 - (x.clicks / max) * (H - 16)).toFixed(1)}" r="7" fill="transparent"><title>${esc(x.date)}: ${nf(x.clicks)} clicks, ${nf(x.impressions)} times shown</title></circle>`).join("")}
+    </svg><p class="small muted" style="margin:0 0 12px">Clicks per day · ${esc(d.start)} to ${esc(d.end)} · most: ${nf(max)}</p>` : "";
+    const rows = (d.queries || []).slice(0, 15).map(q => `<tr><td>${esc(q.key)}</td><td class="num">${nf(q.clicks)}</td><td class="num">${nf(q.impressions)}</td><td class="num">${q.position}</td></tr>`).join("");
+    box.innerHTML = head + `
+      <div class="row" style="gap:28px;flex-wrap:wrap;margin:4px 0 8px">
+        <div><b style="font-size:1.4rem">${nf(t.clicks)}</b><div class="small muted">clicks</div></div>
+        <div><b style="font-size:1.4rem">${nf(t.impressions)}</b><div class="small muted">times shown</div></div>
+        <div><b style="font-size:1.4rem">${t.ctr ?? 0}%</b><div class="small muted">click rate</div></div>
+        <div><b style="font-size:1.4rem">${t.position ?? "–"}</b><div class="small muted">average position</div></div>
+      </div>${chart}
+      ${rows ? `<div class="table-wrap"><table><thead><tr><th>Search</th><th class="num">Clicks</th><th class="num">Shown</th><th class="num">Position</th></tr></thead><tbody>${rows}</tbody></table></div>` : `<p class="small">No searches in the last 28 days yet. New sites often take a few weeks to appear.</p>`}
+      <p class="small muted" style="margin-top:10px">${esc(d.property)} · last 28 days${d.stale ? " · couldn't refresh just now, showing the last numbers" : ""} · <a href="#" data-gsc="refresh">Refresh</a> · <a href="#" data-gsc="off">Disconnect</a></p>`;
+  }
+  box.classList.remove("hidden");
+}
+document.getElementById("gsc-box").addEventListener("click", async e => {
+  const a = e.target.closest("[data-gsc]");
+  if (!a) return;
+  e.preventDefault();
+  try {
+    if (a.dataset.gsc === "off") {
+      if (!confirm("Disconnect Google Search Console from HeyRanks?")) return;
+      await api(`sites/${current}/gsc`, { method: "DELETE" });
+      toast("Search Console disconnected.");
+    }
+    await loadGsc(current, true);
+  } catch (err) { toast(err.message); }
+});
+
 async function loadJourney(pre) {
   const siteId = current;
   clearTimeout(jPoll);
@@ -713,6 +775,7 @@ async function loadJourney(pre) {
   const wasRunning = !!journey?.audit.current && journey.site_id === siteId;
   journey = { ...j, site_id: siteId };
   renderJourney();
+  loadGsc(siteId);
   if (j.audit.current) jPoll = setTimeout(loadJourney, 8000);
   else if (wasRunning) { toast("Your full audit is ready."); detail = await api(`sites/${siteId}`); if (siteId === current) renderSite(); }
   // A paid plan without any full audit yet: start the first one now instead of waiting for tomorrow's run.
