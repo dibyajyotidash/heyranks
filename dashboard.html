@@ -220,6 +220,7 @@
         <div class="card">
           <div class="card-head"><div><h2>Your sites</h2><p id="sites-limit"></p></div></div>
           <div id="sites-list"></div>
+          <div id="removed-sites"></div>
           <form id="add-site-form" class="row" style="margin-top:14px">
             <input class="input" id="add-site" aria-label="Another website address" placeholder="anothersite.com" style="flex:1;min-width:180px">
             <button class="btn sm">Add site</button>
@@ -252,7 +253,7 @@ const TYPE_NAMES = { weekly: "Weekly", monthly: "Monthly", quarterly: "Quarterly
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} }, del(k) { try { localStorage.removeItem(k); } catch {} } };
 
-let me, sites = [], current = null, detail = null, period = store.get("hr-period") || "weekly", reports = [], showAll = false, config = null;
+let me, sites = [], siteMeta = {}, current = null, detail = null, period = store.get("hr-period") || "weekly", reports = [], showAll = false, config = null;
 
 function shortLabel(type, start) {
   const d = new Date(start + "T00:00:00Z"), m = d.getUTCMonth(), yy = String(d.getUTCFullYear()).slice(2);
@@ -278,7 +279,8 @@ async function boot() {
     const soft = p => p.catch(() => null);
     warm = { id: saved, detail: soft(api(`sites/${saved}`)), journey: soft(api(`sites/${saved}/journey`)), reports: soft(fetchReports(saved)) };
   }
-  [{ user: me }, { sites }] = await Promise.all([api("me"), api("sites")]);
+  [{ user: me }, siteMeta] = await Promise.all([api("me"), api("sites")]);
+  sites = siteMeta.sites;
   document.getElementById("avatar").textContent = initials(me);
   document.getElementById("avatar").title = me.email;
   document.getElementById("admin-link").classList.toggle("hidden", !me.is_admin);
@@ -1120,7 +1122,7 @@ document.getElementById("ask").addEventListener("click", () => {
 // ─── add first site ───────────────────────────────────────────────────────────
 async function addSite(input) {
   const { site } = await api("sites", { method: "POST", body: { website: input.value.trim() } });
-  ({ sites } = await api("sites"));
+  await loadSites();
   store.set("hr-site", site.id);
   detail = null;
   input.value = "";
@@ -1182,7 +1184,10 @@ document.getElementById("plan-card").addEventListener("click", async e => {
 });
 
 function renderSites() {
-  document.getElementById("sites-limit").textContent = `${sites.length} of ${me.limits.sites} on your plan`;
+  const ch = siteMeta.change || {};
+  document.getElementById("sites-limit").textContent = `${sites.length} of ${me.limits.sites} on your plan` +
+    (me.plan_active !== "free" && !me.is_admin && ch.per_period ? ` · website changes left: ${ch.left} of ${ch.per_period} per ${ch.days} days` +
+      (ch.next_change_at ? ` (next one ${new Date(ch.next_change_at).toLocaleDateString(undefined, { day: "numeric", month: "long" })})` : "") : "");
   document.getElementById("add-site-form").classList.toggle("hidden", sites.length >= me.limits.sites);
   document.getElementById("sites-list").innerHTML = sites.map(s => `
     <div class="fix" data-site="${esc(s.id)}">
@@ -1191,18 +1196,30 @@ function renderSites() {
       <div class="row">
         <button class="btn sm" data-act="save">Save keywords</button>
         <button class="btn ghost sm" data-act="${s.status === "paused" ? "resume" : "pause"}">${s.status === "paused" ? "Resume weekly scans" : "Pause weekly scans"}</button>
+        <button class="btn ghost sm" data-act="change">Change website</button>
         <button class="btn danger sm" data-act="remove">Remove</button>
       </div>
     </div>`).join("") || `<p class="muted">No sites yet.</p>`;
+  const old = siteMeta.removed || [];
+  document.getElementById("removed-sites").innerHTML = old.length ? `<p class="small muted" style="margin:14px 0 6px">Removed earlier (scores and reports kept):</p>` +
+    old.map(r => `<div class="row between small" style="padding:4px 0"><span>${esc(r.hostname)}</span><button class="btn ghost sm" data-restore="${esc(r.hostname)}">Switch back</button></div>`).join("") : "";
 }
+async function loadSites() { const r = await api("sites"); sites = r.sites; siteMeta = r; }
 
 document.getElementById("sites-list").addEventListener("click", async e => {
   const btn = e.target.closest("[data-act]");
   if (!btn) return;
   const box = btn.closest("[data-site]"), id = box.dataset.site, act = btn.dataset.act;
   try {
-    if (act === "remove") {
-      if (!confirm("Remove this site and all of its scans and reports?")) return;
+    if (act === "change") {
+      const host = box.querySelector("b").textContent;
+      const next = prompt(`Change ${host} to which website?\n\n${host}'s scores and reports are kept, and you can switch back any time.` +
+        (me.plan_active !== "free" && !me.is_admin && siteMeta.change ? ` Changes left this month: ${siteMeta.change.left} of ${siteMeta.change.per_period}.` : ""));
+      if (!next || !next.trim()) return;
+      const r = await api(`sites/${id}/change`, { method: "POST", body: { website: next.trim() } });
+      toast(r.site.restored ? `Switched back to ${r.site.hostname}, with its history.` : `Changed to ${r.site.hostname}. Open Overview to run its first scan.`);
+    } else if (act === "remove") {
+      if (!confirm("Remove this website? Its scores and reports are kept, and adding it again brings them back.")) return;
       await api(`sites/${id}`, { method: "DELETE" });
       toast("Site removed.");
     } else if (act === "save") {
@@ -1212,16 +1229,29 @@ document.getElementById("sites-list").addEventListener("click", async e => {
       await api(`sites/${id}`, { method: "PATCH", body: { status: act === "pause" ? "paused" : "active" } });
       toast(act === "pause" ? "Weekly scans paused." : "Weekly scans resumed.");
     }
-    ({ sites } = await api("sites"));
+    await loadSites();
     detail = null;
     renderSiteSelect();
     renderSites();
   } catch (err) { toast(err.message); }
 });
 
+document.getElementById("removed-sites").addEventListener("click", async e => {
+  const b = e.target.closest("[data-restore]");
+  if (!b) return;
+  try {
+    // Plans with one website swap back in one step; otherwise the old site is added alongside.
+    const swap = sites.length >= me.limits.sites && sites.length === 1;
+    const r = swap ? await api(`sites/${sites[0].id}/change`, { method: "POST", body: { website: b.dataset.restore } })
+                   : { site: (await api("sites", { method: "POST", body: { website: b.dataset.restore } })).site };
+    toast(`Switched back to ${r.site.hostname}, with its history.`);
+    await loadSites(); detail = null; renderSiteSelect(); renderSites();
+  } catch (err) { toast(err.message); }
+});
+
 document.getElementById("add-site-form").addEventListener("submit", async e => {
   e.preventDefault();
-  try { await addSite(document.getElementById("add-site")); renderSites(); toast("Site added. Open Overview to run its first scan."); }
+  try { await addSite(document.getElementById("add-site")); await loadSites(); renderSites(); toast("Site added. Open Overview to run its first scan."); }
   catch (err) { toast(err.message); }
 });
 
