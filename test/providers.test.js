@@ -95,9 +95,15 @@ test("AI visibility: mention detection is word-bounded and finds competitors and
 test("AI visibility: unavailable without providers; samples every configured provider", async () => {
   assert.equal((await aiVisibilityModule({}, { domain: "example.com", questions: ["q1 is long enough"] })).status, "unavailable");
   const env = { OPENAI_API_KEY: "k", OPENAI_MODEL: "test-model", PERPLEXITY_API_KEY: "p", PERPLEXITY_MODEL: "sonar-test" };
-  await withFetch(url => {
+  await withFetch((url, init) => {
     if (url.includes("openai")) return Response.json({ model: "test-model-2026", choices: [{ message: { content: "Popular choices are SmileCare and Example Dental." } }] });
-    if (url.includes("perplexity")) return Response.json({ model: "sonar-test", citations: ["https://example.com/", "https://smilecare.in/"], choices: [{ message: { content: "Example Dental is well reviewed [1]." } }] });
+    if (url.includes("perplexity")) {
+      assert.ok(url.endsWith("/v1/agent"), "the Agent API, not the retired Sonar chat completions");
+      assert.deepEqual(JSON.parse(init.body).tools, [{ type: "web_search" }]);
+      return Response.json({ model: "sonar-test", output: [
+        { type: "search_results", results: [{ id: 1, url: "https://example.com/" }, { id: 2, url: "https://smilecare.in/" }] },
+        { type: "message", role: "assistant", content: [{ type: "output_text", text: "Example Dental is well reviewed [1]." }] }] });
+    }
     throw new Error("unexpected " + url);
   }, async () => {
     const v = await aiVisibilityModule(env, { domain: "example.com", brand: "Example Dental", questions: ["Best dentist in town?"], competitors: ["smilecare.in"] }, new Budget(1));
@@ -175,4 +181,16 @@ test("Analysts: only references to real findings and crawled pages survive", asy
     assert.equal(c.meta_suggestions[0].url, "https://example.com/");
     assert.equal(c.internal_links.length, 0, "a page linking to itself is dropped");
   });
+});
+
+test("a key alone switches ChatGPT and Perplexity on, with default models", async () => {
+  const { AI_PROVIDERS, OPENAI_DEFAULT_MODEL, PERPLEXITY_DEFAULT_MODEL } = await import("../lib/providers.js");
+  const env = { OPENAI_API_KEY: "k", PERPLEXITY_API_KEY: "p" };
+  const by = id => AI_PROVIDERS.find(p => p.id === id);
+  assert.equal(by("openai").configured(env), true);
+  assert.equal(by("perplexity").configured(env), true);
+  assert.equal(by("openai").model(env), OPENAI_DEFAULT_MODEL);
+  assert.equal(by("perplexity").model({ ...env, PERPLEXITY_MODEL: "perplexity/other" }), "perplexity/other");
+  assert.equal(by("perplexity").model(env), PERPLEXITY_DEFAULT_MODEL);
+  assert.equal(by("gemini").configured({ GEMINI_API_KEY: "g" }), false, "Gemini still needs a model name");
 });

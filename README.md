@@ -162,9 +162,9 @@ audit while one is running joins it.
 | `HEYRANKS_CLAUDE_MODEL` | optional | Claude model for all of the above (default `claude-opus-5-5`). `claude-sonnet-5-5` or `claude-haiku-5-5` cost less; see the cost model below |
 | `FREE_AI_MODEL` | optional | Claude model for the homepage's free "would AI recommend you?" check only (defaults to `HEYRANKS_CLAUDE_MODEL`). A larger model (e.g. `claude-sonnet-5-5`) knows more real local businesses, so the competitors it lists look right to owners |
 | `DATAFORSEO_LOGIN`, `DATAFORSEO_PASSWORD` | optional | Keyword volumes/difficulty/rankings, competitor suggestions, keyword overlap and backlinks. Without them those sections say "not configured" (nothing is estimated) |
-| `OPENAI_API_KEY` + `OPENAI_MODEL` | optional | ChatGPT (OpenAI API) as an AI-visibility provider. Both must be set |
+| `OPENAI_API_KEY` (+ optional `OPENAI_MODEL`, default gpt-6.1-terra) | optional | ChatGPT (OpenAI API) as an AI-visibility provider, also asked once in the free AI check |
 | `GEMINI_API_KEY` + `GEMINI_MODEL` | optional | Gemini as an AI-visibility provider |
-| `PERPLEXITY_API_KEY` + `PERPLEXITY_MODEL` | optional | Perplexity (web search with citations) as an AI-visibility provider |
+| `PERPLEXITY_API_KEY` (+ optional `PERPLEXITY_MODEL`, default perplexity/sonar) | optional | Perplexity (Agent API with web search and sources) as an AI-visibility provider, also asked once in the free AI check |
 | `AI_VISIBILITY_MAX_QUESTIONS` | optional | Questions per audit (default and maximum 5, plus one "what do you know about us" question) |
 | `AUDIT_COST_CAP_USD` | optional | Hard cap on paid calls per audit (default 1.50) |
 | `USER_MONTHLY_COST_CAP_USD` | optional | Hard cap on paid calls per customer per 30 days (default 3.00). Past it, audits still run but skip paid modules |
