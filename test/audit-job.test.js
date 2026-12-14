@@ -350,13 +350,18 @@ test("dashboard AI summaries respect the monthly cap and are reused while the is
   assert.equal(net.claude.length, n);
 });
 
-test("usage costs are recorded for the admin; deleting the site removes its audits", async () => {
+test("usage costs are recorded for the admin; removing the site keeps its audits, hidden, until it's added back", async () => {
   const usage = await env.DB.prepare("SELECT provider, SUM(cost_usd) AS usd FROM usage_events GROUP BY provider").all();
   assert.ok(usage.results.find(u => u.provider === "anthropic").usd > 0);
   assert.ok(usage.results.find(u => u.provider === "openai"), "non-Anthropic calls are recorded with an estimated cost");
   assert.equal((await call("DELETE", `sites/${siteId}`, { cookie: paid, body: {} })).status, 200);
-  for (const t of ["audits", "findings", "competitors", "finding_status"]) {
-    assert.equal((await env.DB.prepare(`SELECT COUNT(*) AS n FROM ${t} WHERE site_id = ?`).bind(siteId).first()).n, 0, t);
-  }
-  assert.equal((await env.DB.prepare("SELECT COUNT(*) AS n FROM audit_pages WHERE audit_id = ?").bind(auditId).first()).n, 0);
+  const list = (await call("GET", "sites", { cookie: paid })).data;
+  assert.ok(!list.sites.some(s => s.id === siteId), "gone from the list");
+  assert.ok(list.removed.some(s => s.id === siteId), "listed as removed");
+  assert.equal((await call("GET", `sites/${siteId}`, { cookie: paid })).status, 404);
+  assert.ok((await env.DB.prepare("SELECT COUNT(*) AS n FROM audits WHERE site_id = ?").bind(siteId).first()).n > 0, "history kept");
+  const back = await call("POST", "sites", { cookie: paid, body: { website: list.removed.find(s => s.id === siteId).hostname } });
+  assert.equal(back.status, 201, JSON.stringify(back.data));
+  assert.equal(back.data.site.id, siteId, "the same site, with its history");
+  assert.equal(back.data.site.restored, true);
 });

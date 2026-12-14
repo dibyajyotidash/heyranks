@@ -108,3 +108,36 @@ test("admins test without limits: many sites, paid features, 'Admin (no limits)'
   assert.equal((await call("POST", "sites", { cookie: user, body: { website: "more.example.org" } })).status, 403);
   assert.equal((await call("GET", "me", { cookie: user })).data.user.plan_label, "Free");
 });
+
+test("a paying customer can change website twice in 30 days, switch back any time, and keeps history", async () => {
+  const c = (await call("POST", "auth/signup", { body: { email: "payer@example.com", password: "payer password" } })).cookie;
+  await env.DB.prepare("UPDATE users SET plan = '180day', plan_expires_at = ? WHERE email = 'payer@example.com'")
+    .bind(new Date(Date.now() + 100 * 86400_000).toISOString()).run();
+  const first = await call("POST", "sites", { cookie: c, body: { website: "first.example.org" } });
+  assert.equal(first.status, 201, "a first website is always fine");
+  assert.equal((await call("POST", "sites", { cookie: c, body: { website: "extra.example.org" } })).status, 403, "the pass covers one website");
+
+  const ch1 = await call("POST", `sites/${first.data.site.id}/change`, { cookie: c, body: { website: "second.example.org" } });
+  assert.equal(ch1.status, 200, JSON.stringify(ch1.data));
+  assert.equal(ch1.data.change.left, 1);
+  const ch2 = await call("POST", `sites/${ch1.data.site.id}/change`, { cookie: c, body: { website: "third.example.org" } });
+  assert.equal(ch2.status, 200);
+  assert.equal(ch2.data.change.left, 0);
+  const ch3 = await call("POST", `sites/${ch2.data.site.id}/change`, { cookie: c, body: { website: "fourth.example.org" } });
+  assert.equal(ch3.status, 403);
+  assert.match(ch3.data.error, /2 times in 30 days.*switch back to third\.example\.org/s);
+
+  // Switching back to an earlier website is always allowed and is the same site, history and all.
+  const back = await call("POST", `sites/${ch2.data.site.id}/change`, { cookie: c, body: { website: "first.example.org" } });
+  assert.equal(back.status, 200, JSON.stringify(back.data));
+  assert.equal(back.data.site.id, first.data.site.id);
+  assert.equal(back.data.site.restored, true);
+  const list = (await call("GET", "sites", { cookie: c })).data;
+  assert.deepEqual(list.sites.map(s => s.hostname), ["first.example.org"]);
+  assert.deepEqual(list.removed.map(s => s.hostname).sort(), ["second.example.org", "third.example.org"]);
+
+  // Removing and adding a new website counts the same way as "Change website".
+  assert.equal((await call("DELETE", `sites/${first.data.site.id}`, { cookie: c })).status, 200);
+  assert.equal((await call("POST", "sites", { cookie: c, body: { website: "fifth.example.org" } })).status, 403);
+  assert.equal((await call("POST", "sites", { cookie: c, body: { website: "second.example.org" } })).status, 201, "an earlier one is fine");
+});
