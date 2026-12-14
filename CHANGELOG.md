@@ -43,7 +43,7 @@
 - `test/ai-resilience.test.js` (6 tests).
 
 ## Branch claude/usd-pricing: configurable prices, optional USD charging
-- The 180-Day Pass price is set in one place: `PRICE_180DAY_INR` (rupees) and `PRICE_180DAY_USD` (dollars) in Vercel, defaulting to ₹1,699 / $20 (raised from ₹849 / $10 on 14 Dec 2026). Pages use `{{P180_…}}` tokens that the build and the dev server fill in, so titles, JSON-LD, terms, llms.txt, the chat widget and emails all show the same price. Redeploy after changing a price.
+- The 180-Day Pass price is set in one place: `PRICE_180DAY_INR` (rupees) and `PRICE_180DAY_USD` (dollars) in Vercel, defaulting to ₹2,549 / $30 (raised from ₹849 / $10 on 14 Dec 2026). Pages use `{{P180_…}}` tokens that the build and the dev server fill in, so titles, JSON-LD, terms, llms.txt, the chat widget and emails all show the same price. Redeploy after changing a price.
 - `CASHFREE_USD=1` charges visitors outside India in US dollars through Cashfree. Set it only after Cashfree has approved international payments on the account. Without it everyone is charged in rupees, as before.
 - `/api/config` returns the visitor's `price` {currency, amount}; checkout, signup and coupons use it. An open order is reused only at the same currency and amount.
 - "approx. US$10" wording replaced with "$X outside India", since the two prices are set separately.
