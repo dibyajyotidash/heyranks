@@ -192,5 +192,7 @@ test("a key alone switches ChatGPT and Perplexity on, with default models", asyn
   assert.equal(by("openai").model(env), OPENAI_DEFAULT_MODEL);
   assert.equal(by("perplexity").model({ ...env, PERPLEXITY_MODEL: "perplexity/other" }), "perplexity/other");
   assert.equal(by("perplexity").model(env), PERPLEXITY_DEFAULT_MODEL);
-  assert.equal(by("gemini").configured({ GEMINI_API_KEY: "g" }), false, "Gemini still needs a model name");
+  assert.equal(by("gemini").configured({ GEMINI_API_KEY: "g" }), true, "Gemini needs only its key");
+  assert.equal(by("gemini").model({ GEMINI_API_KEY: "g" }), "gemini-3.8-flash");
+  assert.equal(by("gemini").model({ GEMINI_API_KEY: "g", GEMINI_MODEL: "gemini-x" }), "gemini-x");
 });
