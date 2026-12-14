@@ -272,3 +272,16 @@ test("PRICE_DISPLAY=USD shows dollars on every page and still charges rupees", a
   assert.equal(t.P180_ALT, "charged as ₹475 in Indian rupees");
   assert.equal(t.P180_PAISE, "47500", "what Cashfree charges in India");
 });
+
+test("the live default price is $20 shown, ₹1,699 charged (dib, 14 Dec 2026)", async () => {
+  const { execFileSync } = await import("node:child_process");
+  const env = { ...process.env };
+  delete env.PRICE_180DAY_USD; delete env.PRICE_180DAY_INR; delete env.PRICE_DISPLAY;
+  const out = execFileSync(process.execPath, ["--input-type=module", "-e",
+    `const m = await import(${JSON.stringify(new URL("../lib/plans.js", import.meta.url).href)}); console.log(JSON.stringify(m.PRICE_TOKENS))`],
+    { env }).toString();
+  const t = JSON.parse(out);
+  assert.equal(t.P180, "$20");
+  assert.equal(t.P180_INR, "₹1,699");
+  assert.equal(t.P180_PAISE, "169900");
+});
