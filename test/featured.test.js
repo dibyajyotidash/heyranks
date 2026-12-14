@@ -94,3 +94,17 @@ test("the homepage strip is labelled honestly and lists no other scanned sites",
   assert.match(html, /<div class="mq featured" id="featured" hidden/, "hidden until an approved site exists");
 });
 
+
+test("admins test without limits: many sites, paid features, 'Admin (no limits)'", async () => {
+  const me = (await call("GET", "me", { cookie: admin })).data.user;
+  assert.equal(me.plan_label, "Admin (no limits)");
+  assert.notEqual(me.plan_active, "free");
+  for (const w of ["one.example.org", "two.example.org", "three.example.org"]) {
+    const r = await call("POST", "sites", { cookie: admin, body: { website: w } });
+    assert.ok(r.status < 300, `${w}: ${r.status} ${JSON.stringify(r.data)}`);
+  }
+  // An ordinary free user still gets one site.
+  assert.ok((await call("POST", "sites", { cookie: user, body: { website: "mine.example.org" } })).status < 300);
+  assert.equal((await call("POST", "sites", { cookie: user, body: { website: "more.example.org" } })).status, 403);
+  assert.equal((await call("GET", "me", { cookie: user })).data.user.plan_label, "Free");
+});
