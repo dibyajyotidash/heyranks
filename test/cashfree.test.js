@@ -226,6 +226,11 @@ test("visitors outside India are charged in dollars only once CASHFREE_USD=1", a
   const buyer = (await call("POST", "auth/signup", { body: { email: "usd@example.com", password: "usd password" } })).cookie;
   // Off (default): rupees for everyone, as before.
   assert.deepEqual((await call("GET", "config", { headers: us })).data.price, { currency: "INR", amount: 84900 });
+  // Shown in the visitor's own currency all the same, with the launch price in that currency.
+  const shownIn = async country => { const c = (await call("GET", "config", country ? { headers: { "x-vercel-ip-country": country } } : {})).data; return [c.display.currency, c.offer_display?.currency ?? c.display.currency]; };
+  assert.deepEqual(await shownIn("US"), ["USD", "USD"]);
+  assert.deepEqual(await shownIn("IN"), ["INR", "INR"]);
+  assert.deepEqual(await shownIn(null), ["INR", "INR"], "country unknown: rupees");
   env.CASHFREE_USD = "1";
   try {
     assert.deepEqual((await call("GET", "config", { headers: us })).data.price, { currency: "USD", amount: 1000 });
@@ -273,7 +278,7 @@ test("PRICE_DISPLAY=USD shows dollars on every page and still charges rupees", a
   assert.equal(t.P180_PAISE, "47500", "what Cashfree charges in India");
 });
 
-test("the live default price is $30 shown, ₹2,549 charged (dib, 14 Dec 2026)", async () => {
+test("the live default price is ₹2,549 in India and $30 elsewhere, charged as ₹2,549", async () => {
   const { execFileSync } = await import("node:child_process");
   const env = { ...process.env };
   delete env.PRICE_180DAY_USD; delete env.PRICE_180DAY_INR; delete env.PRICE_DISPLAY;
@@ -281,7 +286,11 @@ test("the live default price is $30 shown, ₹2,549 charged (dib, 14 Dec 2026)",
     `const m = await import(${JSON.stringify(new URL("../lib/plans.js", import.meta.url).href)}); console.log(JSON.stringify(m.PRICE_TOKENS))`],
     { env }).toString();
   const t = JSON.parse(out);
-  assert.equal(t.P180, "$30");
-  assert.equal(t.P180_INR, "₹2,549");
+  assert.equal(t.P180, "₹2,549");
+  assert.equal(t.P180_CUR, "INR");
+  assert.equal(t.P180_USD, "$30");
+  assert.equal(t.P180_ALT, "about $30 outside India");
+  assert.equal(t.P180_ALT_USD, "charged as ₹2,549 in Indian rupees");
   assert.equal(t.P180_PAISE, "254900");
+  assert.equal(t.P180_DFY, "₹4,999");
 });

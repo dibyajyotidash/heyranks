@@ -16,6 +16,9 @@
     { k: /^(hi|hello|hey|hii|namaste|good (morning|afternoon|evening))\b/i, a: () => ({
       t: "Hi! 👋 I'm the HeyRanks guide. I can explain:\n• How the free AI check works\n• What the {{P180}} 180-Day Pass includes\n• Our money-back guarantee\n• How to get started\n\nWhat would you like to know?",
       l: [L("Run a free check", "/#scan"), L("Pricing", "/#pricing")] }) },
+    { k: /(do|make|fix|set ?up|install|handle).*\bfor me\b|done.?for.?(me|you)|(can|will|could) you (fix|make|install|set)|do you (make|fix|install|set)|4,?999/i, a: () => ({
+      t: "Yes. **We do it for you, {{P180_DFY}} one-time**, with the 180-Day Pass included. We make the fixes on your website, set up your Google Business Profile and add your business to the main listing sites.\n\n**All live within 7 days of you giving us access, or a full refund.** We ask to be added as a manager and never need your password.",
+      l: [L("Ask on WhatsApp", WA_URL), L("What's included", "/terms#done-for-you")] }) },
     { k: /guarantee.*(rank|top|first)|rank|top of|number one|#1|position/i, a: () => ({
       t: "Nobody can honestly guarantee what Google or an AI will show. What we guarantee is our fee: if HeyRanks isn't useful to you, ask within 14 days of paying and you get the full amount back.",
       l: [L("Refund terms", "/refund")] }) },
@@ -26,8 +29,8 @@
       t: "With the **180-Day Pass** you get:\n• A website report every Monday (26 in total)\n• Up to 5 fixes a week, with code or text to paste\n• AI answers about you re-checked every month\n• A full-site audit of up to 50 pages\n• Score history and a progress dashboard\n• **14-day money-back guarantee**",
       l: [L("Start for {{P180}}", "/signup?plan=180day"), L("How it works", "/#how")] }) },
     { k: /price|cost|how much|₹|rs\.?|rupee|fee|cheap|expensive|discount|offer|plan/i, a: () => ({
-      t: "There's one plan: the **180-Day Pass, {{P180}} one-time** ({{P180_ALT}}; less than {{P180_DAY}} a day). No subscription and no auto-renewal.\n\nThe AI check on the homepage is **free**, with no signup.",
-      l: [L("Start for {{P180}}", "/signup?plan=180day"), L("All pricing", "/pricing")] }) },
+      t: "**180-Day Pass: {{P180}} one-time** ({{P180_ALT}}; less than {{P180_DAY}} a day). You make the fixes with our step-by-step help.\n\n**We do it for you: {{P180_DFY}} one-time**, with the pass included.\n\nNo subscription and no auto-renewal.\n\nThe AI check on the homepage is **free**, with no signup.",
+      l: [L("Start for {{P180}}", "/signup?plan=180day"), L("We do it for you", "/pricing#done-for-you")] }) },
     { k: /pay|upi|card|net.?bank|cashfree|invoice|gst|receipt/i, a: () => ({
       t: "You pay securely through **Cashfree**: UPI, debit or credit card, or net banking. Your plan switches on as soon as the payment goes through, and a receipt is emailed to you.",
       l: [L("Start for {{P180}}", "/signup?plan=180day")] }) },
@@ -50,7 +53,7 @@
       t: "You can log in with your password, or ask for a one-time login link by email. Forgot your password? Reset it in a few seconds.",
       l: [L("Log in", "/login"), L("Reset password", "/reset")] }) },
     { k: /privacy|data|safe|secure|gdpr|store/i, a: () => ({
-      t: "We only read your public website and DNS records. We never ask for your website's login, we don't store card details (Cashfree handles payments), and you can delete your account at any time.",
+      t: "We only read your public website and DNS records. We never ask for your passwords, we don't store card details (Cashfree handles payments), and you can delete your account at any time.",
       l: [L("Privacy policy", "/privacy")] }) },
     { k: /who|company|team|founder|dexosoft|trust|real|legit|scam|contact|human|talk|call|phone|email|whatsapp|support/i, a: () => ({
       t: "HeyRanks is made by **DexoSoft Solutions**, a Udyam-registered software company in Bhubaneswar, the team that also runs FutureGain. You can talk to a real person:\n• WhatsApp: +91 73258 83395\n• Email: hello@dexosoftsolutions.com",

@@ -261,6 +261,11 @@ async function loadOverview() {
         Check the Anthropic key, credit balance and the FREE_AI_MODEL / HEYRANKS_CLAUDE_MODEL settings.${ai.last_ok_at ? ` Last success ${esc(date(ai.last_ok_at))}.` : ""}
         ${ai.key ? `<br>Key production is using: <code>${esc(ai.key.hint)}</code>, ${esc(String(ai.key.length))} characters${ai.key.cleaned ? " (spaces, line breaks or quotes were removed from the Vercel value)" : ""}${ai.key.looks_valid ? "" : ". <b>This doesn't look like an Anthropic key</b> (they start with sk-ant-)"}. Compare it with the key in the Anthropic Console.` : ""}</div>`
     : "";
+  // The other assistants fail one at a time (an expired key, no credit, a model name), and the check still works without them.
+  const down = (ai.engines || []).filter(e => e.failing), off = (ai.engines || []).filter(e => !e.configured && e.id !== "web_search");
+  document.getElementById("ai-warn").innerHTML += down.map(e => `<div class="alert error"><b>${esc(e.label)} isn't answering</b> in the free AI check (since ${esc(date(e.last_error.at))}).
+        Its own error: <code>${esc(e.last_error.detail || e.last_error.status || "unknown")}</code>.${e.last_ok_at ? ` Last answer ${esc(date(e.last_ok_at))}.` : " It hasn't answered yet."}</div>`).join("")
+    + (off.length ? `<p class="small muted">Not switched on in the free AI check: ${off.map(e => esc(e.label)).join(", ")}. Add the key in Vercel to include them.</p>` : "");
   const rev = o.revenue.find(r => r.currency === cur) || { total: 0, recent: 0, n: 0 };
   const signups = o.series.reduce((a, d) => a + d.signups, 0);
   const label = days === 365 ? "12 months" : `${days} days`;
@@ -570,8 +575,13 @@ document.getElementById("v-act-filter").addEventListener("click", e => { const b
 document.getElementById("v-act-sort").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { actSort = b.dataset.s; renderActivity(); } });
 document.getElementById("v-act-bounce").addEventListener("change", renderActivity);
 
-document.getElementById("v-export").addEventListener("click", () => {
-  const rows = lastVisitors?.sessions || [];
+document.getElementById("v-export").addEventListener("click", async e => {
+  // The table lists the latest 100 visits; the file has every visit in the chosen range (up to the server's limit).
+  const btn = e.currentTarget; btn.disabled = true;
+  let data;
+  try { data = await api(`admin/analytics/sessions?days=${days}`); } catch (err) { return toast(err.message || "The export didn't work. Please try again."); } finally { btn.disabled = false; }
+  const rows = data.sessions;
+  if (rows.length >= data.limit) toast(`Only the latest ${fmt(data.limit)} visits are in the file. Pick a shorter range to get the rest.`);
   if (!rows.length) return toast("Nothing to export yet.");
   // Visitor-typed text (chat questions) must not run as a spreadsheet formula when the file is opened in Excel.
   const cell = v => `"${String(v ?? "").replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`;
