@@ -1,6 +1,6 @@
 # HeyRanks
 
-Website growth intelligence for small businesses: a free 40-check homepage scan, and on the $10 pass a
+Website growth intelligence for small businesses: a free 55-check homepage scan, and on the $10 pass a
 50-page full-site audit with evidence for every finding, category scores, competitor comparison, optional
 keyword / backlink / AI-visibility data, a 30-day roadmap, weekly monitoring and period reports.
 Admins see revenue, customers, signups, visits and external API costs.

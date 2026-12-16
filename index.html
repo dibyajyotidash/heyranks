@@ -505,7 +505,7 @@ footer a:hover{color:var(--ink)}
       <div class="peek-q">“Best dental clinic in Bhubaneswar?”</div>
       <div>AI named <b>Clinic A</b>, <b>Clinic B</b> and <b>Clinic C</b>.</div>
       <div class="peek-no">✗ Sunrise Dental wasn't named.</div></div>
-    <div class="hint">Free, no signup, results in under a minute. We ask an AI assistant (Claude) your customers' question 3 times and run 40 checks on your homepage.</div>
+    <div class="hint">Free, no signup, results in under a minute. We ask an AI assistant (Claude) your customers' question 3 times and run 55 checks on your homepage.</div>
 
     <!-- What the free check works on and measures with. Facts about the tool, not customers or endorsements. -->
     <div class="mq" aria-label="Works on any website, including WordPress, Shopify, Wix, Squarespace and Webflow. Checked with Google PageSpeed Insights, Lighthouse, Claude by Anthropic, Schema.org, llms.txt and RDAP domain records.">
@@ -663,7 +663,7 @@ footer a:hover{color:var(--ink)}
         <tr><td>See which competitors AI recommends</td><td class="us">✓ Free, in under a minute</td><td>Sometimes, after a sales call</td><td>✗</td></tr>
         <tr><td>Reports</td><td class="us">✓ Every week (26)</td><td>Usually monthly</td><td>✗</td></tr>
         <tr><td>Fixes you can paste yourself</td><td class="us">✓ Code and text included</td><td>Done for you, at extra cost</td><td>✗</td></tr>
-        <tr><td>Full-site technical audit</td><td class="us">✓ Up to 50 pages, 55+ checks</td><td>Often extra</td><td>✗</td></tr>
+        <tr><td>Full-site technical audit</td><td class="us">✓ Up to 50 pages, 70+ checks</td><td>Often extra</td><td>✗</td></tr>
         <tr><td>Contract</td><td class="us">✓ None. No auto-renewal</td><td>Often 3–12 months</td><td></td></tr>
         <tr><td>Money-back guarantee</td><td class="us">✓ 14 days, full refund</td><td>Rare</td><td></td></tr>
       </tbody>
@@ -686,7 +686,7 @@ footer a:hover{color:var(--ink)}
         <ul>
           <li>See whether an AI assistant recommends you</li>
           <li>See which competitors it names instead</li>
-          <li>Homepage health score (40 checks)</li>
+          <li>Homepage health score (55 checks)</li>
           <li>Your top 3 issues to fix</li>
         </ul>
         <a href="#scan" onclick="document.getElementById('url').focus();return false" class="btn">Start free analysis</a>
@@ -699,7 +699,7 @@ footer a:hover{color:var(--ink)}
           <li>AI answers about you re-checked every month</li>
           <li>A website report every Monday (26 in total)</li>
           <li>Up to 5 fixes a week, with code and text to paste</li>
-          <li>Full-site audit: up to 50 pages, 55+ checks</li>
+          <li>Full-site audit: up to 50 pages, 70+ checks</li>
           <li>A daily check that emails you if your site goes down or a fix goes missing</li>
           <li>Score history, dashboard and monthly summaries</li>
           <li><b>14-day money-back guarantee</b></li>
@@ -1079,11 +1079,11 @@ document.getElementById('scan').addEventListener('submit',async e=>{
     let s=await r.json().catch(()=>null);
     if(r.status===404&&!s?.scan_id) s={site:v,scan_id:null,ai_check:false}; // older server: health scan only
     else if(!r.ok||!s) throw new Error(s?.error||"We couldn't start the check right now. Please try again in a minute.");
-    // The AI answer is the headline result, so it gets the top slot; the 40-check health scan fills in below it.
+    // The AI answer is the headline result, so it gets the top slot; the 55-check health scan fills in below it.
     // Two separate results: a healthy homepage doesn't mean AI names you, and one good score must not hide the other.
     const two=s.ai_check&&s.scan_id?`<div class="score2"><div><b class="s-ai">…</b><small>AI answers that name you</small></div><div><b class="s-health">…</b><small>Homepage health</small></div></div><div class="score2-note" hidden></div>`:'';
     out.innerHTML=`${two}<div class="ai-slot"></div><div class="health-slot"><h3 class="health-h">Homepage health</h3>
-      <div class="scan-load">Running 40 checks on your homepage, including Google's speed test (about 30–50 seconds)…</div></div>`;
+      <div class="scan-load">Running 55 checks on your homepage, including Google's speed test (about 30–50 seconds)…</div></div>`;
     const aiSlot=out.querySelector('.ai-slot'),health=out.querySelector('.health-slot');
     const aiP=s.ai_check&&s.scan_id?aiCheck(s.scan_id,s.site||v,aiSlot,out):(aiSlot.remove(),Promise.resolve());
     const healthP=runHealth(v,s.scan_id,health,out);
@@ -1103,7 +1103,7 @@ function setScore(out,key,text,color,value){
   if(ai==='0'&&Number(health)>=75){note.textContent=`Your homepage is in good shape, but AI still doesn't name you. A healthy website alone isn't enough.`;note.hidden=false}
 }
 
-// The 40-check homepage scan, shown under the AI answer. A failure here only affects this section.
+// The 55-check homepage scan, shown under the AI answer. A failure here only affects this section.
 async function runHealth(v,scanId,slot,out){
   const h='<h3 class="health-h">Homepage health</h3>';
   try{
@@ -1141,7 +1141,8 @@ async function runHealth(v,scanId,slot,out){
       'Next.js':`Your developer can paste the ready-made code from the report (app/robots.ts, metadata and JSON-LD).`};
     const plat=d.platform?`<div class="scan-sub" style="margin-top:10px">🧩 Built with <b>${esc(d.platform)}</b>. ${PLAT[d.platform]||''}</div>`:'';
     slot.innerHTML=`${h}<div class="scan-score small"><b style="color:${tone(d.score)}">${d.score}</b><span>/100${d.capped?' (capped by a critical issue)':''}</span></div>
-      <div class="scan-sub">${d.passed.length} checks passed · ${d.top_issues.length+d.more_issues} need work · ${d.coverage}% of checks could be measured. This scores your homepage's technical health; whether AI actually names you is the check above.</div>
+      <div class="scan-sub">${d.passed.length} checks passed · ${d.top_issues.length+d.more_issues} need work · ${d.coverage}% of checks could be measured. This scores your homepage itself; whether AI actually names you is the check above.</div>
+      ${d.score_after_top>d.score?`<div class="scan-sub" style="margin-top:8px;color:var(--ink)"><b>Room to improve:</b> fix the ${d.top_issues.length>1?`${d.top_issues.length} problems`:'problem'} below and this score goes from ${d.score} to ${d.score_after_top}.</div>`:''}
       ${alerts}<div class="scan-cats">${cats}</div>${plat}${em}${dom}
       ${d.top_issues.map((x,i)=>`<div class="task"><i class="${x.severity==='critical'||x.severity==='high'?'p1':'p2'}">${i+1}</i><div><b>${esc(x.label)}</b> <span style="color:var(--muted);font-size:.8rem">${esc(SEVL[x.severity]||'')} · ${esc(x.category||'')}</span><br>${esc(x.fix)}</div></div>`).join('')}
       ${d.more_issues?`<div class="scan-sub" style="margin-top:10px">+ ${d.more_issues} more issue${d.more_issues>1?'s':''} on your homepage, each with a fix.</div>`:''}
