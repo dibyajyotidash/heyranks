@@ -1,0 +1,217 @@
+// The free AI check has to give every visitor a real answer. Fixes from Dec 2026: ChatGPT and Gemini
+// failing for a week after one bad minute, "the AI named nobody" caused by our own city filter, and prices in dollars
+// for Indian visitors. Every provider is mocked; no network.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync, mkdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { aiRecommendationCheck, askedCity, askEngines, webRivals, claudeCost, cleanApiKey, Budget, CHECK_VERSION, fitsQuestion } from "../lib/ai.js";
+import { AI_PROVIDERS } from "../lib/providers.js";
+
+mkdirSync(".data", { recursive: true });
+const dir = mkdtempSync(join(process.cwd(), ".data", "test-freecheck-"));
+process.env.TURSO_DATABASE_URL = `file:${join(dir, "freecheck.db").replace(/\\/g, "/")}`;
+const { handleApi } = await import("../lib/api.js");
+const { d1 } = await import("../lib/db.js");
+const DB = d1(process.env);
+const HOST = "heyranks.test";
+const base = { ...process.env, DB, ANTHROPIC_API_KEY: "k", OPENAI_API_KEY: "", GEMINI_API_KEY: "", PERPLEXITY_API_KEY: "", FREE_AI_SAMPLES: "1" };
+async function call(method, route, body, { env = base, ip = "1.2.3.4", cookie } = {}) {
+  const [path, qs] = route.split("?");
+  const req = new Request(`https://${HOST}/api/${path}${qs ? `?${qs}` : ""}`, { method, headers: { host: HOST, "content-type": "application/json", "x-real-ip": ip, ...(cookie ? { cookie } : {}) },
+    body: method === "GET" ? undefined : JSON.stringify(body || {}) });
+  const res = await handleApi(req, env, { waitUntil: p => p.catch(() => {}) }, path);
+  return { status: res.status, data: await res.json(), cookie: (res.headers.get("set-cookie") || "").split(";")[0] };
+}
+
+const PROFILE = { business_name: "Dexo Soft", business_type: "software company", city: "Bhubaneswar, Odisha", country: "India", customer_question: "Best software companies in India?" };
+const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+const claude = (content, extra = {}) => json(200, { model: "claude-test", stop_reason: "end_turn", usage: { input_tokens: 10, output_tokens: 10, ...extra }, content });
+const text = v => [{ type: "text", text: typeof v === "string" ? v : JSON.stringify(v) }];
+const WEB = [
+  { type: "server_tool_use", id: "s1", name: "web_search", input: { query: "software companies" } },
+  { type: "web_search_tool_result", tool_use_id: "s1", content: [{ type: "web_search_result", url: "https://list.example/a", title: "List" }] },
+  { type: "text", text: "- Alpha Soft | https://www.alphasoft.in/\n", citations: [{ type: "web_search_result_location", url: "https://list.example/a", title: "List", cited_text: "x" }] },
+  { type: "text", text: "- Beta Labs | \n- Dexo Soft | dexosoftsolutions.com\nSome other sentence." },
+];
+
+/** Mocks every provider by URL. handlers: profile, reco, web (Claude, by kind of call), openai, gemini. */
+async function mocked(handlers, fn) {
+  const real = globalThis.fetch, calls = [];
+  const h = { profile: () => claude(text(PROFILE)), reco: () => claude(text({ recommendations: [] })), web: () => claude(WEB, { server_tool_use: { web_search_requests: 1 } }), ...handlers };
+  globalThis.fetch = async (url, init = {}) => {
+    const u = String(url), body = init.body ? JSON.parse(init.body) : null;
+    const kind = u.includes("anthropic") ? (body.tools ? "web" : /From this homepage, give/.test(JSON.stringify(body.messages)) ? "profile" : "reco") : u.includes("openai") ? "openai" : u.includes("googleapis") ? "gemini" : "other";
+    calls.push({ kind, body, headers: init.headers });
+    if (!h[kind]) throw new Error(`unexpected request to ${u}`);
+    return h[kind](calls.filter(c => c.kind === kind).length);
+  };
+  try { return await fn(calls); } finally { globalThis.fetch = real; }
+}
+const reco = (...names) => () => claude(text({ recommendations: names.map(([name, location]) => ({ name, website: "", location, fits: true })) }));
+const chat = t => json(200, { model: "gpt-test", choices: [{ message: { content: t }, finish_reason: t ? "stop" : "length" }] });
+
+test("askedCity: the business's city counts only when the question names it", () => {
+  assert.equal(askedCity("Best dental clinics in Bhubaneswar?", "Bhubaneswar, Odisha"), "Bhubaneswar");
+  assert.equal(askedCity("Best software companies in India?", "Bhubaneswar, Odisha"), "");
+  assert.equal(askedCity("Best web agencies in Bangalore?", "Bengaluru"), "Bengaluru", "another spelling of the same city");
+  assert.equal(askedCity("Best salon in New Delhi?", "Delhi"), "Delhi");
+  assert.equal(askedCity("Which go app is best?", "Goa"), "", "whole words only");
+  assert.equal(askedCity("Best tutors in Cuttack?", "Bhubaneswar and Cuttack"), "Cuttack");
+  assert.equal(askedCity("Best app?", ""), "");
+  assert.equal(fitsQuestion({ name: "X", location: "Cuttack", fits: true }, "Bhubaneswar and Cuttack"), true);
+});
+
+test("a national question keeps businesses from other cities (it used to say the AI named nobody)", async () => {
+  await mocked({ reco: reco(["Big Soft", "Bengaluru"], ["Other Soft", "Pune"]) }, async calls => {
+    const r = await aiRecommendationCheck({ ANTHROPIC_API_KEY: "k", FREE_AI_SAMPLES: "1" }, { host: "dexosoftsolutions.com" });
+    assert.deepEqual(r.recommendations.map(x => x.name), ["Big Soft", "Other Soft"]);
+    assert.equal(r.left_out, 0);
+    assert.equal(r.city, "", "the result doesn't claim the question was about the city");
+    assert.doesNotMatch(JSON.stringify(calls.find(c => c.kind === "reco").body.messages), /based outside/);
+    assert.ok(!calls.some(c => c.kind === "web"), "no web search when Claude named someone");
+  });
+});
+
+test("when Claude names nobody, one web search shows who customers find, kept apart from the AI's answers", async () => {
+  await mocked({}, async calls => {
+    const r = await aiRecommendationCheck({ ANTHROPIC_API_KEY: "k", FREE_AI_SAMPLES: "1" }, { host: "dexosoftsolutions.com" });
+    assert.deepEqual(r.web_names, [{ name: "Alpha Soft", website: "www.alphasoft.in", is_you: false }, { name: "Beta Labs", website: "", is_you: false }, { name: "Dexo Soft", website: "dexosoftsolutions.com", is_you: true }]);
+    assert.deepEqual(r.web_sources, [{ url: "https://list.example/a", title: "List" }]);
+    assert.equal(r.recommendations.length, 0);
+    assert.equal(r.mentioned, false, "being found by a web search isn't being named by the AI");
+    const web = calls.filter(c => c.kind === "web");
+    assert.equal(web.length, 1);
+    assert.deepEqual(web[0].body.tools, [{ type: "web_search_20260318", name: "web_search", max_uses: 1, allowed_callers: ["direct"] }]);
+    assert.ok(!web[0].body.output_config.format, "citations and a JSON schema can't be combined");
+  });
+});
+
+test("a failed web search leaves the rest of the result intact", async () => {
+  const who = { brand: "Dexo Soft", host: "dexosoftsolutions.com" }, q = { question: "Q?", kind: "software company", city: "", who };
+  for (const web of [
+    () => json(400, { type: "error", error: { type: "invalid_request_error", message: "web search is not enabled for this organization" } }),
+    () => claude([{ type: "web_search_tool_result", tool_use_id: "s", content: { type: "web_search_tool_result_error", error_code: "unavailable" } }, ...text("- Made Up | x.com")]),
+  ]) await mocked({ web }, async () => {
+    const r = await aiRecommendationCheck({ ANTHROPIC_API_KEY: "k", FREE_AI_SAMPLES: "1" }, { host: who.host });
+    assert.equal(r.status, "ok");
+    assert.deepEqual([r.web_names, r.web_sources], [[], []]);
+    const health = r.engine_health.find(e => e.id === "web_search");
+    assert.equal(health.ok, false);
+    assert.match(health.detail, /not enabled|unavailable/);
+  });
+  // Names without a page behind them are the model's own ideas, not search results.
+  await mocked({ web: () => claude(text("- Made Up | madeup.com")) }, async () => assert.deepEqual((await webRivals({ ANTHROPIC_API_KEY: "k" }, q)).names, []));
+  // No budget left: skipped, and not reported as a failure.
+  await mocked({}, async calls => {
+    const r = await webRivals({ ANTHROPIC_API_KEY: "k" }, q, new Budget(0.001));
+    assert.deepEqual([r.names, r.error, r.skipped, calls.length], [[], null, true, 0]);
+  });
+  assert.equal(claudeCost("claude-opus-5-5", { server_tool_use: { web_search_requests: 2 } }), 0.02, "searches are priced");
+});
+
+test("an assistant's empty answer or error is reported as not asked, never as 'did not name you'", async () => {
+  const openai = AI_PROVIDERS.filter(p => p.id === "openai"), q = { question: "Q?", brand: "Dexo Soft", host: "dexosoftsolutions.com" };
+  await mocked({ openai: () => chat("") }, async () => {
+    const [r] = await askEngines({ OPENAI_API_KEY: "k" }, q, openai);
+    assert.equal(r.error, "failed");
+    assert.match(r.detail, /Empty answer \(length\)/);
+  });
+  await mocked({ openai: () => json(401, { error: { message: "Incorrect API key provided" } }) }, async () => {
+    const [r] = await askEngines({ OPENAI_API_KEY: "k" }, q, openai);
+    assert.deepEqual([r.error, r.detail], ["failed", "Incorrect API key provided"]);
+  });
+  const slow = { id: "openai", label: "ChatGPT", configured: () => true, ask: async () => { throw Object.assign(new Error("aborted"), { name: "TimeoutError" }); } };
+  assert.equal((await askEngines({}, q, [slow]))[0].error, "timeout");
+});
+
+test("keys pasted with a label are cleaned for every provider", () => {
+  assert.equal(cleanApiKey(' OPENAI_API_KEY="sk-proj-abc"\n'), "sk-proj-abc");
+  assert.equal(cleanApiKey("GEMINI_API_KEY=AIzaXyz"), "AIzaXyz");
+  assert.equal(cleanApiKey("Bearer sk-proj-abc"), "sk-proj-abc");
+  assert.equal(cleanApiKey("Authorization: Bearer pplx-1"), "pplx-1");
+  assert.equal(cleanApiKey("bearerlike-key"), "bearerlike-key", "only a label before a real key is removed");
+});
+
+const addScan = (id, host, at = new Date()) => DB.prepare("INSERT INTO free_scans (id, hostname, score, issues, context, created_at) VALUES (?, ?, 60, 7, '{}', ?)").bind(id, host, at.toISOString()).run();
+
+test("a saved result is completed by asking only the assistants that failed, and Admin sees why they failed", async () => {
+  await call("GET", "config"); // creates nothing, but makes sure the API is up
+  await call("POST", "scan/ai", { scan_id: "none" }); // creates the schema
+  const env = { ...base, OPENAI_API_KEY: ' OPENAI_API_KEY="sk-live"\n' };
+  await addScan("a1", "dexosoftsolutions.com");
+  const bad = { reco: reco(["Big Soft", "Pune"]), openai: () => json(429, { error: { message: "You exceeded your current quota" } }) };
+  await mocked(bad, async calls => {
+    const r = await call("POST", "scan/ai", { scan_id: "a1" }, { env });
+    assert.equal(r.status, 200, JSON.stringify(r.data));
+    assert.equal(r.data.version, CHECK_VERSION);
+    assert.equal(calls.find(c => c.kind === "openai").headers.authorization, "Bearer sk-live", "the label and quotes are removed");
+    assert.equal(r.data.providers.find(p => p.id === "openai").error, "failed");
+    assert.doesNotMatch(JSON.stringify(r.data), /quota|engine_health/, "the provider's reason isn't shown to visitors");
+  });
+
+  const admin = (await call("POST", "auth/signup", { email: "boss@example.com", password: "boss password" })).cookie;
+  await DB.prepare("UPDATE users SET role = 'admin' WHERE email = 'boss@example.com'").run();
+  const engine = async () => (await call("GET", "admin/overview?days=30", null, { env, cookie: admin })).data.ai_check.engines.find(e => e.id === "openai");
+  const failing = await engine();
+  assert.equal(failing.failing, true);
+  assert.match(failing.last_error.detail, /exceeded your current quota/);
+
+  // Straight away: the saved result, without asking again.
+  const good = { openai: () => chat("1. Dexo Soft (dexosoftsolutions.com)") };
+  await addScan("a2", "dexosoftsolutions.com");
+  await mocked(good, async calls => {
+    assert.equal((await call("POST", "scan/ai", { scan_id: "a2" }, { env })).data.providers.find(p => p.id === "openai").error, "failed");
+    assert.equal(calls.length, 0);
+  });
+  // Later: only ChatGPT is asked, Claude's part is kept, and the completed result is what gets saved.
+  const old = JSON.parse((await DB.prepare("SELECT ai FROM free_scans WHERE id = 'a2'").first()).ai);
+  old.providers.find(p => p.id === "openai").asked_at = new Date(Date.now() - 3600e3).toISOString();
+  await DB.prepare("UPDATE free_scans SET ai = ?").bind(JSON.stringify(old)).run();
+  await addScan("a3", "dexosoftsolutions.com", new Date(Date.now() + 1000));
+  await mocked(good, async calls => {
+    const r = await call("POST", "scan/ai", { scan_id: "a3" }, { env });
+    assert.deepEqual(calls.map(c => c.kind), ["openai"]);
+    assert.deepEqual(r.data.providers.map(p => [p.id, p.mentioned, p.error ?? null]), [["anthropic", false, null], ["openai", true, null]]);
+    assert.deepEqual(r.data.recommendations.map(x => x.name), ["Big Soft"]);
+  });
+  assert.equal((await engine()).failing, false, "a later success clears the warning");
+  assert.match((await DB.prepare("SELECT ai FROM free_scans WHERE id = 'a3'").first()).ai, /"mentioned":true/);
+});
+
+test("results from the older check are asked again, not reused", async () => {
+  await addScan("b1", "old.example");
+  await DB.prepare("UPDATE free_scans SET ai = ?, ai_mentioned = 0 WHERE id = 'b1'").bind(JSON.stringify({ country: "India", question: "Q?", recommendations: [], providers: [] })).run();
+  await addScan("b2", "old.example", new Date(Date.now() + 1000));
+  await mocked({ reco: reco(["New Name", ""]) }, async () => {
+    const r = await call("POST", "scan/ai", { scan_id: "b2" }, { ip: "7.7.7.7" });
+    assert.deepEqual(r.data.recommendations.map(x => x.name), ["New Name"]);
+  });
+});
+
+test("the CSV export has every visit, not just the latest 100, and only admins can open it", async () => {
+  const day = new Date().toISOString().slice(0, 10);
+  for (let k = 0; k < 250; k++) await DB.prepare("INSERT INTO visits (visitor, session_id, path, day, at) VALUES (?, ?, '/', ?, ?)")
+    .bind(`u${k}`, `sess${k}`, day, new Date(Date.now() - k * 1000).toISOString()).run();
+  await DB.prepare("INSERT INTO visit_events (session_id, path, kind, label, day, at) VALUES ('sess249', '/', 'event', 'whatsapp_click · from: dfy_result', ?, ?)").bind(day, new Date().toISOString()).run();
+  assert.equal((await call("GET", "admin/analytics/sessions?days=30")).status, 401);
+  const login = await call("POST", "auth/login", { email: "boss@example.com", password: "boss password" });
+  const r = await call("GET", "admin/analytics/sessions?days=30", null, { cookie: login.cookie });
+  assert.equal(r.status, 200);
+  assert.equal(r.data.sessions.length, 250);
+  assert.match(r.data.sessions.find(s => s.session_id === "sess249").timeline[0].label, /dfy_result/);
+  assert.equal((await call("GET", "admin/analytics?days=30", null, { cookie: login.cookie })).data.sessions.length, 100, "the page itself stays light");
+});
+
+test("the homepage: two separate results, the done-for-you offer, and no zeros for AI tools to read as our numbers", () => {
+  const html = readFileSync("index.html", "utf8");
+  assert.match(html, /AI answers that name you/);
+  assert.match(html, /Homepage health<\/small>/);
+  assert.doesNotMatch(html, /id="live-[a-z]+">0</);
+  for (const f of ["index.html", "pricing.html", "terms.html", "refund.html", "llms.txt", "assets/support.js"]) {
+    const page = readFileSync(f, "utf8");
+    if (f !== "refund.html") assert.match(page, /\{\{P180_DFY\}\}/, `${f} uses the price token`);
+    assert.match(page.replace(/<[^>]+>/g, ""), /7 days/, f);
+    assert.doesNotMatch(page, /₹4,999/, `${f} hard-codes the price`);
+  }
+});

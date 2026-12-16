@@ -88,7 +88,7 @@
 const { api, esc } = HR;
 const params = new URLSearchParams(location.search);
 const plan = params.get("plan") === "180day" ? "180day" : null;
-const PLAN_NAMES = { "180day": "180-Day Pass ({{P180}})" };
+const PLAN_NAMES = { "180day": "180-Day Pass" };
 const msg = document.getElementById("msg");
 const say = text => { msg.innerHTML = text ? `<div class="alert error">${esc(text)}</div>` : ""; };
 
@@ -103,7 +103,7 @@ if (plan) {
 async function showOrder() {
   // What this visitor is charged (rupees in India; dollars elsewhere once international payments are on).
   const cfg = await api("config").catch(() => null);
-  // Shown in the display currency (dollars when PRICE_DISPLAY=USD); checkout shows the exact charge.
+  // Shown in the display currency (rupees in India, dollars elsewhere); checkout shows the exact charge.
   const show = cfg?.display?.amount ? cfg.display : cfg?.price;
   const BASE = show?.amount || {{P180_PAISE}}, CUR = show?.currency || "INR";
   const inr = p => new Intl.NumberFormat(CUR === "USD" ? "en-US" : "en-IN", { style: "currency", currency: CUR, minimumFractionDigits: p % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(p / 100);
