@@ -259,16 +259,26 @@ section{padding:96px 0}
 .step p{color:var(--ink2)}
 
 /* sample report */
-.report-wrap{display:grid;grid-template-columns:.85fr 1.15fr;gap:48px;align-items:center}
-@media(max-width:900px){.report-wrap{grid-template-columns:1fr}}
+.exr{max-width:980px;margin:0 auto}
+.exr-two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.exr-two>div{background:#f8fafc;border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.exr-two b{display:block;font-family:Fraunces,serif;font-size:2.4rem;line-height:1.1}
+.exr-two span{font-weight:700;font-size:.92rem}
+.exr-two p{color:var(--ink2);font-size:.92rem;margin-top:6px}
+.exr-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 10px}
+.exr-tabs button{font:inherit;font-size:.92rem;font-weight:600;min-height:44px;padding:8px 16px;border-radius:99px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.exr-tabs button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.exr-tabs button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.exr-panel[hidden]{display:none}
+.exr-panel .task:first-child{border-top:0}
+.exr-panel pre{background:var(--ink);color:#e2e8f0;border-radius:14px;padding:16px;overflow-x:auto;font-size:.82rem;line-height:1.5}
+.exr-foot{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:16px;padding-top:16px;color:var(--muted);font-size:.9rem}
+@media(min-width:861px){.exr-panel{min-height:210px}}
+@media(max-width:600px){.exr-two{grid-template-columns:1fr}.exr-tabs button{padding:8px 13px;font-size:.86rem}}
 .report{background:#fff;border:1px solid var(--line);border-radius:22px;padding:26px;box-shadow:0 30px 60px -30px rgba(15,23,32,.3);position:relative}
 .report .tag{position:absolute;top:-12px;right:22px;background:var(--mint);font-size:.72rem;font-weight:700;padding:4px 12px;border-radius:99px;text-transform:uppercase;letter-spacing:.06em}
 .r-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:16px}
 .r-head small{color:var(--muted)}
-.scores{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
-.sc{background:#f8fafc;border-radius:12px;padding:12px;text-align:center}
-.sc b{font-family:Fraunces,serif;font-size:1.6rem;display:block}
-.sc small{font-size:.72rem;color:var(--muted)}
 .up{color:#15803d;font-size:.72rem;font-weight:700}
 .task{display:flex;gap:12px;padding:11px 0;border-top:1px dashed var(--line);font-size:.9rem}
 .task i{font-style:normal;flex:none;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-size:.75rem;font-weight:700}
@@ -429,7 +439,7 @@ footer a:hover{color:var(--ink)}
 .report ol li{padding:2px 0}
 .report .ex-no{color:#b91c1c;font-weight:700;font-size:.92rem;margin:6px 0 16px}
 .report .ex-hd{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:4px 0 2px}
-@media(max-width:520px){.scores{grid-template-columns:repeat(2,1fr)}.report{padding:20px}}
+@media(max-width:520px){.report{padding:20px}}
 /* industries: the ones with their own page are links */
 .ind a{border:1.5px solid var(--ink);border-radius:99px;padding:10px 18px;font-weight:600;font-size:.93rem;background:var(--ink);color:#fff}
 .ind a:hover{background:var(--accent-ink);border-color:var(--accent-ink)}
@@ -550,6 +560,58 @@ footer a:hover{color:var(--ink)}
   </div>
 </div>
 
+<section id="example" style="padding-top:24px">
+  <div class="wrap">
+    <div class="sec-head" style="margin-bottom:28px">
+      <div class="mono">Example result</div>
+      <h2>See what you'll get</h2>
+      <p>The free check shows the two scores and who AI names instead of you. The 180-Day Pass sends the fixes and the code every Monday.</p>
+    </div>
+    <div class="report exr">
+      <span class="tag">Example · made-up business</span>
+      <div class="r-head"><b>sunrise-dental.example</b><small>Free check + first report</small></div>
+      <div class="exr-two">
+        <div><b style="color:#dc2626">0 of 3</b><span>AI answers that name you</span><p>When asked for the best dental clinic in Bhubaneswar, the AI named three competitors instead.</p></div>
+        <div><b style="color:#b45309">62/100</b><span>Homepage health</span><p>The site loads fast, but AI crawlers are blocked and the clinic's details aren't marked up.</p></div>
+      </div>
+      <div class="exr-tabs" role="tablist" aria-label="Example result">
+        <button type="button" role="tab" id="ext-1" aria-controls="exp-1" aria-selected="true">This week's fixes</button>
+        <button type="button" role="tab" id="ext-2" aria-controls="exp-2" aria-selected="false" tabindex="-1">AI answers</button>
+        <button type="button" role="tab" id="ext-3" aria-controls="exp-3" aria-selected="false" tabindex="-1">Code to paste</button>
+      </div>
+      <div class="exr-panel" role="tabpanel" id="exp-1" aria-labelledby="ext-1">
+        <div class="task"><i class="p1">1</i><div><b>Let AI crawlers read your site</b><br>Your robots.txt blocks GPTBot and ClaudeBot. Here's the corrected file.</div></div>
+        <div class="task"><i class="p1">2</i><div><b>Add your clinic's details as structured data</b><br>Name, address, phone, hours and services, as a code block to paste.</div></div>
+        <div class="task"><i class="p2">3</i><div><b>Publish an llms.txt summary</b><br>A short plain-text file that tells AI assistants what you do and where.</div></div>
+      </div>
+      <div class="exr-panel" role="tabpanel" id="exp-2" aria-labelledby="ext-2" hidden>
+        <div class="ex-q">We asked 3 times: “What's the best dental clinic in Bhubaneswar?”</div>
+        <ol><li>Competitor clinic A · named in 3 of 3</li><li>Competitor clinic B · named in 2 of 3</li><li>Competitor clinic C · named in 1 of 3</li></ol>
+        <div class="ex-no">✗ Sunrise Dental wasn't named in any of the 3 answers.</div>
+      </div>
+      <div class="exr-panel" role="tabpanel" id="exp-3" aria-labelledby="ext-3" hidden>
+        <div class="ex-q">Fix 2, ready to paste into your homepage:</div>
+        <pre tabindex="0" aria-label="Example code">&lt;script type="application/ld+json"&gt;
+{
+  "@context": "https://schema.org",
+  "@type": "Dentist",
+  "name": "Sunrise Dental",
+  "url": "https://sunrise-dental.example/",
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Bhubaneswar",
+    "addressRegion": "Odisha",
+    "addressCountry": "IN"
+  },
+  "openingHours": "Mo-Sa 10:00-20:00"
+}
+&lt;/script&gt;</pre>
+      </div>
+      <div class="exr-foot"><span>Your result comes from your own website and live AI answers.</span><a href="#scan" class="btn primary" onclick="document.getElementById('url').focus();return false">Check my website free →</a></div>
+    </div>
+  </div>
+</section>
+
 <section id="guarantee" style="padding-top:8px;padding-bottom:48px">
   <div class="wrap">
     <div class="promise">
@@ -583,36 +645,6 @@ footer a:hover{color:var(--ink)}
       <div class="step"><div class="n">01</div><h3>See who AI recommends</h3><p>The free check asks an AI assistant the question your customers ask, like “best dental clinic in Bhubaneswar”, and shows who it names. Is it you, or your competitors?</p></div>
       <div class="step"><div class="n">02</div><h3>Fix what AI can't see</h3><p>Every Monday you get up to 5 fixes, most important first, with the exact code or text to paste: business details, Schema.org markup, llms.txt, AI-crawler access, speed and content.</p></div>
       <div class="step"><div class="n">03</div><h3>Watch AI start naming you</h3><p>We re-check what AI assistants say about you every month and your website every week, so you can see your score and AI answers improve over 180 days.</p></div>
-    </div>
-  </div>
-</section>
-
-<section id="example" style="padding-top:0">
-  <div class="wrap report-wrap">
-    <div class="sec-head" style="margin-bottom:0">
-      <div class="mono">Example result</div>
-      <h2>What you'll see</h2>
-      <p>The free check shows who an AI assistant recommends for your customers' question, and your homepage score. The 180-Day Pass then sends fixes like these every Monday, most important first, each with the code or text to paste.</p>
-      <p style="margin-top:12px;font-size:.92rem;color:var(--muted)">The business and its competitors here are made up. Your result comes from your own website and a live AI answer.</p>
-      <a href="#scan" class="btn primary" style="margin-top:22px" onclick="document.getElementById('url').focus();return false">Check my website free →</a>
-    </div>
-    <div class="report" role="img" aria-label="Example result for a made-up dental clinic: the AI named three competitors and not the clinic, website score 62 out of 100, and the top three fixes">
-      <span class="tag">Example · made-up business</span>
-      <div class="r-head"><b>sunrise-dental.example</b><small>Free check + first report</small></div>
-      <div class="ex-hd">We asked an AI assistant, 3 times</div>
-      <div class="ex-q">“What's the best dental clinic in Bhubaneswar?”</div>
-      <ol><li>Competitor clinic A · named in 3 of 3</li><li>Competitor clinic B · named in 2 of 3</li><li>Competitor clinic C · named in 1 of 3</li></ol>
-      <div class="ex-no">✗ Sunrise Dental wasn't named in any of the 3 answers.</div>
-      <div class="scores">
-        <div class="sc"><b>62</b><small>Website score</small></div>
-        <div class="sc"><b>0/3</b><small>AI names you</small></div>
-        <div class="sc"><b>5</b><small>Fixes this week</small></div>
-        <div class="sc"><b>26</b><small>Weekly reports</small></div>
-      </div>
-      <div class="ex-hd">This week's top fixes</div>
-      <div class="task"><i class="p1">1</i><div><b>Add your clinic's details as structured data</b><br>Name, address, phone, hours and services, as a code block to paste.</div></div>
-      <div class="task"><i class="p1">2</i><div><b>Let AI crawlers read your site</b><br>Your robots.txt blocks GPTBot and ClaudeBot. Here's the corrected file.</div></div>
-      <div class="task"><i class="p2">3</i><div><b>Publish an llms.txt summary</b><br>A short plain-text file that tells AI assistants what you do and where.</div></div>
     </div>
   </div>
 </section>
@@ -1265,6 +1297,16 @@ async function aiCheck(id,site,box,out){
     window.hrEvent&&hrEvent('exit_intent_shown');
   };
   document.addEventListener('mouseleave',onLeave);
+})();
+
+// ─── Example result tabs (click, or arrow keys) ─────────────────────────────
+(()=>{
+  const tabs=[...document.querySelectorAll('.exr-tabs [role=tab]')];
+  const pick=t=>tabs.forEach(x=>{const on=x===t;x.setAttribute('aria-selected',String(on));x.tabIndex=on?0:-1;document.getElementById(x.getAttribute('aria-controls')).hidden=!on});
+  tabs.forEach((t,i)=>{
+    t.addEventListener('click',()=>pick(t));
+    t.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;e.preventDefault();const n=tabs[(i+d+tabs.length)%tabs.length];pick(n);n.focus()});
+  });
 })();
 
 // ─── Phone menu (the section links fold into it below 780px) ─────────────────
