@@ -23,7 +23,7 @@
       t: "Nobody can honestly guarantee what Google or an AI will show. What we guarantee is our fee: if HeyRanks isn't useful to you, ask within 14 days of paying and you get the full amount back.",
       l: [L("Refund terms", "/refund")] }) },
     { k: /refund|money.?back|guarantee|not.?happy|cancel|return/i, a: () => ({
-      t: "**14-day money-back guarantee:** if HeyRanks isn't useful to you, email us within 14 days of paying and we refund the full amount you paid. No reason needed.\n\nThere's nothing to cancel: it's a one-time payment that never renews.",
+      t: "**180-Day Pass, 14-day money-back guarantee:** if HeyRanks isn't useful to you, email us within 14 days of paying and we refund the full amount you paid. No reason needed.\n\n**We do it for you:** a full refund if the agreed work isn't live within 7 days of you giving us access.\n\nThere's nothing to cancel: it's a one-time payment that never renews.",
       l: [L("Full refund terms", "/refund")] }) },
     { k: /what.*(get|include)|feature|report|weekly|monday|fix(es)?\b|audit|dashboard/i, a: () => ({
       t: "With the **180-Day Pass** you get:\n• A website report every Monday (26 in total)\n• Up to 5 fixes a week, with code or text to paste\n• AI answers about you re-checked every month\n• A full-site audit of up to 50 pages\n• Score history and a progress dashboard\n• **14-day money-back guarantee**",
