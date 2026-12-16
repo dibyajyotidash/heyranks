@@ -541,7 +541,7 @@ function renderKpis(month) {
       <div class="row between"><span class="label">Homepage health</span><span class="badge ${cls}">${scoreWord(l.score)}</span></div>
       <div class="value">${l.score}<small> /100</small></div>
       <div class="meter" role="img" aria-label="Score ${l.score} out of 100"><div style="width:${l.score}%;background:var(--${cls})"></div></div>
-      <div class="delta">${l.score_method_changed ? "New scoring method on this scan, so there's no comparison with the last one." : deltaHtml(l.prev_score === null ? null : l.score - l.prev_score, "since last scan")}${s?.capped ? " · capped by a critical issue" : ""}</div>
+      <div class="delta">${l.score_method_changed ? "We added 15 new checks (like customer questions, reviews and opening hours) and now count AI readiness for more. Your score can change even if your website didn't, so it isn't compared with the last one." : deltaHtml(l.prev_score === null ? null : l.score - l.prev_score, "since last scan")}${s?.capped ? " · capped by a critical issue" : ""}</div>
     </div>
     <div class="card tile">
       <div class="label">Checks passing</div>
@@ -826,7 +826,7 @@ function renderRings() {
   const pending = j.audit.current ? "Measuring in your first full audit…" : "Measured in your full audit";
   const h = R.health;
   cards.push(card(h ? ring(h.score, h.score, 100, `var(--${scoreClass(h.score)})`, `Website health ${h.score} out of 100`) : ring("–", 0, 100, "", "Website health not measured yet", true),
-    "Website health", h ? `${h.source === "audit" ? "Full audit" : "Homepage check"}${h.change ? ` · <b class="${h.change > 0 ? "up" : "down"}">${signed(h.change)}</b> since last` : ""}` : "Your first check is running"));
+    "Website health", h ? `${h.source === "audit" ? "Full audit" : "Homepage check"}${h.change ? ` · <b class="${h.change > 0 ? "up" : "down"}">${signed(h.change)}</b> since last` : ""}${h.new_checks ? " · scored with 15 new checks, so not comparable with your last score" : ""}` : "Your first check is running"));
   const k = R.knows;
   cards.push(k ? card(ring(k.yes, k.yes, k.of, ratioColor(k.yes, k.of), `AI knows you: ${k.yes} of ${k.of}`), "AI knows you", `${k.yes} of ${plural(k.of, "assistant")}`, whoList(k.providers.map(p => ({ label: p.label, ok: p.knows }))))
     : card(ring("–", 0, 1, "", "AI knows you: not measured yet", true), "AI knows you", paid ? (j.ai.message && !j.audit.current ? esc(j.ai.message) : pending) : `With the <a href="#account">180-Day Pass</a>`));
