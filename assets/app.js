@@ -318,5 +318,50 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
-  window.HR = { api, esc, fmt, compact, money, date, ago, toast, checkout, initials, scoreClass, scoreWord, signed, lineChart, barChart, hbarChart, segmentBar, vitalsChart, downloadCsv };
+  // ─── audit progress (report page and dashboard show the same steps) ──────
+  const AUDIT_STEPS = [
+    ["collect", "Site-wide settings, DNS and speed test"],
+    ["crawl", "Reading your pages"],
+    ["links", "Checking links"],
+    ["modules", "Competitor, keyword and AI data"],
+    ["analyze", "Writing your findings and plan"],
+  ];
+  const dur = ms => { const s = Math.max(0, Math.round(ms / 1000)); return s < 60 ? `${s} s` : `${Math.round(s / 60)} min`; };
+
+  /** Where a queued/running audit is: { step (0-based, -1 = waiting), pct, elapsed, quiet } using the server's clock (a.now). */
+  function auditStatus(a) {
+    const now = Date.parse(a.now) || Date.now();
+    const step = a.status === "queued" && !a.stage ? -1 : Math.max(0, AUDIT_STEPS.findIndex(([k]) => k === (a.stage || "collect")));
+    const crawlPct = a.page_limit ? Math.min(1, (a.pages_crawled || 0) / a.page_limit) : 0;
+    const pct = step < 0 ? 2 : [5, 10 + Math.round(crawlPct * 60), 72, 82, 94][step];
+    const started = Date.parse(a.started_at || a.created_at);
+    return { step, pct, elapsed: started ? now - started : 0, quiet: a.updated_at ? now - Date.parse(a.updated_at) : 0 };
+  }
+
+  /** The progress block: bar, the five steps with ticks, what's happening now, and a note if it's gone quiet. */
+  function auditProgress(a) {
+    const { step, pct, elapsed, quiet } = auditStatus(a);
+    const items = AUDIT_STEPS.map(([key, label], i) => {
+      const st = i < step ? "done" : i === step ? "now" : "todo";
+      const pages = key === "crawl" && st !== "todo" ? ` · ${a.pages_crawled || 0}${st === "now" ? ` of up to ${a.page_limit}` : ""} pages` : "";
+      const icon = st === "done" ? "✓" : st === "now" ? `<span class="spinner"></span>` : String(i + 1);
+      return `<li class="${st}"${st === "now" ? ` aria-current="step"` : ""}><span class="ic" aria-hidden="true">${icon}</span><span>${esc(label)}${pages}<span class="sr-only">${st === "done" ? " (done)" : st === "now" ? " (in progress)" : ""}</span></span></li>`;
+    }).join("");
+    const head = step < 0 ? "Waiting to start. This usually takes a few seconds." : `Step ${step + 1} of ${AUDIT_STEPS.length} · started ${dur(elapsed)} ago`;
+    const quietNote = quiet > 90_000 ? `<p class="audit-quiet">No update for ${dur(quiet)}. Long audits pause between runs and carry on by themselves; this page checks again every few seconds.</p>` : "";
+    return `<p class="audit-head">${head}</p>
+      <div class="meter" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Audit progress"><div style="width:${pct}%;background:var(--series)"></div></div>
+      <ol class="audit-steps">${items}</ol>
+      ${a.note ? `<p class="audit-now"><b>Right now:</b> ${esc(a.note)}</p>` : ""}${quietNote}`;
+  }
+
+  /** One line for small spaces (the dashboard card). */
+  function auditLine(a) {
+    const { step } = auditStatus(a);
+    if (step < 0) return "Waiting to start…";
+    const [key, label] = AUDIT_STEPS[step];
+    return `Step ${step + 1} of ${AUDIT_STEPS.length}: ${label}${key === "crawl" ? ` (${a.pages_crawled || 0} of up to ${a.page_limit} pages)` : ""}`;
+  }
+
+  window.HR = { api, esc, fmt, compact, money, date, ago, toast, checkout, initials, scoreClass, scoreWord, signed, lineChart, barChart, hbarChart, segmentBar, vitalsChart, downloadCsv, auditProgress, auditLine, AUDIT_STEPS };
 })();
