@@ -115,6 +115,7 @@ footer a { color: var(--muted); }
 }
 @media (max-width: 600px) {
   .nav-links a:not(.btn) { display: none; }
+  .nav-links a.nav-blog { display: inline; } /* the blog link stays on phones */
   .hero { padding: 40px 0 40px; }
   .grid3, .steps, .two, .checks { grid-template-columns: 1fr; }
   .mock-stats { grid-template-columns: 1fr 1fr; }

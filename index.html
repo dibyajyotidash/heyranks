@@ -68,7 +68,7 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:6
 .nav-links a:hover{color:var(--ink)}
 .nav-links a{white-space:nowrap}
 .nav-links .btn{padding:9px 18px;font-size:.88rem}
-@media(max-width:780px){.nav-links a:not(.btn):not(.keep){display:none}}
+@media(max-width:960px){.nav-links a:not(.btn):not(.keep){display:none}}
 @media(max-width:440px){nav .wrap{padding:0 16px}.nav-links{gap:14px}.nav-links .btn{padding:8px 14px;font-size:.84rem}.logo{font-size:1.05rem;gap:8px}.xs-hide{display:none}}
 
 /* live counters (real numbers from /api/stats) */
@@ -78,16 +78,16 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:6
 .live .dot{display:inline-flex;align-items:center;gap:8px;color:var(--mint);font-weight:600}
 .live .dot::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--mint);animation:pulse 2s infinite}
 @keyframes pulse{50%{opacity:.35}}
-/* Phone menu: the section links fold into a button below 780px instead of disappearing */
+/* Phone and tablet menu: the section links fold into a button below 960px instead of disappearing or overflowing */
 .menu-btn{display:none;width:44px;height:44px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer;place-items:center;flex:none}
 .menu-btn svg{width:20px;height:20px}
 .menu{border-top:1px solid var(--line);background:var(--paper)}
 .menu .wrap{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;height:auto;padding-top:6px;padding-bottom:10px}
 .menu a{display:flex;align-items:center;min-height:48px;font-weight:600;color:var(--ink2);border-bottom:1px dashed var(--line)}
 .menu a:last-child{border-bottom:0}
-@media(max-width:780px){.menu-btn{display:inline-grid}}
-@media(min-width:781px){.menu{display:none!important}}
-@media(max-width:440px){.nav-links .keep{display:none!important}}
+@media(max-width:960px){.menu-btn{display:inline-grid}}
+@media(min-width:961px){.menu{display:none!important}}
+@media(max-width:520px){.nav-links .keep{display:none!important}}
 
 /* hero */
 .hero{padding:80px 0 64px;text-align:center}
@@ -478,6 +478,7 @@ footer a:hover{color:var(--ink)}
       <a href="#pricing">Pricing</a>
       <a href="#partners">For partners</a>
       <a href="#faq">FAQ</a>
+      <a href="/blog">Blog</a>
       <a href="/login" class="keep">Log in</a>
       <a href="/signup?plan=180day" class="btn primary"><span>Start<span class="xs-hide"> for</span> <span class="px" data-inr="{{P180}}" data-usd="{{P180_USD}}">{{P180}}</span></span></a>
       <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="menu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -491,6 +492,7 @@ footer a:hover{color:var(--ink)}
       <a href="#pricing">Pricing</a>
       <a href="#faq">FAQ</a>
       <a href="#partners">For agencies &amp; chains</a>
+      <a href="/blog">Blog</a>
       <a href="/login">Log in</a>
     </div>
   </div>
@@ -875,7 +877,7 @@ footer a:hover{color:var(--ink)}
 <footer>
   <div class="wrap">
     <div>© 2026 <span class="brand">HeyRanks</span> · a product of DexoSoft Solutions, Bhubaneswar, India · Udyam Reg. No. UDYAM-OD-19-0169974</div>
-    <div class="links"><a href="/pricing">Pricing</a><a href="/white-label">For agencies</a><a href="/business">For businesses</a><a href="/ai-search-optimization">AI search optimization guide</a><a href="/ai-seo-skills">AI skills for SEO</a><a href="/get-recommended-by-chatgpt">Get recommended by ChatGPT</a><a href="/for-dentists">For dentists</a><a href="/for-restaurants">For restaurants</a><a href="/llms-txt-generator">Free llms.txt generator</a><a href="/llms-txt">llms.txt guide</a><a href="/terms">Terms &amp; Conditions</a><a href="/privacy">Privacy</a><a href="/refund">Refunds &amp; Cancellations</a><a href="/about">About us</a><a href="/contact">Contact us</a></div>
+    <div class="links"><a href="/pricing">Pricing</a><a href="/blog">Blog</a><a href="/white-label">For agencies</a><a href="/business">For businesses</a><a href="/ai-search-optimization">AI search optimization guide</a><a href="/ai-seo-skills">AI skills for SEO</a><a href="/get-recommended-by-chatgpt">Get recommended by ChatGPT</a><a href="/for-dentists">For dentists</a><a href="/for-restaurants">For restaurants</a><a href="/llms-txt-generator">Free llms.txt generator</a><a href="/llms-txt">llms.txt guide</a><a href="/terms">Terms &amp; Conditions</a><a href="/privacy">Privacy</a><a href="/refund">Refunds &amp; Cancellations</a><a href="/about">About us</a><a href="/contact">Contact us</a></div>
   </div>
 </footer>
 
@@ -1321,7 +1323,7 @@ async function aiCheck(id,site,box,out){
   });
 })();
 
-// ─── Phone menu (the section links fold into it below 780px) ─────────────────
+// ─── Phone menu (the section links fold into it below 960px) ─────────────────
 (()=>{
   const btn=document.getElementById('menu-btn'),menu=document.getElementById('menu');
   const set=open=>{menu.hidden=!open;btn.setAttribute('aria-expanded',String(open))};
