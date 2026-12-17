@@ -166,3 +166,8 @@ details.existing summary { cursor: pointer; font-weight: 600; }
 @keyframes sample-dot { 0% { box-shadow: 0 0 0 0 rgba(255, 90, 31, .55); } 70%, 100% { box-shadow: 0 0 0 7px rgba(255, 90, 31, 0); } }
 @media (prefers-reduced-motion: reduce) { .nav-sample .dot { animation: none; } }
 @media (max-width: 760px) { .nav-links a.nav-sample { display: none; } }
+
+/* Faint HeyRanks logo watermark, top right behind the content (same look as og.png). The same rule is in index.html, assets/partners.css, assets/app.css and the pages with their own styles; test/watermark.test.js checks they all have it. */
+body::before{content:"";position:absolute;top:110px;right:0;width:430px;height:470px;background:url(/assets/logo-mark.svg) no-repeat 0 0/470px 470px;opacity:.12;pointer-events:none;z-index:-1}
+@media(max-width:700px){body::before{top:96px;width:200px;height:240px;background-size:240px 240px;opacity:.07}}
+@media print{body::before{display:none}}

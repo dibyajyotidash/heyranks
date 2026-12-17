@@ -27,6 +27,11 @@ p{color:#334155;margin-bottom:28px}
 .btn{display:inline-flex;padding:12px 22px;border-radius:999px;font-weight:600;border:1.5px solid #0f1720;color:#0f1720;text-decoration:none}
 .btn.primary{background:#0f1720;color:#fff}
 :focus-visible{outline:3px solid #1f6fff;outline-offset:3px}
+
+/* Faint HeyRanks logo watermark, top right behind the content (same look as og.png). The same rule is in index.html, assets/partners.css, assets/app.css and the pages with their own styles; test/watermark.test.js checks they all have it. */
+body::before{content:"";position:absolute;top:110px;right:0;width:430px;height:470px;background:url(/assets/logo-mark.svg) no-repeat 0 0/470px 470px;opacity:.12;pointer-events:none;z-index:-1}
+@media(max-width:700px){body::before{top:96px;width:200px;height:240px;background-size:240px 240px;opacity:.07}}
+@media print{body::before{display:none}}
 </style>
 </head>
 <body>
