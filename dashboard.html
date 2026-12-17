@@ -493,7 +493,6 @@ function renderCategories() {
   }).join("");
 }
 
-const AUDIT_STAGE = { collect: "checking site-wide settings", crawl: "crawling pages", links: "checking links", modules: "gathering competitor and AI data", analyze: "writing your plan" };
 let auditPoll;
 function renderAudit() {
   const a = detail.audit, box = document.getElementById("audit-card");
@@ -512,7 +511,7 @@ function renderAudit() {
     return;
   }
   if (a.status === "queued" || a.status === "running") {
-    box.innerHTML = `<div class="card-head"><div><h2>Full-site audit</h2><p><span class="spinner"></span> Running: ${esc(AUDIT_STAGE[a.stage] || "starting")}${a.stage === "crawl" ? ` (${a.pages_crawled} of up to ${a.page_limit} pages)` : ""}…</p></div><span class="badge live">Running</span></div>
+    box.innerHTML = `<div class="card-head"><div><h2>Full-site audit</h2><p><span class="spinner"></span> ${esc(HR.auditLine(a))}</p>${a.note ? `<p class="small muted" style="margin-top:4px">${esc(a.note)}</p>` : ""}</div><span class="badge live">Running</span></div>
       <a href="${report}" class="btn ghost sm">Watch progress</a>`;
     auditPoll = setTimeout(async () => { if (current === detail.site.id) { detail = await api(`sites/${current}`); renderAudit(); } }, 5000);
     return;
