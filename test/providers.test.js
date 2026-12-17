@@ -174,6 +174,8 @@ test("Analysts: only references to real findings and crawled pages survive", asy
         { phrase: "open on Sunday", page_ref: "P1", question: "Open Sunday?", sentence: "We are open on Sunday from 10 to 4." },
         { phrase: "children's dentist", page_ref: "P1", question: "For kids?", sentence: "We are the best dentist for children." },
         { phrase: "invisible aligners", page_ref: "P1", question: "Aligners?", sentence: "We straighten teeth." },
+        { phrase: "clinic timings", page_ref: "P1", question: "Timings?", sentence: "Our clinic timings are [hours]." },
+        { phrase: "wheelchair access", page_ref: "P1", question: "Access?", sentence: "The clinic [has / does not have] wheelchair access." },
         { phrase: "braces", page_ref: "P9", question: "Braces?", sentence: "We fit braces." },
       ] },
   };
@@ -186,11 +188,11 @@ test("Analysts: only references to real findings and crawled pages survive", asy
     const g = await growthStrategist(env, { host: "example.com", scores: { overall: 50, coverage: 90, confidence: "high", categories: {} }, findings: [{ fingerprint: "https", severity: "critical", category: "security", title: "No HTTPS", evidence: {} }], modules: {} }, new Budget(1));
     assert.deepEqual(g.top_priorities, [{ fingerprint: "https", why_first: "Browsers warn visitors." }]);
     assert.deepEqual(g.week_focus.map(w => w.week), [1]);
-    const c = await contentStrategist(env, { host: "example.com", pages: [{ url: "https://example.com/", title: "Home", words: 60, vocab: "dentists serving bengaluru dental clinic implants since 2009", needs_meta: true, headings: [] }], questions: [{ question: "Best dentist in Bengaluru?", mentions: 0, answered: 4 }] }, new Budget(1));
+    const c = await contentStrategist(env, { host: "example.com", pages: [{ url: "https://example.com/", title: "Home", words: 60, vocab: "dentists serving bengaluru dental clinic implants since 2009", signals: { hours: true }, needs_meta: true, headings: [] }], questions: [{ question: "Best dentist in Bengaluru?", mentions: 0, answered: 4 }] }, new Budget(1));
     assert.equal(c.meta_suggestions.length, 1);
     assert.equal(c.meta_suggestions[0].url, "https://example.com/");
     assert.deepEqual(c.words_to_add.map(w => [w.phrase, w.url]), [["root canal treatment", "https://example.com/"], ["dental implant cost", "https://example.com/"]],
-      "dropped: a repeat, words already on the site, an invented opening time, a boast, a sentence without the phrase, an unknown page");
+      "dropped: a repeat, words already on the site, an invented opening time, a boast, a sentence without the phrase, hours the site shows in other words, an either/or blank, an unknown page");
     assert.equal(c.internal_links.length, 0, "a page linking to itself is dropped");
   });
 });
