@@ -1,6 +1,6 @@
 # HeyRanks
 
-Website growth intelligence for small businesses: a free 55-check homepage scan, and on the $10 pass a
+Website growth intelligence for small businesses: a free 60+ check homepage scan, and on the $10 pass a
 50-page full-site audit with evidence for every finding, category scores, competitor comparison, optional
 keyword / backlink / AI-visibility data, a 30-day roadmap, weekly monitoring and period reports.
 Admins see revenue, customers, signups, visits and external API costs.
@@ -102,18 +102,19 @@ webhook from another provider (INR at ≥ `cashfree_price`, or USD at ≥ `price
 - **Full-site audits are paid-plan only** (3 per site per day, 20 per user per month, plus one automatic
   weekly audit per site). The free plan gets the homepage scan.
 
-## Scoring (score_version 2)
+## Scoring (score_version 4)
 
 Every check is pass (full credit) / warn (partial, usually half) / fail (none) / not measured. Not-measured
 checks are left out of every score, never counted as failures. Page-level and link checks earn credit in
 proportion to the share of pages or links that pass. A category score is earned ÷ possible points of its measured checks; the overall Website Growth
-Health Score weights the nine health categories (Technical 20, On-page 15, Performance 15, Content 10,
-AI readiness 10, Security 10, Email 10, UX 5, Conversion 5). Any critical problem caps the overall score at
+Health Score weights the nine health categories (AI readiness 20, Technical 15, Performance 15, On-page 10, Content 10,
+Conversion 10, Security 8, Email 7, UX 5; `CATEGORIES` in lib/catalog.js). Any critical problem caps the overall score at
 59. Each problem is scored once, in one category. Domain expiry doesn't change any category score, but a
 domain within 14 days of expiring is critical and so caps the overall score. Keyword,
 competitor, backlink and AI-visibility data never change the health score. Coverage (share of check weight
-measured) and confidence are shown with every score. Scores from before this method (v1) aren't compared
-with v2 scores ("since last scan" is hidden across the change).
+measured) and confidence are shown with every score. Scores from different versions aren't
+compared ("since last scan" is hidden across a change). A new scored check needs a new `SCORE_VERSION`, `since` on the
+check, and the number of checks the site advertises kept true (a test enforces both).
 
 Email checks use the **organizational domain** (`www.example.co.uk` → `example.co.uk`): SPF and MX are read
 there, DMARC at `_dmarc.<organizational domain>` (a record found only at `_dmarc.www…` is reported as
