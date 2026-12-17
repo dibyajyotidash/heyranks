@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { runChecks, scoreChecks, diffFindings, SCORE_VERSION } from "../lib/analysis.js";
 import { CHECKS } from "../lib/catalog.js";
-import { extractPage } from "../lib/crawler.js";
+import { extractPage, fetchPageRecord } from "../lib/crawler.js";
 
 const IDS = ["ai_snippets", "schema_contact", "site_name", "profiles_linked", "faq", "headline_clear", "location_named", "subheadings",
   "about_page", "service_pages", "prices_shown", "reviews_linked", "location_shown", "opening_hours", "tap_to_call"];
@@ -74,6 +74,42 @@ test("only real phone numbers count, not dates, prices or order numbers", () => 
   for (const t of ["+91 98765 43210", "9876543210", "0674-2345678", "(415) 555-0132", "+44 20 7946 0958"]) assert.equal(phone(`Call ${t} today`), t);
 });
 
+test("opening hours and FAQ sections are told apart from look-alike wording", () => {
+  const s = t => extractPage(doc("", t), "https://example.com/").signals;
+  for (const t of ["Ships in 24 hours", "24/7 customer support", "Free cancellation before 24 hours", "peak hours"]) assert.equal(s(`<p>${t}</p>`).hours, false, t);
+  for (const t of ["Mon-Sat: 11AM - 7PM", "Open 24 hours", "24x7 Emergency", "Open daily", "Clinic timings 9 to 5"]) assert.equal(s(`<p>${t}</p>`).hours, true, t);
+  assert.equal(s("<p>Frequently Asked Questions</p>").faq, true);
+  assert.equal(s("<h2>Our FAQ’s</h2>").faq, true);
+  assert.equal(s("<p>Ask us anything</p>").faq, false);
+});
+
+test("every real schema.org business type counts, with contact details wherever they're given", () => {
+  const ld = o => extractPage(doc(`<script type="application/ld+json">${JSON.stringify(o)}</script>`, "<p>Hi</p>"), "https://example.com/").jsonld;
+  for (const t of ["Hospital", "Pharmacy", "Bakery", "BeautySalon", "RealEstateAgent", "TravelAgency", "CollegeOrUniversity", "https://schema.org/Dentist", "DentalClinic"]) {
+    assert.equal(ld({ "@type": t, name: "Acme" }).facts.name, "Acme", t);
+  }
+  for (const t of ["Person", "Service", "MedicalCondition", "MedicalWebPage", "TaxiService"]) assert.equal(ld({ "@type": t, name: "Acme" }).facts.name, undefined, t);
+  assert.equal(ld({ "@type": "Hospital", contactPoint: [{ email: "a@b.in" }, { telephone: "+91 97410 00000" }] }).facts.telephone, "+91 97410 00000");
+  const f = ld({ "@type": "Organization", location: [{ "@type": "Place", address: { streetAddress: "1 MG Road", addressCountry: { name: "India" } }, telephone: 8040000000 }] }).facts;
+  assert.deepEqual([f.address, f.telephone], ["1 MG Road, India", "8040000000"]);
+  assert.equal(ld({ "@type": "Store", address: { streetAddress: "", postalCode: null } }).facts.address, undefined);
+});
+
+test("a large page is read to its footer, and a broken one can't stall the scanner", async () => {
+  const real = globalThis.fetch;
+  try {
+    const menu = Array.from({ length: 600 }, (_, i) => `<a href="/p${i}">Page ${i}</a>`).join("");
+    const html = doc("", `${menu}<div style="${"x".repeat(900_000)}"></div><footer>Timings 9:30 am to 6:30 pm <a href="tel:+919741000000">Call</a> <a href="/privacy">Privacy</a> <a href="/faq/">Help</a></footer>`);
+    globalThis.fetch = async () => new Response(html, { headers: { "content-type": "text/html" } });
+    const { page } = await fetchPageRecord("https://93.184.216.34/");
+    assert.deepEqual([page.conversion.phones, page.conversion.privacy_link, page.signals.hours, page.signals.faq], [1, true, true, true]);
+  } finally { globalThis.fetch = real; }
+  const started = Date.now();
+  for (const bit of ["<a href=x>", "<button>", "<h2>", "<address>", "<!--", "<script>", "<label>", "<a "]) extractPage(`<body>${bit.repeat(Math.floor(2_000_000 / bit.length))}`, "https://example.com/");
+  assert.ok(Date.now() - started < 15_000, "each unclosed tag used to restart the search: minutes per page");
+  assert.equal(extractPage(doc("", "<!-- Open daily --><p>Hi</p>"), "https://example.com/").signals.hours, false, "commented-out text isn't on the page");
+});
+
 test("share buttons aren't profiles, and other spellings of a town count", () => {
   const s = extractPage(doc("", '<a href="https://www.facebook.com/sharer/sharer.php?u=x">Share</a><a href="https://twitter.com/intent/tweet">Tweet</a><a href="https://in.linkedin.com/company/x">LinkedIn</a>'), "https://example.com/").signals;
   assert.deepEqual(s.profiles, ["linkedin.com"]);
@@ -112,6 +148,26 @@ test("pages saved by an audit that started before this release are 'not measured
   delete home.page.signals;
   const checks = runChecks({ host: "example.com", org: null, home, pages: [home], robots: null, sitemap: null, llms: null, httpRedirect: null, email: null, rdap: null, dnssec: null, tls: null, psi: null }, "audit");
   for (const id of IDS) assert.equal(checks.find(c => c.id === id).status, "na", id);
+});
+
+test("only crawlers that feed AI answers count; blocking training crawlers is the owner's choice", () => {
+  const groups = (...agents) => ({ measured: true, found: true, parsed: { groups: agents.map(a => ({ agents: [a], rules: [{ allow: false, path: "/" }], crawlDelay: null })), sitemaps: [] } });
+  const ai = robots => {
+    const home = { ...record(COMPLETE), isHome: true, depth: 0 };
+    const all = runChecks({ host: "example.com", org: null, home, pages: [home], robots, sitemap: null, llms: { measured: true, found: false }, httpRedirect: null, email: null, rdap: null, dnssec: null, tls: null, psi: null }, "scan");
+    return all.find(c => c.id === "ai");
+  };
+  const training = ai(groups("gptbot", "claudebot"));
+  assert.equal(training.status, "pass");
+  assert.match(training.evidence.detected, /GPTBot and ClaudeBot are blocked; that only stops AI training/);
+  const search = ai(groups("oai-searchbot"));
+  assert.equal(search.status, "fail");
+  assert.match(search.evidence.detected, /OAI-SearchBot \(ChatGPT search\)/);
+});
+
+test("a missing llms.txt costs nothing and isn't listed as an issue", () => {
+  assert.equal(CHECKS.llms.weight, 0);
+  assert.equal(CHECKS.llms.severity, "info");
 });
 
 test("the first audit with the new checks doesn't call them new problems; later ones do", () => {

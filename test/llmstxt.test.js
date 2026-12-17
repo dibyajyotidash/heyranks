@@ -29,7 +29,7 @@ let llms = null;
 globalThis.fetch = async url => {
   const u = new URL(String(url));
   if (u.hostname !== SITE) throw Object.assign(new Error("getaddrinfo ENOTFOUND"), { cause: { code: "ENOTFOUND" } });
-  if (u.pathname === "/robots.txt") return new Response(`User-agent: GPTBot\nDisallow: /\n\nUser-agent: *\nAllow: /\nSitemap: ${S}/sitemap.xml`);
+  if (u.pathname === "/robots.txt") return new Response(`User-agent: OAI-SearchBot\nDisallow: /\n\nUser-agent: *\nAllow: /\nSitemap: ${S}/sitemap.xml`);
   if (u.pathname === "/llms.txt") return llms ? new Response(llms) : new Response("<html>Not found</html>", { status: 404, headers: { "content-type": "text/html" } });
   if (u.pathname === "/sitemap.xml") return new Response(`<urlset>${["/", "/pricing", "/services/implants", "/secret", "/privacy", "/terms"].map(p => `<url><loc>${S}${p}</loc></url>`).join("")}</urlset>`, { headers: { "content-type": "application/xml" } });
   const html = PAGES[u.pathname];
@@ -64,7 +64,7 @@ test("the draft: name, summary, facts, key pages with their own descriptions, op
   assert.match(d, /## Optional\n\n- \[Privacy\]\(https:\/\/93\.184\.216\.34\/privacy\)/);
   assert.ok(!/login|tag\/teeth|secret|elsewhere/.test(d), "logins, archives, noindex pages and other sites are left out");
   assert.equal(r.existing, null, "an HTML 404 page isn't an llms.txt");
-  assert.ok(r.notes.some(n => /robots\.txt blocks GPTBot/.test(n)));
+  assert.ok(r.notes.some(n => /robots\.txt blocks OAI-SearchBot/.test(n)));
   assert.deepEqual(r.sources.pages_read >= 5, true);
 });
 

@@ -37,6 +37,7 @@ const SITEMAP_URLS = [
   { loc: "https://www.heyranks.com/get-recommended-by-chatgpt",   file: "get-recommended-by-chatgpt.html", priority: "0.8" },
   { loc: "https://www.heyranks.com/ai-search-optimization",       file: "ai-search-optimization.html",     priority: "0.8" },
   { loc: "https://www.heyranks.com/pricing",                      file: "pricing.html",                    priority: "0.8" },
+  { loc: "https://www.heyranks.com/india-ai-search-study",        file: "india-ai-search-study.html",      priority: "0.7" },
   { loc: "https://www.heyranks.com/for-dentists",                 file: "for-dentists.html",               priority: "0.7" },
   { loc: "https://www.heyranks.com/for-restaurants",              file: "for-restaurants.html",            priority: "0.7" },
   { loc: "https://www.heyranks.com/llms-txt-generator",           file: "llms-txt-generator.html",         priority: "0.6" },
