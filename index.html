@@ -125,6 +125,11 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:6
   .search .globe{position:absolute;left:4px;top:21px;margin-left:14px}
   .search input{padding:12px 12px 12px 44px}.search .btn{width:100%}}
 .hint{margin-top:14px;font-size:.85rem;color:var(--muted)}
+.sample-cta{display:inline-flex;align-items:center;gap:14px;margin-top:18px;padding:12px 18px;border:1.5px solid var(--ink);border-radius:16px;background:#fff;color:var(--ink);text-decoration:none;text-align:left;max-width:560px;transition:.2s}
+.sample-cta:hover{transform:translateY(-2px);box-shadow:0 14px 26px -18px rgba(0,0,0,.45)}
+.sample-cta b{display:block;font-size:1rem}
+.sample-cta small{display:block;color:var(--ink2);font-size:.85rem;margin-top:2px}
+.sample-cta-ic{font-size:1.5rem;flex:none}
 .trust{margin-top:26px;font-size:.88rem;color:var(--ink2);display:flex;gap:20px;justify-content:center;flex-wrap:wrap}
 .trust span::before{content:"✓ ";color:#16a34a;font-weight:700}
 .mq{max-width:880px;margin:22px auto 0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
@@ -469,6 +474,7 @@ footer a:hover{color:var(--ink)}
     </a>
     <div class="nav-links">
       <a href="#how">How it works</a>
+      <a href="/sample-report">Sample report</a>
       <a href="#pricing">Pricing</a>
       <a href="#partners">For partners</a>
       <a href="#faq">FAQ</a>
@@ -481,6 +487,7 @@ footer a:hover{color:var(--ink)}
     <div class="wrap">
       <a href="#how">How it works</a>
       <a href="#example">Example result</a>
+      <a href="/sample-report">Full sample report</a>
       <a href="#pricing">Pricing</a>
       <a href="#faq">FAQ</a>
       <a href="#partners">For agencies &amp; chains</a>
@@ -506,6 +513,7 @@ footer a:hover{color:var(--ink)}
       <div>AI named <b>Clinic A</b>, <b>Clinic B</b> and <b>Clinic C</b>.</div>
       <div class="peek-no">✗ Sunrise Dental wasn't named.</div></div>
     <div class="hint">Free, no signup, results in under a minute. We ask an AI assistant (Claude) your customers' question 3 times and run 60+ checks on your homepage.</div>
+    <a class="sample-cta" href="/sample-report"><span class="sample-cta-ic" aria-hidden="true">📄</span><span><b>See a full paid report</b><small>Every fix with code to paste, the AI answers, and a 26-week plan. Sample of a made-up business.</small></span><span aria-hidden="true">→</span></a>
 
     <!-- What the free check works on and measures with. Facts about the tool, not customers or endorsements. -->
     <div class="mq" aria-label="Works on any website, including WordPress, Shopify, Wix, Squarespace and Webflow. Checked with Google PageSpeed Insights, Lighthouse, Claude by Anthropic, Schema.org, llms.txt and RDAP domain records.">
@@ -607,7 +615,7 @@ footer a:hover{color:var(--ink)}
 }
 &lt;/script&gt;</pre>
       </div>
-      <div class="exr-foot"><span>Your result comes from your own website and live AI answers.</span><a href="#scan" class="btn primary" onclick="document.getElementById('url').focus();return false">Check my website free →</a></div>
+      <div class="exr-foot"><span>Your result comes from your own website and live AI answers.</span><span style="display:flex;gap:10px;flex-wrap:wrap"><a href="/sample-report" class="btn">Open the full sample report</a><a href="#scan" class="btn primary" onclick="document.getElementById('url').focus();return false">Check my website free →</a></span></div>
     </div>
   </div>
 </section>
@@ -708,6 +716,7 @@ footer a:hover{color:var(--ink)}
         </ul>
         <a href="/signup?plan=180day" class="btn primary" id="pricing-cta"><span>Start for <span class="px" data-inr="{{P180}}" data-usd="{{P180_USD}}">{{P180}}</span> →</span></a>
         <div class="offer-line" id="offer" hidden></div>
+        <a href="/sample-report" style="display:inline-block;margin-top:12px;font-size:.92rem;text-decoration:underline">See exactly what you get: a full sample report</a>
         <details id="home-coupon-details" style="font-size:.88rem;padding:12px 0 0;border:0">
           <summary style="font-size:.88rem;min-height:40px;justify-content:flex-start;color:var(--ink2)">Have a coupon code?</summary>
           <div style="display:flex;gap:8px;margin-top:8px">

@@ -105,3 +105,22 @@ test("the plan puts open work from past steps first and adds writing and habits"
   const noAi = buildRoadmap(findings, x => presentFinding(x, ctx), { week: 1 });
   assert.deepEqual(noAi[3].tasks.map(t => t.kind), ["write"], "the writing step keeps its weekly job without AI");
 });
+
+test("a competitor's hyphenated domain matches its name in AI answers", async () => {
+  const { nameTerms } = await import("../lib/providers.js");
+  assert.ok(nameTerms(null, "clinic-a.example").includes("clinic a"));
+  assert.ok(nameTerms(null, "smile-care-dental.in").includes("smile care dental"));
+  assert.deepEqual(nameTerms(null, "acmeclinic.in"), ["acmeclinic.in", "acmeclinic"]);
+});
+
+test("the public sample report is current and only about the made-up business", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { SCORE_VERSION } = await import("../lib/analysis.js");
+  const text = readFileSync("assets/sample-report.json", "utf8"), r = JSON.parse(text);
+  assert.equal(r.sample, true);
+  assert.equal(r.summary.score_version, SCORE_VERSION, "re-run: node scripts/build-sample-report.mjs");
+  assert.equal(r.summary.roadmap.length, 6);
+  const hosts = new Set([...text.matchAll(/https?:\/\/([a-z0-9.-]+)/gi)].map(m => m[1].toLowerCase()));
+  const allowed = /(^|\.)(example|schema\.org|googletagmanager\.com|google\.com|developers\.google\.com|web\.dev|w3\.org|mozilla\.org|owasp\.org|cloudflare\.com|vercel\.com|netlify\.com|letsencrypt\.org|search\.google\.com|support\.google\.com|pagespeed\.web\.dev|llmstxt\.org|ietf\.org|rfc-editor\.org|dmarc\.org|business\.google\.com|wa\.me|justdial\.com|facebook\.com|instagram\.com|linkedin\.com|ogp\.me|heyranks\.com)$/;
+  assert.deepEqual([...hosts].filter(h => !allowed.test(h)), [], "no real business's website in the public sample");
+});

@@ -332,6 +332,21 @@ td.wrap, th.wrap { white-space: normal; }
   td { white-space: normal; }
 }
 
+/* ─── sample report (/sample-report) ─── */
+.sample form, .sample #new-audit, .sample #comp-manage, .sample [data-recheck], .sample [data-status] { display: none !important; }
+.sample-intro { align-items: flex-start; }
+.sample-intro > div:first-child { flex: 1 1 360px; line-height: 1.55; }
+.sample-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: #0f1720; color: #fff; font-size: .92rem; box-shadow: 0 -8px 24px rgba(0,0,0,.18); }
+.sample main.page { padding-bottom: 90px; }
+@media (max-width: 640px) { .sample-bar { justify-content: flex-start; padding-right: 76px; } .sample-bar .sb-more { display: none; } }
+.sample-bar .btn, .sample-intro .btn.primary { background: #0f1720; border-color: #0f1720; color: #fff; }
+.sample-bar .btn { background: var(--mint); border-color: var(--mint); color: #0f1720; }
+.sample .hrs-chat-btn { bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important; }
+.sample .hrs-wa-btn { bottom: 140px !important; }
+.sample .hrs-tip { bottom: 202px !important; }
+.sample .hrs-panel { bottom: 140px !important; }
+.ai-strip:hover { border-color: var(--ink-2); }
+
 /* ─── domain intelligence & AI summary ─── */
 .kv-list { display: flex; flex-direction: column; gap: 8px; }
 .kv-list > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: .9rem; }

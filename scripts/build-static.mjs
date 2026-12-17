@@ -21,6 +21,8 @@ for (const f of priced) {
   if (filled !== text) writeFileSync(out, filled);
 }
 console.log(`Prices: 180-Day Pass ${PRICE_TOKENS.P180_INR} / ${PRICE_TOKENS.P180_USD}`);
+// /sample-report is the report page itself, which shows assets/sample-report.json when served at that path.
+copyFileSync("public/report.html", "public/sample-report.html");
 
 // Regenerate sitemap.xml with per-file last-commit dates from git log.
 // Falls back to today's date for any file not yet committed.

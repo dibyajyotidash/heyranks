@@ -41,7 +41,7 @@ createServer(async (req, res) => {
       return;
     }
     if (!PUBLIC.test(url.pathname)) { res.writeHead(404).end("Not found"); return; }
-    let path = url.pathname === "/" ? "/index.html" : url.pathname;
+    let path = url.pathname === "/" ? "/index.html" : url.pathname === "/sample-report" ? "/report.html" : url.pathname;
     if (!extname(path)) path += ".html";
     const file = join(ROOT, path);
     if (!file.startsWith(ROOT)) { res.writeHead(403).end(); return; }

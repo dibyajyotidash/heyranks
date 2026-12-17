@@ -27,7 +27,7 @@
     <span class="hide-sm" id="tb-host" style="color:#cbd5e1;font-size:.9rem"></span>
     <span class="spacer"></span>
     <select id="history-select" aria-label="Choose an audit" class="hidden"></select>
-    <a href="/dashboard" class="link">Dashboard</a>
+    <a href="/dashboard" class="link" id="tb-dash">Dashboard</a>
     <button class="link hidden hide-sm" id="pdf" type="button">Download PDF</button>
   </div>
 </header>
@@ -50,7 +50,10 @@
 </aside>
 
 <script>
-const { api, esc, fmt, date, ago, toast, lineChart, hbarChart, segmentBar, vitalsChart, downloadCsv } = HR;
+const { esc, fmt, date, ago, toast, lineChart, hbarChart, segmentBar, vitalsChart, downloadCsv } = HR;
+// /sample-report: the same page, showing a real audit of a made-up business from a file, with nothing to save.
+const SAMPLE = /^\/sample-report(\.html)?$/.test(location.pathname);
+const api = SAMPLE ? async () => { throw new Error("This is a sample report. Get your own to tick off fixes, re-check them and change settings."); } : HR.api;
 const q = new URLSearchParams(location.search);
 let me, R = null, auditId = q.get("audit"), siteId = q.get("site"), pollTimer = null, printPending = q.get("print") === "1";
 
@@ -67,6 +70,7 @@ const pct = v => (v === null || v === undefined ? "–" : `${v}%`);
 function setState(html) { document.getElementById("state").innerHTML = html; document.getElementById("report").classList.toggle("hidden", !!html); }
 
 async function boot() {
+  if (SAMPLE) return bootSample();
   try { ({ user: me } = await api("me")); } catch { return; }
   setState(`<div class="card empty-state"><span class="spinner"></span> Loading your report…</div>`);
   if (!auditId) {
@@ -104,7 +108,28 @@ async function load() {
   bindStart();
 }
 
+async function bootSample() {
+  document.body.classList.add("sample");
+  document.title = "Sample report: what the 180-Day Pass gives you — HeyRanks";
+  setState(`<div class="card empty-state"><span class="spinner"></span> Loading the sample report…</div>`);
+  try { R = await (await fetch("/assets/sample-report.json")).json(); } catch { return setState(`<div class="card empty-state"><h2>The sample didn't load</h2><a class="btn primary" href="/">Back to HeyRanks</a></div>`); }
+  document.getElementById("tb-host").textContent = `${R.audit.hostname} (sample)`;
+  const dash = document.getElementById("tb-dash");
+  dash.textContent = "Get my report"; dash.href = "/signup?plan=180day";
+  document.body.insertAdjacentHTML("beforeend", `<div class="sample-bar no-print"><span><b>Sample report</b><span class="sb-more"> of a made-up business. Yours comes every Monday for 26 weeks.</span></span><a class="btn primary sm" href="/signup?plan=180day">Get my report</a></div>`);
+  setState(""); render();
+}
+
+/** On the sample page: what it is, and the way to get one for your own site. */
+function sampleIntro() {
+  if (!SAMPLE) return "";
+  const vis = R.modules.ai_visibility?.data;
+  return `<div class="banner brand no-print sample-intro" role="note"><div><b>Sample report.</b> Sunrise Dental is a made-up business. We ran our real audit on a made-up website so you can see everything a 180-Day Pass report contains: ${R.summary.pages?.crawled ?? 0} pages read, ${R.findings.length} findings, each with steps and code to paste${vis ? `, and ${vis.sample_size} real-format AI answers` : ""}. Yours is built from your own website and live AI answers, and a new one arrives every Monday for 26 weeks.</div>
+    <div class="row"><a class="btn primary sm" href="/signup?plan=180day">Get my report</a><a class="btn sm" href="/#scan">Check my website free</a></div></div>`;
+}
+
 async function loadHistory() {
+  if (SAMPLE) return;
   const sel = document.getElementById("history-select");
   try {
     const { audits } = await api(`sites/${siteId}/audits`);
@@ -163,15 +188,16 @@ function render() {
     if (id === "issues") return openFindings().filter(f => f.severity !== "info").length;
     return R.findings.filter(f => f.category === id && f.progress === "open" && f.severity !== "info").length || "";
   };
-  document.getElementById("nav").innerHTML = SECTIONS.map(([id, label]) => `<a href="#${id}">${esc(label)}<span class="n">${counts(id) || ""}</span></a>`).join("");
+  const hidden = SAMPLE ? new Set([["keywords", "keywords"], ["backlinks", "backlinks"], ["local", "gbp"]].filter(([, m]) => R.modules[m]?.status !== "ok").map(([id]) => id)) : new Set();
+  document.getElementById("nav").innerHTML = SECTIONS.filter(([id]) => !hidden.has(id)).map(([id, label]) => `<a href="#${id}">${esc(label)}<span class="n">${counts(id) || ""}</span></a>`).join("");
   document.getElementById("main").innerHTML = [
-    summarySection(), healthSection(), criticalSection(),
+    sampleIntro(), summarySection(), healthSection(), criticalSection(),
     catSection("technical", "Crawlability, indexing, links, redirects, duplicates and site structure.", structureExtra()),
     catSection("onpage", "Titles, descriptions, headings and images on every crawled page."),
     catSection("content", "Depth, duplication and overlap of your content, plus an expert-style review of your homepage and AI suggestions.", reviewCard() + contentExtra()),
-    keywordsSection(), competitorsSection(), visibilitySection(), gbpSection(),
+    hidden.has("keywords") ? "" : keywordsSection(), competitorsSection(), visibilitySection(), hidden.has("local") ? "" : gbpSection(),
     catSection("performance", "Google Lighthouse lab tests (mobile and desktop) and real-user Core Web Vitals where Google has them.", performanceExtra()),
-    backlinksSection(),
+    hidden.has("backlinks") ? "" : backlinksSection(),
     catSection("security", "HTTPS, certificate, security headers, mixed content, DNSSEC and domain registration. Configuration gaps, not confirmed vulnerabilities.", securityExtra()),
     catSection("email", "SPF, DMARC, DKIM and MX for your email domain.", emailExtra()),
     catSection("ux", "Mobile setup, language, accessibility (automated checks) and forms."),
@@ -229,6 +255,7 @@ function summarySection() {
             : `<div class="value">–</div><div class="delta">This is the first audit. Changes show from the next one.</div>`}
       </div>
     </div>
+    ${aiAnswersStrip()}
     <div class="grid cols-4" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr));margin-top:12px">
       ${tiles.map(([l, v, k]) => `<div class="card tile"><div class="label">${l}</div><div class="value ${v && k === "good" ? "up" : v && k === "bad" ? "down" : ""}">${v ?? 0}</div></div>`).join("")}
     </div>
@@ -243,6 +270,22 @@ function summarySection() {
       ${prios ? `<h3 style="margin-top:16px">Fix these first</h3><ol class="steps-list" style="margin-top:6px">${prios}</ol>` : ""}
       <div class="row no-print" style="margin-top:16px"><button class="btn primary sm" id="new-audit">Run a new audit</button><button class="btn ghost sm" data-print>Download PDF</button></div>
     </div>`);
+}
+
+/** Do AI assistants name this business? The answer from this audit, by assistant, and who they named instead. */
+function aiAnswersStrip() {
+  const m = R.modules.ai_visibility;
+  if (!m || !["ok", "partial"].includes(m.status)) return "";
+  const d = m.data, named = d.providers.reduce((s, p) => s + p.mentioned, 0), asked = d.providers.reduce((s, p) => s + p.answered, 0);
+  const cls = !asked ? "" : named / asked >= 0.5 ? "up" : named ? "" : "down";
+  const instead = (d.alternatives || []).slice(0, 3);
+  return `<a class="card ai-strip" href="#ai_visibility" style="margin-top:12px;display:block;color:inherit;text-decoration:none">
+    <div class="row between" style="align-items:flex-start;gap:16px;flex-wrap:wrap">
+      <div><div class="label">Do AI assistants recommend you?</div>
+        <div class="value ${cls}" style="font-size:1.9rem">${named}<small> of ${asked} answers name you</small></div>
+        <div class="small muted" style="margin-top:4px">${d.providers.map(p => `${esc(p.label.replace(/ \(.*\)$/, ""))}: ${p.mentioned} of ${p.answered}`).join(" · ")}</div></div>
+      ${instead.length ? `<div style="min-width:200px"><div class="label">Named instead of you</div><ol class="small" style="margin:6px 0 0 18px">${instead.map(x => `<li><b>${esc(x.name)}</b> <span class="muted">in ${x.answers} answer${x.answers === 1 ? "" : "s"}</span></li>`).join("")}</ol></div>` : ""}
+    </div><div class="small" style="margin-top:8px">See every question, answer and what to change →</div></a>`;
 }
 
 function healthSection() {
