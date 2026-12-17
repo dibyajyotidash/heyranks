@@ -301,7 +301,8 @@ tbody tr.clickable:hover, tbody tr[aria-selected="true"] { background: var(--sur
 .url { overflow-wrap: anywhere; word-break: break-word; }
 td.wrap, th.wrap { white-space: normal; }
 .week { border-left: 3px solid var(--line); padding: 2px 0 2px 16px; }
-.week + .week { margin-top: 20px; }
+.week + .week, .card + .week { margin-top: 20px; }
+.week.is-past { opacity: .75; }
 .task { display: flex; gap: 10px; align-items: flex-start; padding: 9px 0; border-bottom: 1px dashed var(--line-2); font-size: .9rem; }
 .task input { margin-top: 4px; width: 16px; height: 16px; flex: none; }
 .task.is-done .t-title { text-decoration: line-through; color: var(--muted); }
@@ -317,7 +318,8 @@ td.wrap, th.wrap { white-space: normal; }
     --good: #15803d; --good-bg: #dcfce7; --warn: #b45309; --warn-bg: #fef3c7; --bad: #b91c1c; --bad-bg: #fee2e2; --code-bg: #f1f5f9; --code-ink: #0f1720; --shadow: none;
   }
   body { background: #fff; }
-  .topbar, .rp-nav, .no-print, .drawer, .drawer-bg, .filters, button, form, #toast { display: none !important; }
+  .topbar, .rp-nav, .no-print, .drawer, .drawer-bg, .filters, button:not(.issue), form, #toast { display: none !important; }
+  .issue { cursor: default; }
   .page { max-width: none; padding: 0; }
   .rp { display: block; }
   .card, .issue, .task { break-inside: avoid; }
