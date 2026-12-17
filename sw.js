@@ -1,7 +1,7 @@
 /* HeyRanks service worker: lets Android and iOS install the site as an app and shows /offline when there's
    no connection. Pages always come from the network (never a stale score, price or report), and /api and
    other sites are never touched. Bump CACHE when the offline page changes. */
-const CACHE = "heyranks-v1";
+const CACHE = "heyranks-v2";
 const OFFLINE = "/offline";
 
 self.addEventListener("install", e => {
