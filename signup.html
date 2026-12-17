@@ -57,18 +57,14 @@
       <p class="hint hidden" id="google-hint" style="text-align:center;margin-top:8px">Your Google email is already confirmed, so there's nothing to check in your inbox.</p>
       <div class="or hidden" id="google-or">or sign up with your email</div>
       <form id="form" novalidate>
-        <div class="field"><label for="name">Your name <span class="hint" style="display:inline">(optional)</span></label><input id="name" autocomplete="name" placeholder="Priya Sharma"></div>
-        <div class="field"><label for="email">Email *</label><input id="email" type="email" autocomplete="email" required placeholder="you@business.com"></div>
-        <div class="field">
-          <label for="password">Password *</label>
-          <div class="pw-wrap"><input id="password" type="password" autocomplete="new-password" minlength="8" required><button type="button" data-toggle="password">Show</button></div>
-          <div class="hint">At least 8 characters.</div>
-        </div>
         <div class="field">
           <label for="website">Your website</label>
-          <input id="website" autocomplete="url" placeholder="https://www.example.com">
-          <div class="hint">We'll scan it as soon as you're in. You can add it later too.</div>
+          <input id="website" autocomplete="url" inputmode="url" autocapitalize="none" spellcheck="false" placeholder="yourbusiness.com">
+          <div class="hint">We'll check it as soon as you're in. You can add it later too.</div>
         </div>
+        <div class="field"><label for="company">Business name <span class="hint" style="display:inline">(optional)</span></label><input id="company" autocomplete="organization" maxlength="120" placeholder="Sunrise Dental Care"></div>
+        <div class="field"><label for="email">Email *</label><input id="email" type="email" autocomplete="email" required placeholder="you@business.com">
+          <div class="hint">No password needed. To log in later, we email you a link. You can set a password in your dashboard any time.</div></div>
         <div class="field">
           <details><summary style="cursor:pointer;font-weight:600">+ Add keywords your customers search for (optional)</summary>
           <div class="grid cols-2" style="gap:8px">
@@ -172,23 +168,15 @@ if (params.get("joined") === "google") addEventListener("load", () => { // asset
   if (plan) hrEvent("begin_checkout", { plan });
 });
 
-document.querySelectorAll("[data-toggle]").forEach(b => b.addEventListener("click", () => {
-  const i = document.getElementById(b.dataset.toggle);
-  i.type = i.type === "password" ? "text" : "password";
-  b.textContent = i.type === "password" ? "Show" : "Hide";
-}));
-
 document.getElementById("form").addEventListener("submit", async e => {
   e.preventDefault();
   const body = {
-    name: document.getElementById("name").value.trim(),
+    company: document.getElementById("company").value.trim(),
     email: document.getElementById("email").value.trim(),
-    password: document.getElementById("password").value,
     website: document.getElementById("website").value.trim(),
     keywords: [...document.querySelectorAll(".kw")].map(i => i.value.trim()).filter(Boolean),
   };
-  if (!body.email || !body.password) return say("Enter your email and a password.");
-  if (body.password.length < 8) { document.getElementById("password").focus(); return say("Use at least 8 characters for your password."); }
+  if (!body.email) { document.getElementById("email").focus(); return say("Enter your email."); }
   const btn = document.getElementById("submit");
   btn.disabled = true; btn.textContent = "Creating your account…"; say("");
   try {

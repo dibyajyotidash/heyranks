@@ -62,6 +62,26 @@ test("duplicate signup and bad input are rejected", async () => {
   assert.equal((await call("POST", "auth/signup", { body: { email: "short@example.com", password: "short" } })).status, 400);
 });
 
+test("signup without a password: website, business name and email are enough", async () => {
+  const r = await call("POST", "auth/signup", { body: { email: "nopw@example.com", company: "  Sunrise Dental Care  ", website: "sunrise-dental.example" } });
+  assert.equal(r.status, 200, JSON.stringify(r.data));
+  assert.match(r.cookie, /^hr_session=.{20,}/, "signed in straight away");
+  const me = await call("GET", "me", { cookie: r.cookie });
+  assert.equal(me.data.user.has_password, false);
+  assert.equal(me.data.user.company, "Sunrise Dental Care");
+  assert.equal(me.data.user.name, null);
+  assert.equal(me.data.user.email_verified, false);
+  assert.equal(me.data.user.is_admin, false);
+  const sites = await call("GET", "sites", { cookie: r.cookie });
+  assert.equal(sites.data.sites[0].hostname, "sunrise-dental.example", "a bare domain is accepted");
+  // No password was set, so password login points to the emailed link instead of failing silently.
+  const login = await call("POST", "auth/login", { body: { email: "nopw@example.com", password: "any password" } });
+  assert.equal(login.status, 400);
+  assert.match(login.data.error, /login link/);
+  // A password, when one is sent, still has to meet the rules.
+  assert.equal((await call("POST", "auth/signup", { body: { email: "shortpw@example.com", password: "short" } })).status, 400);
+});
+
 test("login, wrong password, logout", async () => {
   assert.equal((await call("POST", "auth/login", { body: { email: "alice@example.com", password: "nope nope" } })).status, 401);
   assert.equal((await call("POST", "auth/login", { body: { email: "nobody@example.com", password: "nope nope" } })).status, 401);
