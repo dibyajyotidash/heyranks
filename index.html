@@ -68,7 +68,7 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:6
 .nav-links a:hover{color:var(--ink)}
 .nav-links a{white-space:nowrap}
 .nav-links .btn{padding:9px 18px;font-size:.88rem}
-@media(max-width:960px){.nav-links a:not(.btn):not(.keep){display:none}}
+@media(max-width:1040px){.nav-links a:not(.btn):not(.keep){display:none}}
 @media(max-width:440px){nav .wrap{padding:0 16px}.nav-links{gap:14px}.nav-links .btn{padding:8px 14px;font-size:.84rem}.logo{font-size:1.05rem;gap:8px}.xs-hide{display:none}}
 
 /* live counters (real numbers from /api/stats) */
@@ -78,15 +78,19 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:6
 .live .dot{display:inline-flex;align-items:center;gap:8px;color:var(--mint);font-weight:600}
 .live .dot::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--mint);animation:pulse 2s infinite}
 @keyframes pulse{50%{opacity:.35}}
-/* Phone and tablet menu: the section links fold into a button below 960px instead of disappearing or overflowing */
+/* Phone and tablet menu: the section links fold into a button below 1040px instead of disappearing or overflowing */
 .menu-btn{display:none;width:44px;height:44px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer;place-items:center;flex:none}
 .menu-btn svg{width:20px;height:20px}
 .menu{border-top:1px solid var(--line);background:var(--paper)}
 .menu .wrap{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;height:auto;padding-top:6px;padding-bottom:10px}
 .menu a{display:flex;align-items:center;min-height:48px;font-weight:600;color:var(--ink2);border-bottom:1px dashed var(--line)}
 .menu a:last-child{border-bottom:0}
-@media(max-width:960px){.menu-btn{display:inline-grid}}
-@media(min-width:961px){.menu{display:none!important}}
+/* the sample report is the strongest proof of what people buy, so it stands out in the bar and the menu */
+.nav-links a.nav-sample{display:inline-flex;align-items:center;gap:7px;padding:6px 14px 6px 12px;border-radius:999px;background:#fff1ea;border:1.5px solid #ffc4a8;color:#c2410c;font-weight:600}.nav-links a.nav-sample:hover{background:#ffe6d9;border-color:#ff5a1f;color:#9a3412}.nav-sample .dot{width:7px;height:7px;border-radius:50%;background:#ff5a1f;flex:none;animation:sample-dot 2s ease-out infinite}@keyframes sample-dot{0%{box-shadow:0 0 0 0 rgba(255,90,31,.55)}70%,100%{box-shadow:0 0 0 7px rgba(255,90,31,0)}}@media(prefers-reduced-motion:reduce){.nav-sample .dot{animation:none}}
+.menu a.menu-hl{gap:9px;margin:6px 0 6px;padding:0 14px;border:1.5px solid #ffc4a8;border-radius:12px;background:#fff1ea;color:#c2410c}
+.menu-hl .dot{width:7px;height:7px;border-radius:50%;background:#ff5a1f;flex:none}
+@media(max-width:1040px){.menu-btn{display:inline-grid}}
+@media(min-width:1041px){.menu{display:none!important}}
 @media(max-width:520px){.nav-links .keep{display:none!important}}
 
 /* hero */
@@ -474,7 +478,7 @@ footer a:hover{color:var(--ink)}
     </a>
     <div class="nav-links">
       <a href="#how">How it works</a>
-      <a href="/sample-report">Sample report</a>
+      <a href="/sample-report" class="nav-sample"><span class="dot" aria-hidden="true"></span>Sample report</a>
       <a href="#pricing">Pricing</a>
       <a href="#partners">For partners</a>
       <a href="#faq">FAQ</a>
@@ -486,9 +490,9 @@ footer a:hover{color:var(--ink)}
   </div>
   <div class="menu" id="menu" hidden>
     <div class="wrap">
+      <a href="/sample-report" class="menu-hl"><span class="dot" aria-hidden="true"></span>See a full sample report →</a>
       <a href="#how">How it works</a>
       <a href="#example">Example result</a>
-      <a href="/sample-report">Full sample report</a>
       <a href="#pricing">Pricing</a>
       <a href="#faq">FAQ</a>
       <a href="#partners">For agencies &amp; chains</a>
@@ -1323,7 +1327,7 @@ async function aiCheck(id,site,box,out){
   });
 })();
 
-// ─── Phone menu (the section links fold into it below 960px) ─────────────────
+// ─── Phone menu (the section links fold into it below 1040px) ─────────────────
 (()=>{
   const btn=document.getElementById('menu-btn'),menu=document.getElementById('menu');
   const set=open=>{menu.hidden=!open;btn.setAttribute('aria-expanded',String(open))};
