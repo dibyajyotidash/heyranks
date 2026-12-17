@@ -152,8 +152,8 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:6
 .feature-form{margin-top:12px;font-size:.86rem;color:var(--ink2)}
 .feature-form label{display:flex;gap:8px;align-items:flex-start;cursor:pointer}
 .feature-form input{margin-top:3px}
-.ais{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;max-width:1040px;margin:30px auto 0}
-.ais-label{width:100%;font-size:.78rem;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.ais{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;max-width:760px;margin:18px auto 0}
+.ais-label{width:100%;font-size:.78rem;font-weight:700;color:var(--ink2);letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
 .ai{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:6px 13px;font-size:.84rem;font-weight:600;color:var(--ink2)}
 .ai i{width:8px;height:8px;border-radius:50%;background:var(--c)}
 @media(max-width:520px){.ai{padding:5px 10px;font-size:.78rem}}
@@ -524,6 +524,19 @@ body::before{content:"";position:absolute;top:110px;right:0;width:430px;height:4
       <div>AI named <b>Clinic A</b>, <b>Clinic B</b> and <b>Clinic C</b>.</div>
       <div class="peek-no">✗ Sunrise Dental wasn't named.</div></div>
     <div class="hint">Free, no signup, results in under a minute. We ask an AI assistant (Claude) your customers' question 3 times and run 60+ checks on your homepage.</div>
+    <!-- Where the weekly fixes aim to get the business named. A goal, not a promise: see the FAQ "Can you guarantee AI will recommend me?" -->
+    <div class="ais">
+      <span class="ais-label">26 weekly reports · One goal: get you recommended by</span>
+      <span class="ai"><i style="--c:#10a37f"></i>ChatGPT</span>
+      <span class="ai"><i style="--c:#4285f4"></i>Gemini</span>
+      <span class="ai"><i style="--c:#d97757"></i>Claude</span>
+      <span class="ai"><i style="--c:#20b8cd"></i>Perplexity</span>
+      <span class="ai"><i style="--c:#7c3aed"></i>Copilot</span>
+      <span class="ai"><i style="--c:#0f1720"></i>Grok</span>
+      <span class="ai"><i style="--c:#0866ff"></i>Meta AI</span>
+      <span class="ai"><i style="--c:#4d6bfe"></i>DeepSeek</span>
+      <span class="ai"><i style="--c:#ea4335"></i>Google AI Overviews</span>
+    </div>
     <a class="sample-cta" href="/sample-report"><span class="sample-cta-ic" aria-hidden="true">📄</span><span><b>See a full paid report</b><small>Every fix with code to paste, the AI answers, and a 26-week plan. Sample of a made-up business.</small></span><span aria-hidden="true">→</span></a>
 
     <!-- What the free check works on and measures with. Facts about the tool, not customers or endorsements. -->
@@ -553,18 +566,6 @@ body::before{content:"";position:absolute;top:110px;right:0;width:430px;height:4
       <a href="#pricing" style="margin-top:18px" class="btn" id="paycta"><span>Or get weekly reports for <span class="px" data-inr="{{P180}}" data-usd="{{P180_USD}}">{{P180}}</span> →</span></a>
     </div>
 
-    <div class="ais">
-      <span class="ais-label">Helps you show up in</span>
-      <span class="ai"><i style="--c:#10a37f"></i>ChatGPT</span>
-      <span class="ai"><i style="--c:#4285f4"></i>Gemini</span>
-      <span class="ai"><i style="--c:#d97757"></i>Claude</span>
-      <span class="ai"><i style="--c:#20b8cd"></i>Perplexity</span>
-      <span class="ai"><i style="--c:#7c3aed"></i>Copilot</span>
-      <span class="ai"><i style="--c:#0f1720"></i>Grok</span>
-      <span class="ai"><i style="--c:#0866ff"></i>Meta AI</span>
-      <span class="ai"><i style="--c:#4d6bfe"></i>DeepSeek</span>
-      <span class="ai"><i style="--c:#ea4335"></i>Google AI Overviews</span>
-    </div>
     <div class="trust"><span>Free AI check</span><span>26 weekly reports</span><span><a href="#guarantee" style="color:inherit">14-day money-back guarantee</a></span></div>
   </div>
 </header>
