@@ -181,7 +181,7 @@ test("the first audit with the new checks doesn't call them new problems; later 
 });
 
 test("the number of checks we advertise is the number a full homepage scan runs", () => {
-  assert.equal(SCORE_VERSION, 3);
+  assert.equal(SCORE_VERSION, 4);
   const measured = { measured: true, records: [], includes: [] };
   const home = { ...record(COMPLETE.replace("</body>", "<form><input name=a></form></body>")), isHome: true, depth: 0 };
   const n = runChecks({ host: "example.com", org: "example.com", origin: "https://example.com", home, pages: [home],
@@ -189,10 +189,10 @@ test("the number of checks we advertise is the number a full homepage scan runs"
     llms: { measured: true, found: true }, httpRedirect: { measured: true, toHttps: true, final: "https://example.com/", chain: [] },
     email: { domain: "example.com", host: "example.com", mx: measured, spf: measured, dmarc: measured, dkim: { measured: true, selectors_found: [], selectors_probed: ["google"] }, provider: null },
     rdap: { domain: "example.com", days_left: 300, expires: "2027-10-01" }, dnssec: { signed: true }, tls: null, psi: null }, "scan").length;
-  assert.ok(n >= 55, `a full scan runs ${n} checks`);
+  assert.ok(n >= 60, `a full scan runs ${n} checks`);
   for (const f of ["index.html", "pricing.html", "about.html", "llms.txt"]) {
     const text = readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
-    assert.match(text, /\b55 checks/, f);
-    assert.doesNotMatch(text, /\b40[ -]check/, f);
+    assert.match(text, /\b60\+ checks/, f);
+    assert.doesNotMatch(text, /\b(40|55)[ -]check/, f);
   }
 });

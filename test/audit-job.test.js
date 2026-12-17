@@ -60,6 +60,11 @@ globalThis.fetch = async (url, init = {}) => {
       text = JSON.stringify({ executive_summary: "Broken links and a slow mobile page are holding the site back.", top_priorities: [{ finding_ref: refs[0], why_first: "Most severe." }], week_focus: [{ week: 1, focus: "Fix broken links." }] });
     } else if (props.meta_suggestions) {
       text = JSON.stringify({ meta_suggestions: [{ page_ref: "P1", title: "New title", description: "New description", reason: "Clearer." }], article_ideas: [{ title: "Implant costs explained", target_query: "dental implant cost", outline: ["Costs", "Process"], why: "Common question." }], internal_links: [], content_improvements: [], words_to_add: [{ phrase: "sunday opening", page_ref: "P1", question: "Who is open on Sunday?", sentence: "Our Sunday opening time is [time]." }, { phrase: "dentist Bhubaneswar", page_ref: "P1", question: "Q?", sentence: "Already there." }] });
+    } else if (props.points) {
+      text = JSON.stringify({ points: [
+        { point: "evidence", verdict: "missing", quote: "", finding: "No years or names are given.", rewrite: "In practice since [year]." },
+        { point: "opening", verdict: "weak", quote: "Old page", finding: "The opening is vague.", rewrite: "Dental clinic in [town]." },
+        { point: "proof", verdict: "weak", quote: "words the page never says", finding: "Made up.", rewrite: "x" }] });
     } else if (props.alternatives) {
       // One real name from the answers, and one the model made up (must be dropped).
       text = JSON.stringify({ alternatives: [{ name: COMP, website: "", reason: "Suggested by name." }, { name: "Made Up Dental", website: "madeup.example", reason: "Invented." }] });
@@ -195,6 +200,7 @@ test("scores, coverage, summary, roadmap and modules", () => {
   assert.ok(report.summary.roadmap[0].tasks.some(t => t.fingerprint === "broken_links"));
   assert.equal(report.summary.roadmap[0].focus, "Fix broken links.");
   assert.equal(report.summary.content.meta_suggestions[0].url.startsWith(S), true);
+  assert.deepEqual(report.summary.homepage_review.points.map(p => [p.point, p.verdict, p.quote, p.changed]), [["opening", "weak", "Old page", false], ["evidence", "missing", "", false]], "in page order; a quote that isn't on the page is dropped");
   assert.deepEqual(report.summary.content.words_to_add, [{ phrase: "sunday opening", url: `${S}/`, question: "Who is open on Sunday?", sentence: "Our Sunday opening time is [time].", added: false }], "words already on the site are left out");
   assert.equal(report.modules.keywords.status, "unavailable", "no keyword provider configured");
   assert.equal(report.modules.backlinks.status, "unavailable");
@@ -315,7 +321,7 @@ test("cost controls: weekly audits reuse recent AI work; past the monthly cap no
   const site = await env.DB.prepare("SELECT * FROM sites WHERE id = ?").bind(siteId).first();
   const before = net.claude.length;
   const homeBefore = PAGES["/"];
-  PAGES["/"] = homeBefore.replace("</h1>", "</h1><p>Sunday openings: call us.</p>"); // the owner adds the suggested words
+  PAGES["/"] = homeBefore.replace("</h1>", "</h1><p>Sunday openings: call us.</p>").replace("Old page", "History"); // the owner adds the suggested words
   const weekly = (await startAudit(env.DB, { site, kind: "weekly" })).audit.id;
   await runAudit(env.DB, env, weekly);
   const w = (await call("GET", `audits/${weekly}`, { cookie: paid })).data;
@@ -325,6 +331,8 @@ test("cost controls: weekly audits reuse recent AI work; past the monthly cap no
   assert.equal(w.modules.gbp.reused, true, "Business Profile data reused (no new Places calls)");
   assert.equal(w.summary.analysts.strategist.status, "skipped");
   assert.ok(w.summary.content?.reused_from, "content suggestions carried over");
+  assert.ok(w.summary.homepage_review.reused_from, "the homepage review is carried over too");
+  assert.deepEqual(w.summary.homepage_review.points.map(p => p.changed), [true, false], "a sentence the owner has rewritten is marked");
   assert.deepEqual(w.summary.content.words_to_add.map(x => x.added), [true], "words the owner has added since are ticked off");
   PAGES["/"] = homeBefore;
   assert.equal(net.claude.length, before, "no new Claude calls for a weekly audit");

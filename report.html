@@ -168,7 +168,7 @@ function render() {
     summarySection(), healthSection(), criticalSection(),
     catSection("technical", "Crawlability, indexing, links, redirects, duplicates and site structure.", structureExtra()),
     catSection("onpage", "Titles, descriptions, headings and images on every crawled page."),
-    catSection("content", "Depth, duplication and overlap of your content, plus AI content suggestions.", contentExtra()),
+    catSection("content", "Depth, duplication and overlap of your content, plus an expert-style review of your homepage and AI suggestions.", reviewCard() + contentExtra()),
     keywordsSection(), competitorsSection(), visibilitySection(), gbpSection(),
     catSection("performance", "Google Lighthouse lab tests (mobile and desktop) and real-user Core Web Vitals where Google has them.", performanceExtra()),
     backlinksSection(),
@@ -271,6 +271,23 @@ function catSection(id, intro, extra = "") {
   const [cls, word] = band(v?.score);
   const head = v ? `<div class="row" style="margin-bottom:12px"><span class="badge ${cls}">${v.score ?? "–"}/100 · ${word}</span><span class="muted small">${v.passed} of ${v.measured} measured checks pass${v.measured < v.checks ? ` · ${v.checks - v.measured} not measured` : ""}</span></div>` : "";
   return section(id, catLabel(id), intro, head + (own.length ? own.map(issueCard).join("") : `<div class="card"><b class="up">No issues found in this category.</b></div>`) + extra);
+}
+
+/** The homepage read the way an expert would: each point with the owner's own words and new text to paste. */
+function reviewCard() {
+  const r = R.summary.homepage_review;
+  if (!r?.points?.length) return "";
+  const look = { good: ["good", "Good"], weak: ["warn", "Could be better"], missing: ["bad", "Missing"] };
+  const good = r.points.filter(p => p.verdict === "good").length;
+  return `<div class="card" id="homepage-review" style="margin-top:14px"><h3>Your homepage, read by an expert eye</h3>
+    <p class="small muted" style="margin-top:4px">An AI assistant read your homepage's text and judged what our automatic checks can't: whether it wins over a customer. ${good} of ${r.points.length} points are already good. This is an opinion and doesn't change your score.</p>
+    ${r.points.map(p => { const [cls, word] = p.changed ? ["", "Changed since"] : look[p.verdict]; return `<div style="border-top:1px solid var(--line);padding:12px 0;margin-top:10px">
+      <div class="row"><span class="badge ${cls}">${word}</span><b>${esc(p.label)}</b></div>
+      <p class="small" style="margin-top:6px">${esc(p.finding)}</p>
+      ${p.quote ? `<p class="small muted" style="margin-top:4px">${p.changed ? "It said" : "Your page says"}: “${esc(p.quote)}”</p>` : ""}
+      ${p.rewrite && !p.changed ? `<div class="row" style="margin-top:8px;align-items:flex-start;flex-wrap:nowrap"><button type="button" data-copy class="btn sm no-print">Copy</button><span class="small" style="white-space:pre-line">${esc(p.rewrite)}</span></div>` : ""}</div>`; }).join("")}
+    <p class="small" style="margin-top:10px"><b>Before you publish:</b> fill in the [blanks], check every fact, and change the words until they sound like you.</p>
+    <div class="source">Read by ${esc(r.source)}${r.reused_from ? ` during the audit of ${date(r.reused_from)} (weekly audits reuse it for 4 weeks)` : ""}.</div></div>`;
 }
 
 function contentExtra() {
