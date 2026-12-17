@@ -408,7 +408,7 @@ function visibilitySection() {
     <div class="field" style="margin-top:10px"><label for="vis-brand">Business name as customers say it</label><input id="vis-brand" value="${esc(R.settings.brand || "")}" placeholder="Sunrise Dental"></div>
     <div class="field"><label for="vis-q">Questions your customers ask (one per line, up to 5)</label><textarea id="vis-q" rows="4" style="width:100%;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface)">${esc(R.settings.ai_questions.join("\n"))}</textarea>
       <div class="hint">If empty, we ask about your keywords. Used from your next audit.</div></div><button class="btn sm">Save</button></form>`;
-  if (!m || !["ok", "partial"].includes(m.status)) return section("ai_visibility", "AI search visibility", "Whether AI assistants name your business when asked your customers' questions.", unavailable(m) + form);
+  if (!m || !["ok", "partial"].includes(m.status)) return section("ai_visibility", "AI search visibility", "Whether AI assistants name your business when asked your customers' questions.", unavailable(m) + wordsCard() + form);
   const d = m.data;
   const brandQ = d.results.filter(r => r.brand_question && !r.error);
   const sentiments = d.results.filter(r => r.sentiment);
@@ -418,6 +418,7 @@ function visibilitySection() {
       <div class="card tile"><div class="label">Assistants asked</div><div class="value">${d.providers.length}</div><div class="delta">${d.providers.map(p => esc(p.label)).join(", ")}</div></div>
       <div class="card tile"><div class="label">Sentiment where mentioned</div><div class="value">${sentiments.length ? sentiments.filter(r => r.sentiment === "positive").length + "<small> positive</small>" : "–"}</div><div class="delta">${d.sentiment === "ok" ? `${sentiments.length} passage${sentiments.length === 1 ? "" : "s"} rated by Claude` : d.sentiment === "unavailable" ? "Not assessed in this report" : "Couldn't be assessed this time"}</div></div>
     </div>
+    ${wordsCard()}
     ${R.findings.filter(f => f.category === "ai_visibility").map(issueCard).join("")}
     <div class="card" style="margin-top:12px"><h3>By assistant</h3><div class="table-wrap"><table style="margin-top:8px"><thead><tr><th>Assistant</th><th>Model</th><th class="num">Answers</th><th class="num">Mentioned you</th><th>Mode</th></tr></thead><tbody>
       ${d.providers.map(p => `<tr><td>${esc(p.label)}</td><td>${esc(p.model || "–")}</td><td class="num">${p.answered}${p.errors ? ` <span class="muted">(${p.errors} failed)</span>` : ""}</td><td class="num">${p.mentioned}${p.rate !== null ? ` (${p.rate}%)` : ""}</td><td>${p.grounded ? "web search + citations" : "model knowledge"}</td></tr>`).join("")}</tbody></table></div></div>
@@ -434,6 +435,21 @@ function visibilitySection() {
       <blockquote>${esc(r.answer)}</blockquote>${r.citations.length ? `<p class="small">Citations: ${r.citations.map(u => link(u)).join(" · ")}</p>` : ""}`}</details>`).join("")}</div>
     ${brandQ.length ? `<p class="source">The “What do you know about…” question checks whether assistants recognise your business; it isn't counted in the mention rate.</p>` : ""}
     ${form}`);
+}
+
+/** Phrases customers use that none of the crawled pages say, each with a sentence to adapt. */
+function wordsCard() {
+  const words = R.summary.content?.words_to_add || [];
+  if (!words.length) return "";
+  const added = words.filter(w => w.added).length;
+  return `<div class="card" id="words" style="margin-top:12px"><h3>Words to add to your website</h3>
+    <p class="small muted" style="margin-top:4px">Customers are likely to use these words, but we didn't find them on any page we read. They're AI suggestions, not measured searches. An AI assistant can only repeat what your website or other sites say.</p>
+    ${added ? `<p class="small" style="margin-top:6px"><b class="up">${added} of ${words.length} added so far.</b></p>` : ""}
+    ${words.map(w => `<div style="border-top:1px solid var(--line);padding:12px 0;margin-top:10px">
+      <div class="row">${w.added ? `<span class="badge good">Added</span>` : ""}<b>${esc(w.phrase)}</b><span class="muted small">on ${link(w.url, new URL(w.url).pathname === "/" ? "your homepage" : new URL(w.url).pathname)}</span></div>
+      <p class="small muted" style="margin-top:4px">Answers: “${esc(w.question)}”</p>
+      ${w.added ? "" : `<div class="row" style="margin-top:6px;align-items:flex-start;flex-wrap:nowrap"><button type="button" data-copy class="btn sm no-print">Copy</button><span class="small">${esc(w.sentence)}</span></div>`}</div>`).join("")}
+    <p class="small" style="margin-top:10px"><b>Before you publish:</b> fill in the [blanks], and only add what's true. Say each thing once, in a normal sentence. Repeating keywords makes a page worse, and nobody can promise an AI will name you.</p></div>`;
 }
 
 /** Businesses the assistants named instead of you, and the directories the web-searching ones cited for them. */
