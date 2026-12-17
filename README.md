@@ -2,7 +2,7 @@
 
 Website growth intelligence for small businesses: a free 60+ check homepage scan, and on the $10 pass a
 50-page full-site audit with evidence for every finding, category scores, competitor comparison, optional
-keyword / backlink / AI-visibility data, a 30-day roadmap, weekly monitoring and period reports.
+keyword / backlink / AI-visibility data, a 26-week plan, weekly monitoring and period reports.
 Admins see revenue, customers, signups, visits and external API costs.
 
 ## Run it locally
@@ -355,7 +355,7 @@ The main view ("Your plan") is built by `GET /api/sites/:id/journey` (`lib/journ
   to "What do you know about …?" isn't a "don't know"); *AI recommends you* (assistants that named the business
   for at least one customer question); fixes done (fixed since the plan started, or marked done).
 - **Monthly checkpoints:** one per 30 days of the plan, each linking to the last full audit inside it.
-- **Your next fixes:** the 3 most useful open fixes (the analyst's priorities, then the 30-day roadmap, then
+- **Your next fixes:** the 3 most useful open fixes (the analyst's priorities, then the 26-week plan, then
   severity), each with time, where to do it, why, a step-by-step guide and text to copy. "I've done this"
   re-checks the live site; the fix is ticked off only when it passes (or, for checks we can't re-measure, on
   the owner's word until the next audit). Then the next fix moves up.

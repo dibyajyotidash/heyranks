@@ -18,7 +18,7 @@ HeyRanks is a product of DexoSoft Solutions, based in Bhubaneswar, Odisha, India
 - Mobile and desktop Lighthouse scores and real-user Core Web Vitals when available
 - An AI review of the homepage (opening, reasons to choose the business, evidence, proof, customers' worries, next step, wording, unproven claims) with replacement text
 - Comparison with competitor websites the customer chooses
-- Every issue with evidence, steps, code, time estimate and a way to verify the fix; a 30-day plan
+- Every issue with evidence, steps, code, time estimate and a way to verify the fix; a 26-week plan, rebuilt by every weekly audit
 - Keyword, backlink and AI-assistant answer data where those data sources are enabled; reports list their sources
 
 ## Scoring

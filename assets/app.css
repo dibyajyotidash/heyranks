@@ -301,7 +301,8 @@ tbody tr.clickable:hover, tbody tr[aria-selected="true"] { background: var(--sur
 .url { overflow-wrap: anywhere; word-break: break-word; }
 td.wrap, th.wrap { white-space: normal; }
 .week { border-left: 3px solid var(--line); padding: 2px 0 2px 16px; }
-.week + .week { margin-top: 20px; }
+.week + .week, .card + .week { margin-top: 20px; }
+.week.is-past { opacity: .75; }
 .task { display: flex; gap: 10px; align-items: flex-start; padding: 9px 0; border-bottom: 1px dashed var(--line-2); font-size: .9rem; }
 .task input { margin-top: 4px; width: 16px; height: 16px; flex: none; }
 .task.is-done .t-title { text-decoration: line-through; color: var(--muted); }
@@ -317,7 +318,8 @@ td.wrap, th.wrap { white-space: normal; }
     --good: #15803d; --good-bg: #dcfce7; --warn: #b45309; --warn-bg: #fef3c7; --bad: #b91c1c; --bad-bg: #fee2e2; --code-bg: #f1f5f9; --code-ink: #0f1720; --shadow: none;
   }
   body { background: #fff; }
-  .topbar, .rp-nav, .no-print, .drawer, .drawer-bg, .filters, button, form, #toast { display: none !important; }
+  .topbar, .rp-nav, .no-print, .drawer, .drawer-bg, .filters, button:not(.issue), form, #toast { display: none !important; }
+  .issue { cursor: default; }
   .page { max-width: none; padding: 0; }
   .rp { display: block; }
   .card, .issue, .task { break-inside: avoid; }
@@ -329,6 +331,21 @@ td.wrap, th.wrap { white-space: normal; }
   .table-wrap { overflow: visible; margin: 0; padding: 0; }
   td { white-space: normal; }
 }
+
+/* ─── sample report (/sample-report) ─── */
+.sample form, .sample #new-audit, .sample #comp-manage, .sample [data-recheck], .sample [data-status] { display: none !important; }
+.sample-intro { align-items: flex-start; }
+.sample-intro > div:first-child { flex: 1 1 360px; line-height: 1.55; }
+.sample-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: #0f1720; color: #fff; font-size: .92rem; box-shadow: 0 -8px 24px rgba(0,0,0,.18); }
+.sample main.page { padding-bottom: 90px; }
+@media (max-width: 640px) { .sample-bar { justify-content: flex-start; padding-right: 76px; } .sample-bar .sb-more { display: none; } }
+.sample-bar .btn, .sample-intro .btn.primary { background: #0f1720; border-color: #0f1720; color: #fff; }
+.sample-bar .btn { background: var(--mint); border-color: var(--mint); color: #0f1720; }
+.sample .hrs-chat-btn { bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important; }
+.sample .hrs-wa-btn { bottom: 140px !important; }
+.sample .hrs-tip { bottom: 202px !important; }
+.sample .hrs-panel { bottom: 140px !important; }
+.ai-strip:hover { border-color: var(--ink-2); }
 
 /* ─── domain intelligence & AI summary ─── */
 .kv-list { display: flex; flex-direction: column; gap: 8px; }

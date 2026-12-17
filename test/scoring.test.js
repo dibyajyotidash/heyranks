@@ -100,7 +100,8 @@ test("roadmap is built from findings only, and diffs compare fingerprints", () =
   const f = (id, severity, category) => ({ fingerprint: id, check_id: id, severity, category, title: id, items: [] });
   const findings = [f("https", "critical", "security"), f("title", "medium", "onpage"), f("kw_striking", "info", "keywords"), f("cta", "medium", "conversion"), f("dkim_unverified", "info", "email")];
   const weeks = buildRoadmap(findings, x => presentFinding(x, { host: "example.com", org: "example.com" }));
-  assert.deepEqual(weeks.map(w => w.tasks.map(t => t.fingerprint)), [["https"], ["title"], ["kw_striking"], ["cta"]]);
+  assert.deepEqual(weeks.map(w => w.tasks.map(t => t.fingerprint || t.kind)), [["https"], ["title"], ["cta"], ["kw_striking", "write"], ["habit", "habit", "habit", "habit"], []]);
+  assert.deepEqual(weeks.map(w => w.weeks), [[1, 2], [3, 5], [6, 9], [10, 17], [18, 23], [24, 26]], "six steps cover all 26 weeks");
   assert.ok(weeks[0].tasks[0].instructions.length && weeks[0].tasks[0].verify);
   const d = diffFindings([f("a", "low"), f("b", "low")], [f("b", "low"), f("c", "high")]);
   assert.deepEqual(d.new.map(x => x.fingerprint), ["a"]);

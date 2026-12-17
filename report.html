@@ -27,7 +27,7 @@
     <span class="hide-sm" id="tb-host" style="color:#cbd5e1;font-size:.9rem"></span>
     <span class="spacer"></span>
     <select id="history-select" aria-label="Choose an audit" class="hidden"></select>
-    <a href="/dashboard" class="link">Dashboard</a>
+    <a href="/dashboard" class="link" id="tb-dash">Dashboard</a>
     <button class="link hidden hide-sm" id="pdf" type="button">Download PDF</button>
   </div>
 </header>
@@ -50,7 +50,10 @@
 </aside>
 
 <script>
-const { api, esc, fmt, date, ago, toast, lineChart, hbarChart, segmentBar, vitalsChart, downloadCsv } = HR;
+const { esc, fmt, date, ago, toast, lineChart, hbarChart, segmentBar, vitalsChart, downloadCsv } = HR;
+// /sample-report: the same page, showing a real audit of a made-up business from a file, with nothing to save.
+const SAMPLE = /^\/sample-report(\.html)?$/.test(location.pathname);
+const api = SAMPLE ? async () => { throw new Error("This is a sample report. Get your own to tick off fixes, re-check them and change settings."); } : HR.api;
 const q = new URLSearchParams(location.search);
 let me, R = null, auditId = q.get("audit"), siteId = q.get("site"), pollTimer = null, printPending = q.get("print") === "1";
 
@@ -67,6 +70,7 @@ const pct = v => (v === null || v === undefined ? "–" : `${v}%`);
 function setState(html) { document.getElementById("state").innerHTML = html; document.getElementById("report").classList.toggle("hidden", !!html); }
 
 async function boot() {
+  if (SAMPLE) return bootSample();
   try { ({ user: me } = await api("me")); } catch { return; }
   setState(`<div class="card empty-state"><span class="spinner"></span> Loading your report…</div>`);
   if (!auditId) {
@@ -104,7 +108,28 @@ async function load() {
   bindStart();
 }
 
+async function bootSample() {
+  document.body.classList.add("sample");
+  document.title = "Sample report: what the 180-Day Pass gives you — HeyRanks";
+  setState(`<div class="card empty-state"><span class="spinner"></span> Loading the sample report…</div>`);
+  try { R = await (await fetch("/assets/sample-report.json")).json(); } catch { return setState(`<div class="card empty-state"><h2>The sample didn't load</h2><a class="btn primary" href="/">Back to HeyRanks</a></div>`); }
+  document.getElementById("tb-host").textContent = `${R.audit.hostname} (sample)`;
+  const dash = document.getElementById("tb-dash");
+  dash.textContent = "Get my report"; dash.href = "/signup?plan=180day";
+  document.body.insertAdjacentHTML("beforeend", `<div class="sample-bar no-print"><span><b>Sample report</b><span class="sb-more"> of a made-up business. Yours comes every Monday for 26 weeks.</span></span><a class="btn primary sm" href="/signup?plan=180day">Get my report</a></div>`);
+  setState(""); render();
+}
+
+/** On the sample page: what it is, and the way to get one for your own site. */
+function sampleIntro() {
+  if (!SAMPLE) return "";
+  const vis = R.modules.ai_visibility?.data;
+  return `<div class="banner brand no-print sample-intro" role="note"><div><b>Sample report.</b> Sunrise Dental is a made-up business. We ran our real audit on a made-up website so you can see everything a 180-Day Pass report contains: ${R.summary.pages?.crawled ?? 0} pages read, ${R.findings.length} findings, each with steps and code to paste${vis ? `, and ${vis.sample_size} real-format AI answers` : ""}. Yours is built from your own website and live AI answers, and a new one arrives every Monday for 26 weeks.</div>
+    <div class="row"><a class="btn primary sm" href="/signup?plan=180day">Get my report</a><a class="btn sm" href="/#scan">Check my website free</a></div></div>`;
+}
+
 async function loadHistory() {
+  if (SAMPLE) return;
   const sel = document.getElementById("history-select");
   try {
     const { audits } = await api(`sites/${siteId}/audits`);
@@ -132,7 +157,7 @@ function showStart() {
   const paid = me.plan_active !== "free";
   setState(`<div class="card empty-state">
     <h2>${paid ? "Run your first full-site audit" : "Full-site audits are part of the 180-Day Pass"}</h2>
-    <p>We crawl up to 50 pages, check technical SEO, content, speed, security and email authentication, compare you with the competitors you choose, and build a 30-day plan from what we find.</p>
+    <p>We crawl up to 50 pages, check technical SEO, content, speed, security and email authentication, compare you with the competitors you choose, and build a week-by-week plan from what we find.</p>
     ${paid ? `<button class="btn primary" id="start">Start the audit</button>` : `<a class="btn primary" href="/dashboard#account">Upgrade for {{P180}}</a>`}
   </div>`);
   bindStart();
@@ -151,7 +176,7 @@ const SECTIONS = [
   ["technical", "Technical SEO"], ["onpage", "On-page SEO"], ["content", "Content"], ["keywords", "Keywords"],
   ["competitors", "Competitors"], ["ai_visibility", "AI search visibility"], ["local", "Google profile"], ["performance", "Performance"],
   ["backlinks", "Backlinks"], ["security", "Security & domain"], ["email", "Email security"], ["ux", "User experience"],
-  ["conversion", "Conversion"], ["ai", "AI readiness"], ["roadmap", "30-day roadmap"], ["issues", "All issues"], ["evidence", "Audit evidence"],
+  ["conversion", "Conversion"], ["ai", "AI readiness"], ["roadmap", "Your plan"], ["issues", "All issues"], ["evidence", "Audit evidence"],
 ];
 const openFindings = () => R.findings.filter(f => f.progress === "open");
 const catLabel = id => R.category_meta.find(c => c.id === id)?.label || id;
@@ -163,15 +188,16 @@ function render() {
     if (id === "issues") return openFindings().filter(f => f.severity !== "info").length;
     return R.findings.filter(f => f.category === id && f.progress === "open" && f.severity !== "info").length || "";
   };
-  document.getElementById("nav").innerHTML = SECTIONS.map(([id, label]) => `<a href="#${id}">${esc(label)}<span class="n">${counts(id) || ""}</span></a>`).join("");
+  const hidden = SAMPLE ? new Set([["keywords", "keywords"], ["backlinks", "backlinks"], ["local", "gbp"]].filter(([, m]) => R.modules[m]?.status !== "ok").map(([id]) => id)) : new Set();
+  document.getElementById("nav").innerHTML = SECTIONS.filter(([id]) => !hidden.has(id)).map(([id, label]) => `<a href="#${id}">${esc(label)}<span class="n">${counts(id) || ""}</span></a>`).join("");
   document.getElementById("main").innerHTML = [
-    summarySection(), healthSection(), criticalSection(),
+    sampleIntro(), summarySection(), healthSection(), criticalSection(),
     catSection("technical", "Crawlability, indexing, links, redirects, duplicates and site structure.", structureExtra()),
     catSection("onpage", "Titles, descriptions, headings and images on every crawled page."),
     catSection("content", "Depth, duplication and overlap of your content, plus an expert-style review of your homepage and AI suggestions.", reviewCard() + contentExtra()),
-    keywordsSection(), competitorsSection(), visibilitySection(), gbpSection(),
+    hidden.has("keywords") ? "" : keywordsSection(), competitorsSection(), visibilitySection(), hidden.has("local") ? "" : gbpSection(),
     catSection("performance", "Google Lighthouse lab tests (mobile and desktop) and real-user Core Web Vitals where Google has them.", performanceExtra()),
-    backlinksSection(),
+    hidden.has("backlinks") ? "" : backlinksSection(),
     catSection("security", "HTTPS, certificate, security headers, mixed content, DNSSEC and domain registration. Configuration gaps, not confirmed vulnerabilities.", securityExtra()),
     catSection("email", "SPF, DMARC, DKIM and MX for your email domain.", emailExtra()),
     catSection("ux", "Mobile setup, language, accessibility (automated checks) and forms."),
@@ -229,6 +255,7 @@ function summarySection() {
             : `<div class="value">–</div><div class="delta">This is the first audit. Changes show from the next one.</div>`}
       </div>
     </div>
+    ${aiAnswersStrip()}
     <div class="grid cols-4" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr));margin-top:12px">
       ${tiles.map(([l, v, k]) => `<div class="card tile"><div class="label">${l}</div><div class="value ${v && k === "good" ? "up" : v && k === "bad" ? "down" : ""}">${v ?? 0}</div></div>`).join("")}
     </div>
@@ -243,6 +270,22 @@ function summarySection() {
       ${prios ? `<h3 style="margin-top:16px">Fix these first</h3><ol class="steps-list" style="margin-top:6px">${prios}</ol>` : ""}
       <div class="row no-print" style="margin-top:16px"><button class="btn primary sm" id="new-audit">Run a new audit</button><button class="btn ghost sm" data-print>Download PDF</button></div>
     </div>`);
+}
+
+/** Do AI assistants name this business? The answer from this audit, by assistant, and who they named instead. */
+function aiAnswersStrip() {
+  const m = R.modules.ai_visibility;
+  if (!m || !["ok", "partial"].includes(m.status)) return "";
+  const d = m.data, named = d.providers.reduce((s, p) => s + p.mentioned, 0), asked = d.providers.reduce((s, p) => s + p.answered, 0);
+  const cls = !asked ? "" : named / asked >= 0.5 ? "up" : named ? "" : "down";
+  const instead = (d.alternatives || []).slice(0, 3);
+  return `<a class="card ai-strip" href="#ai_visibility" style="margin-top:12px;display:block;color:inherit;text-decoration:none">
+    <div class="row between" style="align-items:flex-start;gap:16px;flex-wrap:wrap">
+      <div><div class="label">Do AI assistants recommend you?</div>
+        <div class="value ${cls}" style="font-size:1.9rem">${named}<small> of ${asked} answers name you</small></div>
+        <div class="small muted" style="margin-top:4px">${d.providers.map(p => `${esc(p.label.replace(/ \(.*\)$/, ""))}: ${p.mentioned} of ${p.answered}`).join(" · ")}</div></div>
+      ${instead.length ? `<div style="min-width:200px"><div class="label">Named instead of you</div><ol class="small" style="margin:6px 0 0 18px">${instead.map(x => `<li><b>${esc(x.name)}</b> <span class="muted">in ${x.answers} answer${x.answers === 1 ? "" : "s"}</span></li>`).join("")}</ol></div>` : ""}
+    </div><div class="small" style="margin-top:8px">See every question, answer and what to change →</div></a>`;
 }
 
 function healthSection() {
@@ -544,16 +587,36 @@ function backlinksSection() {
 }
 
 function roadmapSection() {
-  const weeks = R.summary.roadmap || [];
-  return section("roadmap", "Your 30-day growth roadmap", "Built only from this audit's findings, most important first. Tick tasks off as you go; ticks are kept for the next audit.", weeks.map(w => `
+  const stages = R.summary.roadmap || [];
+  // Audits from before the 26-week plan stored four weeks; show them as they were.
+  if (stages.length && !stages[0].stage) return section("roadmap", "Your 30-day growth roadmap", "Built only from this audit's findings, most important first. Tick tasks off as you go; ticks are kept for the next audit.", stages.map(w => `
     <div class="week"><h3>Week ${w.week}: ${esc(w.theme)}</h3>${w.focus ? `<p class="small muted" style="margin-top:2px">${esc(w.focus)}</p>` : ""}
-      ${w.tasks.length ? w.tasks.map(t => `<div class="task ${t.progress === "done" ? "is-done" : ""}">
-        <input type="checkbox" data-task="${esc(t.fingerprint)}" ${t.progress === "done" ? "checked" : ""} aria-label="Mark done: ${esc(t.title)}">
-        <div style="min-width:0"><div>${sevBadge(t.priority)} <a href="#issue=${encodeURIComponent(t.fingerprint)}" data-open="${esc(t.fingerprint)}" class="t-title"><b>${esc(t.title)}</b></a></div>
-          <div class="small" style="margin-top:4px"><b>Do:</b> ${esc(t.action)}</div>
-          <div class="small muted" style="margin-top:2px"><b>Outcome:</b> ${esc(t.outcome)} · <b>Time:</b> ${esc(t.time || "–")}${t.affected.length ? ` · ${t.affected.length} page${t.affected.length === 1 ? "" : "s"}` : ""}</div>
-          <div class="small muted" style="margin-top:2px"><b>Check it worked:</b> ${esc(t.verify || "")}</div></div></div>`).join("") : `<p class="small muted" style="margin-top:6px">Nothing for this week from this audit.</p>`}
+      ${w.tasks.length ? w.tasks.map(taskHtml).join("") : `<p class="small muted" style="margin-top:6px">Nothing for this week from this audit.</p>`}
       ${w.more ? `<p class="small muted" style="margin-top:6px">+ ${w.more} more in <a href="#issues">All issues</a>.</p>` : ""}</div>`).join(""));
+  const plan = R.summary.plan || { week: 1, weeks: 26 };
+  const cur = stages.find(s => s.status === "current") || stages[0];
+  // This week: what's still open from earlier stages first, then this stage's own tasks.
+  const now = [...stages.filter(s => s.status === "past"), cur].flatMap(s => s.tasks).filter(t => t.kind !== "habit" && t.progress !== "done").slice(0, 5);
+  const span = s => s.weeks[0] === s.weeks[1] ? `Week ${s.weeks[0]}` : `Weeks ${s.weeks[0]}–${s.weeks[1]}`;
+  return section("roadmap", `Your ${plan.weeks}-week plan`, "Six steps towards being the business AI assistants name, built from this audit. Every weekly audit rebuilds it from what is still open, and ticks are kept.", `
+    <div class="card" style="border-color:var(--series)"><h3>This week (week ${plan.week} of ${plan.weeks}): ${esc(cur.theme)}</h3>
+      <p class="small muted" style="margin-top:2px">${esc(cur.focus || cur.why)}</p>
+      ${now.length ? now.map(taskHtml).join("") : `<p class="small" style="margin-top:8px">Nothing open for this step. Look ahead to the next one below, or keep up the weekly habits.</p>`}</div>
+    ${stages.map(s => `<div class="week${s.status === "past" ? " is-past" : ""}"><h3>${span(s)}: ${esc(s.theme)}${s.status === "current" ? ` <span class="badge good">Now</span>` : ""}</h3>
+      <p class="small muted" style="margin-top:2px">${esc(s.focus || s.why)}</p>
+      ${s.tasks.length ? s.tasks.map(taskHtml).join("") : `<p class="small muted" style="margin-top:6px">${s.status === "past" ? "Done: nothing open from this step." : "Nothing found for this step in this audit."}</p>`}
+      ${s.more ? `<p class="small muted" style="margin-top:6px">+ ${s.more} more in <a href="#issues">All issues</a>.</p>` : ""}</div>`).join("")}`);
+}
+
+/** One plan task. Fixes link to their issue and can be ticked; writing and habits are advice with no tick box. */
+function taskHtml(t) {
+  const fix = !!t.fingerprint;
+  return `<div class="task ${t.progress === "done" ? "is-done" : ""}">
+    ${fix ? `<input type="checkbox" data-task="${esc(t.fingerprint)}" ${t.progress === "done" ? "checked" : ""} aria-label="Mark done: ${esc(t.title)}">` : `<span aria-hidden="true" style="width:16px;flex:none;text-align:center">${t.kind === "habit" ? "↻" : "✎"}</span>`}
+    <div style="min-width:0"><div>${fix ? `${sevBadge(t.priority)} <a href="#issue=${encodeURIComponent(t.fingerprint)}" data-open="${esc(t.fingerprint)}" class="t-title"><b>${esc(t.title)}</b></a>` : `<b>${esc(t.title)}</b>`}</div>
+      <div class="small" style="margin-top:4px"><b>Do:</b> ${esc(t.action)}</div>
+      ${t.outcome || t.time ? `<div class="small muted" style="margin-top:2px">${t.outcome ? `<b>Outcome:</b> ${esc(t.outcome)} · ` : ""}<b>Time:</b> ${esc(t.time || "–")}${t.affected?.length ? ` · ${t.affected.length} page${t.affected.length === 1 ? "" : "s"}` : ""}</div>` : ""}
+      ${t.verify ? `<div class="small muted" style="margin-top:2px"><b>Check it worked:</b> ${esc(t.verify)}</div>` : ""}</div></div>`;
 }
 
 /** Charts for the technical section, from the pages this audit actually crawled. */
@@ -674,19 +737,29 @@ function evidenceSection() {
     ["Crawler", `HeyRanksBot read ${s.pages?.crawled ?? "?"} pages${s.pages?.complete ? " (every page it found)" : ` (limit ${s.pages?.limit}; ${s.pages?.queued_left ?? 0} more discovered)`}, respecting robots.txt; ${s.pages?.links_checked ?? 0} extra links checked.`],
     ["DNS, RDAP, TLS", "DNS over HTTPS (Cloudflare), rdap.org registration data, a TLS handshake from our server."],
     ["Google PageSpeed Insights", R.modules.performance?.status === "ok" ? "Lighthouse lab tests (mobile + desktop) and Chrome UX Report field data." : `Not available: ${R.modules.performance?.message || ""}`],
-    ["Keyword & backlink data", i.dataforseo.configured ? "DataForSEO." : `Not included in this report${i.dataforseo.needs ? ` (admin: set ${i.dataforseo.needs})` : ""}.`],
-    ["AI visibility", i.ai_visibility.filter(x => x.configured).map(x => x.label).join(", ") || "Not included in this report."],
+    ["Keyword & backlink data", R.modules.keywords?.status === "ok" || R.modules.backlinks?.status === "ok" ? "DataForSEO." : "Not included in this report.", !i.dataforseo.configured && i.dataforseo.needs ? `Admin: set ${i.dataforseo.needs}` : ""],
+    ["AI visibility", ["ok", "partial"].includes(R.modules.ai_visibility?.status) ? R.modules.ai_visibility.data.providers.map(x => x.label).join(", ") : "Not included in this report."],
     ["AI analysts", i.analysts.configured ? `Claude (${i.analysts.model}): executive summary and content suggestions, from measured findings only.` : "Not included; summaries are written from the findings by HeyRanks."],
   ];
   return section("evidence", "Audit evidence and methodology", "", `
     ${p ? `<div class="card"><h3>Crawled pages (${p.length})</h3><div class="table-wrap"><table style="margin-top:8px"><thead><tr><th>URL</th><th class="num">Status</th><th class="num">Depth</th><th class="wrap">Title</th><th class="num">Words</th><th class="num">Issues</th></tr></thead><tbody>
       ${p.map(x => `<tr><td class="wrap">${link(x.url, new URL(x.url).pathname + new URL(x.url).search)}${x.noindex ? ` <span class="badge">noindex</span>` : ""}</td><td class="num">${x.status ?? "–"}</td><td class="num">${x.depth ?? "–"}</td><td class="wrap">${esc(x.title || "–")}</td><td class="num">${fmt(x.words)}</td><td class="num">${x.issues || ""}</td></tr>`).join("")}</tbody></table></div></div>`
       : `<div class="unavailable">Page-level evidence is kept for 45 days (always for your latest audit).</div>`}
-    <div class="card" style="margin-top:12px"><h3>Data sources</h3><dl class="kv-list" style="margin-top:8px">${src.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd style="text-align:right;font-weight:500">${esc(v)}</dd></div>`).join("")}</dl></div>
+    <div class="card" style="margin-top:12px"><h3>Data sources</h3><dl class="kv-list" style="margin-top:8px">${src.map(([k, v, admin]) => `<div><dt>${esc(k)}</dt><dd style="text-align:right;font-weight:500">${esc(v)}${admin ? `<span class="no-print small muted"> (${esc(admin)})</span>` : ""}</dd></div>`).join("")}</dl></div>
     <div class="grid cols-2" style="margin-top:12px;align-items:start">
       <div class="card"><h3>How scores work</h3><ul class="steps-list small" style="margin-top:6px">${R.methodology.rules.map(r => `<li>${esc(r)}</li>`).join("")}</ul></div>
       <div class="card"><h3>Limitations</h3><ul class="steps-list small" style="margin-top:6px">${R.methodology.limitations.map(r => `<li>${esc(r)}</li>`).join("")}</ul></div>
     </div>`);
+}
+
+/** For title and description issues: the wording Claude suggested for the same pages, ready to paste. */
+function metaHelp(f) {
+  if (f.check_id !== "title" && f.check_id !== "desc") return "";
+  const urls = new Set((f.items || []).map(i => i.url));
+  const sug = (R.summary.content?.meta_suggestions || []).filter(m => urls.has(m.url));
+  if (!sug.length) return "";
+  const key = f.check_id === "title" ? "title" : "description";
+  return `<div class="dr-block"><h3>Suggested ${f.check_id === "title" ? "titles" : "descriptions"} for these pages</h3><ul class="steps-list">${sug.map(m => `<li><span class="url">${esc(pathOf(m.url))}</span>: ${esc(m[key])} <span class="muted small">(${m[key].length} characters)</span></li>`).join("")}</ul><p class="source">Written by Claude from each page's own text. Check they are accurate before you use them.</p></div>`;
 }
 
 function detailHtml(f) {
@@ -709,6 +782,7 @@ function detailHtml(f) {
     ${items.length ? `<div class="dr-block"><h3>Affected (${items.length}${items.length >= 50 ? "+" : ""})</h3><div class="table-wrap"><table><tbody>${items.map(i => `<tr><td class="wrap">${i.url ? link(i.url) : ""}${i.keyword && !i.url ? esc(i.keyword) : ""}<div class="small muted">${esc(i.actual || "")}${i.from?.length ? ` · linked from ${i.from.slice(0, 3).map(u => esc(new URL(u).pathname)).join(", ")}` : ""}${i.files?.length ? `<br>${i.files.map(esc).join("<br>")}` : ""}${i.examples?.length ? `<br>e.g. ${i.examples.map(esc).join(", ")}` : ""}</div></td></tr>`).join("")}</tbody></table></div></div>` : ""}
     ${f.why ? `<div class="dr-block"><h3>Why it matters</h3><p>${esc(f.why)}</p></div>` : ""}
     ${f.impact ? `<div class="dr-block"><h3>Business impact</h3><p>${esc(f.impact)}</p></div>` : ""}
+    ${metaHelp(f)}
     ${f.steps?.length ? `<div class="dr-block"><h3>How to fix it</h3><ol class="steps-list">${f.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol></div>` : ""}
     ${f.code ? `<div class="dr-block"><h3>Code / DNS example</h3><div class="code"><button type="button" data-copy class="no-print">Copy</button><pre>${esc(f.code)}</pre></div></div>` : ""}
     <div class="dr-block"><dl class="kv-list"><div><dt>Estimated time</dt><dd>${esc(f.time || "–")}</dd></div><div><dt>Who can do it</dt><dd>${esc(f.expertise || "–")}</dd></div></dl></div>

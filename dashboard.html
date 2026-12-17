@@ -501,12 +501,12 @@ function renderAudit() {
   const report = `/report?site=${encodeURIComponent(detail.site.id)}`;
   clearTimeout(auditPoll);
   if (!paid) {
-    box.innerHTML = `<div class="card-head"><div><h2>Full-site audit</h2><p>Up to 50 pages, every issue with evidence and a fix, competitor comparison and a 30-day plan.</p></div><span class="badge">180-Day Pass</span></div>
+    box.innerHTML = `<div class="card-head"><div><h2>Full-site audit</h2><p>Up to 50 pages, every issue with evidence and a fix, competitor comparison and a 26-week plan.</p></div><span class="badge">180-Day Pass</span></div>
       <a href="#account" class="btn primary sm">Upgrade for {{P180}}</a>`;
     return;
   }
   if (!a || a.status === "failed" || a.status === "cancelled") {
-    box.innerHTML = `<div class="card-head"><div><h2>Full-site audit</h2><p>${a?.status === "failed" ? `The last audit didn't finish: ${esc(a.error || "")}` : "Crawl up to 50 pages and get every issue with evidence, a fix and a 30-day plan. Takes about 2–5 minutes."}</p></div></div>
+    box.innerHTML = `<div class="card-head"><div><h2>Full-site audit</h2><p>${a?.status === "failed" ? `The last audit didn't finish: ${esc(a.error || "")}` : "Crawl up to 50 pages and get every issue with evidence, a fix and a 26-week plan. Takes about 2–5 minutes."}</p></div></div>
       <button class="btn primary sm" id="start-audit">Run a full audit</button>`;
     document.getElementById("start-audit").addEventListener("click", startAuditFromDashboard);
     return;

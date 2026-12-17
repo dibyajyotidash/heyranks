@@ -196,7 +196,10 @@ test("scores, coverage, summary, roadmap and modules", () => {
   assert.equal(report.categories.email.score, null, "an IP address has no email domain: not measured, not failed");
   assert.match(report.summary.executive_summary, /Broken links/);
   assert.match(report.summary.executive_summary_source, /Claude/);
-  assert.equal(report.summary.roadmap.length, 4);
+  assert.equal(report.summary.roadmap.length, 6, "the 26-week plan has six steps");
+  assert.equal(report.summary.plan.weeks, 26);
+  assert.ok(report.summary.plan.week >= 1 && report.summary.plan.week <= 26, "the week of the customer's pass");
+  assert.equal(report.summary.roadmap.filter(s => s.status === "current").length, 1, "exactly one step is this week's");
   assert.ok(report.summary.roadmap[0].tasks.some(t => t.fingerprint === "broken_links"));
   assert.equal(report.summary.roadmap[0].focus, "Fix broken links.");
   assert.equal(report.summary.content.meta_suggestions[0].url.startsWith(S), true);
