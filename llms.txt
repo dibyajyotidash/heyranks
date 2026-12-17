@@ -4,9 +4,10 @@
 
 HeyRanks is a product of DexoSoft Solutions, based in Bhubaneswar, Odisha, India. It suits local businesses (clinics, restaurants, salons, real estate, coaching), e-commerce brands, freelancers and marketing agencies.
 
-## What the free homepage scan checks (40 checks)
+## What the free homepage scan checks (55 checks)
 - Search basics: HTTPS, title, meta description, headings, canonical, indexability, robots.txt, XML sitemap
-- AI-crawler readiness: whether robots.txt lets GPTBot, OAI-SearchBot, ClaudeBot, Google-Extended and PerplexityBot read the site, llms.txt, and Schema.org business markup
+- AI-crawler readiness: whether robots.txt lets the AI search crawlers (OAI-SearchBot, Claude-SearchBot, PerplexityBot, Google-Extended, Bingbot) read the site, and Schema.org business markup. llms.txt is reported but not scored
+- Whether a customer or an AI assistant can tell what you do: clear headline, town named, customer questions answered, service pages, prices, opening hours, address, linked profiles and independent reviews
 - Security and domain: HTTPS redirect, SSL certificate, security headers, mixed content, DNSSEC, domain registration expiry
 - Email authentication: SPF, DMARC, DKIM and MX on the real email domain
 - Speed (Google Lighthouse) and simple conversion signals (calls to action, contact details, trust signals, analytics)
@@ -33,6 +34,7 @@ HeyRanks is a product of DexoSoft Solutions, based in Bhubaneswar, Odisha, India
 - [For agencies: white-label reports](https://www.heyranks.com/white-label)
 - [For businesses with many websites or branches](https://www.heyranks.com/business)
 - [How to get your business recommended by ChatGPT, Gemini and other AI assistants](https://www.heyranks.com/get-recommended-by-chatgpt)
+- [Study: AI search basics on 468 Indian business websites, December 2026](https://www.heyranks.com/india-ai-search-study)
 - [llms.txt guide: what it is, how to add it, whether it helps](https://www.heyranks.com/llms-txt)
 - [Free llms.txt generator](https://www.heyranks.com/llms-txt-generator)
 - [About HeyRanks: who makes it and the rules we work by](https://www.heyranks.com/about)

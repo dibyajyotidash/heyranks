@@ -126,7 +126,7 @@ test("the series sends each follow-up when due, in order, then finishes", async 
     subjects.push(mail.subject);
   }
   assert.match(subjects[0], /Why AI assistants skip/);
-  assert.match(subjects[1], /llms\.txt/);
+  assert.match(subjects[1], /Google Business Profile/);
   assert.match(subjects[2], /cafe\.example/);
   assert.match(subjects[3], /Last email/);
   assert.match(sent.at(-2).html, /utm_campaign=follow_up_3/);

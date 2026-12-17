@@ -31,11 +31,11 @@
 <link rel="stylesheet" href="/assets/partners.css">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
- {"@type":"Article","headline":"AI search optimization (AEO): how to rank in ChatGPT, Gemini and Perplexity","datePublished":"2026-12-03","dateModified":"2026-12-03","author":{"@type":"Person","name":"Dibyajyoti Dash","url":"https://www.heyranks.com/about"},"publisher":{"@type":"Organization","name":"HeyRanks","url":"https://www.heyranks.com/","logo":"https://www.heyranks.com/apple-touch-icon.png"},"mainEntityOfPage":"https://www.heyranks.com/ai-search-optimization"},
+ {"@type":"Article","headline":"AI search optimization (AEO): how to rank in ChatGPT, Gemini and Perplexity","datePublished":"2026-12-03","dateModified":"2026-12-17","author":{"@type":"Person","name":"Dibyajyoti Dash","url":"https://www.heyranks.com/about"},"publisher":{"@type":"Organization","name":"HeyRanks","url":"https://www.heyranks.com/","logo":"https://www.heyranks.com/apple-touch-icon.png"},"mainEntityOfPage":"https://www.heyranks.com/ai-search-optimization"},
  {"@type":"FAQPage","mainEntity":[
   {"@type":"Question","name":"What is AEO (answer engine optimization)?","acceptedAnswer":{"@type":"Answer","text":"AEO, also called GEO (generative engine optimization) or LLMO (large language model optimization), is the practice of making a website easier for AI assistants — ChatGPT, Gemini, Perplexity and others — to understand, trust and recommend. It builds on traditional SEO but adds emphasis on factual clarity, structured data, entity recognition and third-party citations."}},
-  {"@type":"Question","name":"Is AEO different from SEO?","acceptedAnswer":{"@type":"Answer","text":"They share the same foundation: a well-indexed, fast, accessible site that clearly explains what the business does and where. AEO adds three extra layers: structured data so AI can parse facts without guessing, an llms.txt file as a plain-language summary, and third-party mentions that give AI a reason to trust what your site says. A site that ranks well in Google is halfway there; the extra steps are targeted at the AI layer on top."}},
-  {"@type":"Question","name":"How long does AI search optimization take?","acceptedAnswer":{"@type":"Answer","text":"Technical changes — structured data, robots.txt, llms.txt — take effect within days of Googlebot or an AI crawler re-reading your pages. What an AI assistant actually says about your business changes only when its training data is updated or when it performs a live web search. Check monthly and look for a trend over 90–180 days rather than expecting overnight results."}},
+  {"@type":"Question","name":"Is AEO different from SEO?","acceptedAnswer":{"@type":"Answer","text":"They share the same foundation: a well-indexed, fast, accessible site that clearly explains what the business does and where. AI search puts more weight on three things: letting the AI companies' search crawlers in, stating your facts plainly and the same everywhere, and being mentioned on other websites. Google itself says that, from its point of view, this is still SEO. A site that ranks well in Google is halfway there; the extra steps are targeted at the AI layer on top."}},
+  {"@type":"Question","name":"How long does AI search optimization take?","acceptedAnswer":{"@type":"Answer","text":"Changes to your website reach AI search only after crawlers have read your pages again, which can take days or weeks. What an AI assistant actually says about your business changes only when its training data is updated or when it performs a live web search. Check monthly and look for a trend over 90–180 days rather than expecting overnight results."}},
   {"@type":"Question","name":"Does Google SEO still matter for AI search?","acceptedAnswer":{"@type":"Answer","text":"Yes. Google's AI Overviews are built on pages in Google's index. Microsoft Copilot uses Bing. OpenAI's ChatGPT search uses third-party search providers. A site that search engines can't index is also hard for AI search to surface. Classic SEO — indexing, speed, mobile, content — remains the base layer."}},
   {"@type":"Question","name":"Can I pay to appear in ChatGPT answers?","acceptedAnswer":{"@type":"Answer","text":"No. ChatGPT, Gemini and Claude do not sell positions in their answers. Any service that promises a guaranteed spot in an AI answer is not being honest with you."}}
  ]}
@@ -98,7 +98,7 @@
     <p>The practice goes by several names: <strong>AEO</strong> (answer engine optimization), <strong>GEO</strong> (generative engine optimization) and <strong>LLMO</strong> (large language model optimization). They all describe the same idea: making your business legible to AI, not just to search crawlers.</p>
 
     <h2 id="vs-seo">How it differs from traditional SEO</h2>
-    <p>The foundations are the same. A site that is not indexed, not fast, and not mobile-friendly is hard for AI and hard for Google. But AEO adds three layers that classic SEO doesn't emphasize:</p>
+    <p>The foundations are the same. A site that is not indexed, not fast, and not mobile-friendly is hard for AI and hard for Google. Google says <a href="https://developers.google.com/search/docs/fundamentals/ai-optimization-guide" rel="noopener" target="_blank">optimizing for its AI search is still SEO</a>. What changes is the weight of a few things:</p>
     <table class="compare">
       <thead><tr><th>Factor</th><th>Classic SEO</th><th>AI search (AEO)</th></tr></thead>
       <tbody>
@@ -106,28 +106,28 @@
         <tr><td>Page speed and mobile</td><td class="yes">Core</td><td class="yes">Core</td></tr>
         <tr><td>Keywords and content</td><td class="yes">Core</td><td class="partial">Important, but intent clarity beats keyword density</td></tr>
         <tr><td>Backlinks</td><td class="yes">Core</td><td class="partial">Third-party mentions matter more than link equity</td></tr>
-        <tr><td>Structured data (schema.org)</td><td class="partial">Useful for rich results</td><td class="yes">Critical — AI parses entities and facts from it</td></tr>
-        <tr><td>llms.txt</td><td class="partial">Not relevant</td><td class="yes">New — a plain-language summary AI can read directly</td></tr>
-        <tr><td>AI-crawler access</td><td class="partial">Not relevant</td><td class="yes">Needed — block GPTBot or ClaudeBot and they can't learn from your site</td></tr>
+        <tr><td>Structured data (schema.org)</td><td class="partial">Useful for rich results</td><td class="partial">Helpful, not required: states your facts without guessing</td></tr>
+        <tr><td>llms.txt</td><td class="partial">Ignored by Google</td><td class="partial">Optional: no big AI company says its assistant uses it</td></tr>
+        <tr><td>AI-crawler access</td><td class="partial">Not relevant</td><td class="yes">Needed — block OAI-SearchBot and ChatGPT search leaves you out</td></tr>
       </tbody>
     </table>
 
     <h2 id="signals">The 5 signals AI assistants use</h2>
     <div class="signal-grid">
-      <div class="signal"><div class="num">01</div><h3>Crawlability</h3><p>AI crawlers (GPTBot, ClaudeBot, PerplexityBot) must be allowed in robots.txt. Many hosting services block them by default.</p></div>
+      <div class="signal"><div class="num">01</div><h3>Crawlability</h3><p>AI search crawlers (OAI-SearchBot for ChatGPT, Claude-SearchBot, PerplexityBot) must be allowed in robots.txt. Few websites do block them: 3% of the 468 Indian business websites in <a href="/india-ai-search-study">our December 2026 study</a> shut out ChatGPT's search crawler.</p></div>
       <div class="signal"><div class="num">02</div><h3>Clear facts on your pages</h3><p>Name, address, phone, hours, what you do and where. Plain text, not images or PDFs. The more precisely you state it, the more precisely an AI can repeat it.</p></div>
-      <div class="signal"><div class="num">03</div><h3>Structured data</h3><p>Schema.org markup lets an AI read "this is a LocalBusiness, in this city, with this phone number" without guessing. LocalBusiness, Service, FAQPage and Product are the most useful types.</p></div>
+      <div class="signal"><div class="num">03</div><h3>Structured data</h3><p>Schema.org markup lets an AI read "this is a LocalBusiness, in this city, with this phone number" without guessing. LocalBusiness, Service and Product are the most useful types. Google has stopped showing FAQ results, so FAQ markup is no longer worth adding for Google.</p></div>
       <div class="signal"><div class="num">04</div><h3>Third-party mentions</h3><p>AI assistants trust what multiple sources agree on. Reviews on Google, Justdial and industry directories, press mentions, and links from other sites all reinforce your facts.</p></div>
-      <div class="signal"><div class="num">05</div><h3>llms.txt</h3><p>A plain-text file at /llms.txt that describes your site in a few lines. Some AI crawlers read it as a summary before the full site. Small step, worth doing. <a href="/llms-txt">More about llms.txt →</a></p></div>
+      <div class="signal"><div class="num">05</div><h3>First-hand information</h3><p>Real prices, real photos, how you do the job, what went wrong and how you fixed it. Google says useful content that couldn't come from anyone else is likely to matter more for AI search than anything else in its guide.</p></div>
     </div>
 
     <h2 id="steps">The practical checklist</h2>
     <ol>
-      <li><strong>Check robots.txt.</strong> Open yoursite.com/robots.txt and confirm GPTBot, ClaudeBot, PerplexityBot and Google-Extended are not in a Disallow rule. Also check your CDN or firewall settings — Cloudflare and some WAFs block AI crawlers at the network level.</li>
+      <li><strong>Check robots.txt.</strong> Open yoursite.com/robots.txt and confirm OAI-SearchBot, Claude-SearchBot, PerplexityBot, Google-Extended and Bingbot are not in a Disallow rule. GPTBot and ClaudeBot are for training: blocking them is your choice and doesn't remove you from AI search. Also check your CDN or firewall settings — Cloudflare and some WAFs block AI crawlers at the network level.</li>
       <li><strong>Get indexed in Google and Bing.</strong> Use Google Search Console and Bing Webmaster Tools to submit a sitemap and check for crawl errors. AI search features that do live web searches use these indexes.</li>
       <li><strong>Write the facts plainly.</strong> Your homepage should state, in plain text: what you do, where you're based, who you serve and what makes you different. If your city name only appears in an image or in CSS, AI won't find it.</li>
-      <li><strong>Add schema.org markup.</strong> At minimum: LocalBusiness (or a more specific type like DentalClinic, Restaurant, LegalService) with name, address, telephone, openingHours and url. Use Google's Rich Results Test to check it after adding.</li>
-      <li><strong>Add an llms.txt file.</strong> Use the <a href="/llms-txt-generator">free llms.txt generator</a> to draft one from your site in 30 seconds, then upload it to your server root. See the <a href="/llms-txt">llms.txt guide</a> for what goes inside it.</li>
+      <li><strong>Add schema.org markup.</strong> At minimum: LocalBusiness (or a more specific type like Dentist, Restaurant, LegalService) with name, address, telephone, openingHours and url. Use Google's Rich Results Test to check it after adding.</li>
+      <li><strong>Publish what only you know.</strong> One page per service with real prices, photos of your own work, and answers to the questions customers ask you. General tips copied from elsewhere give an AI no reason to pick you.</li>
       <li><strong>Build third-party signals.</strong> Claim your Google Business Profile. Get listed on Justdial, Sulekha and your industry's main directory. Ask customers for reviews. Each mention is a source AI can cross-check your site against.</li>
       <li><strong>Keep the site fast and working.</strong> Broken pages, slow TTFB and expired SSL certificates all reduce how often crawlers can read your content. Check Core Web Vitals in Google Search Console.</li>
       <li><strong>Check again each month.</strong> Ask the same question your customers would ask in ChatGPT, Gemini and Perplexity. Look for the trend over 90–180 days. The <a href="/get-recommended-by-chatgpt">full step-by-step guide</a> covers each of these in depth.</li>
@@ -138,7 +138,7 @@
       <li><strong>Paying for a spot.</strong> ChatGPT, Gemini and Claude don't sell positions in their answers. If someone offers to guarantee your placement, they can't deliver it.</li>
       <li><strong>Keyword stuffing.</strong> AI assistants read for meaning, not keyword density. Clear sentences beat keyword-heavy paragraphs every time.</li>
       <li><strong>Fake reviews.</strong> They violate platform rules and can get your listing removed. AI also cross-references multiple sources — a cluster of sudden five-star reviews without other signals looks anomalous.</li>
-      <li><strong>llms.txt alone.</strong> It's a small, cheap step, not a switch. It helps AI read your site more easily; it doesn't create trust or authority on its own.</li>
+      <li><strong>llms.txt alone.</strong> Google says it ignores the file, and no big AI company says its assistant uses it. Optional at best: see our <a href="/llms-txt">llms.txt guide</a>, or draft one with the <a href="/llms-txt-generator">free generator</a>.</li>
     </ul>
 
     <h2 id="verticals">By business type</h2>
@@ -151,13 +151,13 @@
 
     <h2 id="faq">Questions</h2>
     <h3>What is AEO (answer engine optimization)?</h3>
-    <p>AEO is the practice of making a website easier for AI assistants to understand, trust and recommend. It builds on SEO with extra emphasis on structured data, factual clarity, llms.txt and third-party citations. Also called GEO (generative engine optimization) and LLMO (large language model optimization).</p>
+    <p>AEO is the practice of making a website easier for AI assistants to understand, trust and recommend. It builds on SEO with extra emphasis on clear facts, structured data and mentions on other websites. Also called GEO (generative engine optimization) and LLMO (large language model optimization).</p>
 
     <h3>Is AEO different from SEO?</h3>
-    <p>They share the same base. AEO adds three layers SEO doesn't require: AI-crawler access in robots.txt, structured data for entity recognition, and an llms.txt summary. A site that ranks well in Google is halfway there.</p>
+    <p>They share the same base: a site that can be found, loads fast and clearly says what the business does and where. AI search puts more weight on three things: letting the AI companies' search crawlers in, stating your facts plainly and the same everywhere, and being mentioned on other websites. Google itself says that, from its point of view, this is still SEO.</p>
 
     <h3>How long does AI search optimization take to show results?</h3>
-    <p>Technical changes (structured data, robots.txt, llms.txt) take effect within days of a crawler re-reading your pages. What an AI assistant says changes when its training data updates or when it does a live search. Check monthly and look for a 90–180 day trend.</p>
+    <p>Changes to your website count only after crawlers have read it again, which can take days or weeks. What an AI assistant says changes when its training data updates or when it does a live search. Check monthly and look for a 90–180 day trend.</p>
 
     <h3>Does Google SEO still matter?</h3>
     <p>Yes. Google's AI Overviews, Bing Copilot and ChatGPT's web search mode all build on traditional search indexes. A site that isn't indexed can't appear in AI-powered results that use live search.</p>

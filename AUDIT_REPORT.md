@@ -52,7 +52,7 @@ decisions on pricing and payment flows before they go live.
   amount checked against plan price; idempotent on provider reference.
 - **SSRF:** every hop of every outbound fetch is checked: scheme, IPv4 private/CGNAT/link-local/
   metadata, IPv6 loopback/ULA/link-local and IPv4-mapped/NAT64 forms, DNS answers (all of them),
-  max 5 redirects, 600 KB body cap, text only.
+  max 5 redirects, 600 KB body cap (2.5 MB for web pages), text only.
 - **Auth:** PBKDF2-SHA256 (100k), constant-time verification with a dummy hash for unknown users,
   HttpOnly SameSite=Lax session cookie, only token hashes stored, login rate limits.
 - **AI layer:** no API key in frontend code; website content wrapped as untrusted data; analysts have

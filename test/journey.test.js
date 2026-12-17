@@ -276,12 +276,13 @@ test("up-check: what AI assistants need — speed, AI crawlers, llms.txt, busine
   const good = await checkUp("x.com", answer([200], { robots: { text: "User-agent: *\nAllow: /" }, llms: { text: "# X\n> A clinic." } }));
   assert.deepEqual([good.details.schema, good.details.bots_blocked, good.details.llms], [true, [], true]);
   assert.equal(typeof good.details.ms, "number");
-  const bad = await checkUp("x.com", answer([200], { html: "<html><body>Hi</body></html>", robots: { text: "User-agent: GPTBot\nDisallow: /\n\nUser-agent: ClaudeBot\nDisallow: /" }, llms: { text: "<!doctype html><html>Not found</html>" } }));
-  assert.deepEqual([bad.details.schema, bad.details.bots_blocked, bad.details.llms], [false, ["GPTBot", "ClaudeBot"], false], "an HTML page at /llms.txt isn't an llms.txt");
+  const bad = await checkUp("x.com", answer([200], { html: "<html><body>Hi</body></html>", robots: { text: "User-agent: OAI-SearchBot\nDisallow: /\n\nUser-agent: GPTBot\nDisallow: /" }, llms: { text: "<!doctype html><html>Not found</html>" } }));
+  assert.deepEqual([bad.details.schema, bad.details.bots_blocked, bad.details.llms], [false, ["OAI-SearchBot"], false], "a blocked training crawler (GPTBot) isn't a fault; an HTML page at /llms.txt isn't an llms.txt");
   const unknown = await checkUp("x.com", answer([403], { robots: "timeout", llms: 503 }));
   assert.deepEqual([unknown.details.schema, unknown.details.bots_blocked, unknown.details.llms], [null, null, null], "couldn't tell isn't the same as missing");
 
-  assert.deepEqual(lostSince({ llms: true, schema: true, bots_blocked: [] }, { llms: false, schema: true, bots_blocked: ["GPTBot"] }).length, 2);
+  assert.deepEqual(lostSince({ llms: true, schema: true, bots_blocked: [] }, { llms: false, schema: true, bots_blocked: ["OAI-SearchBot"] }).length, 2);
+  assert.deepEqual(lostSince({ bots_blocked: ["OAI-SearchBot"] }, { bots_blocked: ["OAI-SearchBot", "Claude-SearchBot"] }), [], "a crawler older checks didn't look at isn't newly blocked");
   assert.deepEqual(lostSince({ llms: true, schema: true, bots_blocked: [] }, { llms: null, schema: null, bots_blocked: null }), [], "unknowns never count as lost");
   assert.deepEqual(lostSince(null, { llms: false }), []);
 });

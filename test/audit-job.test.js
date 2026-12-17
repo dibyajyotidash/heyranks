@@ -79,7 +79,7 @@ globalThis.fetch = async (url, init = {}) => {
   if (p.hostname === EXT_OK) return new Response("ok", { headers: { "content-type": "text/html" } });
   if (p.hostname === EXT_GONE) return new Response("gone", { status: 404 });
   if (p.hostname === COMP) {
-    if (p.pathname === "/") return new Response(page("Competitor clinic", `<h1>Clinic</h1><p>${words(300)}</p>`, `<script type="application/ld+json">{"@type":"Dentist"}</script>`), { headers: { "content-type": "text/html" } });
+    if (p.pathname === "/") return new Response(page("Competitor clinic", `<h1>Clinic</h1><p>${words(300)}</p><h2>FAQ</h2>`, `<script type="application/ld+json">{"@type":"Dentist"}</script>`), { headers: { "content-type": "text/html" } });
     if (p.pathname === "/llms.txt") return new Response("# Competitor\n\n> A clinic that publishes an llms.txt file.");
     return new Response("nf", { status: 404 });
   }
@@ -200,7 +200,8 @@ test("scores, coverage, summary, roadmap and modules", () => {
   assert.equal(report.modules.performance.data.desktop.scores.performance, 90);
   const comp = report.modules.competitors.data;
   assert.equal(comp.sites[0].host, COMP);
-  assert.ok(finding("competitor_gap")?.items.some(i => /llms\.txt/i.test(i.actual)), "competitor has llms.txt, we don't");
+  assert.ok(finding("competitor_gap")?.items.some(i => i.check === "faq"), "competitor answers questions on its homepage, we don't");
+  assert.ok(!finding("competitor_gap").items.some(i => /llms\.txt/i.test(i.actual)), "an optional file isn't a gap");
   const gbp = report.modules.gbp;
   assert.equal(gbp.status, "ok");
   assert.equal(gbp.data.matched_by, "place_id");
