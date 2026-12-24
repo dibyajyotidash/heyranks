@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#0b1529">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -89,10 +89,14 @@
     <p class="lead">Compare your business with up to 10 competitors on the checks that matter to AI. <span class="more">Find out who AI names first, then get the fixes that help it name you.</span></p>
 
     <form class="glass" id="scan">
-      <div class="search">
+      <div class="ask"><div class="search">
         <svg class="globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>
         <input id="url" type="text" inputmode="url" autocapitalize="none" spellcheck="false" placeholder="yourbusiness.com" autocomplete="off" aria-label="Your website">
       </div>
+      <div class="search">
+        <svg class="globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>
+        <input id="kw" type="text" maxlength="80" enterkeyhint="go" placeholder="Keyword, like dentist in Pune" autocomplete="off" aria-label="Keyword your customers search for (optional)" title="What your customers type. Your rank is for this keyword. Leave it empty and we choose the question from your homepage.">
+      </div></div>
       <fieldset class="picks">
         <legend>Select essential checks</legend>
         <label class="pick-all"><input type="checkbox" id="pick-all" checked> <span>Select all (<span id="pick-n">6/6</span>)</span></label>
@@ -119,10 +123,11 @@
     <section class="glass ranks" id="cmp" aria-labelledby="cmp-h" hidden>
       <h2 id="cmp-h">Your current rank in AI</h2>
       <p class="cmp-note" id="cmp-note" role="status"></p>
+      <p class="rank-line" id="rank-line" role="status"></p>
       <div class="you-box" id="you-box"></div>
       <div class="cmp-scroll" id="cmp-scroll" tabindex="0" role="region" aria-label="Competitor comparison"><table id="cmp-t"></table></div>
       <details class="cmp-key"><summary>How to read this</summary><p id="cmp-key"></p></details>
-      <div class="glass-foot"><a href="/" class="again">← Check another website</a><button type="button" class="btn primary" id="full-go" disabled>Generate my full report →</button></div>
+      <div class="glass-foot"><button type="button" class="again" id="again">← Change keyword or website</button><button type="button" class="btn primary" id="full-go" disabled>Generate my full report →</button></div>
     </section>
   </div></div>
   <div class="wrap hero-card">
@@ -201,7 +206,7 @@ document.addEventListener('submit',async e=>{
     const r=await fetch('/api/lead',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:f.querySelector('input').value.trim(),scan_id:f.dataset.scan})});
     const d=await r.json().catch(()=>null);
     if(!r.ok) throw new Error(d?.error||`We couldn't send it right now. Please try again in a minute.`);
-    f.innerHTML=`<div style="color:#166534"><b>Sent.</b> Your results are on their way. If they're not in your inbox in a few minutes, check the spam folder.</div>`;
+    f.innerHTML=`<div style="color:#5fe08a"><b>Sent.</b> Your results are on their way. If they're not in your inbox in a few minutes, check the spam folder.</div>`;
     window.hrEvent&&hrEvent('generate_lead',{method:'email_results'});
   }catch(err){msg.textContent=err.message;btn.disabled=false}
 });
@@ -379,6 +384,7 @@ function cmpCell(k,x,c){
 }
 // Best average position first. An assistant that didn't name a business counts as one place below the end of a list.
 const avgRank=(x,c)=>{const e=c.engines.filter(k=>x.ranks[k]!=null);return e.length?e.reduce((t,k)=>t+(Number(x.ranks[k])||11),0)/e.length:99};
+const shown=c=>c.read?c.engines.filter(e=>c.me.ranks[e]!=null):c.engines;
 const named=(x,c)=>c.engines.some(k=>x.ranks[k]>0),scoreOf=x=>x.facts?.score??null;
 /** Two separate ranks, each from measured results only: place(x) among every business AI named (also those the table has no room for), and scorePlace(x) among the websites we could score. Equal results share a place; null: no rank. */
 function compareRanks(c){
@@ -387,40 +393,53 @@ function compareRanks(c){
     place:x=>named(x,c)?1+avgs.filter(v=>v<avgRank(x,c)).length:null,
     scorePlace:x=>scoreOf(x)===null?null:1+scores.filter(v=>v>scoreOf(x)).length};
 }
+/** The one sentence a visitor came for: their exact rank for the keyword, or plainly that there is none. */
+function rankLine(c){
+  if(!c.want.includes('ai')) return '';
+  if(!c.read) return '<b>Checking your rank…</b>';
+  const r=compareRanks(c),mine=r.place(c.me),on=shown(c),names=on.map(e=>AI_NAME[e]),list=names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0];
+  const q=c.keyword?`for “${esc(c.keyword)}”`:'when customers ask AI';
+  if(c.bad) return `<b class="lo">No rank yet.</b> <span>${esc(c.bad)}</span>`;
+  if(!on.length) return `<b class="mid">Rank not available.</b> <span>AI didn't answer this time, so we have no rank to show ${q}. Please try again in a few minutes.</span>`;
+  if(mine) return `<b>You rank <em class="${mine<=3?'hi':'mid'}">#${mine}</em> ${q}</b> <span>${on.length>1?`Your average place across ${list}`:`Your place in ${list}'s answers`}, out of ${r.named} business${r.named>1?'es':''} named.</span>`;
+  if(on.some(e=>c.me.ranks[e]==='named')) return `<b><em class="mid">No exact rank</em> ${q}</b> <span>AI mentions you, but not in a ranked list.</span>`;
+  const top=c.pool.filter(x=>x!==c.me&&r.place(x)===1)[0];
+  return `<b><em class="lo">No rank</em> ${q}</b> <span>${list} didn't name you. ${r.named?`${r.named} other business${r.named>1?'es were':' was'} named${top?`, first ${esc(top.name||top.host)}`:''}.`:'No other business was named either.'}</span>`;
+}
 const pct=v=>v==null?NA:`<b class="${v>=80?'hi':v>=60?'mid':'lo'}">${v}%</b>`;
 /** The Compare report: your website inside the table, at its real place, with every score as a number. */
 function drawAll(c){
   const r=compareRanks(c),scoreCell=x=>x.state==='wait'?WAIT:scoreOf(x)===null?NA:`<b class="${scoreOf(x)>=75?'hi':scoreOf(x)>=45?'mid':'lo'}">${scoreOf(x)}</b>${c.done?` <small>#${r.scorePlace(x)}</small>`:''}`;
-  const cols=[...c.engines.map(e=>[AI_NAME[e],x=>cmpCell('e:'+e,x,c)]),['Website score',scoreCell],
+  const cols=[...shown(c).map(e=>[AI_NAME[e],x=>cmpCell('e:'+e,x,c)]),['Website score',scoreCell],
     ...CMP_COLS.filter(([k])=>k!=='ai'&&k!=='gap').map(([k,t])=>[t,x=>x.state==='wait'?WAIT:pct(x.facts?.areas[k])]),
     ['AI readiness',x=>x.state==='wait'?WAIT:pct(x.facts?.readiness)],['Competitor Gap',x=>x===c.me?'<span class="na">you</span>':cmpCell('gap',x,c)]];
   const rows=[c.me,...c.rivals].sort((a,b)=>(r.place(a)??999)-(r.place(b)??999)||(scoreOf(b)??-1)-(scoreOf(a)??-1));
-  const mine=r.place(c.me),my=scoreOf(c.me),asked=c.engines.some(e=>c.me.ranks[e]!=null);
-  const aiBig=!c.read?WAIT:!asked?NA:mine?`<b class="${mine<=3?'hi':'mid'}">#${mine}</b> <small>of ${r.named} businesses AI named</small>`:c.engines.some(e=>c.me.ranks[e]==='named')?'<b class="mid">Named</b> <small>but not in a ranked list</small>':`<b class="lo">Not named</b> <small>${r.named?`AI named ${r.named} other${r.named>1?'s':''}`:''}</small>`;
+  const my=scoreOf(c.me);
   const webBig=c.me.state==='wait'||!c.done?WAIT:my===null||r.scored<2?NA:`<b class="${r.scorePlace(c.me)<=3?'hi':'mid'}">#${r.scorePlace(c.me)}</b> <small>of ${r.scored} website${r.scored>1?'s':''} scored</small>`;
   const myBig=c.me.state==='wait'?WAIT:my===null?NA:`<b>${my}</b><small>/100</small>`;
-  document.getElementById('you-box').innerHTML=`<div class="you-name"><b>${esc(c.me.host)}</b> <i>YOU</i>${c.me.state==='closed'?'<small>your site blocks our reader</small>':''}</div><dl class="big">${[['Your rank in AI answers',aiBig],['Your website rank',webBig],['Your website score',myBig]].map(([t,v])=>`<div><dt>${t}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+  document.getElementById('you-box').innerHTML=`<div class="you-name"><b>${esc(c.me.host)}</b> <i>YOU</i>${c.me.state==='closed'?'<small>your site blocks our reader</small>':''}</div><dl class="big">${[['Your website rank',webBig],['Your website score',myBig]].map(([t,v])=>`<div><dt>${t}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
   document.getElementById('cmp-scroll').hidden=false;
   document.getElementById('cmp-t').innerHTML=`<thead><tr><th scope="col">AI rank</th><th scope="col">Website</th>${cols.map(([t])=>`<th scope="col">${esc(t)}</th>`).join('')}</tr></thead><tbody>${rows.map(x=>`<tr${x===c.me?' class="you"':''}><td class="rk">${!c.read?WAIT:r.place(x)?`#${r.place(x)}`:'–'}</td><th scope="row">${esc(x.name||x.host)}${x===c.me?' <i>YOU</i>':''}${rowNote(x)}</th>${cols.map(([,f])=>`<td>${f(x)}</td>`).join('')}</tr>`).join('')}</tbody>`;
   document.getElementById('cmp-key').textContent=`AI rank: the average position across the assistants shown, when we asked them ${c.question?`“${c.question}”`:"your customers' question"}. An assistant that left a business out counts as 11th place; “–” means none of them gave it a position. If a number is missing from the list, AI named a business there that didn't fit in the table. Claude is asked 3 times and its answers are combined; the others once. Answers change from day to day, so treat a rank as a snapshot. Website score: the same 60+ homepage checks for every website, out of 100, with its place next to it. It doesn't decide the AI rank. Percentages: how much of that area's checks passed. Competitor Gap: basics they have and you don't. n/a: we couldn't measure it this time; we never fill in a guess.`;
 }
 const rowNote=x=>x.state==='closed'?`<small>${x.name&&x.host?esc(x.host)+': ':''}we couldn't open this site</small>`:x.state==='nosite'?'<small>AI gave no website</small>':x.state==='failed'?'<small>not checked this time</small>':x.name&&x.host?`<small>${esc(x.host)}</small>`:'';
 function drawCmp(c){
+  document.getElementById('rank-line').innerHTML=rankLine(c);
   if(c.all) return drawAll(c);
   const scanned=c.want.some(k=>k!=='ai');
-  const cols=[...(c.want.includes('ai')?c.engines.map(e=>['e:'+e,AI_NAME[e]]):[]),...CMP_COLS.filter(([k])=>k!=='ai'&&c.want.includes(k)),...(scanned?[['ready','AI readiness']]:[])];
+  const cols=[...(c.want.includes('ai')?shown(c).map(e=>['e:'+e,AI_NAME[e]]):[]),...CMP_COLS.filter(([k])=>k!=='ai'&&c.want.includes(k)),...(scanned?[['ready','AI readiness']]:[])];
   document.getElementById('you-box').innerHTML=`<div class="you-name"><b>${esc(c.me.host)}</b> <i>YOU</i>${c.me.state==='closed'?'<small>your site blocks our reader</small>':''}</div><dl>${cols.filter(([k])=>k!=='gap').map(([k,t])=>`<div><dt>${esc(t)}</dt><dd>${cmpCell(k,c.me,c)}</dd></div>`).join('')}</dl>`;
   const box=document.getElementById('cmp-scroll');box.hidden=!c.want.includes('gap')||!c.rivals.length;
   const rivals=[...c.rivals].sort((a,b)=>avgRank(a,c)-avgRank(b,c)||(b.facts?.readiness??-1)-(a.facts?.readiness??-1));
-  const row=(x,i)=>`<tr><td class="rk">#${i+1}</td><th scope="row">${esc(x.name||x.host)}${rowNote(x)}</th>${cols.map(([k])=>`<td>${cmpCell(k,x,c)}</td>`).join('')}</tr>`;
+  const r=compareRanks(c),row=x=>`<tr><td class="rk">${!c.read?WAIT:r.place(x)?`#${r.place(x)}`:'–'}</td><th scope="row">${esc(x.name||x.host)}${rowNote(x)}</th>${cols.map(([k])=>`<td>${cmpCell(k,x,c)}</td>`).join('')}</tr>`;
   document.getElementById('cmp-t').innerHTML=`<thead><tr><th scope="col">#</th><th scope="col">Competitor</th>${cols.map(([,t])=>`<th scope="col">${esc(t)}</th>`).join('')}</tr></thead><tbody>${rivals.map(row).join('')}</tbody>`;
-  document.getElementById('cmp-key').textContent=`${c.want.includes('ai')?`AI columns: the position in that assistant's list when we asked it ${c.question?`“${c.question}”`:"your customers' question"}. Claude is asked 3 times and its answers are combined; the others once. Answers change from day to day, so treat a rank as a snapshot. n/a: we couldn't ask or check it this time. `:''}${c.want.includes('gap')?`Competitor Gap: basics they have and you don't. `:''}${scanned?`✓: at least ${AREA_OK}% of that area's checks passed. AI readiness: how well AI tools can read the homepage.`:''}`;
+  document.getElementById('cmp-key').textContent=`${c.want.includes('ai')?`#: overall place among every business named, you included; “–” means not named. AI columns: the position in that assistant's list when we asked it ${c.question?`“${c.question}”`:"your customers' question"}. Claude is asked 3 times and its answers are combined; the others once. Answers change from day to day, so treat a rank as a snapshot. n/a: we couldn't ask or check it this time. `:''}${c.want.includes('gap')?`Competitor Gap: basics they have and you don't. `:''}${scanned?`✓: at least ${AREA_OK}% of that area's checks passed. AI readiness: how well AI tools can read the homepage.`:''}`;
 }
 let cmpRun=0;
 /** The analysis result: your rank in each chosen assistant, then competitors. aiP and healthP resolve to the AI answer and to the homepage scan (or null). */
-async function compare(scanId,host,want,engines,typed,aiP,healthP,all=false){
+async function compare(scanId,host,want,engines,typed,aiP,healthP,all=false,keyword=''){
   const run=++cmpRun,note=document.getElementById('cmp-note'),live=()=>run===cmpRun,gap=want.includes('gap');
-  const c={all,want,engines:[...engines],sizes:{},me:{host,state:'wait',ranks:{}},rivals:gap?typed.map(h=>({host:h,typed:true,state:'wait',ranks:{}})):[]};
+  const c={all,keyword,want,engines:[...engines],sizes:{},me:{host,state:'wait',ranks:{}},rivals:typed.map(h=>({host:h,typed:true,state:'wait',ranks:{}}))};
   const draw=()=>{if(live())drawCmp(c)};
   document.getElementById('scan').hidden=true;document.getElementById('cmp').hidden=false;
   document.getElementById('cmp').classList.toggle('all',all);
@@ -429,17 +448,18 @@ async function compare(scanId,host,want,engines,typed,aiP,healthP,all=false){
   Promise.allSettled([aiP,healthP]).then(()=>{if(live())go.disabled=false});
   note.textContent=want.includes('ai')||gap?'Asking AI the question your customers ask…':'Checking your homepage…';draw();
   healthP.then(d=>{c.me.facts=d?.compare||null;c.me.state=d?.blocked?'closed':'done';draw()});
-  const a=want.includes('ai')||gap?await aiP:null; if(!live()) return;
+  const res=want.includes('ai')||gap?await aiP:null,a=res?.question?res:null; if(!live()) return;
+  c.bad=res?.bad||'';
   // Each assistant's list, in its own order. Claude's stands in when none of the chosen ones answered.
   const provider=e=>(a?.providers||[]).find(p=>p.id===e&&!p.error);
   if(a&&!c.engines.some(provider)&&!c.engines.includes('anthropic')) c.engines.push('anthropic');
-  c.question=a?.question;
+  c.question=a?.question;c.keyword=a?.keyword||keyword;
   const listOf=e=>e==='anthropic'?a?.recommendations||[]:provider(e)?.names||[];
   for(const e of c.engines){
     const p=a&&provider(e),list=p?listOf(e):[],mine=list.findIndex(x=>x.is_you)+1;
     c.sizes[e]=mine?list.length:0;
     c.me.ranks[e]=!p?null:mine||(p.mentioned?'named':0);
-    if(gap) list.forEach((x,i)=>{
+    list.forEach((x,i)=>{
       if(x.is_you) return;
       const h=bareHost(x.website),ok=/^[a-z0-9.-]+\.[a-z]{2,}$/.test(h)&&!PROFILE_HOSTS.test(h),key=nameKey(x.name);
       if(ok&&h===bareHost(host)) return;
@@ -453,10 +473,12 @@ async function compare(scanId,host,want,engines,typed,aiP,healthP,all=false){
   for(const e of c.engines) c.rivals.forEach(r=>{r.ranks[e]??=c.me.ranks[e]===null?null:0});
   if(gap&&!c.rivals.length) for(const x of a?.web_names||[]){const h=bareHost(x.website);if(!x.is_you&&/\.[a-z]{2,}$/.test(h)&&!PROFILE_HOSTS.test(h)) c.rivals.push({name:x.name,host:h,state:'wait',ranks:Object.fromEntries(c.engines.map(e=>[e,c.me.ranks[e]===null?null:0]))})}
   c.pool=[c.me,...c.rivals];c.read=true;
+  if(!gap) c.rivals=[];
   c.rivals=c.rivals.sort((x,y)=>(y.typed?1:0)-(x.typed?1:0)||avgRank(x,c)-avgRank(y,c)).slice(0,MAX_RIVALS);
   const todo=c.rivals.filter(r=>r.state==='wait'),total=todo.length; let done=0;
-  const asked=a?.question?`We asked: “${a.question}” `:c.rivals.length?`AI didn't answer this time, so there are no AI ranks. `:'';
-  const say=()=>{if(live())note.textContent=asked+(!gap?'':!c.rivals.length?(a?'No competitors were named.':`AI didn't answer this time, so we have no ranks or competitors to show. Please try again in a few minutes.`):done<total?`Checking ${total} competitor website${total>1?'s':''}: ${done} done…`:`${c.rivals.length} competitor${c.rivals.length>1?'s':''} compared.`)||'Your homepage results.'};
+  const silent=a?engines.filter(e=>c.me.ranks[e]===null).map(e=>AI_NAME[e]):[];
+  const asked=a?`We asked: “${a.question}” ${silent.length?`${silent.join(' and ')} didn't answer this time. `:''}`:'';
+  const say=()=>{if(live())note.textContent=asked+(!gap?'':!c.rivals.length?(a?'No competitors were named.':''):done<total?`Checking ${total} competitor website${total>1?'s':''}: ${done} done…`:`${c.rivals.length} competitor${c.rivals.length>1?'s':''} compared.`)||'Your homepage results.'};
   say();draw();
   const next=async()=>{while(todo.length&&live()){
     const x=todo.shift();
@@ -471,6 +493,11 @@ async function compare(scanId,host,want,engines,typed,aiP,healthP,all=false){
   c.done=true;draw();
   if(live()) window.hrEvent&&hrEvent('compare_done',{site:host,rivals:c.rivals.length,all});
 }
+// Back to the form, with everything still filled in.
+document.getElementById('again').addEventListener('click',()=>{
+  cmpRun++;document.getElementById('cmp').hidden=true;document.getElementById('preview').classList.remove('show');
+  document.getElementById('scan').hidden=false;document.getElementById('kw').focus();
+});
 // The full report was filled in behind the summary; this opens it.
 document.getElementById('full-go').addEventListener('click',()=>{
   const p=document.getElementById('preview');p.classList.add('show');
@@ -500,16 +527,17 @@ document.getElementById('scan').addEventListener('submit',async e=>{
   if(!want.length){const n=document.getElementById('pick-note');n.textContent='Tick at least one check first.';n.classList.add('bad');n.scrollIntoView({block:'nearest'});return}
   const raw=document.getElementById('url').value.trim().replace(/^https?:\/\//i,'');
   const v=raw.replace(/[\/?#].*$/,'').toLowerCase();
-  if(!v){document.getElementById('scanres').innerHTML=`<div class="scan-sub" role="alert" style="color:#b91c1c">Please enter your website address, like www.example.com.</div>`;document.getElementById('preview').classList.add('show');document.getElementById('url').focus({preventScroll:true});document.getElementById('scanres').scrollIntoView({block:'nearest'});return}
+  if(!v){document.getElementById('scanres').innerHTML=`<div class="scan-sub" role="alert" style="color:#ffb4a2">Please enter your website address, like www.example.com.</div>`;document.getElementById('preview').classList.add('show');document.getElementById('url').focus({preventScroll:true});document.getElementById('scanres').scrollIntoView({block:'nearest'});return}
   const engines=document.getElementById('engines')?pickedEngines():null; // null: only Claude can be asked
   if(want.includes('ai')&&engines&&!engines.length){const n=document.getElementById('pick-note');n.textContent='Tick at least one AI assistant.';n.classList.add('bad');n.scrollIntoView({block:'nearest'});return}
   const typed=want.includes('gap')?[...new Set(document.getElementById('rival-list').value.split(/[\s,;]+/).map(bareHost))].filter(h=>/^[a-z0-9.-]+\.[a-z]{2,}$/.test(h)&&!PROFILE_HOSTS.test(h)&&h!==bareHost(v)).slice(0,MAX_RIVALS):[];
+  const keyword=document.getElementById('kw').value.replace(/\s+/g,' ').trim();
   document.getElementById('dom').textContent=v;
   const p=document.getElementById('preview'),out=document.getElementById('scanres'),btns=[...e.target.querySelectorAll('.go2 button')];
   const smooth=matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
   p.classList.add('show');p.scrollIntoView({behavior:smooth,block:'center'});
   if(PROFILE_HOSTS.test(v)||isGoogleMaps(raw)){
-    out.innerHTML='<div class="scan-sub" style="color:#b91c1c">That looks like a social, maps or app store page. The free scan checks your own website, so please enter its address (like www.example.com).</div>';
+    out.innerHTML='<div class="scan-sub" style="color:#ffb4a2">That looks like a social, maps or app store page. The free scan checks your own website, so please enter its address (like www.example.com).</div>';
     document.getElementById('url').focus();return;
   }
   out.innerHTML='<div class="scan-load">Opening '+esc(v)+'…</div>';
@@ -529,20 +557,20 @@ document.getElementById('scan').addEventListener('submit',async e=>{
     out.innerHTML=`${two}<div class="ai-slot"></div><div class="health-slot"${focus.length?'':' hidden'}><h3 class="health-h">Homepage health</h3>
       <div class="scan-load">Running 60+ checks on your homepage, including Google's speed test (about 30–50 seconds)…</div></div>`;
     const aiSlot=out.querySelector('.ai-slot'),health=out.querySelector('.health-slot');
-    const aiP=runAi?aiCheck(s.scan_id,s.site||v,aiSlot,out,want):(aiSlot.remove(),Promise.resolve());
+    const aiP=runAi?aiCheck(s.scan_id,s.site||v,aiSlot,out,want,keyword):(aiSlot.remove(),Promise.resolve());
     // Nothing to show is never the answer: if the AI check isn't available, the homepage check runs anyway.
     if(!focus.length&&!runAi) health.hidden=false;
     const healthP=focus.length||!runAi||want.includes('gap')?runHealth(v,s.scan_id,health,out,focus,want):Promise.resolve();
     if(s.scan_id){
       p.classList.remove('show'); // the rank comes first; "Generate my full report" opens the rest
-      compare(s.scan_id,s.site||v,want,engines||['anthropic'],typed,aiP.then(a=>a||null,()=>null),healthP.then(d=>d||null,()=>null),all);
+      compare(s.scan_id,s.site||v,want,engines||['anthropic'],typed,aiP.then(a=>a||null,()=>null),healthP.then(d=>d||null,()=>null),all,keyword);
       window.scrollTo({top:0,behavior:smooth});
     }
     await Promise.allSettled([aiP,healthP]);
   }catch(err){
     // Always say the scan didn't work, then show what the weekly report covers.
     const msg=err instanceof TypeError?"We couldn't reach the scanner. Check your connection and try again.":err.message;
-    out.innerHTML=`<div class="scan-sub" role="alert" style="color:#b91c1c">${esc(msg)}</div>`+document.getElementById('fb').innerHTML;
+    out.innerHTML=`<div class="scan-sub" role="alert" style="color:#ffb4a2">${esc(msg)}</div>`+document.getElementById('fb').innerHTML;
   }finally{btns.forEach(b=>{b.disabled=false})}
 });
 
@@ -567,7 +595,7 @@ async function runHealth(v,scanId,slot,out,focus=[],want=['ai','gap']){
     }finally{clearTimeout(timer)}
     if(!r.ok||!d) throw new Error(d?.error||"We couldn't finish the health check right now. Please try again in a minute.");
     if(d.blocked){
-      setScore(out,'health','n/a','#64748b','');
+      setScore(out,'health','n/a','#b4c1d3','');
       // The site blocks bots, so there's no health score, but the AI check above still runs from the domain name.
       slot.innerHTML=`${h}<div class="scan-alert"><b>We couldn't read ${esc(d.site)}'s pages.</b> ${esc(d.message)}</div>
         <div class="scan-premium"><b>What we can still check:</b> whether AI assistants recommend you (${want.includes('ai')?'above':'tick “AI Recommendations” and run the check again'}). Many big sites block crawlers, and blocking them can also stop AI tools from reading your site.</div>
@@ -576,7 +604,7 @@ async function runHealth(v,scanId,slot,out,focus=[],want=['ai','gap']){
       if(!scanId&&d.ai_check&&d.scan_id) aiCheck(d.scan_id,d.site,slot.insertAdjacentElement('beforebegin',document.createElement('div')),out,want);
       return d;
     }
-    const tone=s=>s===null||s===undefined?'#64748b':s>=75?'#16a34a':s>=45?'#d97706':'#dc2626';
+    const tone=s=>s===null||s===undefined?'#b4c1d3':s>=75?'#5fe08a':s>=45?'#ffc65c':'#ff9f7a';
     setScore(out,'health',d.score===null||d.score===undefined?'n/a':`${d.score}/100`,tone(d.score),d.score??'');
     const SEVL={critical:'Critical',high:'High',medium:'Medium',low:'Low'};
     const alerts=(d.alerts||[]).map(a=>`<div class="scan-alert"><b>${esc(SEVL[a.severity]||'Alert')}: ${esc(a.title)}.</b> ${esc(a.detected)}</div>`).join('');
@@ -610,8 +638,8 @@ async function runHealth(v,scanId,slot,out,focus=[],want=['ai','gap']){
   }catch(err){
     const msg=err.name==='AbortError'?'The health check took too long. Please try again in a minute.'
       :err instanceof TypeError?"We couldn't reach the scanner. Check your connection and try again.":err.message;
-    slot.innerHTML=`${h}<div class="scan-sub" role="alert" style="color:#b91c1c">${esc(msg)}</div>`;
-    setScore(out,'health','–','#64748b','');
+    slot.innerHTML=`${h}<div class="scan-sub" role="alert" style="color:#ffb4a2">${esc(msg)}</div>`;
+    setScore(out,'health','–','#b4c1d3','');
   }
 }
 
@@ -620,15 +648,15 @@ const dfyUrl=site=>`https://wa.me/917325883395?text=${encodeURIComponent(`Hi, I'
 
 // "Would an AI assistant recommend you?": asked after the scan results are on screen, so they never wait for it.
 // Note: text in this function uses template literals only, so apostrophes can't break the script.
-async function aiCheck(id,site,box,out,want=['ai','gap']){
+async function aiCheck(id,site,box,out,want=['ai','gap'],keyword=''){
   const showYou=want.includes('ai'),showGap=want.includes('gap');
   const engines=document.getElementById('engines')?pickedEngines():['anthropic'];
   box.className='ai-box';
   box.innerHTML=`<h3>🤖 Would an AI assistant recommend ${esc(site)}?</h3><div class="scan-load">Asking an AI assistant the question your customers ask, 3 times over (about 15–30 seconds)…</div>`;
   try{
-    const r=await fetch('/api/scan/ai',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({scan_id:id})});
+    const r=await fetch('/api/scan/ai',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({scan_id:id,keyword})});
     const a=await r.json().catch(()=>null);
-    if(!r.ok||!a||!a.question){setScore(out,'ai','–','#64748b','');box.innerHTML=`<h3>🤖 Would an AI assistant recommend you?</h3><div class="scan-sub">${esc(a?.error||`We couldn't run the AI check this time.`)} Your weekly report checks this for you.</div>`;return}
+    if(!r.ok||!a||!a.question){setScore(out,'ai','–','#b4c1d3','');box.innerHTML=`<h3>🤖 Would an AI assistant recommend you?</h3><div class="scan-sub">${esc(a?.error||`We couldn't run the AI check this time.`)} Your weekly report checks this for you.</div>`;return r.status===400||r.status===429?{bad:a?.error||''}:undefined}
     // Several independent answers to the same question: report how often each business was named, never a
     // verdict from one reply. Older cached results (one answer, no counts) still display.
     const n=a.samples||1, hit=a.mentioned_in??(a.mentioned?1:0), many=n>1;
@@ -652,8 +680,8 @@ async function aiCheck(id,site,box,out,want=['ai','gap']){
     const claude=!showYou||engines.includes('anthropic')||!asked.length;
     const engines_=showYou&&others.length?`<div class="engines"><b>${claude?`Also asked once each:`:`Asked once each:`}</b> ${others.map(p=>`${esc(SHORT[p.id]||p.label)} ${p.error?`<span class="scan-sub">(${p.error==='timeout'?`no answer in time`:`couldn't be asked this time`})</span>`:p.mentioned?`<span class="yes">✓ named you</span>`:`<span class="no">✗ did not name you</span>`}`).join(` · `)}</div>`:``;
     const named=(claude?hit:0)+asked.filter(p=>p.mentioned).length,total=(claude?n:0)+asked.length;
-    if(!total) setScore(out,'ai','–','#64748b','');
-    else setScore(out,'ai',`${named} of ${total}`,named===0?'#dc2626':named===total?'#16a34a':'#d97706',named);
+    if(!total) setScore(out,'ai','–','#b4c1d3','');
+    else setScore(out,'ai',`${named} of ${total}`,named===0?'#ff9f7a':named===total?'#5fe08a':'#ffc65c',named);
     const place=a.city||(a.country&&a.question.toLowerCase().includes(a.country.toLowerCase())?a.country:'');
     const when=new Date(a.checked_at||Date.now()).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
     const raw=(a.answers||[]).map((l,i)=>`<li><b>Answer ${i+1}:</b> ${l.length?l.map(r=>esc(r.name)+(r.is_you?' (you)':'')).join(', '):'no specific businesses named'}</li>`).join('');
@@ -681,7 +709,7 @@ async function aiCheck(id,site,box,out,want=['ai','gap']){
     out.dataset.ai='1'; out.querySelector('.save-cta')?.classList.remove('primary');
     window.hrEvent&&hrEvent('ai_check',{site,engines:engines.join(','),mentioned:!!a.mentioned,mentioned_in:hit,samples:n});
     return a;
-  }catch{setScore(out,'ai','–','#64748b','');box.innerHTML=`<h3>🤖 Would an AI assistant recommend you?</h3><div class="scan-sub">We couldn't run the AI check this time. Your weekly report checks this for you.</div>`}
+  }catch{setScore(out,'ai','–','#b4c1d3','');box.innerHTML=`<h3>🤖 Would an AI assistant recommend you?</h3><div class="scan-sub">We couldn't run the AI check this time. Your weekly report checks this for you.</div>`}
 }
 
 // ─── A website typed into the box on /how-it-works: run it here ───
