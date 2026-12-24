@@ -3,6 +3,7 @@
   "buildCommand": "node scripts/build-static.mjs",
   "outputDirectory": "public",
   "cleanUrls": true,
+  "trailingSlash": false,
   "redirects": [
     {
       "source": "/:path((?!api/).*)",
