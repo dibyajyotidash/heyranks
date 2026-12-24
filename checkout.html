@@ -105,9 +105,11 @@ const plan = "180day"; // only plan sold
 let BASE_PAISE = {{P180_PAISE}}, CURRENCY = "INR";
 const inr = p => new Intl.NumberFormat(CURRENCY === "USD" ? "en-US" : "en-IN", { style: "currency", currency: CURRENCY, minimumFractionDigits: p % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(p / 100);
 let SHOW = null; // { currency, amount } shown when it differs from what's charged (dollars shown, rupees charged)
+let IN_INDIA = false; // buyers in India see the rupee charge as the main price, with the dollar price underneath
 const priceReady = api("config").then(c => {
   if (c?.price?.amount) { BASE_PAISE = c.price.amount; CURRENCY = c.price.currency; }
   if (c?.display?.currency && c.display.currency !== CURRENCY) SHOW = c.display;
+  IN_INDIA = String(c?.country || "").toUpperCase() === "IN";
   return c;
 }).catch(() => null);
 const showFmt = (amt, cur) => new Intl.NumberFormat(cur === "USD" ? "en-US" : "en-IN", { style: "currency", currency: cur, minimumFractionDigits: amt % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(amt / 100);
@@ -129,7 +131,7 @@ let finalPaise = BASE_PAISE;
 priceReady.then(() => { if (!validatedCoupon) finalPaise = BASE_PAISE; updatePriceDisplay(); });
 
 function updatePriceDisplay() {
-  const top = p => shown(p) || inr(p);
+  const top = p => (IN_INDIA ? inr(p) : shown(p) || inr(p));
   if (validatedCoupon) {
     priceDisplay.innerHTML = `<span class="co-strike">${top(BASE_PAISE)}</span> <span class="co-final">${top(finalPaise)}</span> <span class="co-saving">${Number(validatedCoupon.discount_pct)}% off</span>`;
   } else {
@@ -137,7 +139,7 @@ function updatePriceDisplay() {
   }
   // Shown in dollars, charged in rupees: say the exact charge before they pay.
   const charge = validatedCoupon ? finalPaise : BASE_PAISE;
-  document.getElementById("charge-note").textContent = SHOW ? `You'll be charged ${inr(charge)} (Indian rupees) for ${shown(charge)}.` : "";
+  document.getElementById("charge-note").textContent = !SHOW ? "" : IN_INDIA ? `${shown(charge)}, charged in Indian rupees.` : `You'll be charged ${inr(charge)} (Indian rupees) for ${shown(charge)}.`;
   payBtn.textContent = `Pay ${inr(charge)} →`;
 }
 
@@ -160,7 +162,7 @@ async function applyCoupon(code) {
     const r = await api(`coupon?code=${encodeURIComponent(code)}&plan=${plan}`);
     validatedCoupon = { code, ...r };
     finalPaise = r.final_amount_paise;
-    note(`✓ ${r.discount_pct}% off applied: you save ${shown(BASE_PAISE - finalPaise) || inr(BASE_PAISE - finalPaise)}`, "ok");
+    note(`✓ ${r.discount_pct}% off applied: you save ${(!IN_INDIA && shown(BASE_PAISE - finalPaise)) || inr(BASE_PAISE - finalPaise)}`, "ok");
     couponInput.value = code;
     couponInput.disabled = true;
     document.getElementById("apply-coupon").textContent = "Applied ✓";

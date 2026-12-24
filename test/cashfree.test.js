@@ -226,12 +226,12 @@ test("visitors outside India are charged in dollars only once CASHFREE_USD=1", a
   const buyer = (await call("POST", "auth/signup", { body: { email: "usd@example.com", password: "usd password" } })).cookie;
   // Off (default): rupees for everyone, as before.
   assert.deepEqual((await call("GET", "config", { headers: us })).data.price, { currency: "INR", amount: 84900 });
-  // Shown in rupees in India (and when the country is unknown), in dollars elsewhere; the launch price too.
+  // Shown in dollars everywhere, the launch price too; checkout turns to rupees in India.
   const shownIn = async country => { const c = (await call("GET", "config", country ? { headers: { "x-vercel-ip-country": country } } : {})).data; return [c.display.currency, c.offer_display?.currency ?? c.display.currency]; };
   assert.deepEqual(await shownIn("US"), ["USD", "USD"]);
-  assert.deepEqual(await shownIn("IN"), ["INR", "INR"]);
+  assert.deepEqual(await shownIn("IN"), ["USD", "USD"]);
   assert.equal((await call("GET", "config", { headers: { "x-vercel-ip-country": "IN" } })).data.price.currency, "INR", "India still pays in rupees");
-  assert.deepEqual(await shownIn(null), ["INR", "INR"], "country unknown: rupees");
+  assert.deepEqual(await shownIn(null), ["USD", "USD"], "country unknown: dollars");
   env.CASHFREE_USD = "1";
   try {
     assert.deepEqual((await call("GET", "config", { headers: us })).data.price, { currency: "USD", amount: 1000 });
@@ -293,27 +293,27 @@ const defaultTokens = async at => {
   return JSON.parse(out);
 };
 
-test("while the launch offer runs, pages show rupees and what a buyer pays today", async () => {
+test("while the launch offer runs, pages show dollars and what a buyer pays today", async () => {
   const { t, plan, inr, usd } = await defaultTokens("2026-12-25T00:00:00Z");
-  assert.equal(t.P180, "₹2,549");
-  assert.equal(t.P180_NOW, "₹764.70");
-  assert.equal(t.P180_DAY, "₹5");
-  assert.equal(t.P180_CUR, "INR");
-  assert.equal(t.P180_ALT, "about $9 outside India");
-  assert.equal(t.P180_TERMS, "₹764.70 until 31 Dec 2026, then ₹999");
-  assert.equal(t.P180_LD, '"price": "764.7", "priceCurrency": "INR", "priceValidUntil": "2026-12-31"');
-  assert.equal(t.P180_DFY, "₹4,999");
+  assert.equal(t.P180, "$30");
+  assert.equal(t.P180_NOW, "$9");
+  assert.equal(t.P180_DAY, "$0.06");
+  assert.equal(t.P180_CUR, "USD");
+  assert.equal(t.P180_ALT, "charged in Indian rupees at checkout");
+  assert.equal(t.P180_TERMS, "$9 until 31 Dec 2026, then $12");
+  assert.equal(t.P180_LD, '"price": "9", "priceCurrency": "USD", "priceValidUntil": "2026-12-31"');
+  assert.equal(t.P180_DFY, "$59");
   assert.deepEqual([plan.price, plan.cashfree_price], [3000, 254900]);
   assert.deepEqual([inr.price_paise, usd.price_paise], [76470, 900]);
 });
 
 test("from 1 January the pass is a plain ₹999 ($12) with no offer", async () => {
   const { t, plan, inr } = await defaultTokens("2027-01-01T00:00:00Z");
-  assert.equal(t.P180, "₹999");
-  assert.equal(t.P180_NOW, "₹999");
-  assert.equal(t.P180_TERMS, "₹999");
-  assert.equal(t.P180_DAY, "₹6");
-  assert.equal(t.P180_ALT, "about $12 outside India");
-  assert.equal(t.P180_LD, '"price": "999", "priceCurrency": "INR"');
+  assert.equal(t.P180, "$12");
+  assert.equal(t.P180_NOW, "$12");
+  assert.equal(t.P180_TERMS, "$12");
+  assert.equal(t.P180_DAY, "$0.07");
+  assert.equal(t.P180_ALT, "charged in Indian rupees at checkout");
+  assert.equal(t.P180_LD, '"price": "12", "priceCurrency": "USD"');
   assert.deepEqual([plan.price, plan.cashfree_price, inr], [1200, 99900, null]);
 });

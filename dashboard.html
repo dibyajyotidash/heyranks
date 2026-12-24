@@ -1218,8 +1218,9 @@ async function renderPlan() {
     return url ? `${esc(url)}${url.includes("?") ? "&" : "?"}prefilled_email=${encodeURIComponent(me.email)}`
       : `mailto:hello@dexosoftsolutions.com?subject=${encodeURIComponent(`Upgrade ${me.email} to ${plan}`)}`;
   };
-  // Shown in the site's currency. This button goes straight to Cashfree, so the hint below it states the exact charge.
-  const shown = config.display || { currency: "USD", amount: config.plans?.["180day"]?.price ?? 0 };
+  // Shown in the site's currency, or in rupees to buyers in India. This button goes straight to Cashfree, so the hint
+  // below it states the exact charge when that differs.
+  const shown = (config.country === "IN" && config.price) || config.display || { currency: "USD", amount: config.plans?.["180day"]?.price ?? 0 };
   const charged = config.price && config.price.currency !== shown.currency
     ? `You'll be charged ${HR.money(config.price.amount, config.price.currency)} (Indian rupees). ` : "";
   const p = me.plan_active;

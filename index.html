@@ -98,16 +98,15 @@
         <svg class="globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>
         <input id="kw" type="text" maxlength="80" enterkeyhint="go" placeholder="Keyword (optional), like dentist in Pune" autocomplete="off" aria-label="Keyword your customers search for (optional)" title="What your customers type. Your rank is for this keyword. Leave it empty and we choose the question from your homepage.">
       </div></div>
-      <details class="opts" id="opts"><summary>Options <span id="opts-sum">(all 6 checks, compared with up to 10 competitors)</span></summary>
       <fieldset class="picks">
-        <legend>Select essential checks</legend>
+        <legend>What we check for you</legend>
         <label class="pick-all"><input type="checkbox" id="pick-all" checked> <span>Select all (<span id="pick-n">6/6</span>)</span></label>
-        <label class="pick"><input type="checkbox" name="check" value="ai" checked> <span>AI Recommendations</span></label>
-        <label class="pick"><input type="checkbox" name="check" value="gap" checked> <span>Competitor Gap</span></label>
-        <label class="pick"><input type="checkbox" name="check" value="schema" checked> <span>Schema &amp; Local Data</span></label>
-        <label class="pick"><input type="checkbox" name="check" value="crawler" checked> <span>AI Crawler Access</span></label>
-        <label class="pick"><input type="checkbox" name="check" value="speed" checked> <span>Speed &amp; Core Vitals</span></label>
-        <label class="pick"><input type="checkbox" name="check" value="technical" checked> <span>Technical SEO Basics</span></label>
+        <label class="pick"><input type="checkbox" name="check" value="ai" checked> <span>AI Recommend<span class="long">ation</span>s<small>Does AI name you?</small></span></label>
+        <label class="pick"><input type="checkbox" name="check" value="gap" checked> <span>Competitor Gap<small>Who AI puts ahead of you</small></span></label>
+        <label class="pick"><input type="checkbox" name="check" value="schema" checked> <span>Schema &amp; Local Data<small>Can AI read your details?</small></span></label>
+        <label class="pick"><input type="checkbox" name="check" value="crawler" checked> <span>AI Crawler Access<small>Can AI open your site?</small></span></label>
+        <label class="pick"><input type="checkbox" name="check" value="speed" checked> <span>Speed &amp; Core Vitals<small>Is your site fast enough?</small></span></label>
+        <label class="pick"><input type="checkbox" name="check" value="technical" checked> <span>Technical SEO Basics<small>Titles, headings, sitemap</small></span></label>
       </fieldset>
       <fieldset class="picks engines-pick" id="engines" hidden>
         <legend>Choose the AI to check your rank in</legend>
@@ -117,11 +116,11 @@
         <label class="pick"><input type="checkbox" name="engine" value="perplexity" checked> <i style="--c:#20b8cd" aria-hidden="true"></i><span>Perplexity</span></label>
       </fieldset>
       <details class="rivals" id="rivals"><summary>Add competitors to compare <span>(optional: we add the ones AI names, up to 10)</span></summary>
-        <input id="rival-list" type="text" autocapitalize="none" spellcheck="false" autocomplete="off" aria-label="Competitor websites, separated by commas" placeholder="competitor-one.com, competitor-two.com"></details>
-        <button class="btn" type="button" id="compare-go" title="Runs every check on your website and up to 10 competitors, and shows where you rank">Show everything in one table</button>
+        <input id="rival-list" type="text" autocapitalize="none" spellcheck="false" autocomplete="off" aria-label="Competitor websites, separated by commas" placeholder="competitor-one.com, competitor-two.com">
       </details>
       <div class="glass-foot"><span id="pick-note" role="status">Free · No signup · We ask Claude · About a minute</span>
-        <div class="go2"><button class="btn primary" type="submit" id="scan-go">Start free analysis →</button></div></div>
+        <div class="go2"><button class="btn" type="button" id="compare-go" title="Runs every check on your website and up to 10 competitors, and shows where you rank">Show my rank</button>
+        <button class="btn primary" type="submit" id="scan-go">Start free analysis →</button></div></div>
     </form>
     <section class="glass ranks" id="cmp" aria-labelledby="cmp-h" hidden>
       <button type="button" class="again">← Back</button>
@@ -160,42 +159,6 @@
 
   </div>
 </header>
-
-<section id="after-check" class="home-more">
-  <div class="wrap">
-    <div class="sec-head"><div class="mono">What you'll see</div><h2>Your rank, who is ahead of you, and what to fix first</h2></div>
-    <div class="report exr">
-      <span class="tag">Example · made-up business</span>
-      <div class="r-head"><b>sunrise-dental.example</b><small>Free check for “dentist in Bhubaneswar”</small></div>
-      <div class="exr-two">
-        <div><b style="color:#ff9f7a">0 of 3</b><span>AI answers that name you</span><p>AI named three other clinics when asked for the best dentist in Bhubaneswar.</p></div>
-        <div><b style="color:#ffc65c">62/100</b><span>Homepage health</span><p>The site is fast, but its main heading never says which city it's in.</p></div>
-      </div>
-      <div class="exr-panel"><div class="task"><i class="p1">1</i><div><b>Say what you do and where, up front</b><br>Your main heading is “Welcome”. Use “Family dentist in Bhubaneswar” instead.</div></div></div>
-      <div class="exr-foot"><span>Your result comes from your own website and live AI answers.</span><a href="/sample-report" class="btn">See a full sample report</a></div>
-    </div>
-  </div>
-</section>
-
-<section id="steps" class="home-more">
-  <div class="wrap">
-    <div class="sec-head"><div class="mono">Three steps</div><h2>From free check to weekly fixes</h2></div>
-    <div class="steps">
-      <div class="step"><div class="n">01</div><h3>Check for free</h3><p>We ask Claude the question your customers ask, from memory and with a web search, and show who it names. No signup.</p></div>
-      <div class="step"><div class="n">02</div><h3>Fix the top problems</h3><p>Every Monday you get up to 5 fixes with the exact text or code to paste. Or we do it for you for <span data-p="dfy">{{P180_DFY}}</span>, live in 7 days.</p></div>
-      <div class="step"><div class="n">03</div><h3>See what changes</h3><p>We check your website every week and ask AI again every month, for 180 days.</p></div>
-    </div>
-    <p class="home-price">The free check costs nothing. The 180-Day Pass is one payment of <b data-p="now">{{P180_NOW}}</b>, with a 14-day money-back guarantee and no auto-renewal. <a href="/pricing">See what each plan includes</a> or <a href="/how-it-works#faq">read the FAQ</a>.</p>
-    <p class="home-price">See what matters for your trade: <a href="/for-dentists">dentists</a>, <a href="/for-clinics">clinics</a>, <a href="/for-restaurants">restaurants</a>, <a href="/for-coaching-institutes">coaching institutes</a>, <a href="/for-online-stores">online stores</a> and <a href="/for-real-estate">real estate</a>. Or read <a href="/india-ai-search-study">what we found on 468 Indian websites</a>, <a href="/ai-search-kya-hai" lang="hi">हिंदी गाइड</a> and <a href="/blog">all our guides</a>.</p>
-  </div>
-</section>
-
-<section id="made-by" class="home-more">
-  <div class="wrap">
-    <div class="sec-head"><div class="mono">Who makes HeyRanks</div><h2>A small software company in Bhubaneswar</h2>
-      <p>HeyRanks is made by <a href="https://www.dexosoftsolutions.com/" rel="noopener">DexoSoft Solutions</a>, a Udyam-registered company in Odisha, India. A person answers on <a href="https://wa.me/917325883395" rel="noopener">WhatsApp</a> and by <a href="mailto:hello@dexosoftsolutions.com">email</a>. <a href="/about">More about us</a>.</p></div>
-  </div>
-</section>
 
 </main>
 
@@ -406,7 +369,6 @@ function showPicks(){
   const eb=document.getElementById('engines'); if(eb) eb.hidden=!eb.dataset.ready||!picks.find(x=>x.value==='ai').checked;
   if(n){const gap=picks.find(x=>x.value==='gap').checked;
     document.getElementById('rivals').hidden=!gap;
-    document.getElementById('opts-sum').textContent=`(${n===picks.length?'all 6 checks':`${n} of ${picks.length} checks`}${gap?', compared with up to 10 competitors':''})`;
     note.textContent=`Free · No signup · ${enginesOn()?'':'We ask Claude · '}About a minute`;note.classList.remove('bad')}
 }
 pickAll.addEventListener('change',()=>{picks.forEach(x=>{x.checked=pickAll.checked});showPicks()});
@@ -655,19 +617,19 @@ function showEngines(list){
   if(engineBoxes().length<2) box.remove(); else {box.dataset.ready='1';showPicks()}
 }
 showPicks(); // browsers restore ticks when someone comes back to the page
-// "Compare" runs every check whatever is ticked, and puts your website in the table with the competitors.
+// "Show my rank" runs every check whatever is ticked, and puts your website in the table with the competitors.
 let compareAll=false,scanRun=0;
 document.getElementById('compare-go').addEventListener('click',()=>{compareAll=true;document.getElementById('scan').requestSubmit()});
 document.getElementById('scan').addEventListener('submit',async e=>{
   e.preventDefault();
   const all=compareAll;compareAll=false;
   const want=all?picks.map(x=>x.value):picked();
-  if(!want.length){const n=document.getElementById('pick-note');n.textContent='Tick at least one check first.';document.getElementById('opts').open=true;n.classList.add('bad');n.scrollIntoView({block:'nearest'});return}
+  if(!want.length){const n=document.getElementById('pick-note');n.textContent='Tick at least one check first.';n.classList.add('bad');n.scrollIntoView({block:'nearest'});return}
   const raw=document.getElementById('url').value.trim().replace(/^https?:\/\//i,'');
   const v=raw.replace(/[\/?#].*$/,'').toLowerCase();
   if(!v){document.getElementById('scanres').innerHTML=`<div class="scan-sub" role="alert" style="color:#ffb4a2">Please enter your website address, like www.example.com.</div>`;document.getElementById('preview').classList.add('show');document.getElementById('url').focus({preventScroll:true});document.getElementById('scanres').scrollIntoView({block:'nearest'});return}
   const engines=enginesOn()?pickedEngines():null; // null: only Claude can be asked
-  if(want.includes('ai')&&engines&&!engines.length){const n=document.getElementById('pick-note');n.textContent='Tick at least one AI assistant.';document.getElementById('opts').open=true;n.classList.add('bad');n.scrollIntoView({block:'nearest'});return}
+  if(want.includes('ai')&&engines&&!engines.length){const n=document.getElementById('pick-note');n.textContent='Tick at least one AI assistant.';n.classList.add('bad');n.scrollIntoView({block:'nearest'});return}
   const typed=want.includes('gap')?[...new Set(document.getElementById('rival-list').value.split(/[\s,;]+/).map(bareHost))].filter(h=>/^[a-z0-9.-]+\.[a-z]{2,}$/.test(h)&&!PROFILE_HOSTS.test(h)&&h!==bareHost(v)).slice(0,MAX_RIVALS):[];
   const keyword=document.getElementById('kw').value.replace(/\s+/g,' ').trim();
   document.getElementById('dom').textContent=v;

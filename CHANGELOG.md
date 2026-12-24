@@ -3,14 +3,13 @@
 ## Unreleased (branch `claude/project-thread-n18v5a`, 24 December 2026)
 
 ### Changed
-- **Prices:** rupees in India, dollars elsewhere, filled in by one script (`assets/price.js`) on every public page. When the
+- **Prices:** dollars on every page and rupees at checkout for buyers in India, filled in by one script (`assets/price.js`) on every public page. When the
   launch offer ends on 31 December 2026 the 180-Day Pass is a plain ₹999 ($12), with nothing struck through.
 - **Free check:** Claude also answers once from a web search, shown as its own column. A name with no website that the
   search didn't find, given by a minority of the answers, is counted but not listed. Two names for one business are joined.
 - **Free check result:** the top three fixes sit under the rank, weak areas show their percentage, sites we couldn't open go
   last, and the page says what isn't measured (Google Business Profile, reviews, listings, mentions).
-- **Home page:** the tick boxes and competitors are folded into "Options"; an example, the three steps and who makes
-  HeyRanks follow the search.
+- **Home page:** the search and the six checks only, each check with a line on what it tells you.
 - `USER_MONTHLY_COST_CAP_USD` defaults to $1 (was $3); `FREE_AI_CHECK_COST_CAP_USD` to $0.20 (was $0.15).
 
 ### Fixed

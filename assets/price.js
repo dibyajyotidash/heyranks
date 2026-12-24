@@ -1,5 +1,5 @@
-/* The prices shown on the public pages, in one place. The server (/api/config) decides the currency (rupees in India,
-   dollars elsewhere), the full price and whether the launch offer is on; this fills it in wherever a page says data-p:
+/* The prices shown on the public pages, in one place. The server (/api/config) decides the currency (dollars, unless
+   PRICE_DISPLAY=INR), the full price and whether the launch offer is on; this fills it in wherever a page says data-p:
      now    the price today, with the full price struck through while the offer lasts
      day    the same price per day          alt    a note about the other currency or the offer
      free   zero in the right currency      dfy    "we do it for you"
@@ -9,8 +9,9 @@
 (() => {
   const read = () => { try { return JSON.parse(sessionStorage.getItem("hr_cfg") || "null"); } catch { return null; } };
   const live = o => !!o && o.ends_at > new Date().toISOString();
-  // A copy saved by an older page, or while an offer that has since ended was on, would show an old price: ask again.
-  const usable = c => !!c?.display?.amount && !!c.price && !!c.ai_check && !!c.dfy_display && (!c.offer_display || live(c.offer_display));
+  // A copy saved by an older page (in rupees, say), or while an offer that has since ended was on, would show an old
+  // price: ask again.
+  const usable = c => !!c?.display?.amount && !!c.price && !!c.ai_check && !!c.dfy_display && ("{{P180_CUR}}" === "INR" || c.display.currency === "USD") && (!c.offer_display || live(c.offer_display));
   const fmt = (minor, cur) => new Intl.NumberFormat(cur === "USD" ? "en-US" : "en-IN",
     { style: "currency", currency: cur, minimumFractionDigits: minor % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(minor / 100);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
