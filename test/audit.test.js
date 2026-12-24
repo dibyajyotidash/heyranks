@@ -239,3 +239,23 @@ test("#8 login and payment links never use a Host header from the request", () =
   assert.equal(siteOrigin(req("evil.example"), { VERCEL_ENV: "preview", VERCEL_URL: "heyranks-git-x.vercel.app" }), "https://heyranks-git-x.vercel.app");
   assert.equal(siteOrigin(new Request("http://localhost:8787/x", { headers: { host: "localhost:8787" } }), {}), "http://localhost:8787");
 });
+
+test("comparing competitors: real homepage facts, only after a free check, at most 10 each", async () => {
+  const at = new Date().toISOString();
+  await run("INSERT INTO free_scans (id, hostname, created_at) VALUES (?, ?, ?)", "cmp-1", "mine.example", at);
+  await run("INSERT INTO free_scans (id, hostname, created_at) VALUES (?, ?, ?)", "cmp-old", "mine.example", new Date(Date.now() - 2 * 3600_000).toISOString());
+  const ask = (scan_id, url) => call("POST", "scan/compare", { body: { scan_id, url } });
+  assert.equal((await ask("nope", SITE)).status, 404);
+  assert.equal((await ask("cmp-old", SITE)).status, 404, "a check from hours ago can't be reused");
+  assert.equal((await ask("cmp-1", "www.mine.example")).status, 400, "not your own site");
+  assert.equal((await ask("cmp-1", "127.0.0.1")).status, 400, "no private addresses");
+  const r = await ask("cmp-1", SITE);
+  assert.equal(r.status, 200, JSON.stringify(r.data));
+  assert.deepEqual(Object.keys(r.data.areas).sort(), [...FOCUS_AREAS].sort());
+  assert.ok(r.data.areas.technical >= 0 && r.data.areas.technical <= 100);
+  assert.ok(r.data.passed.length && r.data.failed.length);
+  const before = net.calls.length;
+  for (let i = 0; i < 9; i++) assert.equal((await ask("cmp-1", SITE)).status, 200);
+  assert.equal(net.calls.length, before, "a site checked in the last hours isn't fetched again");
+  assert.equal((await ask("cmp-1", SITE)).status, 429, "at most 10 per free check");
+});

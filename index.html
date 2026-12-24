@@ -515,7 +515,7 @@ body::before{content:"";position:absolute;top:110px;right:0;width:430px;height:4
 <header class="hero home">
   <div class="hero-top"><div class="wrap">
     <h1>Be the business <br><span class="nowrap"><span class="ai-word">AI<svg class="ai-spark" aria-hidden="true" viewBox="0 0 26 26"><path fill="url(#ai-g)" d="M13 0c1.6 8.6 4.4 11.4 13 13-8.6 1.6-11.4 4.4-13 13-1.6-8.6-4.4-11.4-13-13 8.6-1.6 11.4-4.4 13-13z"/><defs><linearGradient id="ai-g" x1="0" y1="0" x2="26" y2="26" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#d61fd6"/></linearGradient></defs></svg></span> recommends.</span></h1>
-    <p class="lead">When customers ask AI for the best business like yours, does it name you? Find out free in under a minute, then get the fixes that help AI recommend you.</p>
+    <p class="lead">Compare your business with up to 10 competitors on the checks that matter to AI. Find out who AI names first, then get the fixes that help it name you.</p>
 
     <form class="glass" id="scan">
       <div class="search">
@@ -539,9 +539,17 @@ body::before{content:"";position:absolute;top:110px;right:0;width:430px;height:4
         <label class="pick"><input type="checkbox" name="engine" value="anthropic" checked> <i style="--c:#d97757" aria-hidden="true"></i><span>Claude</span></label>
         <label class="pick"><input type="checkbox" name="engine" value="perplexity" checked> <i style="--c:#20b8cd" aria-hidden="true"></i><span>Perplexity</span></label>
       </fieldset>
-      <div class="glass-foot"><span id="pick-note" role="status">Free · No signup · Under 1 minute</span>
-        <button class="btn primary" type="submit">Start free analysis →</button></div>
+      <div class="rivals" id="rivals"><label for="rival-list">Competitors to include <span>(optional; we add the ones AI names, up to 10 in all)</span></label>
+        <input id="rival-list" type="text" autocapitalize="none" spellcheck="false" autocomplete="off" placeholder="competitor-one.com, competitor-two.com"></div>
+      <div class="glass-foot"><span id="pick-note" role="status">Free · No signup · Under 2 minutes</span>
+        <button class="btn primary" type="submit" id="scan-go">Start 10-competitor analysis →</button></div>
     </form>
+    <section class="glass cmp example" id="cmp" aria-labelledby="cmp-h">
+      <h2 id="cmp-h">You and your competitors, side by side</h2>
+      <p class="cmp-note" id="cmp-note">Example with made-up businesses. Your own table fills in here.</p>
+      <div class="cmp-scroll" tabindex="0" role="region" aria-labelledby="cmp-h"><table id="cmp-t"></table></div>
+      <p class="cmp-key" id="cmp-key"></p>
+    </section>
     <!-- Phones only: what the check shows, without scrolling. Labelled as an example; removed once a check runs. -->
     <div class="peek" id="peek"><span class="peek-tag">Example · made-up business</span>
       <div class="peek-q">“Best dental clinic in Bhubaneswar?”</div>
@@ -1112,10 +1120,72 @@ function showPicks(){
   pickAll.checked=n===picks.length; pickAll.indeterminate=n>0&&n<picks.length;
   document.getElementById('pick-n').textContent=`${n}/${picks.length}`;
   const eb=document.getElementById('engines'); if(eb) eb.hidden=!picks.find(x=>x.value==='ai').checked;
-  if(n){note.textContent='Free · No signup · Under 1 minute';note.classList.remove('bad')}
+  if(n){const gap=picks.find(x=>x.value==='gap').checked;
+    document.getElementById('rivals').hidden=!gap;document.getElementById('scan-go').textContent=gap?'Start 10-competitor analysis →':'Start free analysis →';
+    note.textContent=`Free · No signup · Under ${gap?'2 minutes':'1 minute'}`;note.classList.remove('bad')}
 }
 pickAll.addEventListener('change',()=>{picks.forEach(x=>{x.checked=pickAll.checked});showPicks()});
 picks.forEach(x=>x.addEventListener('change',showPicks));
+// ─── The comparison table: your site and up to 10 competitors, each row filled in from a real check ───
+const MAX_RIVALS=10,AREA_OK=80;
+const CMP_COLS=[['ai','AI Recommendations'],['gap','Competitor Gap'],['schema','Schema & Local Data'],['crawler','AI Crawler Access'],['speed','Speed & Core Vitals'],['technical','Technical SEO Basics']];
+const bareHost=u=>String(u||'').trim().toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/[\/?#:].*$/,'');
+const NONE='<span class="no" title="Below the mark"><span aria-hidden="true">—</span><span class="sr">no</span></span>',YES='<span class="ok"><span aria-hidden="true">✓</span><span class="sr">yes</span></span>',WAIT='<span class="wait" aria-label="checking">…</span>',NA='<span class="na">n/a</span>';
+function cmpCell(k,x,me){
+  if(k==='ai') return x.named===undefined?WAIT:x.named===null?NA:x.named>0?`${YES} <small>${x.named}/${x.of}</small>`:NONE;
+  if(x.state==='wait') return WAIT;
+  if(!x.facts||(k==='gap'&&(x===me||!me.facts))) return x===me&&k==='gap'?'<span class="na" title="Compared with you">–</span>':NA;
+  if(k==='gap'){const n=x.facts.passed.filter(id=>me.facts.failed.includes(id)).length;return n?`<b class="ahead" title="Basics this site has and yours doesn't">+${n}</b>`:NONE}
+  const v=x.facts.areas[k]; return v===null||v===undefined?NA:v>=AREA_OK?YES:NONE;
+}
+function drawCmp(c){
+  const cols=CMP_COLS.filter(([k])=>c.want.includes(k));
+  const pct=x=>x.state==='wait'?WAIT:x.facts?.readiness==null?NA:`<b class="${x.facts.readiness>=80?'hi':x.facts.readiness>=60?'mid':'lo'}">${x.facts.readiness}%</b>`;
+  const rivals=[...c.rivals].sort((a,b)=>(b.named||0)-(a.named||0)||(b.facts?.readiness??-1)-(a.facts?.readiness??-1));
+  const why=x=>x.state==='closed'?'<small>we couldn\'t open this site</small>':x.state==='nosite'?'<small>AI gave no website</small>':x.state==='failed'?'<small>not checked this time</small>':x.name&&x.host?`<small>${esc(x.host)}</small>`:'';
+  const row=(x,i)=>`<tr${x===c.me?' class="me"':''}><td class="rk">${x===c.me?'':'#'+(i+1)}</td><th scope="row">${esc(x.name||x.host)}${x===c.me?' <i>YOU</i>':''}${why(x)}</th>${cols.map(([k])=>`<td>${cmpCell(k,x,c.me)}</td>`).join('')}<td>${pct(x)}</td></tr>`;
+  document.getElementById('cmp-t').innerHTML=`<thead><tr><th scope="col">#</th><th scope="col">Website</th>${cols.map(([,t])=>`<th scope="col">${esc(t)}</th>`).join('')}<th scope="col">AI readiness</th></tr></thead><tbody>${row(c.me)}${rivals.map(row).join('')}</tbody>`;
+  document.getElementById('cmp-key').textContent=`${c.want.includes('ai')?'AI Recommendations: how many of Claude\'s answers named the business. ':''}Competitor Gap: basics they have and you don't. ✓ in the other columns: at least ${AREA_OK}% of that area's checks passed. AI readiness: how well AI tools can read the homepage. Order: named by AI most often, then AI readiness.`;
+}
+drawCmp({want:CMP_COLS.map(c=>c[0]),me:{host:'yourbusiness.com',named:0,of:3,facts:{areas:{schema:40,crawler:90,speed:50,technical:85},readiness:46,passed:[],failed:['a','b','c','d']}},
+  rivals:[['Business A',3,[90,95,85,90],88,'abcd'],['Business B',2,[85,90,82,60],79,'abc'],['Business C',1,[50,85,90,88],64,'a']].map(([name,named,[schema,crawler,speed,technical],readiness,p])=>({name,named,of:3,facts:{areas:{schema,crawler,speed,technical},readiness,passed:[...p],failed:[]}}))});
+let cmpRun=0;
+/** Fills the table. aiP and healthP resolve to the AI answer and to your own homepage's facts (or null). */
+async function compare(scanId,host,want,typed,aiP,healthP){
+  const run=++cmpRun,box=document.getElementById('cmp'),note=document.getElementById('cmp-note');
+  const live=()=>run===cmpRun;
+  const c={want,me:{host,state:'wait'},rivals:typed.map(h=>({host:h,state:'wait'}))};
+  const draw=()=>{if(live())drawCmp(c)};
+  box.classList.remove('example');box.hidden=false;note.textContent='Asking AI which businesses it names…';draw();
+  healthP.then(f=>{c.me.facts=f;c.me.state='done';draw()});
+  const a=await aiP; if(!live()) return;
+  const of=a?.samples||0;
+  c.me.named=a?a.mentioned_in??(a.mentioned?1:0):null;c.me.of=of;
+  for(const x of [...(a?.recommendations||[]),...(a?.web_names||[])]){
+    if(x.is_you) continue;
+    const h=bareHost(x.website),ok=/^[a-z0-9.-]+\.[a-z]{2,}$/.test(h)&&!PROFILE_HOSTS.test(h);
+    const have=ok&&c.rivals.find(r=>bareHost(r.host)===h);
+    if(h===bareHost(host)) continue;
+    if(have){have.name=x.name;have.named=x.count||0;have.of=of}
+    else if(c.rivals.length<MAX_RIVALS) c.rivals.push({name:x.name,host:ok?h:'',named:x.count||0,of,state:ok?'wait':'nosite'});
+  }
+  c.rivals.forEach(r=>{if(r.named===undefined){r.named=a?0:null;r.of=of}});
+  const todo=c.rivals.filter(r=>r.state==='wait'),total=todo.length; let done=0;
+  const say=()=>{if(live())note.textContent=!c.rivals.length?'AI named no competitors with a website. Add the ones you know in the box above and run it again.':done<total?`Checking ${total} competitor website${total>1?'s':''}: ${done} done…`:`${c.rivals.length} competitor${c.rivals.length>1?'s':''} compared, checked just now.`};
+  say();draw();
+  const next=async()=>{while(todo.length&&live()){
+    const x=todo.shift();
+    try{
+      const r=await fetch('/api/scan/compare',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({scan_id:scanId,url:x.host}),signal:AbortSignal.timeout(75000)});
+      const d=await r.json().catch(()=>null);
+      if(!r.ok||!d) x.state='failed'; else if(d.unreachable) x.state='closed'; else {x.facts=d;x.state='done'}
+    }catch{x.state='failed'}
+    done++;say();draw();
+  }};
+  await Promise.all([next(),next(),next(),next()]); // four at a time, so one visitor can't fill the scanner
+  if(live()) window.hrEvent&&hrEvent('compare_done',{site:host,rivals:c.rivals.length});
+}
+
 // Which assistants the visitor cares about: the AI score and answers cover only these.
 const AI_NAME={anthropic:'Claude',openai:'ChatGPT',gemini:'Gemini',perplexity:'Perplexity'};
 const engineBoxes=()=>[...document.querySelectorAll('#scan [name=engine]')];
@@ -1137,6 +1207,8 @@ document.getElementById('scan').addEventListener('submit',async e=>{
   if(!v){document.getElementById('scanres').innerHTML=`<div class="scan-sub" role="alert" style="color:#b91c1c">Please enter your website address, like www.example.com.</div>`;document.getElementById('preview').classList.add('show');document.getElementById('url').focus({preventScroll:true});document.getElementById('scanres').scrollIntoView({block:'nearest'});return}
   const engines=document.getElementById('engines')?pickedEngines():null; // null: only Claude can be asked
   if(want.includes('ai')&&engines&&!engines.length){const n=document.getElementById('pick-note');n.textContent='Tick at least one AI assistant.';n.classList.add('bad');n.scrollIntoView({block:'nearest'});return}
+  const typed=want.includes('gap')?[...new Set(document.getElementById('rival-list').value.split(/[\s,;]+/).map(bareHost))].filter(h=>/^[a-z0-9.-]+\.[a-z]{2,}$/.test(h)&&!PROFILE_HOSTS.test(h)&&h!==bareHost(v)).slice(0,MAX_RIVALS):[];
+  cmpRun++;document.getElementById('cmp').hidden=true;
   document.getElementById('dom').textContent=v;
   const p=document.getElementById('preview'),out=document.getElementById('scanres'),btn=e.submitter||e.target.querySelector('button');
   const smooth=matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
@@ -1166,7 +1238,12 @@ document.getElementById('scan').addEventListener('submit',async e=>{
     const aiP=runAi?aiCheck(s.scan_id,s.site||v,aiSlot,out,want):(aiSlot.remove(),Promise.resolve());
     // Nothing to show is never the answer: if the AI check isn't available, the homepage check runs anyway.
     if(!focus.length&&!runAi) health.hidden=false;
-    const healthP=focus.length||!runAi?runHealth(v,s.scan_id,health,out,focus,want):Promise.resolve();
+    const comparing=want.includes('gap')&&!!s.scan_id;
+    const healthP=focus.length||!runAi||comparing?runHealth(v,s.scan_id,health,out,focus,want):Promise.resolve();
+    if(comparing){
+      compare(s.scan_id,s.site||v,want,typed,aiP.then(a=>a||null,()=>null),healthP.then(d=>d?.compare||null,()=>null));
+      document.getElementById('cmp').scrollIntoView({behavior:smooth,block:'start'});
+    }
     await Promise.allSettled([aiP,healthP]);
   }catch(err){
     // Always say the scan didn't work, then show what the weekly report covers.
@@ -1235,6 +1312,7 @@ async function runHealth(v,scanId,slot,out,focus=[],want=['ai','gap']){
     if(d.scan_id&&d.footprint) certLog(d.scan_id,d.site);
     // Older server without /api/scan/start: the AI check runs from this scan's id, above the health section.
     if(!scanId&&d.ai_check&&d.scan_id){const b=document.createElement('div');slot.before(b);aiCheck(d.scan_id,d.site,b,out,want)}
+    return d;
   }catch(err){
     const msg=err.name==='AbortError'?'The health check took too long. Please try again in a minute.'
       :err instanceof TypeError?"We couldn't reach the scanner. Check your connection and try again.":err.message;
@@ -1308,6 +1386,7 @@ async function aiCheck(id,site,box,out,want=['ai','gap']){
     // One main button per result: the paid next step above takes over, the free save becomes the quieter option.
     out.dataset.ai='1'; out.querySelector('.save-cta')?.classList.remove('primary');
     window.hrEvent&&hrEvent('ai_check',{site,engines:engines.join(','),mentioned:!!a.mentioned,mentioned_in:hit,samples:n});
+    return a;
   }catch{setScore(out,'ai','–','#64748b','');box.innerHTML=`<h3>🤖 Would an AI assistant recommend you?</h3><div class="scan-sub">We couldn't run the AI check this time. Your weekly report checks this for you.</div>`}
 }
 
