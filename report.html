@@ -116,7 +116,6 @@ async function load() {
 
 async function bootSample() {
   document.body.classList.add("sample");
-  document.title = "Sample report: what the 180-Day Pass gives you — HeyRanks";
   setState(`<div class="card empty-state"><span class="spinner"></span> Loading the sample report…</div>`);
   try { R = await (await fetch("/assets/sample-report.json")).json(); } catch { return setState(`<div class="card empty-state"><h2>The sample didn't load</h2><a class="btn primary" href="/">Back to HeyRanks</a></div>`); }
   document.getElementById("tb-host").textContent = `${R.audit.hostname} (sample)`;
@@ -130,7 +129,7 @@ async function bootSample() {
 function sampleIntro() {
   if (!SAMPLE) return "";
   const vis = R.modules.ai_visibility?.data;
-  return `<div class="banner brand no-print sample-intro" role="note"><div><b>Sample report.</b> Sunrise Dental is a made-up business. We ran our real audit on a made-up website so you can see everything a 180-Day Pass report contains: ${R.summary.pages?.crawled ?? 0} pages read, ${R.findings.length} findings, each with steps and code to paste${vis ? `, and ${vis.sample_size} real-format AI answers` : ""}. Yours is built from your own website and live AI answers, and a new one arrives every Monday for 26 weeks.</div>
+  return `<div class="banner brand no-print sample-intro" role="note"><div><h1 style="font-size:1.35rem;margin:0 0 6px">Sample report: Sunrise Dental</h1>Sunrise Dental is a made-up business. We ran our real audit on a made-up website so you can see everything a 180-Day Pass report contains: ${R.summary.pages?.crawled ?? 0} pages read, ${R.findings.length} findings, each with steps and code to paste${vis ? `, and ${vis.sample_size} real-format AI answers` : ""}. Yours is built from your own website and live AI answers, and a new one arrives every Monday for 26 weeks.</div>
     <div class="row"><a class="btn primary sm" href="/signup?plan=180day">Get my report</a><a class="btn sm" href="/#scan">Check my website free</a></div></div>`;
 }
 

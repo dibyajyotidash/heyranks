@@ -30,18 +30,12 @@
 <style>@font-face{font-family:Fraunces;src:url(/assets/fonts/fraunces-600.woff2) format("woff2");font-weight:400 900;font-display:swap}</style>
 <link rel="stylesheet" href="/assets/partners.css">
 <style>
-.scroll{overflow-x:auto;margin-top:16px}
-table.data{width:100%;border-collapse:collapse;font-size:.95rem}
-table.data th,table.data td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);color:var(--ink2);vertical-align:top}
-table.data th{color:var(--ink)}
-table.data .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;padding-right:0;padding-left:12px}
-table.data td.n b{color:var(--ink)}
-table.data th.n{white-space:normal}
-.scroll+p,.prose ol+p,.prose ul+p{margin-top:14px}
-@media(max-width:480px){table.data{font-size:.88rem}}
 </style>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"We checked 468 Indian business websites for AI search: only 1 in 7 has the basics","description":"We checked 468 independent Indian business websites in December 2026. Few block AI crawlers (3% block ChatGPT search). Most leave out basic facts.","datePublished":"2026-12-17","dateModified":"2026-12-17","author":{"@type":"Person","name":"Dibyajyoti Dash","url":"https://www.heyranks.com/about"},"publisher":{"@type":"Organization","name":"HeyRanks","url":"https://www.heyranks.com/","logo":"https://www.heyranks.com/apple-touch-icon.png"},"mainEntityOfPage":"https://www.heyranks.com/india-ai-search-study"}
+{"@context":"https://schema.org","@graph":[
+ {"@type": "Article", "headline": "We checked 468 Indian business websites for AI search: only 1 in 7 has the basics", "description": "We checked 468 independent Indian business websites in December 2026. Few block AI crawlers (3% block ChatGPT search). Most leave out basic facts.", "datePublished": "2026-12-17", "dateModified": "2026-12-24", "author": {"@type": "Person", "name": "Dibyajyoti Dash", "url": "https://www.heyranks.com/about"}, "publisher": {"@type": "Organization", "name": "HeyRanks", "url": "https://www.heyranks.com/", "logo": "https://www.heyranks.com/apple-touch-icon.png"}, "mainEntityOfPage": "https://www.heyranks.com/india-ai-search-study", "image": "https://www.heyranks.com/og.png"},
+ {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.heyranks.com/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://www.heyranks.com/blog"}, {"@type": "ListItem", "position": 3, "name": "India AI search study", "item": "https://www.heyranks.com/india-ai-search-study"}]}
+]}
 </script>
 <link rel="stylesheet" href="/assets/theme.css" media="screen">
 </head>
@@ -92,6 +86,16 @@ table.data th.n{white-space:normal}
 
     <h2 id="facts">Most leave out the basics</h2>
     <p>When someone asks for "a good dentist in Pune", the assistant has to work out what each business is and where. These are the homepage facts that make that easy.</p>
+    <p class="chart-cap">Share of homepages that have each basic fact</p>
+    <ul class="bars">
+      <li title="329 of 468 websites"><span>Has a meta description</span><span class="track" aria-hidden="true"><i style="width:70%"></i></span><b>70%</b></li>
+      <li title="315 of 468 websites"><span>Has a main heading (H1)</span><span class="track" aria-hidden="true"><i style="width:67%"></i></span><b>67%</b></li>
+      <li title="237 of 468 websites"><span>Names the business in structured data</span><span class="track" aria-hidden="true"><i style="width:51%"></i></span><b>51%</b></li>
+      <li title="179 of 468 websites"><span>Names its city up front</span><span class="track" aria-hidden="true"><i style="width:38%"></i></span><b>38%</b></li>
+      <li title="152 of 408 websites"><span>Shows opening hours*</span><span class="track" aria-hidden="true"><i style="width:37%"></i></span><b>37%</b></li>
+      <li title="147 of 408 websites"><span>Has questions and answers*</span><span class="track" aria-hidden="true"><i style="width:36%"></i></span><b>36%</b></li>
+      <li title="109 of 468 websites"><span>Address and phone in structured data</span><span class="track" aria-hidden="true"><i style="width:23%"></i></span><b>23%</b></li>
+    </ul>
     <div class="scroll"><table class="data">
       <thead><tr><th scope="col">On the homepage</th><th scope="col" class="n">Share</th><th scope="col" class="n">Websites</th></tr></thead>
       <tbody>
@@ -118,7 +122,7 @@ table.data th.n{white-space:normal}
         <tr><td>Hotels (45)</td><td class="n">67%</td><td class="n">13%</td><td class="n">21%</td></tr>
       </tbody>
     </table></div>
-    <p>These groups are small, so treat gaps of under about 15 points as noise. Nine beauty and fitness websites are in the totals but are too few to show on their own.</p>
+    <p>See what this means for <a href="/for-clinics">clinics</a>, <a href="/for-restaurants">restaurants</a> and <a href="/for-online-stores">online stores</a>. These groups are small, so treat gaps of under about 15 points as noise. Nine beauty and fitness websites are in the totals but are too few to show on their own.</p>
 
     <h2 id="do">What to do about it</h2>
     <ol>
@@ -151,7 +155,10 @@ table.data th.n{white-space:normal}
       <li>We measured websites, not whether assistants recommend these businesses.</li>
       <li>We sell a service that fixes these problems. That's why the method is here for you to judge.</li>
     </ul>
-    <p>We don't name any website we checked. You're welcome to quote these figures with a link to this page. Spotted a mistake? <a href="/contact">Tell us</a> and we'll correct it.</p>
+    <h2 id="cite">Use these figures</h2>
+    <p>Journalists, bloggers and agencies are welcome to quote any figure or table here with a link to this page. A line to copy:</p>
+    <pre class="file">Source: HeyRanks, "We checked 468 Indian business websites for AI search", December 2026. https://www.heyranks.com/india-ai-search-study</pre>
+    <p>We don't name any website we checked. Spotted a mistake? <a href="/contact">Tell us</a> and we'll correct it.</p>
 
     <p class="sources">Business listings: © <a href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">OpenStreetMap contributors</a>, available under the Open Database License ·
       <a href="https://platform.openai.com/docs/bots" rel="noopener" target="_blank">OpenAI: its crawlers</a> ·
