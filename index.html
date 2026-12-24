@@ -489,7 +489,7 @@ body::before{content:"";position:absolute;top:110px;right:0;width:430px;height:4
       <a href="#faq">FAQ</a>
       <a href="/blog">Blog</a>
       <a href="/login" class="keep">Log in</a>
-      <a href="/signup?plan=180day" class="btn primary"><span>Start<span class="xs-hide"> for</span> <span class="px" data-inr="{{P180}}" data-usd="{{P180_USD}}">{{P180}}</span></span></a>
+      <a href="#scan" class="btn primary" onclick="setTimeout(()=>document.getElementById('url').focus(),50)">Free AI check →</a>
       <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="menu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
   </div>
@@ -716,13 +716,13 @@ body::before{content:"";position:absolute;top:110px;right:0;width:430px;height:4
         <h3>180-Day Pass</h3>
         <div class="amt"><span class="px" data-inr="{{P180}}" data-usd="{{P180_USD}}">{{P180}}</span></div>
         <div class="per">one-time · 180 days · <span class="px" data-inr="{{P180_ALT}}" data-usd="{{P180_ALT_USD}}">{{P180_ALT}}</span></div>
+        <p style="font-size:.88rem;color:var(--ink2);margin-bottom:6px"><b>In your first week:</b> full audit of up to 50 pages + AI reads your homepage and rewrites it in words AI tools understand.</p>
         <ul>
-          <li>AI answers about you re-checked every month</li>
-          <li>A website report every Monday (26 in total)</li>
-          <li>Up to 5 fixes a week, with code and text to paste</li>
-          <li>Full-site audit: up to 50 pages, 80+ checks</li>
-          <li>Your homepage read by AI like an expert would, with new text to paste</li>
-          <li>A daily check that emails you if your site goes down or a fix goes missing</li>
+          <li>Up to 5 prioritised fixes every Monday, each with code or text to paste</li>
+          <li>AI visibility re-checked every month (you set up to 5 customer questions)</li>
+          <li>26 Monday reports over 180 days</li>
+          <li>80+ checks per audit — speed, schema, security, AI-crawler access</li>
+          <li>Daily alert if your site goes down or a fix goes missing</li>
           <li>Score history, dashboard and monthly summaries</li>
           <li><b>14-day money-back guarantee</b></li>
         </ul>
@@ -753,6 +753,10 @@ body::before{content:"";position:absolute;top:110px;right:0;width:430px;height:4
         <a href="https://wa.me/917325883395?text=Hi%2C%20I%27d%20like%20the%20done-for-you%20setup%20for%20my%20website.%20My%20website%20is%3A%20" target="_blank" rel="noopener" class="btn" onclick="window.hrEvent&&hrEvent('whatsapp_click',{from:'dfy_pricing'})">Ask us on WhatsApp →</a>
         <p style="font-size:.82rem;color:var(--muted);margin-top:10px">You talk to the engineers who do the work. The 7 days start when you give us access: we ask to be added as a manager and never need your password. <a href="/terms#done-for-you" style="text-decoration:underline">What's included</a>.</p>
       </div>
+    </div>
+    <div style="margin-top:18px;padding:16px 20px;background:var(--card);border:1px solid var(--line);border-radius:12px;font-size:.9rem">
+      <b>Which plan is right for you?</b><br>
+      <span style="color:var(--ink2)">Choose <b>180-Day Pass</b> if you or your web developer are comfortable pasting code and text changes each week. Choose <b>We do it for you</b> if you want everything live without touching your website yourself — we handle the edits, your Google Business Profile and directory listings within 7 days.</span>
     </div>
     <p style="margin-top:14px;color:var(--muted);font-size:.9rem">Every price is a one-time payment. Checkout shows the exact amount and currency before you pay. See <a href="/pricing" style="text-decoration:underline">all products and pricing</a>.
       <b style="color:var(--ink)">Managing several websites?</b> <a href="#partners" style="text-decoration:underline">See volume and white-label plans</a>.</p>
@@ -870,19 +874,6 @@ body::before{content:"";position:absolute;top:110px;right:0;width:430px;height:4
   </div>
 </section>
 </main>
-
-<!-- Our own products and our clients: real, linkable businesses that agreed to be shown. Logos load from each site. -->
-<div class="family" aria-label="Our company, products and clients">
-  <div class="wrap">
-    <div class="family-label">Our company, products &amp; clients</div>
-    <div class="family-track"><div class="family-row">
-      <a href="https://www.dexosoftsolutions.com/" target="_blank" rel="noopener"><img src="https://www.dexosoftsolutions.com/favicon.ico" alt="" width="22" height="22" loading="lazy" decoding="async" onerror="this.remove()">DexoSoft Solutions</a>
-      <a href="https://www.futuregain.in/" target="_blank" rel="noopener"><img src="https://www.futuregain.in/icons/icon-48x48.png" alt="" width="22" height="22" loading="lazy" decoding="async" onerror="this.remove()">FutureGain</a>
-      <a href="https://surprava.com/" target="_blank" rel="noopener" class="logo-only"><img src="https://surprava.com/wp-content/uploads/2025/08/logo-new.png" alt="Surprava" height="28" loading="lazy" decoding="async" onerror="this.replaceWith(this.alt)"></a>
-      <a href="https://www.rlsassociates.in/" target="_blank" rel="noopener" class="logo-only"><img src="https://www.rlsassociates.in/assets/img/logo.png" alt="RLS Associates" height="24" loading="lazy" decoding="async" onerror="this.replaceWith(this.alt)"></a>
-    </div></div>
-  </div>
-</div>
 
 <footer>
   <div class="wrap">
