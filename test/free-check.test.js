@@ -123,6 +123,11 @@ test("a failed web search leaves the rest of the result intact", async () => {
   });
   // Names without a page behind them are the model's own ideas, not search results.
   await mocked({ web: () => claude(text("- Made Up | madeup.com")) }, async () => assert.deepEqual((await webRivals({ ANTHROPIC_API_KEY: "k" }, q)).names, []));
+  // A bare list often carries no citations: the pages the search returned are then its sources.
+  await mocked({ web: () => claude([WEB[1], ...text("- Alpha Soft | alphasoft.in")]) }, async () => {
+    const r = await webRivals({ ANTHROPIC_API_KEY: "k" }, q);
+    assert.deepEqual([r.names.map(n => n.name), r.sources], [["Alpha Soft"], [{ url: "https://list.example/a", title: "List" }]]);
+  });
   // No budget left: skipped, and not reported as a failure.
   await mocked({}, async calls => {
     const r = await webRivals({ ANTHROPIC_API_KEY: "k" }, q, new Budget(0.001));
