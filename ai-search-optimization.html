@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#0b1529">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -43,31 +43,31 @@
 </script>
 <style>
 .prose{max-width:760px}
-.prose p,.prose li{font-size:1.02rem;color:#334155;margin-top:12px}
+.prose p,.prose li{font-size:1.02rem;color:var(--ink2,#334155);margin-top:12px}
 .prose h2{font-size:clamp(1.5rem,3vw,2rem);margin:36px 0 8px}
-.prose h3{font-size:1.1rem;margin:24px 0 6px;color:#0f1720}
+.prose h3{font-size:1.1rem;margin:24px 0 6px;color:var(--ink,#0f1720)}
 .prose ul,.prose ol{padding-left:22px;margin-top:10px}
 .prose li+li{margin-top:6px}
-.prose a{color:#c8440f;text-decoration:underline;text-underline-offset:3px}
-.prose strong{color:#0f1720}
-.prose .lead{font-size:1.15rem;color:#334155;margin-top:16px}
+.prose a{color:var(--link,#c8440f);text-decoration:underline;text-underline-offset:3px}
+.prose strong{color:var(--ink,#0f1720)}
+.prose .lead{font-size:1.15rem;color:var(--ink2,#334155);margin-top:16px}
 .cta-box{background:#0f1720;color:#fff;border-radius:20px;padding:28px 32px;margin-top:40px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
 .cta-box p{margin:0;font-size:1rem;max-width:460px}
 .cta-box a{flex:none}
 .signal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:22px}
-.signal{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:18px}
-.signal .num{font-size:1.6rem;font-weight:700;color:#c8440f;font-family:Fraunces,Georgia,serif}
-.signal h3{font-size:.95rem;font-weight:700;color:#0f1720;margin:6px 0 4px}
-.signal p{font-size:.87rem;color:#64748b;margin:0}
+.signal{background:var(--card,#fff);border:1px solid var(--line,#e2e8f0);border-radius:16px;padding:18px}
+.signal .num{font-size:1.6rem;font-weight:700;color:var(--link,#c8440f);font-family:Fraunces,Georgia,serif}
+.signal h3{font-size:.95rem;font-weight:700;color:var(--ink,#0f1720);margin:6px 0 4px}
+.signal p{font-size:.87rem;color:var(--muted,#64748b);margin:0}
 .compare{width:100%;border-collapse:collapse;margin-top:18px;font-size:.93rem}
-.compare th{text-align:left;padding:10px 14px;border-bottom:2px solid #e2e8f0;font-weight:700;font-size:.85rem;color:#64748b;text-transform:uppercase;letter-spacing:.06em}
-.compare td{padding:10px 14px;border-bottom:1px solid #f1f5f9;color:#334155}
+.compare th{text-align:left;padding:10px 14px;border-bottom:2px solid var(--line,#e2e8f0);font-weight:700;font-size:.85rem;color:var(--muted,#64748b);text-transform:uppercase;letter-spacing:.06em}
+.compare td{padding:10px 14px;border-bottom:1px solid var(--line,#e2e8f0);color:var(--ink2,#334155)}
 .compare tr:last-child td{border-bottom:0}
-.compare .yes{color:#15803d;font-weight:700}
+.compare .yes{color:var(--good,#15803d);font-weight:700}
 .compare .yes::before{content:"✓ "}
-.compare .partial{color:#b45309}
-.sources{font-size:.82rem;color:#64748b;margin-top:32px}
-.sources a{color:#64748b}
+.compare .partial{color:var(--warn,#b45309)}
+.sources{font-size:.82rem;color:var(--muted,#64748b);margin-top:32px}
+.sources a{color:var(--muted,#64748b)}
 </style>
 <link rel="stylesheet" href="/assets/theme.css" media="screen">
 </head>
@@ -77,6 +77,7 @@
     <a href="/" class="logo"><span class="logo-mark"><img src="/assets/logo-mark.svg" width="20" height="20" alt=""></span><span class="logo-text">HeyRanks</span></a>
     <div class="nav-links">
       <a href="/sample-report" class="nav-sample"><span class="dot" aria-hidden="true"></span>Sample report</a>
+      <a href="/how-it-works">How it works</a>
       <a href="/blog" class="nav-blog">Blog</a>
       <a href="/pricing">Pricing</a>
       <a href="/#scan" class="btn primary sm">Free AI check</a>

@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { aiRecommendationCheck, askedCity, askEngines, webRivals, claudeCost, cleanApiKey, Budget, CHECK_VERSION, fitsQuestion, rankedNames } from "../lib/ai.js";
+import { aiRecommendationCheck, askedCity, askEngines, webRivals, claudeCost, cleanApiKey, Budget, CHECK_VERSION, fitsQuestion, rankedNames, cleanKeyword, keywordQuestion } from "../lib/ai.js";
 import { AI_PROVIDERS } from "../lib/providers.js";
 
 mkdirSync(".data", { recursive: true });
@@ -223,6 +223,43 @@ test("the homepage: two separate results, the done-for-you offer, and no zeros f
     assert.match(page.replace(/<[^>]+>/g, ""), /7 days/, f);
     assert.doesNotMatch(page, /₹4,999/, `${f} hard-codes the price`);
   }
+});
+
+test("a keyword becomes the question, with the business's place when the keyword names none", () => {
+  const here = { city: "Bhubaneswar, Odisha", country: "India" };
+  assert.equal(keywordQuestion("dentist in Pune", here), "Which businesses do you recommend for “dentist in Pune”?");
+  assert.equal(keywordQuestion("teeth whitening", here), "Which businesses do you recommend for “teeth whitening” in Bhubaneswar?");
+  assert.equal(keywordQuestion("dentist bhubaneswar", here), "Which businesses do you recommend for “dentist bhubaneswar”?");
+  assert.equal(keywordQuestion("dentist near me", here), "Which businesses do you recommend for “dentist in Bhubaneswar”?");
+  assert.equal(keywordQuestion("billing software", { city: "", country: "India" }), "Which businesses do you recommend for “billing software” in India?");
+  assert.equal(keywordQuestion("Who is the best dentist in Pune?", here), "Who is the best dentist in Pune?", "a full question is asked as typed");
+  assert.equal(cleanKeyword("  best\n dentist <b>“Pune”</b> "), "best dentist b Pune /b");
+  assert.equal(cleanKeyword("दाँत का डॉक्टर"), "दाँत का डॉक्टर");
+  assert.equal(cleanKeyword("x".repeat(300)).length, 80);
+});
+
+test("the rank is for the keyword asked: every assistant gets it, and one keyword's answer is never shown for another", async () => {
+  const at = new Date().toISOString();
+  for (const id of ["kw-1", "kw-2"]) await DB.prepare("INSERT INTO free_scans (id, hostname, context, created_at) VALUES (?, 'keyword-test.example', '{}', ?)").bind(id, at).run();
+  const env = { ...base, OPENAI_API_KEY: "o" };
+  const ask = (scan_id, keyword) => call("POST", "scan/ai", { scan_id, keyword }, { env, ip: "7.7.7.7" });
+  await mocked({ reco: reco(["Big Soft", "Pune"], ["Dexo Soft", "Bhubaneswar"]), openai: () => chat("1. Dexo Soft | keyword-test.example\n2. Big Soft | bigsoft.example") }, async calls => {
+    const asked = () => calls.filter(c => c.kind === "openai").length;
+    const a = (await ask("kw-1", "payroll software in Pune")).data;
+    assert.equal(a.question, "Which businesses do you recommend for “payroll software in Pune”?");
+    for (const kind of ["reco", "openai"]) assert.match(JSON.stringify(calls.find(c => c.kind === kind).body.messages), /payroll software in Pune/, kind);
+    assert.deepEqual(a.providers.map(p => [p.id, p.rank]), [["anthropic", 2], ["openai", 1]]);
+    assert.equal(asked(), 1);
+    const plain = (await ask("kw-2", "")).data;
+    assert.equal(plain.question, PROFILE.customer_question, "no keyword: the homepage decides the question");
+    assert.equal(asked(), 2);
+    assert.equal((await ask("kw-2", "Payroll Software in Pune")).data.question, a.question, "the same keyword again uses the saved answer");
+    assert.equal(asked(), 2);
+    const own = await ask("kw-1", "Dexo Soft reviews");
+    assert.equal(own.status, 400, "your own name in the question would hand you the rank");
+    assert.match(own.data.error, /without your business name/);
+    assert.equal(asked(), 2);
+  });
 });
 
 test("Compare: your place among the competitors comes only from measured results", () => {

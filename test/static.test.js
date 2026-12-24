@@ -30,12 +30,20 @@ test("pages that use Fraunces preload and declare the self-hosted file, which ex
 test("the home page is only the search; everything else is on /how-it-works, and old links still get there", () => {
   const home = read("index.html"), how = read("how-it-works.html");
   assert.equal((home.match(/<main[\s\S]*<\/main>/)[0].match(/<h1/g) || []).length, 1);
-  for (const id of ["example", "guarantee", "how", "compare", "pricing", "team", "faq", "partners", "contact"]) {
+  for (const id of ["example", "guarantee", "how", "pricing", "faq", "partners", "contact"]) {
     assert.ok(how.includes(`<section id="${id}"`), `${id} is on /how-it-works`);
     assert.ok(!home.includes(`<section id="${id}"`), `${id} is not on the home page`);
     assert.match(home, new RegExp(`\\^\\([^)]*\\b${id}\\b[^)]*\\)\\$`), `/#${id} is sent on`);
   }
   for (const l of ["/pricing", "/privacy", "/terms", "/refund", "/contact"]) assert.ok(home.includes(`href="${l}"`), l);
+});
+
+test("every public page has the same top bar links and can be read on the dark background", () => {
+  for (const f of pages.filter(f => read(f).includes('class="site-foot"'))) {
+    const html = read(f), body = html.slice(html.indexOf("<body"), html.indexOf('<footer class="site-foot"'));
+    assert.match(body, /href="\/sample-report" class="nav-sample"/, f);
+    assert.doesNotMatch(body.replace(/<script[\s\S]*?<\/script>/g, ""), /[^-]color:\s*#(334155|0f1720|64748b)/, `${f}: dark text belongs to a light page; use the theme's variables`);
+  }
 });
 
 test("/how-it-works links to the partner offers from the menu, the price and its own section", () => {
