@@ -263,7 +263,7 @@ async function loadOverview() {
         ${ai.key ? `<br>Key production is using: <code>${esc(ai.key.hint)}</code>, ${esc(String(ai.key.length))} characters${ai.key.cleaned ? " (spaces, line breaks or quotes were removed from the Vercel value)" : ""}${ai.key.looks_valid ? "" : ". <b>This doesn't look like an Anthropic key</b> (they start with sk-ant-)"}. Compare it with the key in the Anthropic Console.` : ""}</div>`
     : "";
   // The other assistants fail one at a time (an expired key, no credit, a model name), and the check still works without them.
-  const down = (ai.engines || []).filter(e => e.failing), off = (ai.engines || []).filter(e => !e.configured && e.id !== "web_search");
+  const down = (ai.engines || []).filter(e => e.failing), off = (ai.engines || []).filter(e => !e.configured && !["web_search", "simulator"].includes(e.id));
   document.getElementById("ai-warn").innerHTML += down.map(e => `<div class="alert error"><b>${esc(e.label)} isn't answering</b> in the free AI check (since ${esc(date(e.last_error.at))}).
         Its own error: <code>${esc(e.last_error.detail || e.last_error.status || "unknown")}</code>.${e.last_ok_at ? ` Last answer ${esc(date(e.last_ok_at))}.` : " It hasn't answered yet."}</div>`).join("")
     + (off.length ? `<p class="small muted" style="margin-bottom:14px">Not switched on in the free AI check: ${off.map(e => esc(e.label)).join(", ")}. Add the key in Vercel to include them.</p>` : "");
