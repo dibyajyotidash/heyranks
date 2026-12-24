@@ -15,7 +15,7 @@ const { handleApi } = await import("../lib/api.js");
 const { d1 } = await import("../lib/db.js");
 const DB = d1(process.env);
 const HOST = "heyranks.test";
-const base = { ...process.env, DB, ANTHROPIC_API_KEY: "k", OPENAI_API_KEY: "", GEMINI_API_KEY: "", PERPLEXITY_API_KEY: "", FREE_AI_SAMPLES: "1" };
+const base = { ...process.env, DB, ANTHROPIC_API_KEY: "k", OPENAI_API_KEY: "", GEMINI_API_KEY: "", PERPLEXITY_API_KEY: "", FREE_AI_ENGINES: "openai,gemini,perplexity", FREE_AI_SAMPLES: "1" };
 async function call(method, route, body, { env = base, ip = "1.2.3.4", cookie } = {}) {
   const [path, qs] = route.split("?");
   const req = new Request(`https://${HOST}/api/${path}${qs ? `?${qs}` : ""}`, { method, headers: { host: HOST, "content-type": "application/json", "x-real-ip": ip, ...(cookie ? { cookie } : {}) },
@@ -203,10 +203,24 @@ test("the CSV export has every visit, not just the latest 100, and only admins c
   assert.equal((await call("GET", "admin/analytics?days=30", null, { cookie: login.cookie })).data.sessions.length, 100, "the page itself stays light");
 });
 
+test("assistants that aren't switched on for the free check are never asked, offered or mentioned", async () => {
+  const env = { ...base, OPENAI_API_KEY: "o", GEMINI_API_KEY: "g", PERPLEXITY_API_KEY: "p", FREE_AI_ENGINES: "" };
+  assert.deepEqual((await call("GET", "config", null, { env })).data.ai_check, ["anthropic"]);
+  await addScan("quiet", "quiet.example");
+  await mocked({ reco: reco(["Big Soft", "Pune"]) }, async calls => {
+    const r = await call("POST", "scan/ai", { scan_id: "quiet" }, { env, ip: "7.7.7.9" });
+    assert.deepEqual(r.data.providers.map(p => p.id), ["anthropic"]);
+    assert.ok(calls.every(c => ["profile", "reco"].includes(c.kind)));
+  });
+  const html = readFileSync("index.html", "utf8");
+  assert.match(html, /id="engines" hidden>/, "the choice stays hidden until the server offers more than one");
+  assert.doesNotMatch(readFileSync("how-it-works.html", "utf8"), /assistants you tick|the ones you tick/);
+});
+
 test("the page is told which assistants the free check can ask, never the keys", async () => {
   const { handleApi } = await import("../lib/api.js");
   const get = async env => (await handleApi(new Request("https://heyranks.test/api/config"), env, { waitUntil() {} }, "config")).json();
-  const c = await get({ ANTHROPIC_API_KEY: "sk-secret-a", GEMINI_API_KEY: "secret-g" });
+  const c = await get({ ANTHROPIC_API_KEY: "sk-secret-a", GEMINI_API_KEY: "secret-g", FREE_AI_ENGINES: "openai, Gemini" });
   assert.deepEqual(c.ai_check, ["anthropic", "gemini"]);
   assert.doesNotMatch(JSON.stringify(c), /secret-/);
   assert.deepEqual((await get({})).ai_check, []);

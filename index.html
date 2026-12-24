@@ -107,7 +107,7 @@
         <label class="pick"><input type="checkbox" name="check" value="speed" checked> <span>Speed &amp; Core Vitals</span></label>
         <label class="pick"><input type="checkbox" name="check" value="technical" checked> <span>Technical SEO Basics</span></label>
       </fieldset>
-      <fieldset class="picks engines-pick" id="engines">
+      <fieldset class="picks engines-pick" id="engines" hidden>
         <legend>Choose the AI to check your rank in</legend>
         <label class="pick"><input type="checkbox" name="engine" value="openai" checked> <i style="--c:#10a37f" aria-hidden="true"></i><span>ChatGPT</span></label>
         <label class="pick"><input type="checkbox" name="engine" value="gemini" checked> <i style="--c:#4285f4" aria-hidden="true"></i><span>Gemini</span></label>
@@ -362,7 +362,7 @@ function showPicks(){
   const n=picked().length,note=document.getElementById('pick-note');
   pickAll.checked=n===picks.length; pickAll.indeterminate=n>0&&n<picks.length;
   document.getElementById('pick-n').textContent=`${n}/${picks.length}`;
-  const eb=document.getElementById('engines'); if(eb) eb.hidden=!picks.find(x=>x.value==='ai').checked;
+  const eb=document.getElementById('engines'); if(eb) eb.hidden=!eb.dataset.ready||!picks.find(x=>x.value==='ai').checked;
   if(n){const gap=picks.find(x=>x.value==='gap').checked;
     document.getElementById('rivals').hidden=!gap;
     note.textContent=`Free · No signup · Under ${gap?'2 minutes':'1 minute'}`;note.classList.remove('bad')}
@@ -588,13 +588,16 @@ document.getElementById('full-go').addEventListener('click',()=>{
 // Which assistants the visitor cares about: the AI score and answers cover only these.
 const AI_NAME={anthropic:'Claude',openai:'ChatGPT',gemini:'Gemini',perplexity:'Perplexity'};
 const engineBoxes=()=>[...document.querySelectorAll('#scan [name=engine]')];
+// Offered only once the server says it can ask more than one assistant; until then, only Claude is asked about.
+const enginesOn=()=>!!document.getElementById('engines')?.dataset.ready;
 const pickedEngines=()=>engineBoxes().filter(x=>x.checked).map(x=>x.value);
 document.getElementById('engines').addEventListener('change',showPicks);
 /** Drops the assistants this server can't ask (no key set), so nobody ticks one that would never answer. */
 function showEngines(list){
   if(!Array.isArray(list)||!list.length) return;
   engineBoxes().forEach(x=>{if(!list.includes(x.value)) x.closest('label').remove()});
-  if(engineBoxes().length<2) document.getElementById('engines').remove();
+  const box=document.getElementById('engines');if(!box) return;
+  if(engineBoxes().length<2) box.remove(); else {box.dataset.ready='1';showPicks()}
 }
 showPicks(); // browsers restore ticks when someone comes back to the page
 // "Compare" runs every check whatever is ticked, and puts your website in the table with the competitors.
@@ -608,7 +611,7 @@ document.getElementById('scan').addEventListener('submit',async e=>{
   const raw=document.getElementById('url').value.trim().replace(/^https?:\/\//i,'');
   const v=raw.replace(/[\/?#].*$/,'').toLowerCase();
   if(!v){document.getElementById('scanres').innerHTML=`<div class="scan-sub" role="alert" style="color:#ffb4a2">Please enter your website address, like www.example.com.</div>`;document.getElementById('preview').classList.add('show');document.getElementById('url').focus({preventScroll:true});document.getElementById('scanres').scrollIntoView({block:'nearest'});return}
-  const engines=document.getElementById('engines')?pickedEngines():null; // null: only Claude can be asked
+  const engines=enginesOn()?pickedEngines():null; // null: only Claude can be asked
   if(want.includes('ai')&&engines&&!engines.length){const n=document.getElementById('pick-note');n.textContent='Tick at least one AI assistant.';n.classList.add('bad');n.scrollIntoView({block:'nearest'});return}
   const typed=want.includes('gap')?[...new Set(document.getElementById('rival-list').value.split(/[\s,;]+/).map(bareHost))].filter(h=>/^[a-z0-9.-]+\.[a-z]{2,}$/.test(h)&&!PROFILE_HOSTS.test(h)&&h!==bareHost(v)).slice(0,MAX_RIVALS):[];
   const keyword=document.getElementById('kw').value.replace(/\s+/g,' ').trim();
@@ -731,7 +734,7 @@ const dfyUrl=site=>`https://wa.me/917325883395?text=${encodeURIComponent(`Hi, I'
 // Note: text in this function uses template literals only, so apostrophes can't break the script.
 async function aiCheck(id,site,box,out,want=['ai','gap'],keyword=''){
   const showYou=want.includes('ai'),showGap=want.includes('gap');
-  const engines=document.getElementById('engines')?pickedEngines():['anthropic'];
+  const engines=enginesOn()?pickedEngines():['anthropic'];
   box.className='ai-box';
   box.innerHTML=`<h3>🤖 Would an AI assistant recommend ${esc(site)}?</h3><div class="scan-load">Asking an AI assistant the question your customers ask, 3 times over (about 15–30 seconds)…</div>`;
   try{

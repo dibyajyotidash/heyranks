@@ -168,6 +168,7 @@ audit while one is running joins it.
 | `PRICE_180DAY_INR`, `PRICE_180DAY_USD`, `PRICE_DFY_INR`, `PRICE_DFY_USD` | optional | 180-Day Pass price in rupees and dollars, and the "We do it for you" price (defaults 2549, 30, 4999 and 59; `lib/plans.js`). Redeploy after changing them |
 | `PRICE_DISPLAY` | optional | Unset: everyone sees dollars, and checkout shows the rupee charge. `INR`: rupees for visitors in India |
 | `DATAFORSEO_LOGIN`, `DATAFORSEO_PASSWORD` | optional | Keyword volumes/difficulty/rankings, competitor suggestions, keyword overlap and backlinks. Without them those sections say "not configured" (nothing is estimated) |
+| `FREE_AI_ENGINES` | optional | Other assistants the free AI check asks besides Claude, such as `openai,gemini,perplexity` (each also needs its key). Empty by default: Claude only |
 | `OPENAI_API_KEY` (+ optional `OPENAI_MODEL`, default gpt-6.1-terra) | optional | ChatGPT (OpenAI API) as an AI-visibility provider, also asked once in the free AI check |
 | `GEMINI_API_KEY` (`GEMINI_MODEL` optional, default `gemini-3.8-flash`) | optional | Gemini as an AI-visibility provider |
 | `PERPLEXITY_API_KEY` (+ optional `PERPLEXITY_MODEL`, default perplexity/sonar) | optional | Perplexity (Agent API with web search and sources) as an AI-visibility provider, also asked once in the free AI check |
