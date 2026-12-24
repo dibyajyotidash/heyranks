@@ -1,6 +1,7 @@
 // Local dev server: the static site + the full API on http://localhost:8787, with a SQLite file DB.
 //   npm run dev                      (uses .data/dev.db; set TURSO_DATABASE_URL to use Turso instead)
 // Without RESEND_API_KEY, emails aren't sent: login / reset links are printed in this terminal.
+import { samplePage } from "./sample-page.mjs";
 import { createServer } from "node:http";
 import { mkdirSync } from "node:fs";
 import { readFile } from "node:fs/promises";
@@ -48,7 +49,8 @@ createServer(async (req, res) => {
     if (!file.startsWith(ROOT)) { res.writeHead(403).end(); return; }
     let data = await readFile(file);
     // Same price tokens the build fills in (lib/plans.js).
-    if (/\.(html|txt)$/.test(file) || file.endsWith("support.js")) data = Buffer.from(fillPrices(data.toString("utf8")));
+    if (/\.(html|txt)$/.test(file) || /(support|price)\.js$/.test(file)) data = Buffer.from(fillPrices(data.toString("utf8")));
+    if (url.pathname === "/sample-report") data = Buffer.from(samplePage(data.toString("utf8")));
     res.writeHead(200, { "content-type": TYPES[extname(file)] || "application/octet-stream" }).end(data);
   } catch (err) {
     if (err.code === "ENOENT") { res.writeHead(404).end("Not found"); return; }

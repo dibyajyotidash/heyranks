@@ -2,6 +2,7 @@
 // (lib/, schema, README.md, etc.) are never served as static files.
 import { mkdirSync, readdirSync, copyFileSync, rmSync, cpSync, writeFileSync, readFileSync } from "node:fs";
 import { fillPrices, PRICE_TOKENS } from "../lib/plans.js";
+import { samplePage } from "./sample-page.mjs";
 import { execSync } from "node:child_process";
 import { createHash } from "node:crypto";
 
@@ -15,13 +16,13 @@ for (const f of files) copyFileSync(f, `public/${f}`);
 cpSync("assets", "public/assets", { recursive: true }); // shared app CSS/JS for login, dashboard, admin
 
 // Prices live in lib/plans.js (PRICE_180DAY_INR / PRICE_180DAY_USD). Pages say {{P180_INR}} etc.; fill them in here.
-const priced = [...files.filter(f => /\.(html|txt)$/i.test(f)), "assets/support.js"];
+const priced = [...files.filter(f => /\.(html|txt)$/i.test(f)), "assets/support.js", "assets/price.js"];
 for (const f of priced) {
   const out = `public/${f}`, text = readFileSync(out, "utf8"), filled = fillPrices(text);
   if (/\{\{P180/.test(filled)) throw new Error(`${f}: unknown price token ${filled.match(/\{\{P180[A-Z_]*\}\}/)[0]}`);
   if (filled !== text) writeFileSync(out, filled);
 }
-console.log(`Prices: 180-Day Pass ${PRICE_TOKENS.P180_INR} / ${PRICE_TOKENS.P180_USD}`);
+console.log(`Prices: 180-Day Pass ${PRICE_TOKENS.P180_TERMS}`);
 // Browsers keep /assets files for a while, so a new page could show up with last week's styles. Each page asks for the
 // exact version it was built with (theme.css?v=<hash of its contents>).
 const hashes = {};
@@ -30,8 +31,9 @@ for (const f of files.filter(f => f.endsWith(".html"))) {
   const out = `public/${f}`, text = readFileSync(out, "utf8");
   writeFileSync(out, text.replace(/(["'])(\/assets\/[\w./-]+\.(?:css|js))\1/g, (m, q, p) => `${q}${p}?v=${versionOf(p)}${q}`));
 }
-// /sample-report is the report page itself, which shows assets/sample-report.json when served at that path.
+// /sample-report is the report page itself with its own title and introduction (see sample-page.mjs).
 copyFileSync("public/report.html", "public/sample-report.html");
+writeFileSync("public/sample-report.html", samplePage(readFileSync("public/sample-report.html", "utf8")));
 
 // Regenerate sitemap.xml with per-file last-commit dates from git log.
 // Falls back to today's date for any file not yet committed.
@@ -48,6 +50,7 @@ const SITEMAP_URLS = [
   { loc: "https://www.heyranks.com/get-recommended-by-chatgpt",   file: "get-recommended-by-chatgpt.html", priority: "0.8" },
   { loc: "https://www.heyranks.com/ai-search-optimization",       file: "ai-search-optimization.html",     priority: "0.8" },
   { loc: "https://www.heyranks.com/pricing",                      file: "pricing.html",                    priority: "0.8" },
+  { loc: "https://www.heyranks.com/sample-report",                file: "assets/sample-report.json",       priority: "0.8" },
   { loc: "https://www.heyranks.com/how-it-works",                 file: "how-it-works.html",               priority: "0.8" },
   { loc: "https://www.heyranks.com/blog",                         file: "blog.html",                       priority: "0.7" },
   { loc: "https://www.heyranks.com/ai-seo-skills",               file: "ai-seo-skills.html",              priority: "0.7" },

@@ -9,12 +9,14 @@
   const WA_URL = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent("Hi! I have a question about HeyRanks.")}`;
   const track = (name, params) => { try { window.hrEvent && window.hrEvent(name, params || {}); } catch {} };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  // The price this visitor sees (assets/price.js), in place of the one the page was built with.
+  const live = s => { const p = window.hrPrice; return p?.config ? String(s).replaceAll("{{P180_NOW}}", p.text).replaceAll("{{P180_DFY}}", p.dfy).replaceAll("{{P180_DAY}} a day", `${p.day} a day`) : s; };
   const L = (label, href) => ({ label, href });
 
   // ─── answers: first matching rule wins ────────────────────────────────────
   const RULES = [
     { k: /^(hi|hello|hey|hii|namaste|good (morning|afternoon|evening))\b/i, a: () => ({
-      t: "Hi! 👋 I'm the HeyRanks guide. I can explain:\n• How the free AI check works\n• What the {{P180}} 180-Day Pass includes\n• Our money-back guarantee\n• How to get started\n\nWhat would you like to know?",
+      t: "Hi! 👋 I'm the HeyRanks guide. I can explain:\n• How the free AI check works\n• What the {{P180_NOW}} 180-Day Pass includes\n• Our money-back guarantee\n• How to get started\n\nWhat would you like to know?",
       l: [L("Run a free check", "/#scan"), L("Pricing", "/pricing")] }) },
     { k: /(do|make|fix|set ?up|install|handle).*\bfor me\b|done.?for.?(me|you)|(can|will|could) you (fix|make|install|set)|do you (make|fix|install|set)|4,?999/i, a: () => ({
       t: "Yes. **We do it for you, {{P180_DFY}} one-time**, with the 180-Day Pass included. We make the fixes on your website, set up your Google Business Profile and add your business to the main listing sites.\n\n**All live within 7 days of you giving us access, or a full refund.** We ask to be added as a manager and never need your password.",
@@ -27,13 +29,13 @@
       l: [L("Full refund terms", "/refund")] }) },
     { k: /what.*(get|include)|feature|report|weekly|monday|fix(es)?\b|audit|dashboard/i, a: () => ({
       t: "With the **180-Day Pass** you get:\n• A website report every Monday (26 in total)\n• Up to 5 fixes a week, with code or text to paste\n• AI answers about you re-checked every month\n• A full-site audit of up to 50 pages\n• Score history and a progress dashboard\n• **14-day money-back guarantee**",
-      l: [L("Start for {{P180}}", "/signup?plan=180day"), L("How it works", "/how-it-works#how")] }) },
+      l: [L("Start for {{P180_NOW}}", "/signup?plan=180day"), L("How it works", "/how-it-works#how")] }) },
     { k: /price|cost|how much|₹|rs\.?|rupee|fee|cheap|expensive|discount|offer|plan/i, a: () => ({
-      t: "**180-Day Pass: {{P180}} one-time** ({{P180_ALT}}; less than {{P180_DAY}} a day). You make the fixes with our step-by-step help.\n\n**We do it for you: {{P180_DFY}} one-time**, with the pass included.\n\nNo subscription and no auto-renewal.\n\nThe AI check on the homepage is **free**, with no signup.",
-      l: [L("Start for {{P180}}", "/signup?plan=180day"), L("We do it for you", "/pricing#done-for-you")] }) },
+      t: "**180-Day Pass: {{P180_NOW}} one-time** (less than {{P180_DAY}} a day). You make the fixes with our step-by-step help.\n\n**We do it for you: {{P180_DFY}} one-time**, with the pass included.\n\nNo subscription and no auto-renewal.\n\nThe AI check on the homepage is **free**, with no signup.",
+      l: [L("Start for {{P180_NOW}}", "/signup?plan=180day"), L("We do it for you", "/pricing#done-for-you")] }) },
     { k: /pay|upi|card|net.?bank|cashfree|invoice|gst|receipt/i, a: () => ({
       t: "You pay securely through **Cashfree**: UPI, debit or credit card, or net banking. Your plan switches on as soon as the payment goes through, and a receipt is emailed to you.",
-      l: [L("Start for {{P180}}", "/signup?plan=180day")] }) },
+      l: [L("Start for {{P180_NOW}}", "/signup?plan=180day")] }) },
     { k: /ai check|free check|how.*(work|check)|chatgpt|gemini|claude|perplexity|recommend|ai search|aeo|geo/i, a: () => ({
       t: "The free check reads your homepage to understand what you do and where, then asks Claude, an AI assistant, the question your customers ask (like \"best dental clinic in Bhubaneswar\"), **without showing it your website**. You see who it recommends and whether you're one of them.\n\nThe fixes we send help every assistant understand you: ChatGPT, Gemini, Claude and Perplexity.",
       l: [L("Run the free check", "/#scan")] }) },
@@ -47,8 +49,8 @@
       t: "Agencies are welcome. Each account tracks one website and every report arrives by email, so you can forward it to your client. For several client sites, use one 180-Day Pass per site. For volume pricing, message us on WhatsApp.",
       l: [L("WhatsApp us", WA_URL)] }) },
     { k: /sign ?up|register|account|start|begin|get started|buy|purchase|subscribe/i, a: () => ({
-      t: "Getting started takes about a minute:\n1. Run the **free check** to see where you stand\n2. Click **Start for {{P180}}** and create your account\n3. Pay with UPI, card or net banking\n4. Your first report arrives on Monday",
-      l: [L("Start for {{P180}}", "/signup?plan=180day"), L("Free check first", "/#scan")] }) },
+      t: "Getting started takes about a minute:\n1. Run the **free check** to see where you stand\n2. Click **Start for {{P180_NOW}}** and create your account\n3. Pay with UPI, card or net banking\n4. Your first report arrives on Monday",
+      l: [L("Start for {{P180_NOW}}", "/signup?plan=180day"), L("Free check first", "/#scan")] }) },
     { k: /log ?in|password|forgot|reset|sign ?in/i, a: () => ({
       t: "You can log in with your password, or ask for a one-time login link by email. Forgot your password? Reset it in a few seconds.",
       l: [L("Log in", "/login"), L("Reset password", "/reset")] }) },
@@ -60,19 +62,21 @@
       l: [L("WhatsApp us", WA_URL), L("Contact page", "/contact")] }) },
   ];
   const FALLBACK = () => ({
-    t: "I'm not sure about that one, but a real person can help on WhatsApp, usually within a few minutes during the day.\n\nOr try asking:\n• \"How does the free check work?\"\n• \"What do I get for {{P180}}?\"\n• \"How does the refund work?\"",
+    t: "I'm not sure about that one, but a real person can help on WhatsApp, usually within a few minutes during the day.\n\nOr try asking:\n• \"How does the free check work?\"\n• \"What do I get for {{P180_NOW}}?\"\n• \"How does the refund work?\"",
     l: [L("WhatsApp us", WA_URL), L("Run a free check", "/#scan")] });
   const answer = q => (RULES.find(r => r.k.test(q)) || { a: FALLBACK }).a(q);
-  const PROMPTS = ["How does the free check work?", "What do I get for {{P180}}?", "How does the refund work?", "Talk to a human"];
+  const PROMPTS = ["How does the free check work?", "What do I get for {{P180_NOW}}?", "How does the refund work?", "Talk to a human"];
 
   // ─── styles ───────────────────────────────────────────────────────────────
   const css = `
 .hrs-fab{position:fixed;right:16px;z-index:9999;width:52px;height:52px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 22px rgba(15,23,32,.28);transition:transform .2s}
 .hrs-fab:hover{transform:scale(1.08)}
+.hrs-away .hrs-fab,.hrs-away .hrs-tip{visibility:hidden;opacity:0;pointer-events:none}
 .hrs-chat-btn{bottom:calc(16px + env(safe-area-inset-bottom, 0px));background:#0f1720;color:#fff}
 .hrs-wa-btn{bottom:80px;background:#25D366}
 .hrs-tip{position:fixed;right:16px;bottom:142px;z-index:9999;max-width:240px;background:#fff;border:1px solid rgba(37,211,102,.45);border-radius:16px 16px 4px 16px;padding:10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.15);font:13px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:#0f1720}
-.hrs-tip b{display:block;font-size:13px}
+/* theme.css makes every <b> white, which hid this heading on the white bubble */
+.hrs-tip b{display:block;font-size:13px;color:#0f1720!important}
 .hrs-tip span{color:#475569;font-size:12px}
 .hrs-tip button{position:absolute;top:-10px;right:-10px;width:24px;height:24px;border-radius:50%;border:0;background:#e2e8f0;cursor:pointer;font-size:14px;line-height:1}
 .hrs-panel{position:fixed;right:16px;bottom:80px;z-index:10000;width:min(360px,calc(100vw - 32px));max-height:min(540px,calc(100vh - 110px));max-height:min(540px,calc(100dvh - 110px));display:flex;flex-direction:column;background:#fff;border:1px solid #e2e8f0;border-radius:18px;box-shadow:0 24px 60px rgba(15,23,32,.25);overflow:hidden;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:#0f1720}
@@ -124,7 +128,7 @@
   function hideTip() { if (tip) { tip.remove(); tip = null; } try { sessionStorage.setItem("hr_wa_tip", "1"); } catch {} }
   if (!tipSeen() && !/^\/dashboard/.test(location.pathname)) {
     setTimeout(() => {
-      if (tipSeen() || panel) return;
+      if (tipSeen() || panel || document.documentElement.classList.contains("hrs-away")) return;
       tip = document.createElement("div"); tip.className = "hrs-tip"; tip.setAttribute("role", "status");
       tip.innerHTML = `<button aria-label="Dismiss">×</button><b>Questions before you start?</b><span>Chat with the founder on WhatsApp.</span>`;
       tip.querySelector("button").onclick = hideTip;
@@ -142,7 +146,7 @@
   function addLinks(links) {
     if (!links?.length) return;
     const row = document.createElement("div"); row.className = "hrs-links";
-    row.innerHTML = links.map(l => `<a href="${esc(l.href)}"${/^https?:/.test(l.href) ? ' target="_blank" rel="noopener noreferrer"' : ""}>${esc(l.label)}</a>`).join("");
+    row.innerHTML = links.map(l => `<a href="${esc(l.href)}"${/^https?:/.test(l.href) ? ' target="_blank" rel="noopener noreferrer"' : ""}>${esc(live(l.label))}</a>`).join("");
     row.querySelectorAll("a").forEach(a => a.addEventListener("click", () => {
       if (a.href.includes("wa.me")) track("whatsapp_click", { from: "chat" });
       if (a.getAttribute("href").startsWith("/#")) close();
@@ -151,7 +155,7 @@
   }
   function bubble(text, cls) {
     const d = document.createElement("div"); d.className = `hrs-msg ${cls}`;
-    d.innerHTML = esc(text).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+    d.innerHTML = esc(live(text)).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
     body.append(d); return d;
   }
   function ask(q) {
@@ -187,7 +191,7 @@
         <div style="display:flex;gap:8px;align-items:center"><a class="hrs-wa-mobile" href="${esc(WA_URL)}" target="_blank" rel="noopener noreferrer">WhatsApp us</a>
         <button class="hrs-close" aria-label="Close chat">×</button></div></div>
       <div class="hrs-body" aria-live="polite"><div class="hrs-intro">Ask about the free AI check, pricing or our guarantee.<br>Prefer a person? Tap WhatsApp.</div>
-        <div class="hrs-chips">${PROMPTS.map(p => `<button type="button">${esc(p)}</button>`).join("")}</div></div>
+        <div class="hrs-chips">${PROMPTS.map(p => `<button type="button">${esc(live(p))}</button>`).join("")}</div></div>
       <form class="hrs-input"><input type="text" placeholder="Type your question…" aria-label="Your question" maxlength="300"><button type="submit">Send</button></form>`;
     body = panel.querySelector(".hrs-body");
     panel.querySelector(".hrs-close").onclick = close;
@@ -209,7 +213,14 @@
   btn.onclick = () => (isOpen ? close() : open());
   document.addEventListener("keydown", e => { if (e.key === "Escape" && isOpen) close(); });
 
-  const mount = () => document.body.append(wa, btn);
+  // On the home page the buttons sat on top of "Start free analysis" on phones. They stay away while the form is on screen,
+  // and come back once the visitor scrolls past it or the result replaces it.
+  const mount = () => {
+    document.body.append(wa, btn);
+    const form = document.getElementById("scan");
+    if (!form || !window.IntersectionObserver) return;
+    new IntersectionObserver(es => document.documentElement.classList.toggle("hrs-away", es.at(-1).isIntersecting && !isOpen)).observe(form);
+  };
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", mount) : mount();
 
   // For tests: the answer engine without the page.

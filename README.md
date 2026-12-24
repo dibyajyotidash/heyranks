@@ -164,9 +164,10 @@ audit while one is running joins it.
 | `ANTHROPIC_API_KEY` | recommended | Claude: executive summary, content suggestions, sentiment, and Claude as an AI-visibility provider. Without it, summaries are written from the findings and those sections say "not configured" |
 | `HEYRANKS_CLAUDE_MODEL` | optional | Claude model for all of the above (default `claude-opus-5-5`). `claude-sonnet-5-5` or `claude-haiku-5-5` cost less; see the cost model below |
 | `FREE_AI_MODEL` | optional | Claude model for the homepage's free "would AI recommend you?" check only (defaults to `HEYRANKS_CLAUDE_MODEL`). A larger model (e.g. `claude-sonnet-5-5`) knows more real local businesses, so the competitors it lists look right to owners |
-| `FREE_AI_CHECK_COST_CAP_USD` | optional | Hard cap on paid calls per free AI check (default 0.15). It covers Claude's answers, one call to each other assistant, and one web search when Claude names nobody |
-| `PRICE_180DAY_INR`, `PRICE_180DAY_USD`, `PRICE_DFY_INR`, `PRICE_DFY_USD` | optional | 180-Day Pass price in rupees and dollars, and the "We do it for you" price (defaults 2549, 30, 4999 and 59; `lib/plans.js`). Redeploy after changing them |
-| `PRICE_DISPLAY` | optional | Unset: everyone sees dollars, and checkout shows the rupee charge. `INR`: rupees for visitors in India |
+| `FREE_AI_CHECK_COST_CAP_USD` | optional | Hard cap on paid calls per free AI check (default 0.20). It covers Claude's answers, one web search, and one call to each other assistant |
+| `FREE_AI_WEB` | optional | `0`: the free AI check runs its web search only when Claude names nobody, which is cheaper but leaves made-up names easier to miss |
+| `PRICE_180DAY_INR`, `PRICE_180DAY_USD`, `PRICE_DFY_INR`, `PRICE_DFY_USD` | optional | 180-Day Pass price in rupees and dollars, and the "We do it for you" price (defaults 2549 and 30 until the launch offer ends on 31 Dec 2026, then 999 and 12; 4999 and 59; `lib/plans.js`). Redeploy after changing them |
+| `PRICE_DISPLAY` | optional | Unset: rupees in India (or when the country is unknown), dollars elsewhere. `USD`: everyone sees dollars. Checkout always shows the exact charge |
 | `DATAFORSEO_LOGIN`, `DATAFORSEO_PASSWORD` | optional | Keyword volumes/difficulty/rankings, competitor suggestions, keyword overlap and backlinks. Without them those sections say "not configured" (nothing is estimated) |
 | `FREE_AI_ENGINES` | optional | Other assistants the free AI check asks besides Claude, such as `openai,gemini,perplexity` (each also needs its key). Empty by default: Claude only |
 | `OPENAI_API_KEY` (+ optional `OPENAI_MODEL`, default gpt-6.1-terra) | optional | ChatGPT (OpenAI API) as an AI-visibility provider, also asked once in the free AI check |
@@ -174,7 +175,7 @@ audit while one is running joins it.
 | `PERPLEXITY_API_KEY` (+ optional `PERPLEXITY_MODEL`, default perplexity/sonar) | optional | Perplexity (Agent API with web search and sources) as an AI-visibility provider, also asked once in the free AI check |
 | `AI_VISIBILITY_MAX_QUESTIONS` | optional | Questions per audit (default and maximum 5, plus one "what do you know about us" question) |
 | `AUDIT_COST_CAP_USD` | optional | Hard cap on paid calls per audit (default 1.50) |
-| `USER_MONTHLY_COST_CAP_USD` | optional | Hard cap on paid calls per customer per 30 days (default 3.00). Past it, audits still run but skip paid modules |
+| `USER_MONTHLY_COST_CAP_USD` | optional | Hard cap on paid calls per customer per 30 days (default 1.00). Past it, audits still run but skip paid modules |
 | `ANALYTICS_SALT` | optional | Any random string, mixed into the daily anonymous visitor ID |
 | `PSI_KEY` | recommended | Google PageSpeed Insights API key. Without it Google's shared quota usually refuses, so scans have no speed score (`speed: null`) |
 | `GOOGLE_PLACES_API_KEY` | optional | Google Business Profile audit (`lib/gbp.js`), read through Places API (New). Enable "Places API (New)" on the key's Google Cloud project. `GOOGLE_API_KEY` also works. Up to 3 requests per audit, reused for 27 days on weekly audits. `GBP_CALL_USD` sets the cost recorded per request (default 0.035) |
@@ -200,7 +201,7 @@ So **about $0.45–1.10 per audit with everything on**, and $0.15–0.45 with on
 customer profitable:
 - weekly audits reuse keyword, backlink and AI-visibility data, and the AI analysis, for 27 days; audits the
   owner starts reuse provider data for 6 days;
-- `AUDIT_COST_CAP_USD` (default $1.50) per audit and `USER_MONTHLY_COST_CAP_USD` (default $3) per customer per
+- `AUDIT_COST_CAP_USD` (default $1.50) per audit and `USER_MONTHLY_COST_CAP_USD` (default $1) per customer per
   30 days are hard stops: past them, audits complete with measured findings only;
 - 3 owner-started audits per site per day, 20 per user per month.
 

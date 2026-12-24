@@ -3,6 +3,7 @@
  * exists) and the homepage keeps its routes to the partner offers.
  */
 import test from "node:test";
+import { fillPrices } from "../lib/plans.js";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 
@@ -27,7 +28,7 @@ test("pages that use Fraunces preload and declare the self-hosted file, which ex
   }
 });
 
-test("the home page is only the search; everything else is on /how-it-works, and old links still get there", () => {
+test("the home page opens with the search; the full sections are on /how-it-works, and old links still get there", () => {
   const home = read("index.html"), how = read("how-it-works.html");
   assert.equal((home.match(/<main[\s\S]*<\/main>/)[0].match(/<h1/g) || []).length, 1);
   for (const id of ["example", "guarantee", "how", "pricing", "faq", "partners", "contact"]) {
@@ -68,7 +69,7 @@ test("checkout takes its colours from the theme, so dark mode can't hide the pri
 
 test("the FAQ and its FAQPage structured data ask the same questions", () => {
   const html = read("how-it-works.html");
-  const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+  const ld = JSON.parse(fillPrices(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]));
   const faq = ld["@graph"].find(n => n["@type"] === "FAQPage").mainEntity.map(q => q.name);
   const section = html.match(/<div class="faq">([\s\S]*?)<\/section>/)[1];
   const visible = [...section.matchAll(/<summary>([^<]+)<\/summary>/g)].map(m => m[1].replace(/&amp;/g, "&"));
