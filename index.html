@@ -117,10 +117,10 @@
       </fieldset>
       <details class="rivals" id="rivals"><summary>Add competitors to compare <span>(optional: we add the ones AI names, up to 10)</span></summary>
         <input id="rival-list" type="text" autocapitalize="none" spellcheck="false" autocomplete="off" aria-label="Competitor websites, separated by commas" placeholder="competitor-one.com, competitor-two.com">
-        <button class="btn" type="button" id="compare-go" title="Runs every check on your website and up to 10 competitors, and shows where you rank">Show everything in one table</button>
       </details>
       <div class="glass-foot"><span id="pick-note" role="status">Free · No signup · We ask Claude · About a minute</span>
-        <div class="go2"><button class="btn primary" type="submit" id="scan-go">Start free analysis →</button></div></div>
+        <div class="go2"><button class="btn" type="button" id="compare-go" title="Runs every check on your website and up to 10 competitors, and shows where you rank">Show my rank</button>
+        <button class="btn primary" type="submit" id="scan-go">Start free analysis →</button></div></div>
     </form>
     <section class="glass ranks" id="cmp" aria-labelledby="cmp-h" hidden>
       <button type="button" class="again">← Back</button>
@@ -617,7 +617,7 @@ function showEngines(list){
   if(engineBoxes().length<2) box.remove(); else {box.dataset.ready='1';showPicks()}
 }
 showPicks(); // browsers restore ticks when someone comes back to the page
-// "Compare" runs every check whatever is ticked, and puts your website in the table with the competitors.
+// "Show my rank" runs every check whatever is ticked, and puts your website in the table with the competitors.
 let compareAll=false,scanRun=0;
 document.getElementById('compare-go').addEventListener('click',()=>{compareAll=true;document.getElementById('scan').requestSubmit()});
 document.getElementById('scan').addEventListener('submit',async e=>{
