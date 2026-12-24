@@ -16,7 +16,9 @@ const { d1 } = await import("../lib/db.js");
 const DB = d1(process.env), env = { ...process.env, DB, ANTHROPIC_API_KEY: "k", OPENAI_API_KEY: "", GEMINI_API_KEY: "", PERPLEXITY_API_KEY: "" };
 async function post(body, { ip = "9.9.9.1", e = env } = {}) {
   const r = await handleApi(new Request("https://heyranks.test/api/scan/simulate", { method: "POST", headers: { host: "heyranks.test", "content-type": "application/json", "x-real-ip": ip }, body: JSON.stringify(body) }), e, { waitUntil: p => p.catch(() => {}) }, "scan/simulate");
-  return { status: r.status, data: await r.json() };
+  // A new run is one JSON object per line; a saved result or a refusal is plain JSON.
+  const lines = (await r.text()).trim().split("\n").map(l => JSON.parse(l)), end = lines.at(-1);
+  return { status: r.status, data: end.result || end, steps: lines.map(l => l.step).filter(Boolean) };
 }
 const TEXT = "Sunrise Dental is a family dental clinic in Bhubaneswar, open since 2009. We treat children and adults and offer cleaning, braces and implants.";
 const GOOD = { title: "Family dental clinic in Bhubaneswar", description: "Cleaning, braces and implants.", opening: "NEWTEXT Sunrise Dental treats children and adults in Bhubaneswar.", missing: ["Opening hours"] };
@@ -38,7 +40,7 @@ async function mocked({ rank, write = () => GOOD }, fn) {
       const ids = Object.fromEntries([...prompt.matchAll(/\[([A-Z])\] (\S+)/g)].map(m => [m[2], m[1]]));
       calls.rank.push(prompt); out = { ranking: rank(Object.keys(ids), prompt.includes("NEWTEXT")).map(h => ids[h]) };
     } else out = write(++calls.write);
-    return new Response(JSON.stringify({ model: "claude-test", stop_reason: "end_turn", usage: { input_tokens: 10, output_tokens: 10 }, content: [{ type: "text", text: JSON.stringify(out) }] }), { headers: { "content-type": "application/json" } });
+    return new Response(JSON.stringify({ model: "claude-test", stop_reason: typeof out === "symbol" ? "max_tokens" : "end_turn", usage: { input_tokens: 10, output_tokens: 10 }, content: [{ type: "text", text: JSON.stringify(out) || "{" }] }), { headers: { "content-type": "application/json" } });
   };
   try { return await fn(calls); } finally { globalThis.fetch = real; dns.promises.lookup = lookup; }
 }
@@ -95,6 +97,7 @@ test("the endpoint tests only competitors AI named, saves the result and limits 
     const r = await post({ scan_id: "s-ok", url: "evil.example" });
     assert.equal(r.status, 200, JSON.stringify(r.data));
     assert.deepEqual([r.data.before, r.data.after, r.data.of], [3, 1, 3]);
+    assert.deepEqual([r.steps[0], r.steps.slice(1, 5).sort(), r.steps.slice(5)], ["read", ["before", "before", "before", "write"], ["after", "after", "after"]], "each step is reported once it's done");
     assert.ok(!calls.sites.includes("evil.example") && !calls.sites.includes("localhost"));
     const n = calls.rank.length;
     assert.equal((await post({ scan_id: "s-ok" })).data.after, 1);
@@ -102,6 +105,21 @@ test("the endpoint tests only competitors AI named, saves the result and limits 
     const saved = JSON.parse((await DB.prepare("SELECT ai FROM free_scans WHERE id = 's-ok'").bind().first()).ai);
     assert.equal(saved.question, ai.question, "the AI answer is kept");
     for (const i of [1, 2, 3, 4]) { await add(`s-l${i}`, ai); const s = (await post({ scan_id: `s-l${i}` }, { ip: "9.9.9.3" })).status; assert.equal(s, i < 4 ? 200 : 429); }
+  });
+});
+
+test("an answer cut off for length is tried again, and a failed run says why", async () => {
+  const cut = Symbol("cut");
+  await mocked({ rank: (h, changed) => (changed ? first(h) : last(h)), write: n => (n === 1 ? cut : GOOD) }, async calls => {
+    assert.equal((await simulateRank(K, { question: "Q?", pages: PAGES })).after, 1);
+    assert.equal(calls.write, 2);
+  });
+  await DB.prepare("INSERT INTO free_scans (id, hostname, ai, context, created_at) VALUES ('s-cut', 'sunrise.example', ?, ?, ?)")
+    .bind(JSON.stringify({ question: "Q?", recommendations: [{ name: "A", website: "a.example" }, { name: "B", website: "b.example" }] }), JSON.stringify({ text: TEXT }), new Date().toISOString()).run();
+  await mocked({ rank: last, write: () => cut }, async () => {
+    const r = await post({ scan_id: "s-cut" }, { ip: "9.9.9.4" });
+    assert.equal(r.data.code, "truncated"); assert.match(r.data.error, /didn't finish/);
+    assert.match((await DB.prepare("SELECT value FROM meta WHERE key = 'ai_simulator_last_error'").bind().first()).value, /token limit/);
   });
 });
 

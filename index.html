@@ -519,7 +519,7 @@ async function compare(scanId,host,want,engines,typed,aiP,healthP,all=false,keyw
   await Promise.all([...todo.map(check),healthP].map(p=>p.then(()=>bar.one()))); // all at once: nearly all of it is waiting for other servers
   c.done=true;draw();bar.end();
   if(live()&&a?.question&&(a.recommendations||[]).concat(...(a.providers||[]).map(p=>p.names||[]),a.web_names||[]).filter(x=>x.website&&!x.is_you).length>1){
-    const s=document.getElementById('sim'),b=document.getElementById('sim-go');s.hidden=false;b.disabled=false;b.hidden=false;b.onclick=()=>simulate(scanId,live,a.question);
+    const s=document.getElementById('sim'),b=document.getElementById('sim-go');s.hidden=false;b.disabled=false;b.hidden=false;b.textContent='Simulate my new rank';b.onclick=()=>simulate(scanId,live,a.question);
   }
   if(live()) window.hrEvent&&hrEvent('compare_done',{site:host,rivals:c.rivals.length,all});
 }
@@ -532,11 +532,34 @@ document.querySelectorAll('.again').forEach(b=>b.addEventListener('click',()=>{
 /** The Rank Simulator: average place now and with the suggested text, both measured by /api/scan/simulate. */
 async function simulate(scanId,live,question){
   const btn=document.getElementById('sim-go'),out=document.getElementById('sim-out');
-  btn.disabled=true;out.innerHTML='<p class="sim-wait">AI is ranking your page, reading the new text, then ranking again. This takes about 20–40 seconds…</p>';
+  // Eight pieces of work; the server says when each one is really done. In between, the bar only creeps.
+  const STEPS=[['read',1,"Reading your competitors' homepages"],['before',3,'AI ranks your page as it is now'],['write',1,'Writing better text for your homepage'],['after',3,'AI ranks your page with the new text']];
+  const did={read:0,before:0,write:0,after:0};let last=Date.now(),top=0;
+  btn.disabled=true;btn.textContent='Simulating…';
+  out.innerHTML=`<div class="prog"><div><span id="sim-t">Simulating your new rank…</span><b>0%</b></div><div class="prog-bar" role="progressbar" aria-labelledby="sim-t" aria-valuemin="0" aria-valuemax="100"><i></i></div></div><ol class="sim-steps">${STEPS.map(([,,t])=>`<li><i aria-hidden="true"></i><span>${t}</span> <small></small></li>`).join('')}</ol>`;
+  const paint=()=>{
+    const n=STEPS.reduce((s,[k])=>s+did[k],0);top=Math.max(top,Math.min(99,Math.floor((n+.9*(1-Math.exp((last-Date.now())/8000)))/8*100)));
+    const bar=out.querySelector('.prog-bar');if(!bar) return;
+    out.querySelector('.prog b').textContent=top+'%';bar.firstElementChild.style.width=top+'%';bar.setAttribute('aria-valuenow',top);
+    [...out.querySelectorAll('.sim-steps li')].forEach((li,i)=>{const [k,of]=STEPS[i],on=k==='read'||(k==='after'?did.write&&did.before===3:did.read);
+      li.className=did[k]>=of?'done':on?'now':'';li.querySelector('small').textContent=did[k]>=of?'Done':on?(of>1?`${did[k]} of ${of}`:'Working…'):'Waiting'});
+  };
+  const timer=setInterval(paint,400);paint();
   try{
     const r=await fetch('/api/scan/simulate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({scan_id:scanId}),signal:AbortSignal.timeout(100000)});
-    const d=await r.json().catch(()=>null);if(!live()) return;
-    if(!r.ok||!d) throw new Error(d?.error||"The simulation didn't finish this time. Please try again.");
+    let d=null;
+    if(r.ok&&/ndjson/.test(r.headers.get('content-type')||'')){
+      const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
+      for(;;){
+        const {done,value}=await rd.read();buf+=dec.decode(value||new Uint8Array(),{stream:!done});
+        const lines=buf.split('\n');buf=lines.pop();
+        for(const l of lines){const m=JSON.parse(l);if(m.step){did[m.step]++;last=Date.now()}else d=m.result||m}
+        if(!live()){rd.cancel();return} paint();
+        if(done) break;
+      }
+    }else d=await r.json().catch(()=>null);
+    if(!live()) return;
+    if(!r.ok||!d||d.error) throw new Error((d?.error||"The simulation didn't finish this time. Please try again.")+(d?.code?` (Reference: ${d.code})`:''));
     const up=d.after<d.before,same=d.after===d.before;
     out.innerHTML=`<div class="sim-res"><div><small>Now</small><b>#${Number(d.before)}</b></div><span aria-hidden="true">→</span><div><small>With the new text</small><b class="${up?'hi':same?'mid':'lo'}">#${Number(d.after)}</b></div>
       <p>${up?'<b>The new text moved you up in this test.</b>':same?'<b>The new text made no difference in this test.</b> Facts AI can check, like the ones below, are likely to matter more than wording.':'<b>The new text did worse in this test, so keep what you have.</b>'} Average place among ${Number(d.of)} websites, over ${Number(d.tests)} tests each.</p></div>
@@ -545,7 +568,7 @@ async function simulate(scanId,live,question){
       <p class="sim-fine">A simulation, not a promise. Claude compared homepage text only, for “${esc(question)}”. Real assistants also use what they already know and what other websites say about you. Check the text is right before you publish it.</p>`;
     out.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(b.closest('div').querySelector('dd').textContent);b.textContent='Copied ✓'}catch{b.textContent='Select the text to copy'}}));
     btn.hidden=true;window.hrEvent&&hrEvent('rank_simulated',{moved:up?'up':same?'same':'down'});
-  }catch(err){if(!live()) return;btn.disabled=false;out.innerHTML=`<p class="sim-wait" role="alert">${esc(err.name==='TimeoutError'||err instanceof TypeError?"The simulation didn't finish this time. Please try again.":err.message)}</p>`}
+  }catch(err){if(!live()) return;btn.disabled=false;btn.textContent='Try again';out.innerHTML=`<p class="sim-wait bad" role="alert">${esc(err.name==='TimeoutError'||err instanceof TypeError?"The simulation didn't finish this time. Please try again.":err.message)}</p>`}finally{clearInterval(timer)}
 }
 // The full report was filled in behind the summary; this opens it.
 document.getElementById('full-go').addEventListener('click',()=>{

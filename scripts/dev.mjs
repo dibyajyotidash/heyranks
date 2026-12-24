@@ -36,7 +36,8 @@ createServer(async (req, res) => {
       const env = { ...process.env, DB: d1(process.env) };
       const response = await handleApi(request, env, { waitUntil: p => p.catch(console.error) }, url.pathname.slice(5));
       res.writeHead(response.status, Object.fromEntries(response.headers));
-      res.end(Buffer.from(await response.arrayBuffer()));
+      if (response.body) for await (const chunk of response.body) res.write(chunk); // as it comes, like on Vercel
+      res.end();
       console.log(req.method, url.pathname, response.status);
       return;
     }
