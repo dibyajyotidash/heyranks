@@ -343,6 +343,11 @@ button.again:hover { background: rgba(255, 255, 255, .17); border-color: #fff; }
 .prog-bar { height: 10px; margin-top: 6px; border-radius: 99px; background: rgba(148, 163, 190, .25); overflow: hidden; } .prog-bar i { display: block; width: 0; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #d4551c, #ffb27a); transition: width .4s linear; }
 .prog:not([hidden]) + .cmp-note { display: none; } /* the bar already says it */
 /* Rank Simulator */
+.sim-steps { display: grid; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; } .sim-steps li { display: flex; align-items: center; gap: 10px; color: #b4c1d3; } .sim-steps small { margin-left: auto; font-size: .82rem; }
+.sim-steps i { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border: 2px solid rgba(190, 205, 230, .45); border-radius: 50%; font: 700 .72rem/1 sans-serif; }
+.sim-steps .now { color: #fff; font-weight: 600; } .sim-steps .now i { border-color: #ffb27a; border-right-color: transparent; animation: sim-spin 1s linear infinite; }
+.sim-steps .done { color: #d5deea; } .sim-steps .done i { border-color: #5fe08a; background: #5fe08a; color: #0b1529; } .sim-steps .done i::before { content: "✓"; } .sim-steps .done small { color: #5fe08a; }
+@keyframes sim-spin { to { transform: rotate(360deg); } } @media (prefers-reduced-motion: reduce) { .sim-steps .now i { animation: none; } } .sim .bad { color: #ffc9b0; }
 .sim { margin-top: 18px; padding: 18px; border: 1px solid rgba(255, 178, 122, .5); border-radius: 14px; background: rgba(8, 15, 30, .35); color: #d5deea; font-size: .92rem; line-height: 1.55; } .sim[hidden] { display: none; }
 .sim-top { display: flex; align-items: center; justify-content: space-between; gap: 18px; } .sim-top p { margin: 4px 0 0; max-width: 640px; } .sim-top .btn { flex: none; } .sim h3 { margin: 0; color: #fff; font-size: 1.1rem; }
 .sim .btn { background: linear-gradient(180deg, #d4551c, #b83f0d) !important; border-color: #e07a45 !important; color: #fff; } .sim .btn[hidden] { display: none; } .sim .btn:disabled { opacity: .55; cursor: progress; }
