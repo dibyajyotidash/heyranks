@@ -1,0 +1,300 @@
+/* =========================================================
+   HeyRanks — Professional Dark Theme
+   Clean, modern SaaS dark aesthetic. No animations, no blur
+   gimmicks. Loaded last in every page so it overrides the
+   light-mode inline styles.
+   ========================================================= */
+
+/* ---- DESIGN TOKENS ------------------------------------- */
+:root {
+  /* Page colours */
+  --ink:        #f1f5fb;
+  --ink2:       #94a3b8;
+  --muted:      #64748b;
+  --line:       #2d3748;
+  --paper:      #0f1117;
+  --card:       #1a2235;
+  /* Keep the orange brand accent */
+  --accent:     #ff5a1f;
+  --accent-ink: #ff7a46;
+  --mint:       rgba(255, 90, 31, 0.12);
+  --blue:       #60a5fa;
+  --r:          16px;
+  /* App-page surface tokens (mirror app.css dark values) */
+  --bg:         #0f1117;
+  --surface:    #1a2235;
+  --surface-2:  #1e293b;
+  --brand-dark: #0f1117;
+}
+
+/* ---- BODY ---------------------------------------------- */
+body {
+  background: #0f1117 !important;
+  color: var(--ink) !important;
+}
+/* Keep the logo watermark but softer on dark */
+body::before { opacity: 0.04 !important; }
+
+/* ---- NAV ----------------------------------------------- */
+nav {
+  background: rgba(15, 17, 23, 0.92) !important;
+  border-bottom: 1px solid #2d3748 !important;
+}
+.brand { color: var(--ink) !important; }
+.nav-links a { color: var(--ink2) !important; }
+.nav-links a:hover { color: var(--ink) !important; }
+.nav-sample {
+  background: rgba(255, 90, 31, 0.10) !important;
+  border: 1px solid rgba(255, 90, 31, 0.20) !important;
+  color: var(--accent-ink) !important;
+}
+.menu {
+  background: #131921 !important;
+  border-bottom: 1px solid #2d3748 !important;
+}
+.menu a { color: var(--ink2) !important; }
+.menu a:hover { color: var(--ink) !important; }
+
+/* ---- BUTTONS ------------------------------------------- */
+.btn {
+  background: #1e2a3a !important;
+  color: var(--ink) !important;
+  border: 1px solid #2d3748 !important;
+  transition: background 0.15s, border-color 0.15s, box-shadow 0.15s !important;
+}
+.btn:hover {
+  background: #263347 !important;
+  border-color: #3d4f66 !important;
+}
+.btn.primary,
+button.btn.primary,
+a.btn.primary,
+.btn.accent,
+button.btn.accent,
+a.btn.accent {
+  background: #ff5a1f !important;
+  color: #fff !important;
+  border-color: #ff5a1f !important;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.4) !important;
+}
+.btn.primary:hover,
+button.btn.primary:hover,
+a.btn.primary:hover {
+  background: #e84f18 !important;
+  border-color: #e84f18 !important;
+}
+.btn.ghost {
+  background: transparent !important;
+  border: 1px solid #2d3748 !important;
+  color: var(--ink2) !important;
+}
+.btn.ghost:hover { background: #1e2a3a !important; color: var(--ink) !important; }
+.btn.danger {
+  background: transparent !important;
+  border-color: rgba(248, 113, 113, 0.35) !important;
+  color: #f87171 !important;
+}
+.btn.danger:hover { background: rgba(248, 113, 113, 0.12) !important; }
+.btn:disabled { opacity: 0.5 !important; }
+
+/* ---- HERO ---------------------------------------------- */
+.hero h1 { color: var(--ink) !important; }
+.hero .lead { color: var(--ink2) !important; }
+.hint { color: var(--ink2) !important; }
+
+/* ---- SEARCH FORM --------------------------------------- */
+.search {
+  background: #1a2235 !important;
+  border: 1px solid #2d3748 !important;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.4) !important;
+}
+.search input { background: transparent !important; color: var(--ink) !important; border: none !important; }
+.search input::placeholder { color: var(--muted) !important; }
+
+/* ---- PRICING CARDS ------------------------------------- */
+.price-grid .plan {
+  background: #1a2235 !important;
+  border: 1px solid #2d3748 !important;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.5) !important;
+}
+.price-grid .plan.feat {
+  background: #1a2235 !important;
+  border: 1px solid rgba(255, 90, 31, 0.40) !important;
+  box-shadow: 0 0 0 1px rgba(255, 90, 31, 0.10), 0 2px 8px rgba(0,0,0,0.5) !important;
+}
+.plan h3,
+.plan .amt { color: var(--ink) !important; }
+.plan .per { color: var(--muted) !important; }
+
+/* ---- SECTION CHROME ------------------------------------ */
+.sec { background: none !important; }
+.mono {
+  background: rgba(255, 90, 31, 0.12) !important;
+  color: var(--accent-ink) !important;
+  border: 1px solid rgba(255, 90, 31, 0.18) !important;
+}
+.cta {
+  background: #131921 !important;
+  border: 1px solid #2d3748 !important;
+}
+
+/* ---- AI STRIP & MARQUEE -------------------------------- */
+.ais {
+  background: #131921 !important;
+  border: 1px solid #2d3748 !important;
+}
+.ais-label { color: var(--muted) !important; }
+.ai {
+  background: #1e2a3a !important;
+  border: 1px solid #2d3748 !important;
+  color: var(--ink2) !important;
+}
+.mq-label { color: var(--muted) !important; }
+.mq-item {
+  background: #1a2235 !important;
+  border: 1px solid #2d3748 !important;
+  color: var(--ink2) !important;
+}
+.mq-item.mq-tool {
+  background: rgba(255, 90, 31, 0.08) !important;
+  border-color: rgba(255, 90, 31, 0.16) !important;
+  color: var(--accent-ink) !important;
+}
+.mq-sep { color: var(--muted) !important; }
+
+/* ---- SAMPLE CTA & PEEK --------------------------------- */
+.sample-cta {
+  background: #131921 !important;
+  border: 1px solid #2d3748 !important;
+}
+.sample-cta:hover { background: #1a2235 !important; }
+.peek {
+  background: #131921 !important;
+  border: 1px solid #2d3748 !important;
+}
+.peek-no { color: #f87171 !important; }
+.peek-tag { background: #1e2a3a !important; color: var(--muted) !important; }
+
+/* ---- SURVEY -------------------------------------------- */
+.survey {
+  background: #1a2235 !important;
+  border: 1px solid #2d3748 !important;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.6) !important;
+}
+.survey-opts button {
+  background: #1e2a3a !important;
+  border: 1px solid #2d3748 !important;
+  color: var(--ink) !important;
+}
+.survey-opts button:hover {
+  background: rgba(255, 90, 31, 0.12) !important;
+  border-color: rgba(255, 90, 31, 0.25) !important;
+}
+
+/* ---- FOOTER -------------------------------------------- */
+footer {
+  background: #0c1018 !important;
+  border-top: 1px solid #2d3748 !important;
+  color: var(--muted) !important;
+}
+footer a { color: var(--ink2) !important; }
+footer a:hover { color: var(--ink) !important; }
+
+/* ---- TYPOGRAPHY ---------------------------------------- */
+h1, h2, h3, h4, h5 { color: var(--ink) !important; }
+p { color: var(--ink2); }
+small { color: var(--muted) !important; }
+strong, b { color: var(--ink) !important; }
+li { color: var(--ink2); }
+
+/* ---- FORMS --------------------------------------------- */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="url"],
+input[type="number"],
+select,
+textarea,
+.coupon-in {
+  background: #1a2235 !important;
+  border: 1px solid #2d3748 !important;
+  color: var(--ink) !important;
+  border-radius: 10px !important;
+}
+input::placeholder, textarea::placeholder { color: var(--muted) !important; }
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: #ff5a1f !important;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(255, 90, 31, 0.15) !important;
+}
+
+/* ---- APP TOP BAR --------------------------------------- */
+.topbar {
+  background: #0c1018 !important;
+  border-bottom: 1px solid #2d3748 !important;
+}
+
+/* ---- APP CARDS ----------------------------------------- */
+.card,
+.dash-card {
+  background: #1a2235 !important;
+  border: 1px solid #2d3748 !important;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.4) !important;
+}
+
+/* ---- CHECK ROWS ---------------------------------------- */
+.check-row {
+  background: #131921 !important;
+  border: 1px solid #1e2a3a !important;
+}
+.check-row:hover { background: #1a2235 !important; }
+
+/* ---- BADGES -------------------------------------------- */
+.badge {
+  background: #1e2a3a !important;
+  border: 1px solid #2d3748 !important;
+  color: var(--ink2) !important;
+}
+.badge.good { background: rgba(74, 222, 128, 0.12) !important; color: #4ade80 !important; border-color: rgba(74,222,128,0.18) !important; }
+.badge.warn { background: rgba(251, 191, 36, 0.10) !important; color: #fbbf24 !important; border-color: rgba(251,191,36,0.18) !important; }
+.badge.bad  { background: rgba(248, 113, 113, 0.10) !important; color: #f87171 !important; border-color: rgba(248,113,113,0.18) !important; }
+
+/* ---- TABLES -------------------------------------------- */
+th { background: #1e2a3a !important; color: var(--ink) !important; }
+tr:nth-child(even) { background: rgba(255,255,255,0.025) !important; }
+td { border-color: #2d3748 !important; color: var(--ink2); }
+
+/* ---- BLOG / POST CARDS --------------------------------- */
+.post-card,
+.blog-card {
+  background: #1a2235 !important;
+  border: 1px solid #2d3748 !important;
+}
+.post-card:hover,
+.blog-card:hover { background: #1e2a3a !important; border-color: #3d4f66 !important; }
+
+/* ---- INLINE CONTENT PAGES (about, refund, terms) ------- */
+.w { color: var(--ink2); }
+.w h1, .w h2, .w h3 { color: var(--ink) !important; }
+.w small { color: var(--muted) !important; }
+div.w > footer,
+body > div.w footer { color: var(--muted) !important; border-top-color: #2d3748 !important; }
+nav a { color: var(--ink) !important; }
+
+/* ---- PROGRESS / METER ---------------------------------- */
+.meter,
+.progress-track { background: #1e2a3a !important; }
+
+/* ---- SCORE RING ---------------------------------------- */
+.score-ring-bg { stroke: #1e2a3a !important; }
+
+/* ---- SELECTION ----------------------------------------- */
+::selection { background: rgba(255, 90, 31, 0.28); color: #fff; }
+
+/* ---- SCROLLBAR (Webkit) -------------------------------- */
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: #0f1117; }
+::-webkit-scrollbar-thumb { background: #2d3748; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #3d4f66; }
