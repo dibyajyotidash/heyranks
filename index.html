@@ -400,7 +400,8 @@ function rankLine(c){
   const r=compareRanks(c),mine=r.place(c.me),on=shown(c),names=on.map(e=>AI_NAME[e]),list=names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0];
   const q=c.keyword?`for “${esc(c.keyword)}”`:'when customers ask AI';
   if(c.bad) return `<b class="lo">No rank yet.</b> <span>${esc(c.bad)}</span>`;
-  if(!on.length) return `<b class="mid">Rank not available.</b> <span>AI didn't answer this time, so we have no rank to show ${q}. Please try again in a few minutes.</span>`;
+  if(c.off) return `<b class="mid">Rank not available.</b> <span>The AI check isn't switched on for this copy of the site, so there is no rank and no list of competitors ${q}.</span>`;
+  if(!on.length) return `<b class="mid">Rank not available.</b> <span>AI didn't answer this time, so we have no rank and no list of competitors ${q}. Please try again in a few minutes.</span>`;
   if(mine) return `<b>You rank <em class="${mine<=3?'hi':'mid'}">#${mine}</em> ${q}</b> <span>${on.length>1?`Your average place across ${list}`:`Your place in ${list}'s answers`}, out of ${r.named} business${r.named>1?'es':''} named.</span>`;
   if(on.some(e=>c.me.ranks[e]==='named')) return `<b><em class="mid">No exact rank</em> ${q}</b> <span>AI mentions you, but not in a ranked list.</span>`;
   const top=c.pool.filter(x=>x!==c.me&&r.place(x)===1)[0];
@@ -418,7 +419,7 @@ function drawAll(c){
   const webBig=c.me.state==='wait'||!c.done?WAIT:my===null||r.scored<2?NA:`<b class="${r.scorePlace(c.me)<=3?'hi':'mid'}">#${r.scorePlace(c.me)}</b> <small>of ${r.scored} website${r.scored>1?'s':''} scored</small>`;
   const myBig=c.me.state==='wait'?WAIT:my===null?NA:`<b>${my}</b><small>/100</small>`;
   document.getElementById('you-box').innerHTML=`<div class="you-name"><b>${esc(c.me.host)}</b> <i>YOU</i>${c.me.state==='closed'?'<small>your site blocks our reader</small>':''}</div><dl class="big">${[['Your website rank',webBig],['Your website score',myBig]].map(([t,v])=>`<div><dt>${t}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
-  document.getElementById('cmp-scroll').hidden=false;
+  document.getElementById('cmp-scroll').hidden=c.read&&!c.rivals.length; // your own row alone compares nothing
   document.getElementById('cmp-t').innerHTML=`<thead><tr><th scope="col">AI rank</th><th scope="col">Website</th>${cols.map(([t])=>`<th scope="col">${esc(t)}</th>`).join('')}</tr></thead><tbody>${rows.map(x=>`<tr${x===c.me?' class="you"':''}><td class="rk">${!c.read?WAIT:r.place(x)?`#${r.place(x)}`:'–'}</td><th scope="row">${esc(x.name||x.host)}${x===c.me?' <i>YOU</i>':''}${rowNote(x)}</th>${cols.map(([,f])=>`<td>${f(x)}</td>`).join('')}</tr>`).join('')}</tbody>`;
   document.getElementById('cmp-key').textContent=`AI rank: the average position across the assistants shown, when we asked them ${c.question?`“${c.question}”`:"your customers' question"}. An assistant that left a business out counts as 11th place; “–” means none of them gave it a position. If a number is missing from the list, AI named a business there that didn't fit in the table. Claude is asked 3 times and its answers are combined; the others once. Answers change from day to day, so treat a rank as a snapshot. Website score: the same 60+ homepage checks for every website, out of 100, with its place next to it. It doesn't decide the AI rank. Percentages: how much of that area's checks passed. Competitor Gap: basics they have and you don't. n/a: we couldn't measure it this time; we never fill in a guess.`;
 }
@@ -449,7 +450,7 @@ async function compare(scanId,host,want,engines,typed,aiP,healthP,all=false,keyw
   note.textContent=want.includes('ai')||gap?'Asking AI the question your customers ask…':'Checking your homepage…';draw();
   healthP.then(d=>{c.me.facts=d?.compare||null;c.me.state=d?.blocked?'closed':'done';draw()});
   const res=want.includes('ai')||gap?await aiP:null,a=res?.question?res:null; if(!live()) return;
-  c.bad=res?.bad||'';
+  c.bad=res?.bad||'';c.off=!!res?.off;
   // Each assistant's list, in its own order. Claude's stands in when none of the chosen ones answered.
   const provider=e=>(a?.providers||[]).find(p=>p.id===e&&!p.error);
   if(a&&!c.engines.some(provider)&&!c.engines.includes('anthropic')) c.engines.push('anthropic');
@@ -557,7 +558,7 @@ document.getElementById('scan').addEventListener('submit',async e=>{
     out.innerHTML=`${two}<div class="ai-slot"></div><div class="health-slot"${focus.length?'':' hidden'}><h3 class="health-h">Homepage health</h3>
       <div class="scan-load">Running 60+ checks on your homepage, including Google's speed test (about 30–50 seconds)…</div></div>`;
     const aiSlot=out.querySelector('.ai-slot'),health=out.querySelector('.health-slot');
-    const aiP=runAi?aiCheck(s.scan_id,s.site||v,aiSlot,out,want,keyword):(aiSlot.remove(),Promise.resolve());
+    const aiP=runAi?aiCheck(s.scan_id,s.site||v,aiSlot,out,want,keyword):(aiSlot.remove(),Promise.resolve(s.ai_check?null:{off:true}));
     // Nothing to show is never the answer: if the AI check isn't available, the homepage check runs anyway.
     if(!focus.length&&!runAi) health.hidden=false;
     const healthP=focus.length||!runAi||want.includes('gap')?runHealth(v,s.scan_id,health,out,focus,want):Promise.resolve();
@@ -654,7 +655,9 @@ async function aiCheck(id,site,box,out,want=['ai','gap'],keyword=''){
   box.className='ai-box';
   box.innerHTML=`<h3>🤖 Would an AI assistant recommend ${esc(site)}?</h3><div class="scan-load">Asking an AI assistant the question your customers ask, 3 times over (about 15–30 seconds)…</div>`;
   try{
-    const r=await fetch('/api/scan/ai',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({scan_id:id,keyword})});
+    const ask=()=>fetch('/api/scan/ai',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({scan_id:id,keyword})});
+    let r=await ask().catch(()=>null);
+    if(!r||r.status>=500){await new Promise(x=>setTimeout(x,2000));r=await ask()} // one more try: a busy AI usually answers the second time
     const a=await r.json().catch(()=>null);
     if(!r.ok||!a||!a.question){setScore(out,'ai','–','#b4c1d3','');box.innerHTML=`<h3>🤖 Would an AI assistant recommend you?</h3><div class="scan-sub">${esc(a?.error||`We couldn't run the AI check this time.`)} Your weekly report checks this for you.</div>`;return r.status===400||r.status===429?{bad:a?.error||''}:undefined}
     // Several independent answers to the same question: report how often each business was named, never a
