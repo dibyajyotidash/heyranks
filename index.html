@@ -519,7 +519,7 @@ async function compare(scanId,host,want,engines,typed,aiP,healthP,all=false,keyw
   await Promise.all([...todo.map(check),healthP].map(p=>p.then(()=>bar.one()))); // all at once: nearly all of it is waiting for other servers
   c.done=true;draw();bar.end();
   if(live()&&a?.question&&(a.recommendations||[]).concat(...(a.providers||[]).map(p=>p.names||[]),a.web_names||[]).filter(x=>x.website&&!x.is_you).length>1){
-    const s=document.getElementById('sim'),b=document.getElementById('sim-go');s.hidden=false;b.disabled=false;b.hidden=false;b.textContent='Simulate my new rank';b.onclick=()=>simulate(scanId,live,a.question);
+    const s=document.getElementById('sim'),b=document.getElementById('sim-go');s.hidden=false;b.disabled=false;b.hidden=false;b.textContent='Simulate my new rank';b.onclick=()=>simulate(scanId,live,a.question,a.keyword);
   }
   if(live()) window.hrEvent&&hrEvent('compare_done',{site:host,rivals:c.rivals.length,all});
 }
@@ -530,7 +530,7 @@ document.querySelectorAll('.again').forEach(b=>b.addEventListener('click',()=>{
   document.getElementById('scan').hidden=false;document.getElementById('kw').focus();
 }));
 /** The Rank Simulator: average place now and with the suggested text, both measured by /api/scan/simulate. */
-async function simulate(scanId,live,question){
+async function simulate(scanId,live,question,keyword=''){
   const btn=document.getElementById('sim-go'),out=document.getElementById('sim-out');
   // Eight pieces of work; the server says when each one is really done. In between, the bar only creeps.
   const STEPS=[['read',1,"Reading your competitors' homepages"],['before',3,'AI ranks your page as it is now'],['write',1,'Writing better text for your homepage'],['after',3,'AI ranks your page with the new text']];
@@ -560,12 +560,20 @@ async function simulate(scanId,live,question){
     }else d=await r.json().catch(()=>null);
     if(!live()) return;
     if(!r.ok||!d||d.error) throw new Error((d?.error||"The simulation didn't finish this time. Please try again.")+(d?.code?` (Reference: ${d.code})`:''));
+    if(d.fits===false){
+      const now=d.before?` AI placed you #${Number(d.before)} of ${Number(d.of)} when it compared the homepages.`:'';
+      out.innerHTML=`<div class="sim-nofit"><p><b>${keyword?`“${esc(keyword)}” doesn't match what your homepage offers.`:"This question doesn't match what your homepage offers."}</b>${now} Better wording can't fix that, so we didn't test any.</p>
+        ${(d.keywords||[]).length?`<p>Try a keyword that fits your homepage:</p><div class="sim-kws">${d.keywords.map(k=>`<button type="button" class="copy">${esc(k)}</button>`).join('')}</div>`:''}
+        <p class="sim-fine">If you do offer this, say so plainly on your homepage, then check again.</p></div>`;
+      out.querySelectorAll('.sim-kws button').forEach(b=>b.addEventListener('click',()=>{document.querySelector('.again').click();document.getElementById('kw').value=b.textContent;document.getElementById('compare-go').click()}));
+      btn.hidden=true;window.hrEvent&&hrEvent('rank_simulated',{moved:'no_fit'});return;
+    }
     const up=d.after<d.before,same=d.after===d.before;
     out.innerHTML=`<div class="sim-res"><div><small>Now</small><b>#${Number(d.before)}</b></div><span aria-hidden="true">→</span><div><small>With the new text</small><b class="${up?'hi':same?'mid':'lo'}">#${Number(d.after)}</b></div>
       <p>${up?'<b>The new text moved you up in this test.</b>':same?'<b>The new text made no difference in this test.</b> Facts AI can check, like the ones below, are likely to matter more than wording.':'<b>The new text did worse in this test, so keep what you have.</b>'} Average place among ${Number(d.of)} websites, over ${Number(d.tests)} tests each.</p></div>
       ${up?`<dl class="sim-text">${[['Page title',d.title],['Meta description',d.description],['Opening paragraph',d.opening]].map(([k,v])=>`<div><dt>${k} <button type="button" class="copy">Copy</button></dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`:''}
       ${(d.missing||[]).length?`<p class="sim-miss"><b>Add these if they're true:</b> ${d.missing.map(esc).join(' · ')}</p>`:''}
-      <p class="sim-fine">A simulation, not a promise. Claude compared homepage text only, for “${esc(question)}”. Real assistants also use what they already know and what other websites say about you. Check the text is right before you publish it.</p>`;
+      <p class="sim-fine">A simulation, not a promise. Claude compared homepage text only, ${keyword?`for the keyword “${esc(keyword)}”`:`for the question “${esc(question)}”`}. Real assistants also use what they already know and what other websites say about you. Check the text is right before you publish it.</p>`;
     out.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(b.closest('div').querySelector('dd').textContent);b.textContent='Copied ✓'}catch{b.textContent='Select the text to copy'}}));
     btn.hidden=true;window.hrEvent&&hrEvent('rank_simulated',{moved:up?'up':same?'same':'down'});
   }catch(err){if(!live()) return;btn.disabled=false;btn.textContent='Try again';out.innerHTML=`<p class="sim-wait bad" role="alert">${esc(err.name==='TimeoutError'||err instanceof TypeError?"The simulation didn't finish this time. Please try again.":err.message)}</p>`}finally{clearInterval(timer)}

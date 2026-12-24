@@ -21,7 +21,7 @@ async function post(body, { ip = "9.9.9.1", e = env } = {}) {
   return { status: r.status, data: end.result || end, steps: lines.map(l => l.step).filter(Boolean) };
 }
 const TEXT = "Sunrise Dental is a family dental clinic in Bhubaneswar, open since 2009. We treat children and adults and offer cleaning, braces and implants.";
-const GOOD = { title: "Family dental clinic in Bhubaneswar", description: "Cleaning, braces and implants.", opening: "NEWTEXT Sunrise Dental treats children and adults in Bhubaneswar.", missing: ["Opening hours"] };
+const GOOD = { fits: true, keywords: ["dentist in Bhubaneswar"], title: "Family dental clinic in Bhubaneswar", description: "Cleaning, braces and implants.", opening: "NEWTEXT Sunrise Dental treats children and adults in Bhubaneswar.", missing: ["Opening hours"] };
 const page = (host, text = `${host} is a dental clinic that treats patients and has appointments on most days of the week.`) => ({ host, title: host, description: "", text });
 const PAGES = [page("sunrise.example", TEXT), page("a.example"), page("b.example"), page("c.example")];
 
@@ -59,6 +59,16 @@ test("before and after are the average places AI gave, with the pages in the sam
     for (const p of calls.rank) assert.doesNotMatch(p, /customer|yours|rewritten|changed|after/i, "the ranking isn't told whose page it is");
   });
   for (let i = 0; i < SIM_TESTS; i++) assert.deepEqual([...testOrder(6, i)].sort(), [0, 1, 2, 3, 4, 5]);
+});
+
+test("a keyword for something the business doesn't offer isn't tested, and fitting ones are suggested", async () => {
+  const write = () => ({ ...GOOD, fits: false, keywords: ["family dentist", "<b>braces</b> clinic", "family dentist", ""] });
+  await mocked({ rank: last, write }, async calls => {
+    const r = await simulateRank(K, { question: "Best trading app?", pages: PAGES });
+    assert.deepEqual([r.status, r.fits, r.before, r.after, r.title], ["ok", false, 4, undefined, undefined]);
+    assert.equal(r.keywords.length, 2); assert.doesNotMatch(r.keywords.join(), /[<>]/);
+    assert.equal(calls.rank.length, SIM_TESTS, "no second round is paid for");
+  });
 });
 
 test("no improvement is reported as none, never dressed up", async () => {
