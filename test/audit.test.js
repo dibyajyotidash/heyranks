@@ -12,6 +12,7 @@ process.env.TURSO_DATABASE_URL = `file:${join(dir, "audit.db").replace(/\\/g, "/
 const { handleApi } = await import("../lib/api.js");
 const { d1 } = await import("../lib/db.js");
 const { runScan, runWeekly, sendPeriodSummaries, fetchPublic, resolveOverHttps } = await import("../lib/core.js");
+const { FOCUS_AREAS, focusArea } = await import("../lib/scan.js");
 const { activatePlan } = await import("../lib/plans.js");
 const { siteOrigin } = await import("../lib/http.js");
 const { ensureSchema } = await import("../lib/schema.js");
@@ -82,6 +83,22 @@ test("#5 missing PageSpeed data is left out of the score, never counted as a fai
   assert.equal(withSlow.scores.categories.performance.score, 35);
   assert.ok(withSlow.issues.some(i => i.id === "perf_score"), "a slow site gets the speed fix");
   assert.ok(withSlow.scores.coverage > without.scores.coverage, "measuring speed raises coverage");
+  net.psi = null;
+});
+
+test("ticking areas on the homepage picks where the first fixes come from, never the score", async () => {
+  net.psi = 35;
+  const all = await runScan(SITE, env);
+  const areas = all.issues.map(focusArea);
+  assert.ok(areas.every(a => FOCUS_AREAS.includes(a)), "every finding belongs to an area");
+  for (const area of FOCUS_AREAS) {
+    const one = await runScan(SITE, env, { focus: [area] });
+    assert.equal(one.score, all.score, "the score covers the whole homepage");
+    assert.ok(one.top_issues.every(i => focusArea(i) === area));
+    assert.equal(one.top_issues.length, Math.min(3, areas.filter(a => a === area).length));
+    assert.equal(one.top_issues.length + one.more_issues, all.issues.length);
+  }
+  assert.deepEqual((await runScan(SITE, env, { focus: FOCUS_AREAS })).top_issues, all.top_issues, "all ticked is the normal scan");
   net.psi = null;
 });
 
