@@ -41,10 +41,11 @@ const shown = async () => (await call("GET", "featured")).data.sites.map(s => s.
 const realFetch = globalThis.fetch;
 globalThis.fetch = async () => new Response("", { status: 404 });
 
-test("the strip starts with the four sites the owner chose; a scanned site is never listed on its own", async () => {
-  const all = (await call("GET", "featured")).data.sites.map(s => s.host).sort();
-  assert.deepEqual(all, [...SEEDED].sort());
-  assert.deepEqual(await shown(), []);
+test("the strip starts empty: the four preset sites need a real scan, or an admin, before they are called audited", async () => {
+  const all = async () => (await call("GET", "featured")).data.sites.map(s => s.host);
+  assert.deepEqual(await all(), []);
+  assert.equal((await call("POST", "admin/featured", { cookie: admin, body: { website: SEEDED[0] } })).status, 201);
+  assert.deepEqual(await all(), [SEEDED[0]]);
 });
 
 test("asking needs the owner's confirmation and a fresh, finished scan", async () => {

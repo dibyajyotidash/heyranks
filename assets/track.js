@@ -147,6 +147,7 @@
   const load = src => { const s = document.createElement("script"); s.async = true; s.src = src; document.head.append(s); };
   // Cache /api/config within the session so page 2+ skips the serverless round-trip.
   const getConfig = () => {
+    if (window.hrPrice?.ready) return window.hrPrice.ready.then(c => c || {}); // assets/price.js already asked
     try { const v = sessionStorage.getItem("hr_cfg"); if (v) return Promise.resolve(JSON.parse(v)); } catch {}
     return fetch("/api/config").then(r => r.ok ? r.json() : null).then(c => {
       try { if (c) sessionStorage.setItem("hr_cfg", JSON.stringify(c)); } catch {}

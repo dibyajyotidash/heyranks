@@ -70,7 +70,6 @@ header.hero:not(.home) + section { margin-top: -20px; }
 .glass-foot .bad { color: #ffc9b0; font-weight: 600; }
 .glass-foot .btn { background: linear-gradient(180deg, #d4551c, #b83f0d); border-color: #e07a45; }
 .go2 { display: flex; gap: 10px; flex: none; }
-.glass-foot #compare-go { background: rgba(255, 255, 255, .08); border-color: rgba(214, 224, 240, .6); color: #fff; } .glass-foot #compare-go:hover { background: rgba(255, 255, 255, .16); }
 .rivals { margin-top: 16px; font-size: .92rem; }
 .rivals label span { color: #aebccd; font-size: .85rem; }
 .rivals input { width: 100%; margin-top: 8px; min-height: 42px; padding: 8px 14px; border: 1px solid rgba(190, 205, 230, .34); border-radius: 11px; background: rgba(8, 15, 30, .45); color: #fff; font: inherit; }
@@ -94,7 +93,7 @@ header.hero:not(.home) + section { margin-top: -20px; }
 .ranks .lo { color: #ff9f7a; }
 .ranks .ok { color: #ff9d6b; font-weight: 700; } .ranks .no, .ranks .na, .ranks .wait { color: #a3b1c4; } .ranks .na { font-size: .8rem; }
 .ranks .hi { color: #5fe08a; } .ranks .mid { color: #ffc65c; } .ranks .lo, .ranks .ahead { color: #ff9f7a; }
-/* the home page is one screen: the search and nothing else */
+/* the home page: one screen with the search, then an example, the steps and who we are */
 header.hero.home.solo { padding: 0; }
 .solo .hero-top { min-height: calc(100svh - 108px); padding: 30px 0 36px; display: flex; align-items: center; }
 .solo .hero-top > .wrap { width: 100%; }
@@ -361,3 +360,20 @@ body:has(.site-foot) :is(.who span, .ai, .ind span, .ind a) { background: rgba(1
 body:has(.site-foot) .mock-brand { color: #ff9d6b; } body:has(.site-foot) .mock-row i { background: rgba(148, 163, 190, .25); }
 .skip { background: #fff !important; color: #0f1720 !important; }
 body:has(.site-foot) .preview .ai-box ol li { background: none; padding: 4px 0; }
+
+/* ─── home page: the folded options, the first fixes and the sections under the search ─── */
+.opts { margin-top: 16px; }
+.opts > summary span { color: #aebccd; font-size: .85rem; }
+.opts #compare-go { margin-top: 16px; background: rgba(255, 255, 255, .08); border-color: rgba(214, 224, 240, .6); color: #fff; }
+.opts #compare-go:hover { background: rgba(255, 255, 255, .16); }
+.opts .picks legend { margin-top: 12px; }
+.top-fixes { margin: 0 0 16px; padding: 14px 16px; border: 1px solid rgba(190, 205, 230, .3); border-radius: 12px; }
+.top-fixes[hidden] { display: none; }
+.top-fixes h3 { margin: 0 0 8px; font-size: 1.05rem; color: #fff; }
+.top-fixes ol { margin: 0; padding-left: 1.3em; } .top-fixes li { margin: 6px 0; font-size: .92rem; line-height: 1.5; color: #d5deea; overflow-wrap: anywhere; }
+.top-fixes li b { color: #fff; }
+.not-measured { margin: 12px 0 0; }
+.home-more a:not(.btn) { text-decoration: underline; }
+.home-more .exr-panel { min-height: 0; }
+.home-price { max-width: 760px; margin-top: 24px; color: #d5deea; line-height: 1.6; }
+.home-price s { opacity: .7; font-weight: 400; }

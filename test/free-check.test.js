@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { aiRecommendationCheck, askedCity, askEngines, webRivals, claudeCost, cleanApiKey, Budget, CHECK_VERSION, fitsQuestion, rankedNames, cleanKeyword, keywordQuestion, realPlace } from "../lib/ai.js";
+import { aiRecommendationCheck, sameBusiness, askedCity, askEngines, webRivals, claudeCost, cleanApiKey, Budget, CHECK_VERSION, fitsQuestion, rankedNames, cleanKeyword, keywordQuestion, realPlace } from "../lib/ai.js";
 import { AI_PROVIDERS } from "../lib/providers.js";
 
 mkdirSync(".data", { recursive: true });
@@ -69,7 +69,7 @@ test("a national question keeps businesses from other cities (it used to say the
     assert.equal(r.left_out, 0);
     assert.equal(r.city, "", "the result doesn't claim the question was about the city");
     assert.doesNotMatch(JSON.stringify(calls.find(c => c.kind === "reco").body.messages), /based outside/);
-    assert.ok(!calls.some(c => c.kind === "web"), "no web search when Claude named someone");
+    assert.equal(calls.filter(c => c.kind === "web").length, 1, "one web search next to the answers from memory");
   });
 });
 
@@ -85,6 +85,27 @@ test("when Claude names nobody, one web search shows who customers find, kept ap
     assert.deepEqual(web[0].body.tools, [{ type: "web_search_20260318", name: "web_search", max_uses: 1, allowed_callers: ["direct"] }]);
     assert.ok(!web[0].body.output_config.format, "citations and a JSON schema can't be combined");
   });
+});
+
+test("names nothing backs up are left out, and one business under two names is joined", async () => {
+  const env = { ANTHROPIC_API_KEY: "k", FREE_AI_SAMPLES: "3" }, host = "dexosoftsolutions.com";
+  const answers = [reco(["Alpha Soft", ""], ["Made Up One", ""], ["Steady Systems", ""]), reco(["Alpha Soft Pvt Ltd", ""], ["Steady Systems", ""]), reco(["Steady Systems", ""], ["Dexo Soft", ""])];
+  await mocked({ reco: n => answers[n - 1]() }, async () => {
+    const r = await aiRecommendationCheck(env, { host });
+    assert.deepEqual(r.recommendations.map(x => [x.name, x.website, x.count]), [["Steady Systems", "", 3], ["Alpha Soft", "www.alphasoft.in", 2], ["Dexo Soft", "dexosoftsolutions.com", 1]]);
+    assert.equal(r.unverified, 1, "Made Up One");
+    assert.deepEqual(r.providers.map(p => [p.id, p.rank, p.grounded]), [["anthropic", 3, false], ["claude_web", 3, true]]);
+  });
+  // FREE_AI_WEB=0: the search runs only when Claude names nobody.
+  await mocked({ reco: reco(["Big Soft", ""]) }, async calls => {
+    const r = await aiRecommendationCheck({ ...env, FREE_AI_WEB: "0" }, { host });
+    assert.ok(!calls.some(c => c.kind === "web"));
+    assert.deepEqual(r.providers.map(p => p.id), ["anthropic"]);
+  });
+  assert.ok(sameBusiness("Apollo Hospitals", "Apollo Hospitals, Bhubaneswar", "Bhubaneswar"));
+  assert.ok(sameBusiness("Smile Dental", "Smile Dental Care"));
+  assert.ok(!sameBusiness("City Dental", "City Smile"));
+  assert.ok(!sameBusiness("Apollo", "Apollo Clinic"), "one shared word isn't enough");
 });
 
 test("a failed web search leaves the rest of the result intact", async () => {
@@ -172,7 +193,7 @@ test("a saved result is completed by asking only the assistants that failed, and
   await mocked(good, async calls => {
     const r = await call("POST", "scan/ai", { scan_id: "a3" }, { env });
     assert.deepEqual(calls.map(c => c.kind), ["openai"]);
-    assert.deepEqual(r.data.providers.map(p => [p.id, p.mentioned, p.error ?? null]), [["anthropic", false, null], ["openai", true, null]]);
+    assert.deepEqual(r.data.providers.map(p => [p.id, p.mentioned, p.error ?? null]), [["anthropic", false, null], ["claude_web", true, null], ["openai", true, null]]);
     assert.deepEqual(r.data.recommendations.map(x => x.name), ["Big Soft"]);
   });
   assert.equal((await engine()).failing, false, "a later success clears the warning");
@@ -209,8 +230,8 @@ test("assistants that aren't switched on for the free check are never asked, off
   await addScan("quiet", "quiet.example");
   await mocked({ reco: reco(["Big Soft", "Pune"]) }, async calls => {
     const r = await call("POST", "scan/ai", { scan_id: "quiet" }, { env, ip: "7.7.7.9" });
-    assert.deepEqual(r.data.providers.map(p => p.id), ["anthropic"]);
-    assert.ok(calls.every(c => ["profile", "reco"].includes(c.kind)));
+    assert.deepEqual(r.data.providers.map(p => p.id), ["anthropic", "claude_web"]);
+    assert.ok(calls.every(c => ["profile", "reco", "web"].includes(c.kind)));
   });
   const html = readFileSync("index.html", "utf8");
   assert.match(html, /id="engines" hidden>/, "the choice stays hidden until the server offers more than one");
@@ -272,7 +293,7 @@ test("the rank is for the keyword asked: every assistant gets it, and one keywor
     const a = (await ask("kw-1", "payroll software in Pune")).data;
     assert.equal(a.question, "Which businesses do you recommend for “payroll software in Pune”?");
     for (const kind of ["reco", "openai"]) assert.match(JSON.stringify(calls.find(c => c.kind === kind).body.messages), /payroll software in Pune/, kind);
-    assert.deepEqual(a.providers.map(p => [p.id, p.rank]), [["anthropic", 2], ["openai", 1]]);
+    assert.deepEqual(a.providers.map(p => [p.id, p.rank]), [["anthropic", 2], ["claude_web", 3], ["openai", 1]]);
     assert.equal(asked(), 1);
     const plain = (await ask("kw-2", "")).data;
     assert.equal(plain.question, PROFILE.customer_question, "no keyword: the homepage decides the question");

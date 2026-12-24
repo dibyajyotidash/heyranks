@@ -162,7 +162,7 @@ function showStart() {
   setState(`<div class="card empty-state">
     <h2>${paid ? "Run your first full-site audit" : "Full-site audits are part of the 180-Day Pass"}</h2>
     <p>We crawl up to 50 pages, check technical SEO, content, speed, security and email authentication, compare you with the competitors you choose, and build a week-by-week plan from what we find.</p>
-    ${paid ? `<button class="btn primary" id="start">Start the audit</button>` : `<a class="btn primary" href="/dashboard#account">Upgrade for {{P180}}</a>`}
+    ${paid ? `<button class="btn primary" id="start">Start the audit</button>` : `<a class="btn primary" href="/dashboard#account">Upgrade for ${window.hrPrice?.text||'{{P180_NOW}}'}</a>`}
   </div>`);
   bindStart();
 }
@@ -934,6 +934,7 @@ new MutationObserver(() => document.querySelectorAll(".rp-section[id]").forEach(
 
 boot();
 </script>
+<script src="/assets/price.js" defer></script>
 <script src="/assets/support.js" defer></script>
 </body>
 </html>
