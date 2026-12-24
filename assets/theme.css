@@ -361,12 +361,12 @@ body:has(.site-foot) .mock-brand { color: #ff9d6b; } body:has(.site-foot) .mock-
 .skip { background: #fff !important; color: #0f1720 !important; }
 body:has(.site-foot) .preview .ai-box ol li { background: none; padding: 4px 0; }
 
-/* ─── home page: the folded options and the first fixes ─── */
-.opts { margin-top: 16px; }
-.opts > summary span { color: #aebccd; font-size: .85rem; }
-.opts #compare-go { margin-top: 16px; background: rgba(255, 255, 255, .08); border-color: rgba(214, 224, 240, .6); color: #fff; }
-.opts #compare-go:hover { background: rgba(255, 255, 255, .16); }
-.opts .picks legend { margin-top: 12px; }
+/* ─── home page: the checks and the first fixes ─── */
+.rivals #compare-go { margin-top: 16px; background: rgba(255, 255, 255, .08); border-color: rgba(214, 224, 240, .6); color: #fff; }
+.rivals #compare-go:hover { background: rgba(255, 255, 255, .16); }
+.pick small { display: block; margin-top: 2px; color: #aebccd; font-size: .8rem; font-weight: 400; line-height: 1.35; }
+@media (max-width: 640px) { .pick :is(small, .long) { display: none; } }
+@media (max-width: 359px) { .picks:not(.engines-pick) { grid-template-columns: minmax(0, 1fr); } .picks legend { grid-column: 1; } .pick-all { justify-self: start; margin-top: 0; } }
 .top-fixes { margin: 0 0 16px; padding: 14px 16px; border: 1px solid rgba(190, 205, 230, .3); border-radius: 12px; }
 .top-fixes[hidden] { display: none; }
 .top-fixes h3 { margin: 0 0 8px; font-size: 1.05rem; color: #fff; }
@@ -375,3 +375,4 @@ body:has(.site-foot) .preview .ai-box ol li { background: none; padding: 4px 0; 
 .not-measured { margin: 12px 0 0; }
 .more-links { margin-top: 24px; color: var(--ink2); }
 .more-links a { text-decoration: underline; }
+@media (max-width: 379px) { .nav-links [data-p] s { display: none; } } /* keeps the menu button on screen on narrow phones */

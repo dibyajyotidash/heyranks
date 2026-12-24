@@ -98,16 +98,15 @@
         <svg class="globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>
         <input id="kw" type="text" maxlength="80" enterkeyhint="go" placeholder="Keyword (optional), like dentist in Pune" autocomplete="off" aria-label="Keyword your customers search for (optional)" title="What your customers type. Your rank is for this keyword. Leave it empty and we choose the question from your homepage.">
       </div></div>
-      <details class="opts" id="opts"><summary>Options <span id="opts-sum">(all 6 checks, compared with up to 10 competitors)</span></summary>
       <fieldset class="picks">
-        <legend>Select essential checks</legend>
+        <legend>What we check for you</legend>
         <label class="pick-all"><input type="checkbox" id="pick-all" checked> <span>Select all (<span id="pick-n">6/6</span>)</span></label>
-        <label class="pick"><input type="checkbox" name="check" value="ai" checked> <span>AI Recommendations</span></label>
-        <label class="pick"><input type="checkbox" name="check" value="gap" checked> <span>Competitor Gap</span></label>
-        <label class="pick"><input type="checkbox" name="check" value="schema" checked> <span>Schema &amp; Local Data</span></label>
-        <label class="pick"><input type="checkbox" name="check" value="crawler" checked> <span>AI Crawler Access</span></label>
-        <label class="pick"><input type="checkbox" name="check" value="speed" checked> <span>Speed &amp; Core Vitals</span></label>
-        <label class="pick"><input type="checkbox" name="check" value="technical" checked> <span>Technical SEO Basics</span></label>
+        <label class="pick"><input type="checkbox" name="check" value="ai" checked> <span>AI Recommend<span class="long">ation</span>s<small>Does AI name you?</small></span></label>
+        <label class="pick"><input type="checkbox" name="check" value="gap" checked> <span>Competitor Gap<small>Who AI puts ahead of you</small></span></label>
+        <label class="pick"><input type="checkbox" name="check" value="schema" checked> <span>Schema &amp; Local Data<small>Can AI read your details?</small></span></label>
+        <label class="pick"><input type="checkbox" name="check" value="crawler" checked> <span>AI Crawler Access<small>Can AI open your site?</small></span></label>
+        <label class="pick"><input type="checkbox" name="check" value="speed" checked> <span>Speed &amp; Core Vitals<small>Is your site fast enough?</small></span></label>
+        <label class="pick"><input type="checkbox" name="check" value="technical" checked> <span>Technical SEO Basics<small>Titles, headings, sitemap</small></span></label>
       </fieldset>
       <fieldset class="picks engines-pick" id="engines" hidden>
         <legend>Choose the AI to check your rank in</legend>
@@ -117,7 +116,7 @@
         <label class="pick"><input type="checkbox" name="engine" value="perplexity" checked> <i style="--c:#20b8cd" aria-hidden="true"></i><span>Perplexity</span></label>
       </fieldset>
       <details class="rivals" id="rivals"><summary>Add competitors to compare <span>(optional: we add the ones AI names, up to 10)</span></summary>
-        <input id="rival-list" type="text" autocapitalize="none" spellcheck="false" autocomplete="off" aria-label="Competitor websites, separated by commas" placeholder="competitor-one.com, competitor-two.com"></details>
+        <input id="rival-list" type="text" autocapitalize="none" spellcheck="false" autocomplete="off" aria-label="Competitor websites, separated by commas" placeholder="competitor-one.com, competitor-two.com">
         <button class="btn" type="button" id="compare-go" title="Runs every check on your website and up to 10 competitors, and shows where you rank">Show everything in one table</button>
       </details>
       <div class="glass-foot"><span id="pick-note" role="status">Free · No signup · We ask Claude · About a minute</span>
@@ -370,7 +369,6 @@ function showPicks(){
   const eb=document.getElementById('engines'); if(eb) eb.hidden=!eb.dataset.ready||!picks.find(x=>x.value==='ai').checked;
   if(n){const gap=picks.find(x=>x.value==='gap').checked;
     document.getElementById('rivals').hidden=!gap;
-    document.getElementById('opts-sum').textContent=`(${n===picks.length?'all 6 checks':`${n} of ${picks.length} checks`}${gap?', compared with up to 10 competitors':''})`;
     note.textContent=`Free · No signup · ${enginesOn()?'':'We ask Claude · '}About a minute`;note.classList.remove('bad')}
 }
 pickAll.addEventListener('change',()=>{picks.forEach(x=>{x.checked=pickAll.checked});showPicks()});
@@ -626,12 +624,12 @@ document.getElementById('scan').addEventListener('submit',async e=>{
   e.preventDefault();
   const all=compareAll;compareAll=false;
   const want=all?picks.map(x=>x.value):picked();
-  if(!want.length){const n=document.getElementById('pick-note');n.textContent='Tick at least one check first.';document.getElementById('opts').open=true;n.classList.add('bad');n.scrollIntoView({block:'nearest'});return}
+  if(!want.length){const n=document.getElementById('pick-note');n.textContent='Tick at least one check first.';n.classList.add('bad');n.scrollIntoView({block:'nearest'});return}
   const raw=document.getElementById('url').value.trim().replace(/^https?:\/\//i,'');
   const v=raw.replace(/[\/?#].*$/,'').toLowerCase();
   if(!v){document.getElementById('scanres').innerHTML=`<div class="scan-sub" role="alert" style="color:#ffb4a2">Please enter your website address, like www.example.com.</div>`;document.getElementById('preview').classList.add('show');document.getElementById('url').focus({preventScroll:true});document.getElementById('scanres').scrollIntoView({block:'nearest'});return}
   const engines=enginesOn()?pickedEngines():null; // null: only Claude can be asked
-  if(want.includes('ai')&&engines&&!engines.length){const n=document.getElementById('pick-note');n.textContent='Tick at least one AI assistant.';document.getElementById('opts').open=true;n.classList.add('bad');n.scrollIntoView({block:'nearest'});return}
+  if(want.includes('ai')&&engines&&!engines.length){const n=document.getElementById('pick-note');n.textContent='Tick at least one AI assistant.';n.classList.add('bad');n.scrollIntoView({block:'nearest'});return}
   const typed=want.includes('gap')?[...new Set(document.getElementById('rival-list').value.split(/[\s,;]+/).map(bareHost))].filter(h=>/^[a-z0-9.-]+\.[a-z]{2,}$/.test(h)&&!PROFILE_HOSTS.test(h)&&h!==bareHost(v)).slice(0,MAX_RIVALS):[];
   const keyword=document.getElementById('kw').value.replace(/\s+/g,' ').trim();
   document.getElementById('dom').textContent=v;
