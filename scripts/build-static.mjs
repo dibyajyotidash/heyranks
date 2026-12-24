@@ -3,6 +3,7 @@
 import { mkdirSync, readdirSync, copyFileSync, rmSync, cpSync, writeFileSync, readFileSync } from "node:fs";
 import { fillPrices, PRICE_TOKENS } from "../lib/plans.js";
 import { execSync } from "node:child_process";
+import { createHash } from "node:crypto";
 
 const PUBLIC_EXT = /\.(html|txt|xml|ico|png|jpg|jpeg|svg|webp|css)$/i;
 // Named, not by extension: other root .js files (e.g. _worker.js) are server code and must stay private.
@@ -21,6 +22,14 @@ for (const f of priced) {
   if (filled !== text) writeFileSync(out, filled);
 }
 console.log(`Prices: 180-Day Pass ${PRICE_TOKENS.P180_INR} / ${PRICE_TOKENS.P180_USD}`);
+// Browsers keep /assets files for a while, so a new page could show up with last week's styles. Each page asks for the
+// exact version it was built with (theme.css?v=<hash of its contents>).
+const hashes = {};
+const versionOf = p => (hashes[p] ??= createHash("sha256").update(readFileSync(`public${p}`)).digest("hex").slice(0, 10));
+for (const f of files.filter(f => f.endsWith(".html"))) {
+  const out = `public/${f}`, text = readFileSync(out, "utf8");
+  writeFileSync(out, text.replace(/(["'])(\/assets\/[\w./-]+\.(?:css|js))\1/g, (m, q, p) => `${q}${p}?v=${versionOf(p)}${q}`));
+}
 // /sample-report is the report page itself, which shows assets/sample-report.json when served at that path.
 copyFileSync("public/report.html", "public/sample-report.html");
 

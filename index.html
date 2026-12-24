@@ -121,13 +121,19 @@
         <button class="btn primary" type="submit" id="scan-go">Start free analysis →</button></div></div>
     </form>
     <section class="glass ranks" id="cmp" aria-labelledby="cmp-h" hidden>
+      <button type="button" class="again">← Back</button>
       <h2 id="cmp-h">Your current rank in AI</h2>
+      <div class="prog" id="prog" hidden><div><span id="prog-t"></span><b id="prog-n">0%</b></div>
+        <div class="prog-bar" id="prog-bar" role="progressbar" aria-labelledby="prog-t" aria-valuemin="0" aria-valuemax="100"><i></i></div></div>
       <p class="cmp-note" id="cmp-note" role="status"></p>
       <p class="rank-line" id="rank-line" role="status"></p>
       <div class="you-box" id="you-box"></div>
       <div class="cmp-scroll" id="cmp-scroll" tabindex="0" role="region" aria-label="Competitor comparison"><table id="cmp-t"></table></div>
       <details class="cmp-key"><summary>How to read this</summary><p id="cmp-key"></p></details>
-      <div class="glass-foot"><button type="button" class="again" id="again">← Change keyword or website</button><button type="button" class="btn primary" id="full-go" disabled>Generate my full report →</button></div>
+      <section class="sim" id="sim" aria-labelledby="sim-h" hidden><div class="sim-top"><div><h3 id="sim-h">Rank Simulator</h3>
+        <p>See if better homepage text would move you up, before you change your website. AI ranks your page against these competitors, we rewrite your text, and AI ranks it again.</p></div>
+        <button type="button" class="btn" id="sim-go">Simulate my new rank</button></div><div id="sim-out" role="status"></div></section>
+      <div class="glass-foot"><button type="button" class="again">← Change keyword or website</button><button type="button" class="btn primary" id="full-go" disabled>Generate my full report →</button></div>
     </section>
   </div></div>
   <div class="wrap hero-card">
@@ -437,11 +443,28 @@ function drawCmp(c){
   document.getElementById('cmp-key').textContent=`${c.want.includes('ai')?`#: overall place among every business named, you included; “–” means not named. AI columns: the position in that assistant's list when we asked it ${c.question?`“${c.question}”`:"your customers' question"}. Claude is asked 3 times and its answers are combined; the others once. Answers change from day to day, so treat a rank as a snapshot. n/a: we couldn't ask or check it this time. `:''}${c.want.includes('gap')?`Competitor Gap: basics they have and you don't. `:''}${scanned?`✓: at least ${AREA_OK}% of that area's checks passed. AI readiness: how well AI tools can read the homepage.`:''}`;
 }
 let cmpRun=0;
+/** The progress bar. Finished steps count in full; the step under way creeps towards its end but only reaches it when it's really done. */
+function progress(live,asksAi){
+  const box=document.getElementById('prog'),bar=document.getElementById('prog-bar'),AI_PART=asksAi?45:0;
+  const s={ai:!asksAi,total:1,done:0,end:false},t0=Date.now();let tAi=t0,top=0;
+  const creep=(ms,sec)=>.92*(1-Math.exp(-ms/1000/sec));
+  const tick=()=>{
+    if(!live()){clearInterval(timer);return}
+    const now=Date.now(),ai=s.ai?1:creep(now-t0,14),sites=s.ai?(s.done+(s.total-s.done)*creep(now-tAi,10))/s.total:0;
+    top=s.end?100:Math.min(99,Math.max(top,Math.floor(2+AI_PART*ai+(97-AI_PART)*sites)));
+    document.getElementById('prog-n').textContent=top+'%';bar.firstElementChild.style.width=top+'%';bar.setAttribute('aria-valuenow',top);
+    document.getElementById('prog-t').textContent=s.end?'Done':!s.ai?'Asking AI who it recommends…':s.total>1?`Checking ${s.total} websites: ${s.done} done…`:'Checking your homepage…';
+    if(s.end){clearInterval(timer);setTimeout(()=>{if(live())box.hidden=true},900)}
+  };
+  box.hidden=false;const timer=setInterval(tick,400);tick();
+  return {aiDone(total){s.ai=true;s.total=total;tAi=Date.now();tick()},one(){s.done++;tick()},end(){s.end=true;tick()}};
+}
 /** The analysis result: your rank in each chosen assistant, then competitors. aiP and healthP resolve to the AI answer and to the homepage scan (or null). */
 async function compare(scanId,host,want,engines,typed,aiP,healthP,all=false,keyword=''){
   const run=++cmpRun,note=document.getElementById('cmp-note'),live=()=>run===cmpRun,gap=want.includes('gap');
   const c={all,keyword,want,engines:[...engines],sizes:{},me:{host,state:'wait',ranks:{}},rivals:typed.map(h=>({host:h,typed:true,state:'wait',ranks:{}}))};
-  const draw=()=>{if(live())drawCmp(c)};
+  const draw=()=>{if(live())drawCmp(c)},bar=progress(live,want.includes('ai')||gap);
+  document.getElementById('sim').hidden=true;document.getElementById('sim-out').innerHTML='';
   document.getElementById('scan').hidden=true;document.getElementById('cmp').hidden=false;
   document.getElementById('cmp').classList.toggle('all',all);
   document.getElementById('cmp-h').textContent=all?'You and your competitors, side by side':'Your current rank in AI';
@@ -449,6 +472,17 @@ async function compare(scanId,host,want,engines,typed,aiP,healthP,all=false,keyw
   Promise.allSettled([aiP,healthP]).then(()=>{if(live())go.disabled=false});
   note.textContent=want.includes('ai')||gap?'Asking AI the question your customers ask…':'Checking your homepage…';draw();
   healthP.then(d=>{c.me.facts=d?.compare||null;c.me.state=d?.blocked?'closed':'done';draw()});
+  // One competitor, checked once. The ones typed in don't have to wait for the AI answer.
+  let done=0,say=()=>{};
+  const check=x=>x.job||=(async()=>{
+    try{
+      const r=await fetch('/api/scan/compare',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({scan_id:scanId,url:x.host}),signal:AbortSignal.timeout(75000)});
+      const d=await r.json().catch(()=>null);
+      if(!r.ok||!d) x.state='failed'; else if(d.unreachable) x.state='closed'; else {x.facts=d;x.state='done'}
+    }catch{x.state='failed'}
+    done++;say();draw();
+  })();
+  if(gap) c.rivals.forEach(check);
   const res=want.includes('ai')||gap?await aiP:null,a=res?.question?res:null; if(!live()) return;
   c.bad=res?.bad||'';c.off=!!res?.off;
   // Each assistant's list, in its own order. Claude's stands in when none of the chosen ones answered.
@@ -476,29 +510,43 @@ async function compare(scanId,host,want,engines,typed,aiP,healthP,all=false,keyw
   c.pool=[c.me,...c.rivals];c.read=true;
   if(!gap) c.rivals=[];
   c.rivals=c.rivals.sort((x,y)=>(y.typed?1:0)-(x.typed?1:0)||avgRank(x,c)-avgRank(y,c)).slice(0,MAX_RIVALS);
-  const todo=c.rivals.filter(r=>r.state==='wait'),total=todo.length; let done=0;
+  const todo=c.rivals.filter(r=>r.job||r.state==='wait'),total=todo.length;
   const silent=a?engines.filter(e=>c.me.ranks[e]===null).map(e=>AI_NAME[e]):[];
   const asked=a?`We asked: “${a.question}” ${silent.length?`${silent.join(' and ')} didn't answer this time. `:''}`:'';
-  const say=()=>{if(live())note.textContent=asked+(!gap?'':!c.rivals.length?(a?'No competitors were named.':''):done<total?`Checking ${total} competitor website${total>1?'s':''}: ${done} done…`:`${c.rivals.length} competitor${c.rivals.length>1?'s':''} compared.`)||'Your homepage results.'};
+  say=()=>{if(live())note.textContent=asked+(!gap?'':!c.rivals.length?(a?'No competitors were named.':''):done<total?`Checking ${total} competitor website${total>1?'s':''}: ${done} done…`:`${c.rivals.length} competitor${c.rivals.length>1?'s':''} compared.`)||'Your homepage results.'};
   say();draw();
-  const next=async()=>{while(todo.length&&live()){
-    const x=todo.shift();
-    try{
-      const r=await fetch('/api/scan/compare',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({scan_id:scanId,url:x.host}),signal:AbortSignal.timeout(75000)});
-      const d=await r.json().catch(()=>null);
-      if(!r.ok||!d) x.state='failed'; else if(d.unreachable) x.state='closed'; else {x.facts=d;x.state='done'}
-    }catch{x.state='failed'}
-    done++;say();draw();
-  }};
-  await Promise.all([next(),next(),next(),next(),healthP]); // four at a time, so one visitor can't fill the scanner
-  c.done=true;draw();
+  bar.aiDone(total+1);
+  await Promise.all([...todo.map(check),healthP].map(p=>p.then(()=>bar.one()))); // all at once: nearly all of it is waiting for other servers
+  c.done=true;draw();bar.end();
+  if(live()&&a?.question&&(a.recommendations||[]).concat(...(a.providers||[]).map(p=>p.names||[]),a.web_names||[]).filter(x=>x.website&&!x.is_you).length>1){
+    const s=document.getElementById('sim'),b=document.getElementById('sim-go');s.hidden=false;b.disabled=false;b.hidden=false;b.onclick=()=>simulate(scanId,live,a.question);
+  }
   if(live()) window.hrEvent&&hrEvent('compare_done',{site:host,rivals:c.rivals.length,all});
 }
 // Back to the form, with everything still filled in.
-document.getElementById('again').addEventListener('click',()=>{
-  cmpRun++;document.getElementById('cmp').hidden=true;document.getElementById('preview').classList.remove('show');
+document.querySelectorAll('.again').forEach(b=>b.addEventListener('click',()=>{
+  cmpRun++;scanRun++;document.querySelectorAll('.go2 button').forEach(x=>{x.disabled=false}); // a check still running is dropped
+  document.getElementById('cmp').hidden=true;document.getElementById('preview').classList.remove('show');
   document.getElementById('scan').hidden=false;document.getElementById('kw').focus();
-});
+}));
+/** The Rank Simulator: average place now and with the suggested text, both measured by /api/scan/simulate. */
+async function simulate(scanId,live,question){
+  const btn=document.getElementById('sim-go'),out=document.getElementById('sim-out');
+  btn.disabled=true;out.innerHTML='<p class="sim-wait">AI is ranking your page, reading the new text, then ranking again. This takes about 20–40 seconds…</p>';
+  try{
+    const r=await fetch('/api/scan/simulate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({scan_id:scanId}),signal:AbortSignal.timeout(100000)});
+    const d=await r.json().catch(()=>null);if(!live()) return;
+    if(!r.ok||!d) throw new Error(d?.error||"The simulation didn't finish this time. Please try again.");
+    const up=d.after<d.before,same=d.after===d.before;
+    out.innerHTML=`<div class="sim-res"><div><small>Now</small><b>#${Number(d.before)}</b></div><span aria-hidden="true">→</span><div><small>With the new text</small><b class="${up?'hi':same?'mid':'lo'}">#${Number(d.after)}</b></div>
+      <p>${up?'<b>The new text moved you up in this test.</b>':same?'<b>The new text made no difference in this test.</b> Facts AI can check, like the ones below, are likely to matter more than wording.':'<b>The new text did worse in this test, so keep what you have.</b>'} Average place among ${Number(d.of)} websites, over ${Number(d.tests)} tests each.</p></div>
+      ${up?`<dl class="sim-text">${[['Page title',d.title],['Meta description',d.description],['Opening paragraph',d.opening]].map(([k,v])=>`<div><dt>${k} <button type="button" class="copy">Copy</button></dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`:''}
+      ${(d.missing||[]).length?`<p class="sim-miss"><b>Add these if they're true:</b> ${d.missing.map(esc).join(' · ')}</p>`:''}
+      <p class="sim-fine">A simulation, not a promise. Claude compared homepage text only, for “${esc(question)}”. Real assistants also use what they already know and what other websites say about you. Check the text is right before you publish it.</p>`;
+    out.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(b.closest('div').querySelector('dd').textContent);b.textContent='Copied ✓'}catch{b.textContent='Select the text to copy'}}));
+    btn.hidden=true;window.hrEvent&&hrEvent('rank_simulated',{moved:up?'up':same?'same':'down'});
+  }catch(err){if(!live()) return;btn.disabled=false;out.innerHTML=`<p class="sim-wait" role="alert">${esc(err.name==='TimeoutError'||err instanceof TypeError?"The simulation didn't finish this time. Please try again.":err.message)}</p>`}
+}
 // The full report was filled in behind the summary; this opens it.
 document.getElementById('full-go').addEventListener('click',()=>{
   const p=document.getElementById('preview');p.classList.add('show');
@@ -519,7 +567,7 @@ function showEngines(list){
 }
 showPicks(); // browsers restore ticks when someone comes back to the page
 // "Compare" runs every check whatever is ticked, and puts your website in the table with the competitors.
-let compareAll=false;
+let compareAll=false,scanRun=0;
 document.getElementById('compare-go').addEventListener('click',()=>{compareAll=true;document.getElementById('scan').requestSubmit()});
 document.getElementById('scan').addEventListener('submit',async e=>{
   e.preventDefault();
@@ -534,8 +582,9 @@ document.getElementById('scan').addEventListener('submit',async e=>{
   const typed=want.includes('gap')?[...new Set(document.getElementById('rival-list').value.split(/[\s,;]+/).map(bareHost))].filter(h=>/^[a-z0-9.-]+\.[a-z]{2,}$/.test(h)&&!PROFILE_HOSTS.test(h)&&h!==bareHost(v)).slice(0,MAX_RIVALS):[];
   const keyword=document.getElementById('kw').value.replace(/\s+/g,' ').trim();
   document.getElementById('dom').textContent=v;
-  const p=document.getElementById('preview'),out=document.getElementById('scanres'),btns=[...e.target.querySelectorAll('.go2 button')];
+  const p=document.getElementById('preview'),old=document.getElementById('scanres'),out=old.cloneNode(false),mine=++scanRun,btns=[...e.target.querySelectorAll('.go2 button')];
   const smooth=matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
+  old.replaceWith(out); // a check that was dropped with Back can't write into this one
   p.classList.add('show');p.scrollIntoView({behavior:smooth,block:'center'});
   if(PROFILE_HOSTS.test(v)||isGoogleMaps(raw)){
     out.innerHTML='<div class="scan-sub" style="color:#ffb4a2">That looks like a social, maps or app store page. The free scan checks your own website, so please enter its address (like www.example.com).</div>';
@@ -572,7 +621,7 @@ document.getElementById('scan').addEventListener('submit',async e=>{
     // Always say the scan didn't work, then show what the weekly report covers.
     const msg=err instanceof TypeError?"We couldn't reach the scanner. Check your connection and try again.":err.message;
     out.innerHTML=`<div class="scan-sub" role="alert" style="color:#ffb4a2">${esc(msg)}</div>`+document.getElementById('fb').innerHTML;
-  }finally{btns.forEach(b=>{b.disabled=false})}
+  }finally{if(mine===scanRun)btns.forEach(b=>{b.disabled=false})}
 });
 
 // Fills one half of the two-result strip, and once both are in, says what they mean together.
