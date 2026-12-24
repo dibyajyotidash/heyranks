@@ -225,6 +225,22 @@ test("the homepage: two separate results, the done-for-you offer, and no zeros f
   }
 });
 
+test("Compare: your place among the competitors comes only from measured results", () => {
+  const html = readFileSync("index.html", "utf8").replace(/\r/g, "");
+  assert.ok(html.indexOf('id="compare-go"') > 0 && html.indexOf('id="compare-go"') < html.indexOf('id="scan-go"'), "Compare sits before Start free analysis");
+  const code = html.match(/const avgRank=[\s\S]*?\nfunction compareRanks[\s\S]*?\n}\n/)[0];
+  const ranks = new Function(`${code}return compareRanks`)();
+  const site = (a, b, score) => ({ ranks: { a, b, c: null }, facts: score === null ? null : { score } });
+  const me = site(0, 4, 60), first = site(1, 2, 60), unnamed = site(0, 0, 95), closed = site(2, 3, null), mention = site("named", 0, 40), cut = site(3, 0, null);
+  const r = ranks({ engines: ["a", "b", "c"], me, rivals: [first, unnamed, closed, mention], pool: [me, first, unnamed, closed, mention, cut] });
+  assert.deepEqual([first, closed, cut, me].map(r.place), [1, 2, 3, 4], "a business the table has no room for still counts");
+  assert.deepEqual([unnamed, mention].map(r.place), [null, null], "no position in a list, no rank");
+  assert.equal(r.named, 4);
+  assert.deepEqual([unnamed, me, first, mention].map(r.scorePlace), [1, 2, 2, 4], "equal scores share a place");
+  assert.equal(r.scorePlace(closed), null, "a site we couldn't open gets no score and no place");
+  assert.equal(r.scored, 4);
+});
+
 test("a rank is read only from a real list, whatever style the assistant writes it in", () => {
   const who = { brand: "Sunrise Dental", host: "sunrise.example" };
   const styles = [

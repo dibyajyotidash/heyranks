@@ -69,6 +69,8 @@ header.hero:not(.home) + section { margin-top: -20px; }
 .glass-foot { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 18px; font-size: .92rem; }
 .glass-foot .bad { color: #ffc9b0; font-weight: 600; }
 .glass-foot .btn { background: linear-gradient(180deg, #d4551c, #b83f0d); border-color: #e07a45; }
+.go2 { display: flex; gap: 10px; flex: none; }
+.glass-foot #compare-go { background: rgba(255, 255, 255, .08); border-color: rgba(214, 224, 240, .6); color: #fff; } .glass-foot #compare-go:hover { background: rgba(255, 255, 255, .16); }
 .rivals { margin-top: 16px; font-size: .92rem; }
 .rivals label span { color: #aebccd; font-size: .85rem; }
 .rivals input { width: 100%; margin-top: 8px; min-height: 42px; padding: 8px 14px; border: 1px solid rgba(190, 205, 230, .34); border-radius: 11px; background: rgba(8, 15, 30, .45); color: #fff; font: inherit; }
@@ -108,6 +110,12 @@ header.hero.home.solo { padding: 0; }
 .you-box i { padding: 2px 8px; border-radius: 99px; background: #c8501d; color: #fff; font-size: .68rem; font-weight: 700; font-style: normal; }
 .you-box dl { flex: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(74px, 1fr)); gap: 10px 8px; margin: 0; text-align: center; }
 .you-box dt { font-size: .75rem; line-height: 1.25; color: #d5deea; } .you-box dd { margin: 3px 0 0; font-size: 1.02rem; color: #fff; }
+/* the Compare report: your website is a row in the table */
+.ranks.all { max-width: 1180px; }
+.ranks.all td, .ranks.all th { padding: 9px 6px; }
+.ranks.all tr.you > * { background: rgba(200, 80, 29, .24); border-block: 1.5px solid #d2622f; }
+.ranks.all th i { padding: 2px 7px; border-radius: 99px; background: #c8501d; color: #fff; font-size: .66rem; font-weight: 700; font-style: normal; }
+.you-box dl.big { grid-template-columns: repeat(3, 1fr); } .you-box dl.big dd b { font-size: 1.5rem; line-height: 1.2; }
 .cmp-key summary { cursor: pointer; } .cmp-key p { margin: 6px 0 0; }
 .glass-foot .again { color: #e6edf6; text-decoration: underline; } .glass-foot .btn:disabled { opacity: .55; cursor: progress; }
 .solo .hero-card:not(:has(.preview.show)) { display: none; }
@@ -120,6 +128,9 @@ header.hero.home.solo { padding: 0; }
 @media (max-width: 700px) {
   .solo .hero-top { align-items: flex-start; padding-top: 10px; } .you-box { display: block; } .you-box dl { margin-top: 10px; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); }
   .ranks table { min-width: 760px; } .ranks th:nth-child(2) { position: sticky; left: 0; min-width: 132px; max-width: 150px; background: #1d2740; }
+  .ranks.all table { min-width: 1000px; } .ranks.all tr.you th { background: #4a2c2c; } .you-box dl.big { grid-template-columns: 1fr 1fr; } .you-box dl.big > :first-child { grid-column: 1 / -1; }
+  .site-foot { padding-bottom: 88px !important; margin-bottom: -72px !important; } /* sits under the space support.js keeps for the chat button */
+  .go2 .btn { flex: 1; padding-inline: 12px; } .go2 #scan-go { flex: 2; white-space: nowrap; }
   .glass { padding: 14px; border-radius: 20px; } .solo .lead .more { display: none; }
   .picks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .picks legend { grid-column: 1; font-size: .84rem; } .engines-pick { grid-auto-flow: row; } .engines-pick legend { margin: 0 0 8px; } .pick-all { font-size: .84rem; }
