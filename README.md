@@ -147,6 +147,7 @@ audit while one is running joins it.
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | optional | "Continue with Google" on login and signup (see *Sign in with Google*). The button only shows when both are set |
 | `SITE_URL` | yes | `https://heyranks.com`. Used for links in emails and payment return URLs. Without it, links use `https://heyranks.com` (never the request's Host header) |
 | `FREE_SCANS_PER_HOUR` | optional | Site-wide cap on free homepage scans (default 300), on top of 10 per visitor per hour |
+| `FREE_SIMULATIONS_PER_DAY` | optional | Site-wide daily limit on Rank Simulator runs (default 40; 3 an hour per visitor). `FREE_SIMULATION_COST_CAP_USD` caps the AI cost of one run (default 0.20) |
 | `FREE_COMPARES_PER_HOUR` | optional | Site-wide limit on competitor websites checked for the free comparison table (default 600) |
 | `CRON_SECRET` | Vercel | Protects `/api/cron` (Vercel sends it automatically). Also signs audit continuations (with `SITE_URL`) |
 | `ADMIN_SECRET` | optional | Manual job run: `POST /api/weekly` with header `X-Admin-Secret`. Signs audit continuations when `CRON_SECRET` isn't set |
