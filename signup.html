@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#0f1720">
+<meta name="theme-color" content="#ffffff">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -29,7 +29,7 @@
 .order-sum .price .now{color:var(--good)}
 .order-sum .offer{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);color:var(--ink-2)}
 </style>
-<link rel="stylesheet" href="/assets/theme-dark.css">
+<link rel="stylesheet" href="/assets/theme.css" media="screen">
 </head>
 <body>
 <div class="auth">
@@ -45,11 +45,12 @@
         <li>14-day money-back guarantee</li>
       </ul>
     </div>
-    <p class="small" style="color:#64748b">© 2026 HeyRanks · DexoSoft Solutions</p>
+    <p class="small" style="color:var(--muted)">© 2026 HeyRanks · DexoSoft Solutions</p>
   </aside>
 
   <main class="auth-main">
     <div class="auth-box">
+      <a href="/" class="logo auth-logo"><span class="logo-mark"><img src="/assets/logo-mark.svg" width="20" height="20" alt=""></span>HeyRanks</a>
       <h1>Create your account</h1>
       <p class="sub" id="plan-note">Takes 60 seconds. No card needed.</p>
       <div class="order-sum hidden" id="order-sum" aria-label="Your order"></div>
@@ -67,7 +68,7 @@
         <div class="field"><label for="email">Email *</label><input id="email" type="email" autocomplete="email" required placeholder="you@business.com">
           <div class="hint">No password needed. To log in later, we email you a link. You can set a password in your dashboard any time.</div></div>
         <div class="field">
-          <details><summary style="cursor:pointer;font-weight:600">+ Add keywords your customers search for (optional)</summary>
+          <details><summary style="cursor:pointer;font-weight:600">Add keywords your customers search for (optional)</summary>
           <div class="grid cols-2" style="gap:8px">
             <input class="input kw" id="kw1" placeholder="dentist near me">
             <input class="input kw" id="kw2" aria-label="Second keyword (optional)" placeholder="teeth cleaning cost">
@@ -100,9 +101,9 @@ if (plan) {
 async function showOrder() {
   // What this visitor is charged (rupees in India; dollars elsewhere once international payments are on).
   const cfg = await api("config").catch(() => null);
-  // Shown in the display currency (rupees in India, dollars elsewhere); checkout shows the exact charge.
+  // Shown in the display currency (dollars, unless PRICE_DISPLAY=INR); checkout shows the exact charge.
   const show = cfg?.display?.amount ? cfg.display : cfg?.price;
-  const BASE = show?.amount || {{P180_PAISE}}, CUR = show?.currency || "INR";
+  const BASE = show?.amount || Math.round({{P180_NUM}} * 100), CUR = show?.currency || "{{P180_CUR}}";
   const inr = p => new Intl.NumberFormat(CUR === "USD" ? "en-US" : "en-IN", { style: "currency", currency: CUR, minimumFractionDigits: p % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(p / 100);
   const box = document.getElementById("order-sum");
   const render = (price, extra) => {
