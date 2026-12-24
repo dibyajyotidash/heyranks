@@ -93,7 +93,7 @@ header.hero:not(.home) + section { margin-top: -20px; }
 .ranks .lo { color: #ff9f7a; }
 .ranks .ok { color: #ff9d6b; font-weight: 700; } .ranks .no, .ranks .na, .ranks .wait { color: #a3b1c4; } .ranks .na { font-size: .8rem; }
 .ranks .hi { color: #5fe08a; } .ranks .mid { color: #ffc65c; } .ranks .lo, .ranks .ahead { color: #ff9f7a; }
-/* the home page: one screen with the search, then an example, the steps and who we are */
+/* the home page is one screen: the search and nothing else */
 header.hero.home.solo { padding: 0; }
 .solo .hero-top { min-height: calc(100svh - 108px); padding: 30px 0 36px; display: flex; align-items: center; }
 .solo .hero-top > .wrap { width: 100%; }
@@ -361,7 +361,7 @@ body:has(.site-foot) .mock-brand { color: #ff9d6b; } body:has(.site-foot) .mock-
 .skip { background: #fff !important; color: #0f1720 !important; }
 body:has(.site-foot) .preview .ai-box ol li { background: none; padding: 4px 0; }
 
-/* ─── home page: the folded options, the first fixes and the sections under the search ─── */
+/* ─── home page: the folded options and the first fixes ─── */
 .opts { margin-top: 16px; }
 .opts > summary span { color: #aebccd; font-size: .85rem; }
 .opts #compare-go { margin-top: 16px; background: rgba(255, 255, 255, .08); border-color: rgba(214, 224, 240, .6); color: #fff; }
@@ -373,7 +373,5 @@ body:has(.site-foot) .preview .ai-box ol li { background: none; padding: 4px 0; 
 .top-fixes ol { margin: 0; padding-left: 1.3em; } .top-fixes li { margin: 6px 0; font-size: .92rem; line-height: 1.5; color: #d5deea; overflow-wrap: anywhere; }
 .top-fixes li b { color: #fff; }
 .not-measured { margin: 12px 0 0; }
-.home-more a:not(.btn) { text-decoration: underline; }
-.home-more .exr-panel { min-height: 0; }
-.home-price { max-width: 760px; margin-top: 24px; color: #d5deea; line-height: 1.6; }
-.home-price s { opacity: .7; font-weight: 400; }
+.more-links { margin-top: 24px; color: var(--ink2); }
+.more-links a { text-decoration: underline; }
