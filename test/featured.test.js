@@ -86,8 +86,8 @@ test("an admin can add a site directly, and remove it", async () => {
   assert.deepEqual(await shown(), []);
 });
 
-test("the homepage strip is labelled honestly and lists no other scanned sites", () => {
-  const html = readFileSync("index.html", "utf8");
+test("the strip of audited sites is labelled honestly and lists no other scanned sites", () => {
+  const html = readFileSync("how-it-works.html", "utf8");
   assert.match(html, /Recently audited with HeyRanks/);
   assert.match(html, /\/api\/featured/);
   for (const brand of ["kiit.ac.in", "google.com", "instagram.com", "bookmyshow"]) assert.ok(!html.includes(brand), brand);

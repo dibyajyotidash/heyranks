@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { aiRecommendationCheck, askedCity, askEngines, webRivals, claudeCost, cleanApiKey, Budget, CHECK_VERSION, fitsQuestion } from "../lib/ai.js";
+import { aiRecommendationCheck, askedCity, askEngines, webRivals, claudeCost, cleanApiKey, Budget, CHECK_VERSION, fitsQuestion, rankedNames } from "../lib/ai.js";
 import { AI_PROVIDERS } from "../lib/providers.js";
 
 mkdirSync(".data", { recursive: true });
@@ -223,4 +223,30 @@ test("the homepage: two separate results, the done-for-you offer, and no zeros f
     assert.match(page.replace(/<[^>]+>/g, ""), /7 days/, f);
     assert.doesNotMatch(page, /₹4,999/, `${f} hard-codes the price`);
   }
+});
+
+test("a rank is read only from a real list, whatever style the assistant writes it in", () => {
+  const who = { brand: "Sunrise Dental", host: "sunrise.example" };
+  const styles = [
+    "Here are some:\n1. Clinic A | https://www.a.example/\n2. Sunrise Dental | sunrise.example\n3. Clinic C |",
+    "1. **Clinic A** - a.example. Good reviews.\n   - open late\n2. **[Sunrise Dental](https://sunrise.example/x)** – family clinic [1]\n3) Clinic C: city centre",
+    "- **Clinic A** (a.example)\n- Sunrise Dental Pvt Ltd\n- Clinic C",
+  ];
+  for (const t of styles) {
+    const r = rankedNames(t, who);
+    assert.equal(r.length, 3, t);
+    assert.deepEqual(r.map(x => x.is_you), [false, true, false], t);
+    assert.equal(r[0].name, "Clinic A"); assert.equal(r[2].name, "Clinic C");
+  }
+  assert.equal(rankedNames(styles[0], who)[0].website, "a.example");
+  assert.deepEqual(rankedNames("Try Sunrise Dental, or Clinic A.", who), [], "no position is guessed from prose");
+});
+
+test("each assistant asked reports your position in its own list", async () => {
+  const prov = (id, text) => ({ id, label: id, configured: () => true, ask: async () => ({ text, model: "m" }) });
+  const q = { question: "Best dentist?", brand: "Sunrise Dental", host: "sunrise.example" };
+  const [a, b, c] = await askEngines({}, q, [prov("x", "1. A Clinic | a.example\n2. Sunrise Dental | sunrise.example"), prov("y", "1. A Clinic | a.example"), prov("z", "Sunrise Dental is good.")]);
+  assert.deepEqual([a.mentioned, a.rank, a.names.length], [true, 2, 2]);
+  assert.deepEqual([b.mentioned, b.rank], [false, null]);
+  assert.deepEqual([c.mentioned, c.rank], [true, null], "named, but in no list");
 });
