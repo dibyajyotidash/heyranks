@@ -27,8 +27,19 @@ test("pages that use Fraunces preload and declare the self-hosted file, which ex
   }
 });
 
-test("homepage links to the partner offers from the menu, the price and its own section", () => {
-  const html = read("index.html");
+test("the home page is only the search; everything else is on /how-it-works, and old links still get there", () => {
+  const home = read("index.html"), how = read("how-it-works.html");
+  assert.equal((home.match(/<main[\s\S]*<\/main>/)[0].match(/<h1/g) || []).length, 1);
+  for (const id of ["example", "guarantee", "how", "compare", "pricing", "team", "faq", "partners", "contact"]) {
+    assert.ok(how.includes(`<section id="${id}"`), `${id} is on /how-it-works`);
+    assert.ok(!home.includes(`<section id="${id}"`), `${id} is not on the home page`);
+    assert.match(home, new RegExp(`\\^\\([^)]*\\b${id}\\b[^)]*\\)\\$`), `/#${id} is sent on`);
+  }
+  for (const l of ["/pricing", "/privacy", "/terms", "/refund", "/contact"]) assert.ok(home.includes(`href="${l}"`), l);
+});
+
+test("/how-it-works links to the partner offers from the menu, the price and its own section", () => {
+  const html = read("how-it-works.html");
   assert.match(html, /<a href="#partners">For partners<\/a>/);
   assert.match(html, /<section id="partners"/);
   assert.match(html, /href="\/white-label"/);
@@ -47,8 +58,8 @@ test("checkout takes its colours from the theme, so dark mode can't hide the pri
   assert.match(css, /\.co-card\{background:var\(--surface\)/);
 });
 
-test("the homepage FAQ and its FAQPage structured data ask the same questions", () => {
-  const html = read("index.html");
+test("the FAQ and its FAQPage structured data ask the same questions", () => {
+  const html = read("how-it-works.html");
   const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
   const faq = ld["@graph"].find(n => n["@type"] === "FAQPage").mainEntity.map(q => q.name);
   const section = html.match(/<div class="faq">([\s\S]*?)<\/section>/)[1];
@@ -61,4 +72,11 @@ test("vercel.json caches fonts for a year and assets briefly", () => {
   const cc = src => v.headers.find(h => h.source === src)?.headers.find(h => h.key === "Cache-Control")?.value;
   assert.match(cc("/assets/fonts/(.*)"), /max-age=31536000, immutable/);
   assert.match(cc("/assets/(.*)"), /max-age=3600,/);
+});
+
+test("every public page has the same footer, and every page it links to exists", () => {
+  const feet = pages.map(f => [f, read(f).replace(/\r\n/g, "\n").match(/<footer[\s\S]*?<\/footer>/)?.[0]]).filter(([, x]) => x);
+  assert.ok(feet.length >= 24);
+  for (const [f, x] of feet) assert.equal(x, feet[0][1], f);
+  for (const [, h] of feet[0][1].matchAll(/href="\/([\w-]*)/g)) if (h && h !== "sample-report") assert.ok(pages.includes(`${h}.html`), h);
 });

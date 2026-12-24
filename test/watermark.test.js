@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 
 const css = f => readFileSync(f, "utf8");
-const SHEETS = { "/assets/partners.css": css("assets/partners.css"), "/assets/app.css": css("assets/app.css") };
+const SHEETS = { "/assets/partners.css": css("assets/partners.css"), "/assets/app.css": css("assets/app.css"), "/assets/home.css": css("assets/home.css") };
 const has = s => /body::before\{content:"";[^}]*url\(\/assets\/logo-mark\.svg\)[^}]*pointer-events:none;z-index:-1\}/.test(s)
   && /@media print\{body::before\{display:none\}\}/.test(s);
 

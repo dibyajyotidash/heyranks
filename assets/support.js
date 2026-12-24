@@ -15,7 +15,7 @@
   const RULES = [
     { k: /^(hi|hello|hey|hii|namaste|good (morning|afternoon|evening))\b/i, a: () => ({
       t: "Hi! 👋 I'm the HeyRanks guide. I can explain:\n• How the free AI check works\n• What the {{P180}} 180-Day Pass includes\n• Our money-back guarantee\n• How to get started\n\nWhat would you like to know?",
-      l: [L("Run a free check", "/#scan"), L("Pricing", "/#pricing")] }) },
+      l: [L("Run a free check", "/#scan"), L("Pricing", "/pricing")] }) },
     { k: /(do|make|fix|set ?up|install|handle).*\bfor me\b|done.?for.?(me|you)|(can|will|could) you (fix|make|install|set)|do you (make|fix|install|set)|4,?999/i, a: () => ({
       t: "Yes. **We do it for you, {{P180_DFY}} one-time**, with the 180-Day Pass included. We make the fixes on your website, set up your Google Business Profile and add your business to the main listing sites.\n\n**All live within 7 days of you giving us access, or a full refund.** We ask to be added as a manager and never need your password.",
       l: [L("Ask on WhatsApp", WA_URL), L("What's included", "/terms#done-for-you")] }) },
@@ -27,7 +27,7 @@
       l: [L("Full refund terms", "/refund")] }) },
     { k: /what.*(get|include)|feature|report|weekly|monday|fix(es)?\b|audit|dashboard/i, a: () => ({
       t: "With the **180-Day Pass** you get:\n• A website report every Monday (26 in total)\n• Up to 5 fixes a week, with code or text to paste\n• AI answers about you re-checked every month\n• A full-site audit of up to 50 pages\n• Score history and a progress dashboard\n• **14-day money-back guarantee**",
-      l: [L("Start for {{P180}}", "/signup?plan=180day"), L("How it works", "/#how")] }) },
+      l: [L("Start for {{P180}}", "/signup?plan=180day"), L("How it works", "/how-it-works#how")] }) },
     { k: /price|cost|how much|₹|rs\.?|rupee|fee|cheap|expensive|discount|offer|plan/i, a: () => ({
       t: "**180-Day Pass: {{P180}} one-time** ({{P180_ALT}}; less than {{P180_DAY}} a day). You make the fixes with our step-by-step help.\n\n**We do it for you: {{P180_DFY}} one-time**, with the pass included.\n\nNo subscription and no auto-renewal.\n\nThe AI check on the homepage is **free**, with no signup.",
       l: [L("Start for {{P180}}", "/signup?plan=180day"), L("We do it for you", "/pricing#done-for-you")] }) },
@@ -39,7 +39,7 @@
       l: [L("Run the free check", "/#scan")] }) },
     { k: /how long|when|results?|time|days|weeks|fast|quick/i, a: () => ({
       t: "Your first report arrives on the Monday after you sign up. Most fixes take minutes to apply. AI assistants update what they know over weeks, which is why the pass runs **180 days** and re-checks AI answers every month.",
-      l: [L("Our guarantee", "/#guarantee")] }) },
+      l: [L("Our guarantee", "/how-it-works#guarantee")] }) },
     { k: /technical|developer|code|coding|wordpress|shopify|wix|skill|don.?t know/i, a: () => ({
       t: "No technical skills needed. Every fix is explained in plain English with the exact code or text to paste. It works with WordPress, Shopify, Wix and custom sites. Got a developer? Just forward them the Monday email.",
       l: [L("Run a free check", "/#scan")] }) },

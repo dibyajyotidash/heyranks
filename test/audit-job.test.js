@@ -275,6 +275,32 @@ test("a second audit reports what changed; cancelled audits stop", async () => {
   assert.equal((await call("GET", `audits/${third}`, { cookie: paid })).data.audit.status, "cancelled");
 });
 
+test("with Search Console connected, an audit asks Google which main pages it has", async () => {
+  const { sealToken } = await import("../lib/gsc.js"), before = globalThis.fetch, secret = env.GOOGLE_CLIENT_SECRET;
+  env.GOOGLE_CLIENT_SECRET = "test-secret"; env.GOOGLE_CLIENT_ID ??= "test-id";
+  await env.DB.prepare("UPDATE sites SET gsc_token = ?, gsc_property = ? WHERE id = ?").bind(await sealToken(env, "refresh"), `sc-domain:${SITE}`, siteId).run();
+  globalThis.fetch = async (u, init) => {
+    if (String(u).startsWith("https://oauth2.googleapis.com/")) return Response.json({ access_token: "t" });
+    if (!String(u).includes("urlInspection")) return before(u, init);
+    const about = JSON.parse(init.body).inspectionUrl.endsWith("/about");
+    return Response.json({ inspectionResult: { indexStatusResult: about ? { verdict: "NEUTRAL", coverageState: "Crawled - currently not indexed" } : { verdict: "PASS", coverageState: "Submitted and indexed" } } });
+  };
+  try {
+    const r = await call("POST", `sites/${siteId}/audits`, { cookie: paid, body: {} });
+    await drain();
+    const { data } = await call("GET", `audits/${r.data.audit.id}`, { cookie: paid });
+    assert.equal(data.audit.status, "complete", data.audit.error);
+    const f = data.findings.find(x => x.check_id === "google_index");
+    assert.equal(f.severity, "medium");
+    assert.deepEqual(f.items.map(i => [i.url, i.actual]), [[`${S}/about`, "Crawled - currently not indexed"]]);
+    await env.DB.prepare("DELETE FROM audits WHERE id = ?").bind(r.data.audit.id).run();
+  } finally {
+    globalThis.fetch = before;
+    if (secret === undefined) delete env.GOOGLE_CLIENT_SECRET; else env.GOOGLE_CLIENT_SECRET = secret;
+    await env.DB.prepare("UPDATE sites SET gsc_token = NULL, gsc_property = NULL WHERE id = ?").bind(siteId).run();
+  }
+});
+
 test("dashboard journey: plan day, rings, next fixes, checkpoints and the work log", async () => {
   const today = new Date().toISOString().slice(0, 10);
   await env.DB.prepare("INSERT INTO uptime_checks (site_id, day, up, status, ms, checked_at) VALUES (?, ?, 1, 200, 300, ?)").bind(siteId, today, new Date().toISOString()).run();

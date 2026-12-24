@@ -121,6 +121,6 @@ test("the public sample report is current and only about the made-up business", 
   assert.equal(r.summary.score_version, SCORE_VERSION, "re-run: node scripts/build-sample-report.mjs");
   assert.equal(r.summary.roadmap.length, 6);
   const hosts = new Set([...text.matchAll(/https?:\/\/([a-z0-9.-]+)/gi)].map(m => m[1].toLowerCase()));
-  const allowed = /(^|\.)(example|schema\.org|googletagmanager\.com|google\.com|developers\.google\.com|web\.dev|w3\.org|mozilla\.org|owasp\.org|cloudflare\.com|vercel\.com|netlify\.com|letsencrypt\.org|search\.google\.com|support\.google\.com|pagespeed\.web\.dev|llmstxt\.org|ietf\.org|rfc-editor\.org|dmarc\.org|business\.google\.com|wa\.me|justdial\.com|facebook\.com|instagram\.com|linkedin\.com|ogp\.me|heyranks\.com)$/;
+  const allowed = /(^|\.)(example|schema\.org|googletagmanager\.com|google\.com|developers\.google\.com|web\.dev|w3\.org|mozilla\.org|owasp\.org|cloudflare\.com|vercel\.com|netlify\.com|letsencrypt\.org|search\.google\.com|support\.google\.com|blogs\.bing\.com|pagespeed\.web\.dev|llmstxt\.org|ietf\.org|rfc-editor\.org|dmarc\.org|business\.google\.com|wa\.me|justdial\.com|facebook\.com|instagram\.com|linkedin\.com|ogp\.me|heyranks\.com)$/;
   assert.deepEqual([...hosts].filter(h => !allowed.test(h)), [], "no real business's website in the public sample");
 });

@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { aiRecommendationCheck, askedCity, askEngines, webRivals, claudeCost, cleanApiKey, Budget, CHECK_VERSION, fitsQuestion } from "../lib/ai.js";
+import { aiRecommendationCheck, askedCity, askEngines, webRivals, claudeCost, cleanApiKey, Budget, CHECK_VERSION, fitsQuestion, rankedNames } from "../lib/ai.js";
 import { AI_PROVIDERS } from "../lib/providers.js";
 
 mkdirSync(".data", { recursive: true });
@@ -203,6 +203,15 @@ test("the CSV export has every visit, not just the latest 100, and only admins c
   assert.equal((await call("GET", "admin/analytics?days=30", null, { cookie: login.cookie })).data.sessions.length, 100, "the page itself stays light");
 });
 
+test("the page is told which assistants the free check can ask, never the keys", async () => {
+  const { handleApi } = await import("../lib/api.js");
+  const get = async env => (await handleApi(new Request("https://heyranks.test/api/config"), env, { waitUntil() {} }, "config")).json();
+  const c = await get({ ANTHROPIC_API_KEY: "sk-secret-a", GEMINI_API_KEY: "secret-g" });
+  assert.deepEqual(c.ai_check, ["anthropic", "gemini"]);
+  assert.doesNotMatch(JSON.stringify(c), /secret-/);
+  assert.deepEqual((await get({})).ai_check, []);
+});
+
 test("the homepage: two separate results, the done-for-you offer, and no zeros for AI tools to read as our numbers", () => {
   const html = readFileSync("index.html", "utf8");
   assert.match(html, /AI answers that name you/);
@@ -214,4 +223,46 @@ test("the homepage: two separate results, the done-for-you offer, and no zeros f
     assert.match(page.replace(/<[^>]+>/g, ""), /7 days/, f);
     assert.doesNotMatch(page, /₹4,999/, `${f} hard-codes the price`);
   }
+});
+
+test("Compare: your place among the competitors comes only from measured results", () => {
+  const html = readFileSync("index.html", "utf8").replace(/\r/g, "");
+  assert.ok(html.indexOf('id="compare-go"') > 0 && html.indexOf('id="compare-go"') < html.indexOf('id="scan-go"'), "Compare sits before Start free analysis");
+  const code = html.match(/const avgRank=[\s\S]*?\nfunction compareRanks[\s\S]*?\n}\n/)[0];
+  const ranks = new Function(`${code}return compareRanks`)();
+  const site = (a, b, score) => ({ ranks: { a, b, c: null }, facts: score === null ? null : { score } });
+  const me = site(0, 4, 60), first = site(1, 2, 60), unnamed = site(0, 0, 95), closed = site(2, 3, null), mention = site("named", 0, 40), cut = site(3, 0, null);
+  const r = ranks({ engines: ["a", "b", "c"], me, rivals: [first, unnamed, closed, mention], pool: [me, first, unnamed, closed, mention, cut] });
+  assert.deepEqual([first, closed, cut, me].map(r.place), [1, 2, 3, 4], "a business the table has no room for still counts");
+  assert.deepEqual([unnamed, mention].map(r.place), [null, null], "no position in a list, no rank");
+  assert.equal(r.named, 4);
+  assert.deepEqual([unnamed, me, first, mention].map(r.scorePlace), [1, 2, 2, 4], "equal scores share a place");
+  assert.equal(r.scorePlace(closed), null, "a site we couldn't open gets no score and no place");
+  assert.equal(r.scored, 4);
+});
+
+test("a rank is read only from a real list, whatever style the assistant writes it in", () => {
+  const who = { brand: "Sunrise Dental", host: "sunrise.example" };
+  const styles = [
+    "Here are some:\n1. Clinic A | https://www.a.example/\n2. Sunrise Dental | sunrise.example\n3. Clinic C |",
+    "1. **Clinic A** - a.example. Good reviews.\n   - open late\n2. **[Sunrise Dental](https://sunrise.example/x)** – family clinic [1]\n3) Clinic C: city centre",
+    "- **Clinic A** (a.example)\n- Sunrise Dental Pvt Ltd\n- Clinic C",
+  ];
+  for (const t of styles) {
+    const r = rankedNames(t, who);
+    assert.equal(r.length, 3, t);
+    assert.deepEqual(r.map(x => x.is_you), [false, true, false], t);
+    assert.equal(r[0].name, "Clinic A"); assert.equal(r[2].name, "Clinic C");
+  }
+  assert.equal(rankedNames(styles[0], who)[0].website, "a.example");
+  assert.deepEqual(rankedNames("Try Sunrise Dental, or Clinic A.", who), [], "no position is guessed from prose");
+});
+
+test("each assistant asked reports your position in its own list", async () => {
+  const prov = (id, text) => ({ id, label: id, configured: () => true, ask: async () => ({ text, model: "m" }) });
+  const q = { question: "Best dentist?", brand: "Sunrise Dental", host: "sunrise.example" };
+  const [a, b, c] = await askEngines({}, q, [prov("x", "1. A Clinic | a.example\n2. Sunrise Dental | sunrise.example"), prov("y", "1. A Clinic | a.example"), prov("z", "Sunrise Dental is good.")]);
+  assert.deepEqual([a.mentioned, a.rank, a.names.length], [true, 2, 2]);
+  assert.deepEqual([b.mentioned, b.rank], [false, null]);
+  assert.deepEqual([c.mentioned, c.rank], [true, null], "named, but in no list");
 });
