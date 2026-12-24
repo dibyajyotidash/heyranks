@@ -101,9 +101,9 @@ if (plan) {
 async function showOrder() {
   // What this visitor is charged (rupees in India; dollars elsewhere once international payments are on).
   const cfg = await api("config").catch(() => null);
-  // Shown in the display currency (rupees in India, dollars elsewhere); checkout shows the exact charge.
+  // Shown in the display currency (dollars, unless PRICE_DISPLAY=INR); checkout shows the exact charge.
   const show = cfg?.display?.amount ? cfg.display : cfg?.price;
-  const BASE = show?.amount || {{P180_PAISE}}, CUR = show?.currency || "INR";
+  const BASE = show?.amount || Math.round({{P180_NUM}} * 100), CUR = show?.currency || "{{P180_CUR}}";
   const inr = p => new Intl.NumberFormat(CUR === "USD" ? "en-US" : "en-IN", { style: "currency", currency: CUR, minimumFractionDigits: p % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(p / 100);
   const box = document.getElementById("order-sum");
   const render = (price, extra) => {

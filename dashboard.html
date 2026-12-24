@@ -1218,8 +1218,10 @@ async function renderPlan() {
     return url ? `${esc(url)}${url.includes("?") ? "&" : "?"}prefilled_email=${encodeURIComponent(me.email)}`
       : `mailto:hello@dexosoftsolutions.com?subject=${encodeURIComponent(`Upgrade ${me.email} to ${plan}`)}`;
   };
-  // Shown in INR: that is what Cashfree charges (cashfree_price is in paise).
-  const price = plan => { const p = config.plans?.[plan]; return p?.cashfree_price != null ? HR.money(p.cashfree_price, "INR") : HR.money(p?.price ?? 0, config.currency || "USD"); };
+  // Shown in the site's currency. This button goes straight to Cashfree, so the hint below it states the exact charge.
+  const shown = config.display || { currency: "USD", amount: config.plans?.["180day"]?.price ?? 0 };
+  const charged = config.price && config.price.currency !== shown.currency
+    ? `You'll be charged ${HR.money(config.price.amount, config.price.currency)} (Indian rupees). ` : "";
   const p = me.plan_active;
   document.getElementById("plan-card").innerHTML = `
     <div class="card-head"><div><h2>Plan</h2><p>${p === "free" ? "Free forever. Upgrade any time." : p === "lifetime" ? "Paid once. Reports for life." : `Active until ${date(me.plan_expires_at)}`}</p></div><span class="badge ${p === "free" ? "" : "good"}">${esc(me.plan_label)}</span></div>
@@ -1229,10 +1231,10 @@ async function renderPlan() {
       ${me.limits.weekly ? "<li>Weekly report by email every Monday</li><li>Monthly, quarterly, half-yearly and yearly summaries</li>" : ""}
     </ul>
     ${p !== "lifetime" ? `<div class="row">
-      <a class="btn primary sm" data-buy="180day" href="${link("180day")}">${p === "180day" ? "Add 180 days" : "180-Day Pass"} · ${price("180day")}</a>
+      <a class="btn primary sm" data-buy="180day" href="${link("180day")}">${p === "180day" ? "Add 180 days" : "180-Day Pass"} · ${HR.money(shown.amount, shown.currency)}</a>
     </div>
     <p class="hint" style="margin-top:8px">${config.cashfree
-      ? "One-time payment through Cashfree: UPI, cards, net banking or wallets. Your plan switches on as soon as it goes through."
+      ? charged + "One-time payment through Cashfree: UPI, cards, net banking or wallets. Your plan switches on as soon as it goes through."
       : config.payment_links?.["180day"]
         ? `Pay with ${esc(me.email)} and your plan switches on automatically${me.email_verified ? "" : " once your email is confirmed"}.`
         : "Online payment is being set up. Tap the plan to email us and we'll send you a secure payment link."}</p>` : ""}`;

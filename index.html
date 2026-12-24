@@ -708,7 +708,7 @@ body::before{content:"";position:absolute;top:110px;right:0;width:430px;height:4
     <div class="price-grid">
       <div class="plan">
         <h3>Free AI check</h3>
-        <div class="amt"><span class="px" data-inr="₹0" data-usd="$0">₹0</span></div>
+        <div class="amt"><span class="px" data-inr="{{P180_FREE}}" data-usd="$0">{{P180_FREE}}</span></div>
         <div class="per">anytime, no signup</div>
         <ul>
           <li>See whether an AI assistant recommends you</li>
@@ -1359,17 +1359,19 @@ document.getElementById('cta-scan').addEventListener('submit',e=>{
   window.hrEvent&&hrEvent('cta_check',{from:'footer_cta'});
 });
 
-// ─── Site config: dollars for visitors outside India, and the launch offer while it lasts ──
+// ─── Site config: the currency to show, and the launch offer while it lasts ──
 // Same session cache as assets/track.js, so the page doesn't ask the server twice.
 (()=>{
   let cached=null; try{cached=JSON.parse(sessionStorage.getItem('hr_cfg')||'null')}catch{}
   // A copy saved before a price change would show the old launch price: ask again.
-  if(cached&&(!cached.price||cached.plans?.['180day']?.cashfree_price!=={{P180_PAISE}}))cached=null;
+  if(cached&&(!cached.price||('{{P180_CUR}}'==='USD'&&cached.display?.currency!=='USD')||cached.plans?.['180day']?.cashfree_price!=={{P180_PAISE}}))cached=null;
   (cached?Promise.resolve(cached):fetch('/api/config').then(r=>r.ok?r.json():null)).then(c=>{
     if(!c) return;
-    // Visitors outside India see dollars (c.display). If they're charged in rupees, the page and checkout say so.
+    // Prices show in dollars (c.display). Where the charge is in rupees, the page says so and checkout shows the amount.
+    SHOWN=c.display||SHOWN;
     if(c.display&&c.display.currency==='USD'){
       PRICE={html:'{{P180_USD}}'};document.querySelectorAll('.px').forEach(el=>{if(el.dataset.usd)el.textContent=el.dataset.usd});
+      if(c.price?.currency==='USD')document.querySelectorAll('.px[data-inr="{{P180_ALT}}"]').forEach(el=>{el.textContent='charged in US dollars'});
     }
     showOffer(c.offer_display||c.offer,c.offer);
   }).catch(()=>{});
@@ -1379,6 +1381,7 @@ function inrFmt(p){return new Intl.NumberFormat('en-IN',{style:'currency',curren
 function usdFmt(c){return new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:c%100?2:0,maximumFractionDigits:2}).format(c/100)}
 // The price every button and heading shows: {{P180}}, {{P180_ALT}}, or the launch price while the offer lasts.
 let PRICE={html:'{{P180}}'};
+let SHOWN={currency:'{{P180_CUR}}',amount:Math.round({{P180_NUM}}*100)}; // full price in the shown currency, minor units
 function priceHtml(){return PRICE.html}
 // While the launch offer lasts, every {{P180}} on the page shows the real launch price (struck-through {{P180}} next to it),
 // and the code is carried to signup and checkout automatically, so nobody sees {{P180}} first and leaves. The server
@@ -1391,10 +1394,10 @@ function showOffer(o,charged){
   const now=fmt(o.price_paise),was=fmt(o.base_paise);
   PRICE={html:`<s class="was">${was}</s> ${now}`,code:o.code};
   document.querySelectorAll('.px[data-inr="{{P180}}"]').forEach(el=>{el.innerHTML=PRICE.html});
-  const perDay=usd?`$${(Math.ceil(o.price_paise/180)/100).toFixed(2)}`:`₹${Math.ceil(o.price_paise/100/180)}`;
+  const perDay=usd?`$${((Math.floor(o.price_paise/180)+1)/100).toFixed(2)}`:`₹${Math.ceil(o.price_paise/100/180)}`;
   document.querySelectorAll('.px[data-inr="{{P180_DAY}} a day"]').forEach(el=>{el.textContent=`${perDay} a day`});
   document.querySelectorAll('.px[data-inr="{{P180_DAY}}"]').forEach(el=>{el.textContent=perDay});
-  document.querySelectorAll('.px[data-inr="{{P180_ALT}}"]').forEach(el=>{el.textContent=charged&&charged.currency!==o.currency?`launch price, charged as ${inrFmt(charged.price_paise)}`:'launch price'});
+  document.querySelectorAll('.px[data-inr="{{P180_ALT}}"]').forEach(el=>{el.textContent=charged&&charged.currency!==o.currency?'launch price, charged in Indian rupees at checkout':'launch price'});
   const tb=document.getElementById('topbar-offer');
   if(tb){tb.textContent=` Launch price until ${ends}.`;tb.hidden=false}
   try{if(!sessionStorage.getItem('hr_coupon'))sessionStorage.setItem('hr_coupon',o.code)}catch{}
@@ -1417,7 +1420,7 @@ async function applyCoupon(raw){
     const r=await res.json().catch(()=>null);
     if(!res.ok||!r) throw new Error(r?.error||'Invalid code');
     try{sessionStorage.setItem('hr_coupon',code)}catch{}
-    couponMsg(`✓ ${Number(r.discount_pct)}% off applied: you'll pay ${inrFmt(r.final_amount_paise)}. Tap Start to continue.`,'#15803d');
+    couponMsg(`✓ ${Number(r.discount_pct)}% off applied: the price is now ${(SHOWN.currency==='USD'?usdFmt:inrFmt)(Math.round(SHOWN.amount*(1-r.discount_pct/100)))}. Tap Start to continue.`,'#15803d');
     inp.disabled=true;btn.textContent='Applied ✓';btn.disabled=true;
     const ob=document.querySelector('#offer button');if(ob){ob.textContent='Applied ✓';ob.disabled=true}
     window.hrEvent&&hrEvent('coupon_applied',{source:'home'});
