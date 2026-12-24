@@ -2,6 +2,7 @@
 // (lib/, schema, README.md, etc.) are never served as static files.
 import { mkdirSync, readdirSync, copyFileSync, rmSync, cpSync, writeFileSync, readFileSync } from "node:fs";
 import { fillPrices, PRICE_TOKENS } from "../lib/plans.js";
+import { fillSocial } from "../lib/social.js";
 import { samplePage } from "./sample-page.mjs";
 import { execSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -18,7 +19,7 @@ cpSync("assets", "public/assets", { recursive: true }); // shared app CSS/JS for
 // Prices live in lib/plans.js (PRICE_180DAY_INR / PRICE_180DAY_USD). Pages say {{P180_INR}} etc.; fill them in here.
 const priced = [...files.filter(f => /\.(html|txt)$/i.test(f)), "assets/support.js", "assets/price.js"];
 for (const f of priced) {
-  const out = `public/${f}`, text = readFileSync(out, "utf8"), filled = fillPrices(text);
+  const out = `public/${f}`, text = readFileSync(out, "utf8"), filled = fillSocial(fillPrices(text));
   if (/\{\{P180/.test(filled)) throw new Error(`${f}: unknown price token ${filled.match(/\{\{P180[A-Z_]*\}\}/)[0]}`);
   if (filled !== text) writeFileSync(out, filled);
 }

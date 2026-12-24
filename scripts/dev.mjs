@@ -1,6 +1,7 @@
 // Local dev server: the static site + the full API on http://localhost:8787, with a SQLite file DB.
 //   npm run dev                      (uses .data/dev.db; set TURSO_DATABASE_URL to use Turso instead)
 // Without RESEND_API_KEY, emails aren't sent: login / reset links are printed in this terminal.
+import { fillSocial } from "../lib/social.js";
 import { samplePage } from "./sample-page.mjs";
 import { createServer } from "node:http";
 import { mkdirSync } from "node:fs";
@@ -48,8 +49,8 @@ createServer(async (req, res) => {
     const file = join(ROOT, path);
     if (!file.startsWith(ROOT)) { res.writeHead(403).end(); return; }
     let data = await readFile(file);
-    // Same price tokens the build fills in (lib/plans.js).
-    if (/\.(html|txt)$/.test(file) || /(support|price)\.js$/.test(file)) data = Buffer.from(fillPrices(data.toString("utf8")));
+    // Same price tokens and social icons the build fills in (lib/plans.js, lib/social.js).
+    if (/\.(html|txt)$/.test(file) || /(support|price)\.js$/.test(file)) data = Buffer.from(fillSocial(fillPrices(data.toString("utf8"))));
     if (url.pathname === "/sample-report") data = Buffer.from(samplePage(data.toString("utf8")));
     res.writeHead(200, { "content-type": TYPES[extname(file)] || "application/octet-stream" }).end(data);
   } catch (err) {
