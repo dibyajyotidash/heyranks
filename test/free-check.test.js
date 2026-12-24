@@ -203,6 +203,15 @@ test("the CSV export has every visit, not just the latest 100, and only admins c
   assert.equal((await call("GET", "admin/analytics?days=30", null, { cookie: login.cookie })).data.sessions.length, 100, "the page itself stays light");
 });
 
+test("the page is told which assistants the free check can ask, never the keys", async () => {
+  const { handleApi } = await import("../lib/api.js");
+  const get = async env => (await handleApi(new Request("https://heyranks.test/api/config"), env, { waitUntil() {} }, "config")).json();
+  const c = await get({ ANTHROPIC_API_KEY: "sk-secret-a", GEMINI_API_KEY: "secret-g" });
+  assert.deepEqual(c.ai_check, ["anthropic", "gemini"]);
+  assert.doesNotMatch(JSON.stringify(c), /secret-/);
+  assert.deepEqual((await get({})).ai_check, []);
+});
+
 test("the homepage: two separate results, the done-for-you offer, and no zeros for AI tools to read as our numbers", () => {
   const html = readFileSync("index.html", "utf8");
   assert.match(html, /AI answers that name you/);

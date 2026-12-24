@@ -532,6 +532,13 @@ body::before{content:"";position:absolute;top:110px;right:0;width:430px;height:4
         <label class="pick"><input type="checkbox" name="check" value="speed" checked> <span>Speed &amp; Core Vitals</span></label>
         <label class="pick"><input type="checkbox" name="check" value="technical" checked> <span>Technical SEO Basics</span></label>
       </fieldset>
+      <fieldset class="picks engines-pick" id="engines">
+        <legend>Which AI should recommend you?</legend>
+        <label class="pick"><input type="checkbox" name="engine" value="openai" checked> <i style="--c:#10a37f" aria-hidden="true"></i><span>ChatGPT</span></label>
+        <label class="pick"><input type="checkbox" name="engine" value="gemini" checked> <i style="--c:#4285f4" aria-hidden="true"></i><span>Gemini</span></label>
+        <label class="pick"><input type="checkbox" name="engine" value="anthropic" checked> <i style="--c:#d97757" aria-hidden="true"></i><span>Claude</span></label>
+        <label class="pick"><input type="checkbox" name="engine" value="perplexity" checked> <i style="--c:#20b8cd" aria-hidden="true"></i><span>Perplexity</span></label>
+      </fieldset>
       <div class="glass-foot"><span id="pick-note" role="status">Free · No signup · Under 1 minute</span>
         <button class="btn primary" type="submit">Start free analysis →</button></div>
     </form>
@@ -1104,10 +1111,22 @@ function showPicks(){
   const n=picked().length,note=document.getElementById('pick-note');
   pickAll.checked=n===picks.length; pickAll.indeterminate=n>0&&n<picks.length;
   document.getElementById('pick-n').textContent=`${n}/${picks.length}`;
+  const eb=document.getElementById('engines'); if(eb) eb.hidden=!picks.find(x=>x.value==='ai').checked;
   if(n){note.textContent='Free · No signup · Under 1 minute';note.classList.remove('bad')}
 }
 pickAll.addEventListener('change',()=>{picks.forEach(x=>{x.checked=pickAll.checked});showPicks()});
 picks.forEach(x=>x.addEventListener('change',showPicks));
+// Which assistants the visitor cares about: the AI score and answers cover only these.
+const AI_NAME={anthropic:'Claude',openai:'ChatGPT',gemini:'Gemini',perplexity:'Perplexity'};
+const engineBoxes=()=>[...document.querySelectorAll('#scan [name=engine]')];
+const pickedEngines=()=>engineBoxes().filter(x=>x.checked).map(x=>x.value);
+document.getElementById('engines').addEventListener('change',showPicks);
+/** Drops the assistants this server can't ask (no key set), so nobody ticks one that would never answer. */
+function showEngines(list){
+  if(!Array.isArray(list)||!list.length) return;
+  engineBoxes().forEach(x=>{if(!list.includes(x.value)) x.closest('label').remove()});
+  if(engineBoxes().length<2) document.getElementById('engines').remove();
+}
 showPicks(); // browsers restore ticks when someone comes back to the page
 document.getElementById('scan').addEventListener('submit',async e=>{
   e.preventDefault();
@@ -1116,6 +1135,8 @@ document.getElementById('scan').addEventListener('submit',async e=>{
   const raw=document.getElementById('url').value.trim().replace(/^https?:\/\//i,'');
   const v=raw.replace(/[\/?#].*$/,'').toLowerCase();
   if(!v){document.getElementById('scanres').innerHTML=`<div class="scan-sub" role="alert" style="color:#b91c1c">Please enter your website address, like www.example.com.</div>`;document.getElementById('preview').classList.add('show');document.getElementById('url').focus({preventScroll:true});document.getElementById('scanres').scrollIntoView({block:'nearest'});return}
+  const engines=document.getElementById('engines')?pickedEngines():null; // null: only Claude can be asked
+  if(want.includes('ai')&&engines&&!engines.length){const n=document.getElementById('pick-note');n.textContent='Tick at least one AI assistant.';n.classList.add('bad');n.scrollIntoView({block:'nearest'});return}
   document.getElementById('dom').textContent=v;
   const p=document.getElementById('preview'),out=document.getElementById('scanres'),btn=e.submitter||e.target.querySelector('button');
   const smooth=matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
@@ -1229,6 +1250,7 @@ const dfyUrl=site=>`https://wa.me/917325883395?text=${encodeURIComponent(`Hi, I'
 // Note: text in this function uses template literals only, so apostrophes can't break the script.
 async function aiCheck(id,site,box,out,want=['ai','gap']){
   const showYou=want.includes('ai'),showGap=want.includes('gap');
+  const engines=document.getElementById('engines')?pickedEngines():['anthropic'];
   box.className='ai-box';
   box.innerHTML=`<h3>🤖 Would an AI assistant recommend ${esc(site)}?</h3><div class="scan-load">Asking an AI assistant the question your customers ask, 3 times over (about 15–30 seconds)…</div>`;
   try{
@@ -1251,18 +1273,21 @@ async function aiCheck(id,site,box,out,want=['ai','gap']){
     const web=(a.web_names||[]).length?`<div><b>So we searched the web for who your customers would find instead:</b><ol>${a.web_names.map(x=>`<li class="${x.is_you?'you':''}">${esc(x.name)}${x.website?` <span class="scan-sub">(${esc(x.website)})</span>`:''}${x.is_you?' ← you':''}</li>`).join('')}</ol>
       <div class="scan-sub">Sources: ${(a.web_sources||[]).filter(x=>/^https?:/.test(x.url)).map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener nofollow" style="text-decoration:underline">${esc(x.title||x.url)}</a>`).join(' · ')}</div></div>`:'';
     // Other assistants were asked the same question once each (free text, so only "named you or not").
-    const others=(a.providers||[]).filter(p=>p.id!=='anthropic');
-    const SHORT={openai:`ChatGPT`,gemini:`Gemini`,perplexity:`Perplexity`};
-    const engines=showYou&&others.length?`<div class="engines"><b>Also asked once each:</b> ${others.map(p=>`${esc(SHORT[p.id]||p.label)} ${p.error?`<span class="scan-sub">(${p.error==='timeout'?`no answer in time`:`couldn't be asked this time`})</span>`:p.mentioned?`<span class="yes">✓ named you</span>`:`<span class="no">✗ did not name you</span>`}`).join(` · `)}</div>`:``;
-    const asked=others.filter(p=>!p.error);
-    const named=hit+asked.filter(p=>p.mentioned).length,total=n+asked.length;
-    setScore(out,'ai',`${named} of ${total}`,named===0?'#dc2626':named===total?'#16a34a':'#d97706',named);
+    const others=!showYou?[]:(a.providers||[]).filter(p=>engines.includes(p.id)&&p.id!=='anthropic')
+      .concat(engines.filter(e=>e!=='anthropic'&&!(a.providers||[]).some(p=>p.id===e)).map(e=>({id:e,label:AI_NAME[e],error:'unavailable'})));
+    const SHORT=AI_NAME,asked=others.filter(p=>!p.error);
+    // Claude's answers also stand in when none of the ticked assistants could be asked.
+    const claude=!showYou||engines.includes('anthropic')||!asked.length;
+    const engines_=showYou&&others.length?`<div class="engines"><b>${claude?`Also asked once each:`:`Asked once each:`}</b> ${others.map(p=>`${esc(SHORT[p.id]||p.label)} ${p.error?`<span class="scan-sub">(${p.error==='timeout'?`no answer in time`:`couldn't be asked this time`})</span>`:p.mentioned?`<span class="yes">✓ named you</span>`:`<span class="no">✗ did not name you</span>`}`).join(` · `)}</div>`:``;
+    const named=(claude?hit:0)+asked.filter(p=>p.mentioned).length,total=(claude?n:0)+asked.length;
+    if(!total) setScore(out,'ai','–','#64748b','');
+    else setScore(out,'ai',`${named} of ${total}`,named===0?'#dc2626':named===total?'#16a34a':'#d97706',named);
     const place=a.city||(a.country&&a.question.toLowerCase().includes(a.country.toLowerCase())?a.country:'');
     const when=new Date(a.checked_at||Date.now()).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
     const raw=(a.answers||[]).map((l,i)=>`<li><b>Answer ${i+1}:</b> ${l.length?l.map(r=>esc(r.name)+(r.is_you?' (you)':'')).join(', '):'no specific businesses named'}</li>`).join('');
     box.innerHTML=`<h3>🤖 Would an AI assistant recommend ${esc(a.brand||site)}?</h3>
       <div class="q">We asked: “${esc(a.question)}”${many?` (${n} times, separately)`:''}</div>
-      ${showYou||!list?(showGap?verdict:verdict.replace(` It named these businesses instead:`,` It named other businesses.`)):`<div class="verdict">Businesses Claude named for this question:</div>`}${showGap&&list?`<ol>${list}</ol>`:''}${showGap?web:''}${a.left_out?`<div class="scan-sub">Claude also named ${a.left_out} ${a.left_out===1?`business`:`businesses`} we left out because ${a.left_out===1?`it isn't`:`they aren't`} ${esc(a.business_type||`the same kind of business`)}${a.city?` in ${esc(a.city)}`:``}.</div>`:''}${engines}
+      ${claude?'':engines_+(list&&showGap?`<div class="verdict">Businesses Claude named for the same question:</div>`:'')}${!claude?'':showYou||!list?(showGap?verdict:verdict.replace(` It named these businesses instead:`,` It named other businesses.`)):`<div class="verdict">Businesses Claude named for this question:</div>`}${showGap&&list?`<ol>${list}</ol>`:''}${showGap?web:''}${a.left_out?`<div class="scan-sub">Claude also named ${a.left_out} ${a.left_out===1?`business`:`businesses`} we left out because ${a.left_out===1?`it isn't`:`they aren't`} ${esc(a.business_type||`the same kind of business`)}${a.city?` in ${esc(a.city)}`:``}.</div>`:''}${claude?engines_:''}
       <details class="ai-how"><summary>How this was measured</summary><ul>
         <li><b>Question:</b> “${esc(a.question)}”</li>
         <li><b>Assistant:</b> ${esc(a.model||'Claude')} (Anthropic), via its API on ${esc(when)}. ${web?`The verdict above comes from its answers.`:`The list and verdict above are its answers.`}</li>
@@ -1282,7 +1307,7 @@ async function aiCheck(id,site,box,out,want=['ai','gap']){
       <div class="fine">Answers from ${esc(a.model||'an AI assistant')}, ${esc(when)}. No one can guarantee an AI will recommend a business.</div>`;
     // One main button per result: the paid next step above takes over, the free save becomes the quieter option.
     out.dataset.ai='1'; out.querySelector('.save-cta')?.classList.remove('primary');
-    window.hrEvent&&hrEvent('ai_check',{site,mentioned:!!a.mentioned,mentioned_in:hit,samples:n});
+    window.hrEvent&&hrEvent('ai_check',{site,engines:engines.join(','),mentioned:!!a.mentioned,mentioned_in:hit,samples:n});
   }catch{setScore(out,'ai','–','#64748b','');box.innerHTML=`<h3>🤖 Would an AI assistant recommend you?</h3><div class="scan-sub">We couldn't run the AI check this time. Your weekly report checks this for you.</div>`}
 }
 
@@ -1395,10 +1420,11 @@ document.getElementById('cta-scan').addEventListener('submit',e=>{
 (()=>{
   let cached=null; try{cached=JSON.parse(sessionStorage.getItem('hr_cfg')||'null')}catch{}
   // A copy saved before a price change would show the old launch price: ask again.
-  if(cached&&(!cached.price||('{{P180_CUR}}'==='USD'&&cached.display?.currency!=='USD')||cached.plans?.['180day']?.cashfree_price!=={{P180_PAISE}}))cached=null;
+  if(cached&&(!cached.price||!cached.ai_check||('{{P180_CUR}}'==='USD'&&cached.display?.currency!=='USD')||cached.plans?.['180day']?.cashfree_price!=={{P180_PAISE}}))cached=null;
   (cached?Promise.resolve(cached):fetch('/api/config').then(r=>r.ok?r.json():null)).then(c=>{
     if(!c) return;
     // Prices show in dollars (c.display). Where the charge is in rupees, the page says so and checkout shows the amount.
+    showEngines(c.ai_check);
     SHOWN=c.display||SHOWN;
     if(c.display&&c.display.currency==='USD'){
       PRICE={html:'{{P180_USD}}'};document.querySelectorAll('.px').forEach(el=>{if(el.dataset.usd)el.textContent=el.dataset.usd});

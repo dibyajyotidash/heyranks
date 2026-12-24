@@ -62,6 +62,10 @@ header.hero:not(.home) + section { margin-top: -20px; }
 .picks input { appearance: none; flex: none; width: 18px; height: 18px; margin: 0; border: 1.5px solid #9fb0c8; border-radius: 5px; background: center / 14px no-repeat; cursor: pointer; outline: 0; }
 .picks input:checked { border-color: #d2622f; background-color: #c8501d; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E"); }
 .picks input:indeterminate { border-color: #d2622f; background-color: #c8501d; background-image: linear-gradient(#fff, #fff); background-size: 9px 2px; }
+.picks[hidden] { display: none; }
+.picks.engines-pick { margin-top: 16px; } .engines-pick { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: minmax(0, 1fr); }
+.engines-pick legend { float: none; padding: 0; margin: 0 0 12px; }
+.engines-pick i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
 .glass-foot { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 18px; font-size: .92rem; }
 .glass-foot .bad { color: #ffc9b0; font-weight: 600; }
 .glass-foot .btn { background: linear-gradient(180deg, #d4551c, #b83f0d); border-color: #e07a45; }
@@ -69,7 +73,7 @@ header.hero:not(.home) + section { margin-top: -20px; }
 @media (max-width: 700px) {
   .glass { padding: 14px; border-radius: 20px; }
   .picks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .picks legend { grid-column: 1; font-size: .84rem; } .pick-all { font-size: .84rem; }
+  .picks legend { grid-column: 1; font-size: .84rem; } .engines-pick { grid-auto-flow: row; } .engines-pick legend { margin: 0 0 8px; } .pick-all { font-size: .84rem; }
   .pick { padding: 8px 9px; gap: 7px; font-size: .84rem; min-height: 44px; }
   .glass-foot { flex-direction: column-reverse; align-items: stretch; text-align: center; gap: 10px; margin-top: 12px; }
 }
