@@ -78,15 +78,15 @@
 .hrs-panel{position:fixed;right:16px;bottom:80px;z-index:10000;width:min(360px,calc(100vw - 32px));max-height:min(540px,calc(100vh - 110px));max-height:min(540px,calc(100dvh - 110px));display:flex;flex-direction:column;background:#fff;border:1px solid #e2e8f0;border-radius:18px;box-shadow:0 24px 60px rgba(15,23,32,.25);overflow:hidden;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:#0f1720}
 .hrs-panel[hidden]{display:none}
 .hrs-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;background:#0f1720;color:#fff}
-.hrs-head b{font-size:14px}.hrs-online{font-size:11px;color:#d9f99d}
+.hrs-head b{font-size:14px}.hrs-online{font-size:11px;color:#86efac}
 .hrs-head a{color:#25D366;font-size:12px;font-weight:600;border:1px solid rgba(37,211,102,.5);border-radius:8px;padding:4px 8px;text-decoration:none}
 .hrs-close{background:none;border:0;color:#cbd5e1;font-size:22px;cursor:pointer;line-height:1;width:44px;height:44px;margin:-10px -12px -10px -6px}
-.hrs-body{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px;min-height:min(240px,30vh);background:#faf8f4}
+.hrs-body{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px;min-height:min(240px,30vh);background:#f5f7fa}
 .hrs-msg{max-width:86%;padding:9px 12px;border-radius:14px;white-space:pre-line;font-size:13px}
 .hrs-q{align-self:flex-end;background:#0f1720;color:#fff;border-bottom-right-radius:4px}
 .hrs-a{align-self:flex-start;background:#fff;border:1px solid #e2e8f0;border-bottom-left-radius:4px}
 .hrs-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:-4px}
-.hrs-links a{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:#ecfccb;color:#365314;text-decoration:none}
+.hrs-links a{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:#e6f1f9;color:#0b3b5c;text-decoration:none}
 .hrs-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .hrs-chips button{font:inherit;font-size:12px;padding:5px 10px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;cursor:pointer}
 .hrs-chips button:hover{border-color:#0f1720}

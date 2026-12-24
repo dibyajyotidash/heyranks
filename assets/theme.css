@@ -124,6 +124,17 @@ section.alt { background: #fff; }
 .mock-row i { background: #eaeef4; } .mock-row i b { background: #de5019; }
 .drawer:not(.open) { box-shadow: none; } /* its shadow showed along the right edge while closed */
 
+/* ─── leftovers of the lime and cream palette, and small layout fixes ─── */
+.jt-n { color: #fff; background: #0b3b5c; }
+.auth-side li::before { color: #86efac; }
+.cmp .us { background: #fff6f1; }
+.tool-out textarea { background: #f8fafc; }
+.cp.current small { color: #cbd5e1; }
+.badge:empty { display: none; }
+.ai-box .btn.primary { text-align: center; }
+.auth-box .auth-logo { display: none; color: var(--ink); }
+@media (max-width: 860px) { .auth-box .auth-logo { display: inline-flex; margin-bottom: 28px; } }
+
 /* ─── simple text pages (pricing, contact, terms, privacy, refund) ─── */
 body > .w nav { padding-bottom: 14px; border-bottom: 1px solid var(--line); }
 body > .w a { color: #c2410c; }
