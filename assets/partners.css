@@ -167,3 +167,22 @@ details.existing summary { cursor: pointer; font-weight: 600; }
 body::before{content:"";position:absolute;top:110px;right:0;width:430px;height:470px;background:url(/assets/logo-mark.svg) no-repeat 0 0/470px 470px;opacity:.12;pointer-events:none;z-index:-1}
 @media(max-width:700px){body::before{top:96px;width:200px;height:240px;background-size:240px 240px;opacity:.07}}
 @media print{body::before{display:none}}
+
+/* ─── tables in guides, and the bars in the study ─── */
+.scroll{overflow-x:auto;margin-top:16px}
+table.data{width:100%;border-collapse:collapse;font-size:.95rem}
+table.data th,table.data td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);color:var(--ink2);vertical-align:top}
+table.data th{color:var(--ink)}
+table.data .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;padding-right:0;padding-left:12px}
+table.data td.n b{color:var(--ink)}
+table.data th.n{white-space:normal}
+.scroll+p,.prose ol+p,.prose ul+p{margin-top:14px}
+@media(max-width:480px){table.data{font-size:.88rem}}
+.prose .bars{margin:14px 0 0;padding:0;list-style:none}
+.prose .bars li{display:grid;grid-template-columns:minmax(0,15rem) 1fr 3rem;align-items:center;gap:12px;margin:0;padding:6px 0;font-size:.95rem;list-style:none}
+.bars .track{height:16px;border-radius:0 4px 4px 0;background:rgba(148,163,190,.14)}
+.bars .track i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--accent)}
+.bars b{text-align:right;font-variant-numeric:tabular-nums}
+.bars li:hover .track i{filter:brightness(1.12)}
+.chart-cap{font-weight:600;color:var(--ink)!important;margin-top:22px!important}
+@media(max-width:560px){.prose .bars li{grid-template-columns:1fr 3rem;gap:4px 12px}.bars .track{grid-column:1/-1;grid-row:2}}

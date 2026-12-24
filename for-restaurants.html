@@ -31,13 +31,9 @@
 <link rel="stylesheet" href="/assets/partners.css">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
- {"@type":"Service","name":"AI visibility for restaurants","serviceType":"AI search optimization","provider":{"@type":"Organization","name":"HeyRanks","url":"https://www.heyranks.com/"},"url":"https://www.heyranks.com/for-restaurants","description":"Weekly website audits and AI-answer checks that help restaurants get recommended by ChatGPT, Gemini and Perplexity."},
- {"@type":"FAQPage","mainEntity":[
-  {"@type":"Question","name":"What questions do diners ask AI about restaurants?","acceptedAnswer":{"@type":"Answer","text":"Common queries include 'best restaurant near me', 'best [cuisine] in [city]', 'restaurants open late in [area]', 'family restaurant in [city]', 'restaurants with parking in [area]', and 'affordable dinner in [city]'. AI assistants answer from your website, Zomato/Swiggy listings, Google reviews and business details."}},
-  {"@type":"Question","name":"Does being on Zomato or Swiggy help with ChatGPT recommendations?","acceptedAnswer":{"@type":"Answer","text":"Yes. Zomato, Swiggy and Google Maps are sources that AI search engines index and cross-reference. A complete, well-reviewed presence on these platforms, combined with a clear website that AI crawlers can read, creates consistent signals across multiple sources — which is what AI assistants look for before naming a restaurant."}},
-  {"@type":"Question","name":"What schema markup does a restaurant need for AI search?","acceptedAnswer":{"@type":"Answer","text":"The most important type is Restaurant from schema.org, with name, address, telephone, openingHours, servesCuisine, priceRange and url filled in. If you have an online menu, add a Menu property. A hasMap link to Google Maps is useful too. Don't mark up ratings of your own business: Google doesn't show stars for those."}},
-  {"@type":"Question","name":"How long before my restaurant appears in AI answers?","acceptedAnswer":{"@type":"Answer","text":"Changes to your website count only after crawlers have read it again, which can take days or weeks. What ChatGPT says changes when its training data updates or when it does a live search. Check monthly and look for improvement over 90–180 days."}}
- ]}
+ {"@type": "Service", "name": "AI visibility for restaurants", "serviceType": "AI search optimization", "provider": {"@type": "Organization", "name": "HeyRanks", "url": "https://www.heyranks.com/"}, "url": "https://www.heyranks.com/for-restaurants", "description": "Weekly website audits and AI-answer checks that help restaurants get recommended by ChatGPT, Gemini and Perplexity."},
+ {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What questions do diners ask AI about restaurants?", "acceptedAnswer": {"@type": "Answer", "text": "Common queries: \"best restaurant near me\", \"best [cuisine] in [city]\", \"restaurants open late in [area]\", \"family restaurant in [city]\", \"affordable dinner in [city]\", \"restaurants with parking in [area]\". AI answers from your website, Zomato, Swiggy, Google reviews and business details."}}, {"@type": "Question", "name": "Does being on Zomato help with ChatGPT?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, indirectly. Zomato, Swiggy and Google Maps are sources AI search engines index and cross-reference. A complete, well-reviewed presence on these platforms, combined with a clear website that AI crawlers can read, creates consistent signals across multiple sources — which is what AI assistants look for before naming a restaurant."}}, {"@type": "Question", "name": "My restaurant has great Zomato reviews. Do I still need this?", "acceptedAnswer": {"@type": "Answer", "text": "Zomato reviews are one signal, not the whole picture. AI assistants also look at your website content, schema markup, AI-crawler access and whether your own site confirms what Zomato says. Many highly-rated restaurants are invisible to AI because their websites don't have the right technical setup."}}, {"@type": "Question", "name": "How long before my restaurant appears in AI answers?", "acceptedAnswer": {"@type": "Answer", "text": "Changes to your website count only after crawlers have read it again, which can take days or weeks. What ChatGPT says changes when its training data updates or during a live search. Check monthly and look for improvement over 90–180 days."}}, {"@type": "Question", "name": "Is a Zomato page enough without a website?", "acceptedAnswer": {"@type": "Answer", "text": "It helps, but you don’t control it. Your own page can carry the full menu, party bookings, parking and timings in your words, and gives AI assistants a second source that agrees with Zomato."}}]},
+ {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.heyranks.com/"}, {"@type": "ListItem", "position": 2, "name": "Restaurants", "item": "https://www.heyranks.com/for-restaurants"}]}
 ]}
 </script>
 <link rel="stylesheet" href="/assets/theme.css" media="screen">
@@ -112,43 +108,78 @@
   </div>
 </section>
 
-<section class="block alt" aria-labelledby="how-title">
-  <div class="wrap">
-    <span class="eyebrow">How it works</span>
-    <h2 id="how-title">From free check to AI recommendation in 180 days</h2>
-    <div class="grid3">
-      <div class="card">
-        <div style="font:700 1.4rem Fraunces,serif;color:var(--link,#c8440f);margin-bottom:10px">01</div>
-        <h3>Free check, about a minute</h3>
-        <p>Enter your restaurant's website. We scan it for the signals above and ask an AI assistant the question your diners ask. You see your score and who the AI named.</p>
-      </div>
-      <div class="card">
-        <div style="font:700 1.4rem Fraunces,serif;color:var(--link,#c8440f);margin-bottom:10px">02</div>
-        <h3>180 days of weekly fixes</h3>
-        <p>Every Monday: up to 5 fixes, most important first, with the exact text or code to paste. No jargon. Forward it to your web person if needed.</p>
-      </div>
-      <div class="card">
-        <div style="font:700 1.4rem Fraunces,serif;color:var(--link,#c8440f);margin-bottom:10px">03</div>
-        <h3>14-day money-back guarantee</h3>
-        <p>If HeyRanks isn't useful to you, ask within 14 days of paying and we refund the full amount you paid. Nobody can promise what an AI will say, so we don't. <a href="/refund" style="color:var(--link,#c8440f)">See the terms →</a></p>
-      </div>
-    </div>
-    <div style="margin-top:28px;text-align:center">
-      <a href="/#scan" class="btn primary" style="font-size:1rem;padding:14px 32px">Check my restaurant — free →</a>
-      <p style="margin-top:12px;font-size:.86rem;color:var(--muted,#64748b)">No sign-up for the free check · <span data-p="now">{{P180_NOW}}</span> one-time for the 180-Day Pass</p>
+<section class="block alt" aria-labelledby="do-title">
+  <div class="wrap prose">
+    <span class="eyebrow">The biggest gap we measured</span>
+    <h2 id="do-title">Restaurant websites leave out the basics</h2>
+    <p>We checked 85 food and drink websites in <a href="/india-ai-search-study">our study of 468 Indian websites</a>. Only 26% named their city up front, 26% showed opening hours and 20% answered any customer questions. Health websites did far better, at 58%, 62% and 50%. Filling in three lines puts you ahead of most of the restaurants we checked.</p>
+    <h3>Turn your menu photo into text</h3>
+    <p>A menu that exists only as a photo or PDF is hard for machines to read. Type it out, with the details people ask for:</p>
+    <div class="scroll"><table class="data">
+      <thead><tr><th scope="col">Diners ask for</th><th scope="col">Write on the menu page</th></tr></thead>
+      <tbody>
+        <tr><td>“Pure veg thali near me”</td><td>Which dishes are vegetarian, Jain or vegan, and whether the kitchen is separate</td></tr>
+        <tr><td>“Dinner for two under ₹800”</td><td>Prices, or at least a usual cost for two</td></tr>
+        <tr><td>“Restaurant with a private room”</td><td>Seating, party size and how to book</td></tr>
+        <tr><td>“Biryani open after midnight”</td><td>Kitchen closing time, not only door closing time</td></tr>
+        <tr><td>“Place with parking and a play area”</td><td>Parking, wheelchair access and high chairs, in words</td></tr>
+      </tbody>
+    </table></div>
+    <h3>Restaurant details for machines</h3>
+    <p>Google recommends the cuisine, a link to the menu, the price range and opening hours. Here is a late-night example:</p>
+    <pre class="file">{
+  "@context": "https://schema.org",
+  "@type": "Restaurant",
+  "name": "Example Kitchen",
+  "servesCuisine": [
+    "Odia",
+    "North Indian"
+  ],
+  "priceRange": "₹₹",
+  "menu": "https://www.example.com/menu",
+  "telephone": "+91-00000-00000",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Example Square",
+    "addressLocality": "Cuttack",
+    "addressCountry": "IN"
+  },
+  "openingHoursSpecification": {
+    "@type": "OpeningHoursSpecification",
+    "dayOfWeek": [
+      "Friday",
+      "Saturday"
+    ],
+    "opens": "12:00",
+    "closes": "02:00"
+  }
+}</pre>
+    <h3>When Zomato and your website disagree</h3>
+    <p>Festival timings, a new phone number or a price change often reach Zomato and Swiggy but not the website. Pick one day a month to compare the website, Google, Zomato and Swiggy, and make them say the same thing.</p>
+    <p class="sources">Sources: <a href="/india-ai-search-study#trades">HeyRanks study, December 2026</a> · <a href="https://developers.google.com/search/docs/appearance/structured-data/local-business" rel="noopener" target="_blank">Google: local business structured data</a>.</p>
+  </div>
+</section>
+
+<section class="block" aria-labelledby="how-title">
+  <div class="wrap prose">
+    <h2 id="how-title">See what AI says about your restaurant</h2>
+    <p>Type your website and a search like “seafood restaurant in Puri”. In about a minute you see who AI names and what your homepage doesn’t say. The paid pass keeps checking every week and sends the text to paste. The pass is <span data-p="now">{{P180_NOW}}</span> once, with a <a href="/refund">14-day money-back guarantee</a>. Nobody can promise what an AI will say, so we don’t.</p>
+    <div class="cta" style="margin-top:22px">
+      <a href="/#scan" class="btn primary">Check my restaurant, free</a>
+      <a href="/how-it-works" class="btn">How it works</a>
     </div>
   </div>
 </section>
 
-<section class="block" aria-labelledby="faq-title">
+<section class="block alt" aria-labelledby="faq-title">
   <div class="wrap" style="max-width:760px">
     <h2 id="faq-title">Questions</h2>
     <details style="border-top:1px solid var(--line,#e2e8f0);padding:16px 0"><summary style="cursor:pointer;font-weight:600;font-size:1rem">What questions do diners ask AI about restaurants?</summary><p style="margin-top:10px;color:var(--ink2,#334155)">Common queries: "best restaurant near me", "best [cuisine] in [city]", "restaurants open late in [area]", "family restaurant in [city]", "affordable dinner in [city]", "restaurants with parking in [area]". AI answers from your website, Zomato, Swiggy, Google reviews and business details.</p></details>
     <details style="border-top:1px solid var(--line,#e2e8f0);padding:16px 0"><summary style="cursor:pointer;font-weight:600;font-size:1rem">Does being on Zomato help with ChatGPT?</summary><p style="margin-top:10px;color:var(--ink2,#334155)">Yes, indirectly. Zomato, Swiggy and Google Maps are sources AI search engines index and cross-reference. A complete, well-reviewed presence on these platforms, combined with a clear website that AI crawlers can read, creates consistent signals across multiple sources — which is what AI assistants look for before naming a restaurant.</p></details>
     <details style="border-top:1px solid var(--line,#e2e8f0);padding:16px 0"><summary style="cursor:pointer;font-weight:600;font-size:1rem">My restaurant has great Zomato reviews. Do I still need this?</summary><p style="margin-top:10px;color:var(--ink2,#334155)">Zomato reviews are one signal, not the whole picture. AI assistants also look at your website content, schema markup, AI-crawler access and whether your own site confirms what Zomato says. Many highly-rated restaurants are invisible to AI because their websites don't have the right technical setup.</p></details>
     <details style="border-top:1px solid var(--line,#e2e8f0);padding:16px 0"><summary style="cursor:pointer;font-weight:600;font-size:1rem">How long before my restaurant appears in AI answers?</summary><p style="margin-top:10px;color:var(--ink2,#334155)">Changes to your website count only after crawlers have read it again, which can take days or weeks. What ChatGPT says changes when its training data updates or during a live search. Check monthly and look for improvement over 90–180 days.</p></details>
-    <details style="border-top:1px solid var(--line,#e2e8f0);padding:16px 0;border-bottom:1px solid var(--line,#e2e8f0)"><summary style="cursor:pointer;font-weight:600;font-size:1rem">Do I need a developer to use HeyRanks?</summary><p style="margin-top:10px;color:var(--ink2,#334155)">No. Every fix is explained in plain language with the exact text or code to copy. If someone manages your website, just forward them the Monday email.</p></details>
-    <p style="margin-top:16px;font-size:.88rem;color:var(--muted)">Other industries: <a href="/for-dentists" style="color:var(--link,#c8440f)">dentists</a> · <a href="/for-clinics" style="color:var(--link,#c8440f)">clinics &amp; doctors</a> · <a href="/for-coaching-institutes" style="color:var(--link,#c8440f)">coaching institutes</a> · <a href="/for-online-stores" style="color:var(--link,#c8440f)">online stores</a> · <a href="/for-real-estate" style="color:var(--link,#c8440f)">real estate</a> · <a href="/ai-search-optimization" style="color:var(--link,#c8440f)">Full AEO guide</a></p>
+    <details style="border-top:1px solid var(--line,#e2e8f0);padding:16px 0"><summary style="cursor:pointer;font-weight:600;font-size:1rem">Is a Zomato page enough without a website?</summary><p style="margin-top:10px;color:var(--ink2,#334155)">It helps, but you don’t control it. Your own page can carry the full menu, party bookings, parking and timings in your words, and gives AI assistants a second source that agrees with Zomato.</p></details>
+    <p style="margin-top:16px;font-size:.92rem;color:var(--muted)">Read next: <a href="/india-ai-search-study" style="color:var(--link,#c8440f)">The full study</a> · <a href="/llms-txt-generator" style="color:var(--link,#c8440f)">Free llms.txt generator</a> · <a href="/get-recommended-by-chatgpt" style="color:var(--link,#c8440f)">How to get recommended by ChatGPT</a> · <a href="/ai-search-kya-hai" lang="hi" style="color:var(--link,#c8440f)">हिंदी गाइड</a></p>
   </div>
 </section>
 
