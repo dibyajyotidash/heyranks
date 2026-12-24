@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { aiRecommendationCheck, askedCity, askEngines, webRivals, claudeCost, cleanApiKey, Budget, CHECK_VERSION, fitsQuestion, rankedNames, cleanKeyword, keywordQuestion } from "../lib/ai.js";
+import { aiRecommendationCheck, askedCity, askEngines, webRivals, claudeCost, cleanApiKey, Budget, CHECK_VERSION, fitsQuestion, rankedNames, cleanKeyword, keywordQuestion, realPlace } from "../lib/ai.js";
 import { AI_PROVIDERS } from "../lib/providers.js";
 
 mkdirSync(".data", { recursive: true });
@@ -236,6 +236,16 @@ test("a keyword becomes the question, with the business's place when the keyword
   assert.equal(cleanKeyword("  best\n dentist <b>“Pune”</b> "), "best dentist b Pune /b");
   assert.equal(cleanKeyword("दाँत का डॉक्टर"), "दाँत का डॉक्टर");
   assert.equal(cleanKeyword("x".repeat(300)).length, 80);
+});
+
+test("a country the AI couldn't tell is never put in the question", async () => {
+  for (const s of ["Unknown", "unknown (online)", "N/A", "Not specified", "Global", "", null]) assert.equal(realPlace(s), "", String(s));
+  for (const s of ["India", "Nashik", "Norway", "Oman"]) assert.equal(realPlace(s), s);
+  await mocked({ profile: () => claude(text({ ...PROFILE, city: "", country: "Unknown" })), reco: reco(["Big Soft", ""]) }, async () => {
+    const r = await aiRecommendationCheck({ ANTHROPIC_API_KEY: "k", FREE_AI_SAMPLES: "1" }, { host: "dexosoftsolutions.com", keyword: "seo tool" });
+    assert.equal(r.question, "Which businesses do you recommend for “seo tool”?");
+    assert.equal(r.country, "");
+  });
 });
 
 test("the rank is for the keyword asked: every assistant gets it, and one keyword's answer is never shown for another", async () => {

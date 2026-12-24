@@ -65,13 +65,14 @@ test("no improvement is reported as none, never dressed up", async () => {
 });
 
 test("incomplete rankings and invented facts give no result", async () => {
-  await mocked({ rank: h => h.slice(0, 2) }, async () => assert.equal((await simulateRank(K, { question: "Q?", pages: PAGES })).status, "error"));
+  await mocked({ rank: h => h.filter(x => x !== "sunrise.example") }, async () => assert.equal((await simulateRank(K, { question: "Q?", pages: PAGES })).status, "error"));
+  await mocked({ rank: (h, changed) => (changed ? first(h) : first(h).slice(0, 3)) }, async () => { const r = await simulateRank(K, { question: "Q?", pages: PAGES }); assert.deepEqual([r.before, r.after], [1, 1], "a weak page AI leaves out counts as last"); });
   assert.deepEqual(unsupportedClaims("Open since 2009, 500 happy patients, the best clinic", TEXT), ["500", "best"]);
   assert.deepEqual(unsupportedClaims("Dental clinic open since 2009", TEXT), []);
   const lie = { ...GOOD, opening: "NEWTEXT 25 years of trusted care." };
   await mocked({ rank: last, write: () => lie }, async calls => {
     assert.equal((await simulateRank(K, { question: "Q?", pages: PAGES })).status, "error");
-    assert.equal(calls.write, 2, "asked once more, then given up");
+    assert.equal(calls.write, 3, "asked twice more, then given up");
   });
   await mocked({ rank: last, write: n => (n === 1 ? lie : GOOD) }, async () => assert.equal((await simulateRank(K, { question: "Q?", pages: PAGES })).opening, GOOD.opening));
   await mocked({ rank: last }, async calls => {
