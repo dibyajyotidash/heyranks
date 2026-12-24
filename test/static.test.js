@@ -73,3 +73,10 @@ test("vercel.json caches fonts for a year and assets briefly", () => {
   assert.match(cc("/assets/fonts/(.*)"), /max-age=31536000, immutable/);
   assert.match(cc("/assets/(.*)"), /max-age=3600,/);
 });
+
+test("every public page has the same footer, and every page it links to exists", () => {
+  const feet = pages.map(f => [f, read(f).replace(/\r\n/g, "\n").match(/<footer[\s\S]*?<\/footer>/)?.[0]]).filter(([, x]) => x);
+  assert.ok(feet.length >= 24);
+  for (const [f, x] of feet) assert.equal(x, feet[0][1], f);
+  for (const [, h] of feet[0][1].matchAll(/href="\/([\w-]*)/g)) if (h && h !== "sample-report") assert.ok(pages.includes(`${h}.html`), h);
+});

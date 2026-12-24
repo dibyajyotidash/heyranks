@@ -388,12 +388,6 @@ section[id],#scan{scroll-margin-top:84px}
 .exit-box input{font:inherit;padding:13px 16px;border:1.5px solid var(--ink);border-radius:999px}
 .exit-x{position:absolute;top:10px;right:14px;border:0;background:none;font-size:1.5rem;cursor:pointer;color:var(--muted)}
 .exit-fine{font-size:.8rem;color:var(--muted);margin-top:10px;text-align:center}
-footer{padding:56px 0 40px;color:var(--muted);font-size:.88rem}
-footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:20px;border-top:1px solid var(--line);padding-top:32px}
-footer .links{display:flex;gap:22px;flex-wrap:wrap}
-/* The partners strip sits right above the footer: no second rule or empty gap between them */
-.family+footer{padding-top:28px}.family+footer .wrap{border-top:0;padding-top:0}
-footer a:hover{color:var(--ink)}
 .nowrap{white-space:nowrap}
 /* launch offer: an inline line under the price (no popup), only while the code is valid */
 .offer-line{margin-top:12px;background:#fff4ed;border:1px dashed #f0a07c;border-radius:14px;padding:10px 12px;font-size:.88rem;color:var(--ink);display:flex;gap:8px 12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
@@ -418,9 +412,8 @@ footer a:hover{color:var(--ink)}
 .cta .cta-form .btn{background:var(--ink);color:#fff;border-color:var(--ink)}
 .cta .cta-form .btn:hover{background:var(--accent);border-color:var(--accent)}
 @media(max-width:520px){.cta{padding:40px 20px}.cta-form{flex-direction:column;border-radius:20px}.cta-form input{padding:12px 14px}}
-/* phones: the comparison keeps its first three columns so nothing is cut off, and footer links are easy to tap */
+/* phones: the comparison keeps its first three columns so nothing is cut off */
 @media(max-width:600px){.cmp{min-width:0;font-size:.86rem}.cmp th,.cmp td{padding:12px 10px}.cmp th:nth-child(4),.cmp td:nth-child(4){display:none}}
-@media(max-width:780px){footer .links{gap:0 18px}footer .links a{display:inline-flex;align-items:center;min-height:44px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* Faint HeyRanks logo watermark, top right behind the content (same look as og.png). The same rule is in index.html, assets/partners.css, assets/app.css and the pages with their own styles; test/watermark.test.js checks they all have it. */
