@@ -89,3 +89,11 @@ test("every public page has the same footer, and every page it links to exists",
   for (const [f, x] of feet) assert.equal(x, feet[0][1], f);
   for (const [, h] of feet[0][1].matchAll(/href="\/([\w-]*)/g)) if (h && h !== "sample-report") assert.ok(pages.includes(`${h}.html`), h);
 });
+
+test("every public footer shows the social icons, and only for pages that exist", async () => {
+  const { SOCIAL, fillSocial } = await import("../lib/social.js");
+  for (const f of pages.filter(f => read(f).includes('class="site-foot"'))) assert.match(read(f), /<div class="ft-social">\{\{SOCIAL\}\}<\/div>/, f);
+  const html = fillSocial("{{SOCIAL}}");
+  for (const s of SOCIAL) assert.equal(html.includes(`HeyRanks on ${s.name}"`), !!s.url, s.name);
+  assert.doesNotMatch(html, /href=""/);
+});
