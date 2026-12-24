@@ -1,10 +1,10 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#0f1720">
+<meta name="theme-color" content="#ffffff">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -63,11 +63,12 @@
   .timeline-row .tl-meta, .timeline-row .tl { position: sticky; left: 0; max-width: min(960px, calc(100vw - 72px)); }
   .vgrid { margin-top: 16px; align-items: start; }
 </style>
+<link rel="stylesheet" href="/assets/theme.css" media="screen">
 </head>
 <body>
 <header class="topbar">
   <div class="in">
-    <a href="/" class="logo"><span class="logo-mark"><img src="/assets/logo-mark.svg" width="20" height="20" alt=""></span><span class="hide-sm">HeyRanks</span> <span class="badge" style="background:var(--mint);color:#0f1720">Admin</span></a>
+    <a href="/" class="logo"><span class="logo-mark"><img src="/assets/logo-mark.svg" width="20" height="20" alt=""></span><span class="hide-sm">HeyRanks</span> <span class="badge" style="background:#ffe9df;color:#9a3412">Admin</span></a>
     <span class="spacer"></span>
     <a href="/dashboard" class="link">My dashboard</a>
     <button class="link" id="logout">Log out</button>
@@ -265,7 +266,7 @@ async function loadOverview() {
   const down = (ai.engines || []).filter(e => e.failing), off = (ai.engines || []).filter(e => !e.configured && e.id !== "web_search");
   document.getElementById("ai-warn").innerHTML += down.map(e => `<div class="alert error"><b>${esc(e.label)} isn't answering</b> in the free AI check (since ${esc(date(e.last_error.at))}).
         Its own error: <code>${esc(e.last_error.detail || e.last_error.status || "unknown")}</code>.${e.last_ok_at ? ` Last answer ${esc(date(e.last_ok_at))}.` : " It hasn't answered yet."}</div>`).join("")
-    + (off.length ? `<p class="small muted">Not switched on in the free AI check: ${off.map(e => esc(e.label)).join(", ")}. Add the key in Vercel to include them.</p>` : "");
+    + (off.length ? `<p class="small muted" style="margin-bottom:14px">Not switched on in the free AI check: ${off.map(e => esc(e.label)).join(", ")}. Add the key in Vercel to include them.</p>` : "");
   const rev = o.revenue.find(r => r.currency === cur) || { total: 0, recent: 0, n: 0 };
   const signups = o.series.reduce((a, d) => a + d.signups, 0);
   const label = days === 365 ? "12 months" : `${days} days`;

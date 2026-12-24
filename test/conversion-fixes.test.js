@@ -106,7 +106,7 @@ test("scan/start validates first, reports a site that doesn't exist in seconds, 
 
 test("the homepage shows the AI verdict first and keeps 'AI' in the headline as text", () => {
   const html = readFileSync("index.html", "utf8");
-  assert.match(html, /<h1>Be the business <br><span class="nowrap"><span class="ai-word">AI</);
+  assert.match(html, /<h1>Be the business <span class="nowrap"><span class="ai-word">AI</);
   assert.ok(html.includes("/api/scan/start"));
   assert.ok(html.indexOf('class="ai-slot"') < html.indexOf('class="health-slot"'), "AI result slot comes before the health scan");
 });

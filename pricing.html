@@ -1,14 +1,14 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#0f1720">
+<meta name="theme-color" content="#0b1529">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HeyRanks">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script src="/assets/pwa.js" defer></script>
-<title>Pricing: {{P180}} for 180 days of AI visibility fixes | HeyRanks</title><meta name="description" content="HeyRanks products and prices in INR: free website scan (₹0) and the 180-Day Pass with 26 weekly SEO and AI-readiness reports ({{P180}}, one-time).">
+<title>Pricing: {{P180}} for 180 days of AI visibility fixes | HeyRanks</title><meta name="description" content="HeyRanks products and prices: free website scan ({{P180_FREE}}) and the 180-Day Pass with 26 weekly SEO and AI-readiness reports ({{P180}}, one-time).">
 <link rel="canonical" href="https://www.heyranks.com/pricing">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="HeyRanks">
@@ -24,25 +24,41 @@
 <link rel="preload" href="/assets/fonts/fraunces-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://www.googletagmanager.com">
 <style>@font-face{font-family:Fraunces;src:url(/assets/fonts/fraunces-600.woff2) format("woff2");font-weight:400 900;font-display:swap}</style>
-<style>body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:#faf8f4;color:#0f1720;line-height:1.7;margin:0}
-.w{max-width:760px;margin:0 auto;padding:40px 24px 80px}a{color:#ff5a1f}nav a{color:#0f1720;font-weight:700;text-decoration:none}
-h1{font-family:Fraunces,serif;font-size:2.4rem;margin:36px 0 4px}h2{font-size:1.15rem;margin-top:32px}small{color:#64748b}
-li{margin:6px 0}footer{margin-top:48px;padding-top:20px;border-top:1px solid #e2e8f0;color:#64748b;font-size:.88rem}
+<style>body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--card,#fff);color:var(--ink,#0f1720);line-height:1.7;margin:0}
+.w{max-width:760px;margin:0 auto;padding:40px 24px 80px}a{color:var(--link,#c8440f)}nav a{color:var(--ink,#0f1720);font-weight:700;text-decoration:none}
+h1{font-family:Fraunces,serif;font-size:2.4rem;margin:36px 0 4px}h2{font-size:1.15rem;margin-top:32px}small{color:var(--muted,#64748b)}
+li{margin:6px 0}.px,.px-until{font-style:normal}.px s{opacity:.7;font-weight:400}.tier h2 .px s{font-size:.6em}
 /* Faint HeyRanks logo watermark, top right behind the content (same look as og.png). The same rule is in index.html, assets/partners.css, assets/app.css and the pages with their own styles; test/watermark.test.js checks they all have it. */
 body::before{content:"";position:absolute;top:110px;right:0;width:430px;height:470px;background:url(/assets/logo-mark.svg) no-repeat 0 0/470px 470px;opacity:.12;pointer-events:none;z-index:-1}
 @media(max-width:700px){body::before{top:96px;width:200px;height:240px;background-size:240px 240px;opacity:.07}}
 @media print{body::before{display:none}}
-</style></head>
-<body><div class="w"><nav><a href="/">← HeyRanks</a> · <a href="/blog">Blog</a> · <a href="/sample-report" style="color:#c2410c;font-weight:600">See a full sample report →</a></nav><h1>Products &amp; Pricing</h1><small>180-Day Pass: {{P180}} ({{P180_ALT}}). Done for you: {{P180_DFY}}. Checkout shows the exact amount and currency you will be charged in before you pay. One-time payments, no auto-renewal.</small>
+</style><link rel="stylesheet" href="/assets/theme.css" media="screen">
+</head>
+<body><nav class="top" aria-label="Main">
+  <div class="wrap">
+    <a href="/" class="logo"><span class="logo-mark"><img src="/assets/logo-mark.svg" width="20" height="20" alt=""></span><span class="logo-text">HeyRanks</span></a>
+    <div class="nav-links">
+      <a href="/sample-report" class="nav-sample"><span class="dot" aria-hidden="true"></span>Sample report</a>
+      <a href="/how-it-works">How it works</a>
+      <a href="/blog" class="nav-blog">Blog</a>
+      <a href="/pricing">Pricing</a>
+      <a href="/#scan" class="btn primary sm">Free AI check</a>
+    </div>
+  </div>
+</nav>
+<div class="w wide"><h1>Products &amp; Pricing</h1><small>180-Day Pass: <span class="px">{{P180}}</span> (<span class="px-until" hidden></span>{{P180_ALT}}). Done for you: {{P180_DFY}}. Checkout shows the exact amount and currency you will be charged in before you pay. One-time payments, no auto-renewal.</small>
 <p>HeyRanks is an online service that checks your website for the technical basics Google and AI assistants rely on (SEO, speed, security, email authentication and AI-crawler access), explains each problem in plain English, and gives you the code to fix it.</p>
-<h2>1. Free website scan — ₹0</h2><ul>
+<div class="tiers">
+<section class="tier"><h2>1. Free website scan <b>{{P180_FREE}}</b><span>no signup</span></h2><ul>
 <li>Whether an AI assistant (Claude, asked 3 times) recommends you, and which competitors it names instead</li>
 <li>One homepage check with 60+ checks, including AI-crawler access</li>
 <li>Your score and top issues to fix, shown on screen in under a minute</li>
 <li>No signup to see your results. An optional free account saves the scan and tracks your score</li>
 </ul>
-<h2>2. 180-Day Pass — {{P180}} (one-time; {{P180_ALT}})</h2>
-<p style="font-size:.93rem;margin-bottom:6px"><b>In your first week:</b> full audit of up to 50 pages + AI reads your homepage and rewrites it in words AI tools understand + exact fixes with code to paste.</p>
+<a class="tier-btn" href="/#scan">Start free analysis →</a>
+</section>
+<section class="tier main"><h2>2. 180-Day Pass <b><i class="px">{{P180}}</i></b><span>one-time; <i class="px-until" hidden></i>{{P180_ALT}}</span></h2>
+<p><b>In your first week:</b> a full audit of up to 50 pages, and AI reads your homepage and rewrites it in words AI tools understand, with exact fixes and code to paste.</p>
 <ul>
 <li>Up to 5 prioritised fixes every Monday, each with code or text to paste (26 Mondays)</li>
 <li>Full-site audit of up to 50 pages, with evidence and a fix for every issue</li>
@@ -52,18 +68,10 @@ body::before{content:"";position:absolute;top:110px;right:0;width:430px;height:4
 <li>Monthly, quarterly, half-yearly and yearly summaries, score history and dashboard</li>
 <li>Rescan any time (up to 10 times a day), for 1 website</li>
 </ul>
-<p><a href="/signup?plan=180day"><b>Buy the 180-Day Pass for {{P180}} →</b></a></p>
+<a class="tier-btn" href="/signup?plan=180day">Buy the 180-Day Pass for <span class="px">{{P180}}</span> →</a>
 <p><a href="/sample-report">See a full sample report first</a>: what one Monday report contains, for a made-up business.</p>
-<h2>Which should I choose?</h2>
-<table style="width:100%;border-collapse:collapse;font-size:.93rem;margin-bottom:4px">
-<thead><tr style="background:#f1f5f9"><th style="text-align:left;padding:8px 12px;font-weight:600">If you…</th><th style="text-align:left;padding:8px 12px;font-weight:600">Choose</th></tr></thead>
-<tbody>
-<tr style="border-top:1px solid #e2e8f0"><td style="padding:8px 12px">Are comfortable pasting code and making small edits yourself or with a developer</td><td style="padding:8px 12px"><b>180-Day Pass</b></td></tr>
-<tr style="border-top:1px solid #e2e8f0"><td style="padding:8px 12px">Want everything live without touching your website — we handle edits, Google Business Profile and listing sites</td><td style="padding:8px 12px"><b>We do it for you</b></td></tr>
-</tbody></table>
-<p style="font-size:.86rem;color:#64748b;margin-bottom:28px">Both plans include the same 180 days of weekly reports. "We do it for you" includes the 180-Day Pass.</p>
-
-<h2 id="done-for-you">3. We do it for you — {{P180_DFY}} (one-time; includes the 180-Day Pass)</h2><ul>
+</section>
+<section class="tier"><h2 id="done-for-you">3. We do it for you <b>{{P180_DFY}}</b><span>one-time; includes the 180-Day Pass</span></h2><ul>
 <li>We make the fixes from your first full audit on your website</li>
 <li>Your Google Business Profile set up, or cleaned up if you have one</li>
 <li>Your business added to the main listing sites for your trade and city</li>
@@ -71,12 +79,51 @@ body::before{content:"";position:absolute;top:110px;right:0;width:430px;height:4
 <li>A link customers can tap to leave a Google review</li>
 <li><b>All live within 7 days of you giving us access, or a full refund.</b> We ask to be added as a manager and never need your password</li>
 </ul>
-<p><a href="https://wa.me/917325883395?text=Hi%2C%20I%27d%20like%20the%20done-for-you%20setup%20for%20my%20website.%20My%20website%20is%3A%20" target="_blank" rel="noopener" onclick="window.hrEvent&&hrEvent('whatsapp_click',{from:'dfy_pricing_page'})"><b>Ask us on WhatsApp →</b></a> We look at your website first and tell you if it isn't a fit. Full scope in our <a href="/terms#done-for-you">terms</a>.</p>
+<a class="tier-btn" href="https://wa.me/917325883395?text=Hi%2C%20I%27d%20like%20the%20done-for-you%20setup%20for%20my%20website.%20My%20website%20is%3A%20" target="_blank" rel="noopener" onclick="window.hrEvent&&hrEvent('whatsapp_click',{from:'dfy_pricing_page'})">Ask us on WhatsApp →</a>
+<p>We look at your website first and tell you if it isn't a fit. Full scope in our <a href="/terms#done-for-you">terms</a>.</p>
+</section>
+</div>
+<h2>Which should I choose?</h2><ul>
+<li><b>180-Day Pass:</b> you or your developer are comfortable pasting code and making small edits.</li>
+<li><b>We do it for you:</b> you want everything live without touching your website. We handle the edits, your Google Business Profile and the listing sites. It includes the 180-Day Pass.</li>
+</ul>
 <h2>Payment, delivery and refunds</h2><ul>
 <li>Pay securely with UPI, debit/credit card or net banking through Cashfree Payments. Taxes may apply.</li>
 <li>This is a digital service: your plan starts as soon as payment is confirmed and reports are delivered to your dashboard and email. Nothing is shipped.</li>
 <li>180-Day Pass: full refund if you ask within 14 days of paying (14-day money-back guarantee). We do it for you: full refund if the agreed work isn't live within 7 days of you giving us access. See <a href="/refund">Refunds &amp; Cancellations</a> and <a href="/terms">Terms &amp; Conditions</a>.</li>
 </ul>
 <h2>Agencies and businesses with many websites</h2><p>Agencies can resell HeyRanks under their own brand, and chains or multi-site brands can cover every website or branch. See <a href="/white-label">HeyRanks for agencies</a> and <a href="/business">HeyRanks for businesses</a>; we send a written quote within 1 business day.</p>
-<footer>HeyRanks is a product of DexoSoft Solutions, Bhubaneswar, Odisha, India · Udyam Reg. No. UDYAM-OD-19-0169974 · <a href="mailto:hello@dexosoftsolutions.com">hello@dexosoftsolutions.com</a><br>
-<a href="/pricing">Pricing</a> · <a href="/blog">Blog</a> · <a href="/white-label">For agencies</a> · <a href="/business">For businesses</a> · <a href="/ai-search-optimization">AI search optimization guide</a> · <a href="/ai-seo-skills">AI skills for SEO</a> · <a href="/ai-search-kya-hai" lang="hi">AI search गाइड (हिंदी)</a> · <a href="/get-recommended-by-chatgpt">Get recommended by ChatGPT</a> · <a href="/for-dentists">For dentists</a> · <a href="/for-restaurants">For restaurants</a> · <a href="/for-clinics">For clinics</a> · <a href="/for-coaching-institutes">For coaching institutes</a> · <a href="/for-online-stores">For online stores</a> · <a href="/for-real-estate">For real estate</a> · <a href="/llms-txt-generator">Free llms.txt generator</a> · <a href="/llms-txt">llms.txt guide</a> · <a href="/terms">Terms &amp; Conditions</a> · <a href="/privacy">Privacy</a> · <a href="/refund">Refunds &amp; Cancellations</a> · <a href="/about">About us</a> · <a href="/contact">Contact us</a></footer></div><script src="/assets/track.js" defer></script><script>(function(){var l=0;function g(){if(l)return;l=1;var s=document.createElement('script');s.src='/assets/support.js';document.head.appendChild(s);}['scroll','mousemove','touchstart','keydown'].forEach(function(e){document.addEventListener(e,g,{once:true,passive:true})});setTimeout(g,5000)})();</script></body></html>
+</div>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="ft-top"><a href="/" class="ft-logo"><img src="/assets/logo-mark.svg" width="34" height="34" alt="" loading="lazy">HeyRanks</a>
+      <p>See whether AI recommends your business, then get the fixes that help it name you. The first check is free.</p></div>
+    <div class="ft-cols">
+      <nav aria-label="Product"><h2>Product</h2><ul><li><a href="/#scan">Free AI check</a></li><li><a href="/sample-report">Sample report</a></li><li><a href="/how-it-works">How it works</a></li><li><a href="/pricing">Pricing</a></li><li><a href="/llms-txt-generator">Free llms.txt generator</a></li><li><a href="/login">Log in</a></li></ul></nav>
+      <nav aria-label="Guides"><h2>Guides</h2><ul><li><a href="/get-recommended-by-chatgpt">Get recommended by ChatGPT</a></li><li><a href="/ai-search-optimization">AI search optimization</a></li><li><a href="/ai-seo-skills">AI skills for SEO</a></li><li><a href="/llms-txt">llms.txt guide</a></li><li><a href="/ai-search-kya-hai" lang="hi">AI search गाइड (हिंदी)</a></li><li><a href="/india-ai-search-study">India AI search study</a></li><li><a href="/blog" class="all">All guides →</a></li></ul></nav>
+      <nav aria-label="Who it's for"><h2>Who it's for</h2><ul><li><a href="/for-dentists">Dentists</a></li><li><a href="/for-clinics">Clinics</a></li><li><a href="/for-restaurants">Restaurants</a></li><li><a href="/for-coaching-institutes">Coaching institutes</a></li><li><a href="/for-online-stores">Online stores</a></li><li><a href="/for-real-estate">Real estate</a></li></ul></nav>
+      <nav aria-label="Company"><h2>Company</h2><ul><li><a href="/about">About us</a></li><li><a href="/how-it-works#faq">FAQ</a></li><li><a href="/white-label">For agencies</a></li><li><a href="/business">For multi-site businesses</a></li><li><a href="/contact">Contact us</a></li></ul></nav>
+      <div class="ft-talk"><h2>Talk to us</h2><p>Questions about a check, a report or a payment? We reply within 1 business day.</p>
+        <ul><li><a href="tel:+917325883395"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>+91 73258 83395</a></li>
+        <li><a href="mailto:hello@dexosoftsolutions.com"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>hello@dexosoftsolutions.com</a></li></ul></div>
+    </div>
+    <p class="ft-note">HeyRanks is independent and not connected to OpenAI, Google, Anthropic or Perplexity. AI answers change from day to day, and nobody can guarantee that an AI will recommend a business. Results are for information only.</p>
+    <div class="ft-legal"><div><a href="/privacy">Privacy</a><a href="/terms">Terms &amp; Conditions</a><a href="/refund">Refunds &amp; Cancellations</a></div><a href="#" class="ft-up">↑ Back to top</a></div>
+    <p class="ft-small">© 2026 DexoSoft Solutions. HeyRanks is a product of DexoSoft Solutions, Plot No. 756, Raghunathpur, Bhubaneswar, Odisha 751024, India · Udyam Reg. No. UDYAM-OD-19-0169974 · Grievance officer: Dibyajyoti</p>
+  </div>
+</footer><script>
+// Shows the launch price while the server says the offer is on (same rule and session cache as index.html).
+// Without an offer, or if the request fails, the full price above stays. Checkout applies the code itself.
+(()=>{
+  let c=null;try{c=JSON.parse(sessionStorage.getItem('hr_cfg')||'null')}catch{}
+  if(c&&(!c.offer_display&&c.offer||c.plans?.['180day']?.cashfree_price!=={{P180_PAISE}}))c=null;
+  (c?Promise.resolve(c):fetch('/api/config').then(r=>r.ok?r.json():null)).then(c=>{
+    const o=c&&(c.offer_display||c.offer);
+    if(!o||o.plan!=='180day'||!(o.ends_at>new Date().toISOString()))return;
+    const fmt=n=>new Intl.NumberFormat(o.currency==='USD'?'en-US':'en-IN',{style:'currency',currency:o.currency,minimumFractionDigits:n%100?2:0}).format(n/100);
+    const ends=new Date(o.ends_at).toLocaleDateString('en-GB',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'});
+    document.querySelectorAll('.px').forEach(el=>{const s=document.createElement('s');s.textContent=fmt(o.base_paise);el.replaceChildren(s,' '+fmt(o.price_paise))});
+    document.querySelectorAll('.px-until').forEach(el=>{el.textContent=`launch price until ${ends}, `;el.hidden=false});
+  }).catch(()=>{});
+})();
+</script><script src="/assets/track.js" defer></script><script>(function(){var l=0;function g(){if(l)return;l=1;var s=document.createElement('script');s.src='/assets/support.js';document.head.appendChild(s);}['scroll','mousemove','touchstart','keydown'].forEach(function(e){document.addEventListener(e,g,{once:true,passive:true})});setTimeout(g,5000)})();</script></body></html>

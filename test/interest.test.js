@@ -9,7 +9,7 @@ const dir = mkdtempSync(join(process.cwd(), ".data", "test-interest-"));
 process.env.TURSO_DATABASE_URL = `file:${join(dir, "interest.db").replace(/\\/g, "/")}`;
 const { handleApi } = await import("../lib/api.js");
 const { d1 } = await import("../lib/db.js");
-const { namesBusiness } = await import("../lib/ai.js");
+const { namesBusiness, CHECK_VERSION } = await import("../lib/ai.js");
 const { visitorAnalytics } = await import("../lib/analytics.js");
 
 const env = { ...process.env, DB: d1(process.env), ANTHROPIC_API_KEY: "" };
@@ -34,7 +34,7 @@ test("AI check needs a known scan, reuses a cached answer, and is off without a 
   const db = env.DB, now = new Date().toISOString();
   await db.prepare("INSERT INTO free_scans (id, hostname, score, issues, context, created_at) VALUES ('s1', 'cafe.example', 61, 7, '{}', ?)").bind(now).run();
   assert.equal((await call("POST", "scan/ai", { scan_id: "s1" })).status, 503); // no ANTHROPIC_API_KEY
-  const cached = { status: "ok", version: 2, country: "India", question: "Best cafe in Pune?", recommendations: [{ name: "Cafe Example", website: "cafe.example", is_you: true }], mentioned: true };
+  const cached = { status: "ok", version: CHECK_VERSION, country: "India", question: "Best cafe in Pune?", recommendations: [{ name: "Cafe Example", website: "cafe.example", is_you: true }], mentioned: true };
   await db.prepare("INSERT INTO free_scans (id, hostname, score, issues, context, ai, ai_mentioned, created_at) VALUES ('s0', 'cafe.example', 60, 7, '{}', ?, 1, ?)")
     .bind(JSON.stringify(cached), now).run();
   const r = await call("POST", "scan/ai", { scan_id: "s1" });

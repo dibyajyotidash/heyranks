@@ -1,10 +1,10 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#0f1720">
+<meta name="theme-color" content="#ffffff">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -19,12 +19,13 @@
 <style>@font-face{font-family:Fraunces;src:url(/assets/fonts/fraunces-600.woff2) format("woff2");font-weight:400 900;font-display:swap}</style>
 <link rel="stylesheet" href="/assets/app.css">
 <script src="/assets/app.js"></script>
+<link rel="stylesheet" href="/assets/theme.css" media="screen">
 </head>
 <body>
 <header class="topbar">
   <div class="in">
     <a href="/" class="logo"><span class="logo-mark"><img src="/assets/logo-mark.svg" width="20" height="20" alt=""></span><span class="hide-sm">HeyRanks</span></a>
-    <span class="hide-sm" id="tb-host" style="color:#cbd5e1;font-size:.9rem"></span>
+    <span class="hide-sm" id="tb-host" style="color:var(--muted);font-size:.9rem"></span>
     <span class="spacer"></span>
     <select id="history-select" aria-label="Choose an audit" class="hidden"></select>
     <a href="/dashboard" class="link" id="tb-dash">Dashboard</a>

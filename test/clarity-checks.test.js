@@ -181,7 +181,7 @@ test("the first audit with the new checks doesn't call them new problems; later 
 });
 
 test("the number of checks we advertise is the number a full homepage scan runs", () => {
-  assert.equal(SCORE_VERSION, 4);
+  assert.equal(SCORE_VERSION, 5);
   const measured = { measured: true, records: [], includes: [] };
   const home = { ...record(COMPLETE.replace("</body>", "<form><input name=a></form></body>")), isHome: true, depth: 0 };
   const n = runChecks({ host: "example.com", org: "example.com", origin: "https://example.com", home, pages: [home],

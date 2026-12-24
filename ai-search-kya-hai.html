@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#0f1720">
+<meta name="theme-color" content="#0b1529">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -35,15 +35,15 @@
 </script>
 <style>
 .prose{max-width:760px}
-.prose p,.prose li{font-size:1.02rem;color:#334155;margin-top:12px}
+.prose p,.prose li{font-size:1.02rem;color:var(--ink2,#334155);margin-top:12px}
 .prose h2{font-size:clamp(1.5rem,3vw,2rem);margin:36px 0 8px}
-.prose h3{font-size:1.1rem;margin:24px 0 6px;color:#0f1720}
+.prose h3{font-size:1.1rem;margin:24px 0 6px;color:var(--ink,#0f1720)}
 .prose ul,.prose ol{padding-left:22px;margin-top:10px}
 .prose li+li{margin-top:6px}
-.prose a{color:#ff5a1f;text-decoration:underline;text-underline-offset:3px}
-.prose strong{color:#0f1720}
-.prose .lead{font-size:1.15rem;color:#334155;margin-top:16px}
-.prose code{background:#f1f5f9;border-radius:6px;padding:1px 6px;font-size:.92em;color:#0f1720}
+.prose a{color:var(--link,#c8440f);text-decoration:underline;text-underline-offset:3px}
+.prose strong{color:var(--ink,#0f1720)}
+.prose .lead{font-size:1.15rem;color:var(--ink2,#334155);margin-top:16px}
+.prose code{background:var(--card,#fff);border-radius:6px;padding:1px 6px;font-size:.92em;color:var(--ink,#0f1720)}
 .prose pre{background:#0f1720;color:#e2e8f0;border-radius:14px;padding:14px 16px;overflow-x:auto;font-size:.86rem;line-height:1.55;margin-top:12px}
 .prose pre code{background:none;padding:0;color:inherit}
 .cta-box{background:#0f1720;color:#fff;border-radius:20px;padding:28px 32px;margin-top:40px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
@@ -51,19 +51,20 @@
 .cta-box a{flex:none}
 .table-wrap{overflow-x:auto;margin-top:16px}
 .compare{width:100%;border-collapse:collapse;font-size:.93rem;min-width:560px}
-.compare th{text-align:left;padding:10px 14px;border-bottom:2px solid #e2e8f0;font-weight:700;font-size:.85rem;color:#64748b;text-transform:uppercase;letter-spacing:.06em}
-.compare td{padding:10px 14px;border-bottom:1px solid #f1f5f9;color:#334155;vertical-align:top}
-.compare td:first-child{white-space:nowrap;font-weight:700;color:#0f1720}
+.compare th{text-align:left;padding:10px 14px;border-bottom:2px solid var(--line,#e2e8f0);font-weight:700;font-size:.85rem;color:var(--muted,#64748b);text-transform:uppercase;letter-spacing:.06em}
+.compare td{padding:10px 14px;border-bottom:1px solid var(--line,#e2e8f0);color:var(--ink2,#334155);vertical-align:top}
+.compare td:first-child{white-space:nowrap;font-weight:700;color:var(--ink,#0f1720)}
 .compare tr:last-child td{border-bottom:0}
-.note{background:#fff7ed;border:1px solid #fed7aa;border-radius:16px;padding:16px 20px;margin-top:18px}
+.note{background:var(--card,#fff);border:1px solid var(--line,#e2e8f0);border-radius:16px;padding:16px 20px;margin-top:18px}
 .note p{margin-top:6px}
-.toc{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:16px 22px;margin-top:24px}
+.toc{background:var(--card,#fff);border:1px solid var(--line,#e2e8f0);border-radius:16px;padding:16px 22px;margin-top:24px}
 .toc ol{margin-top:6px}
-.sources{font-size:.82rem;color:#94a3b8;margin-top:32px}
-.sources a{color:#94a3b8}
+.sources{font-size:.82rem;color:var(--muted,#64748b);margin-top:32px}
+.sources a{color:var(--muted,#64748b)}
 .prose h1,.prose h2,.prose h3{font-family:system-ui,"Nirmala UI","Noto Sans Devanagari","Mangal",sans-serif;letter-spacing:0;line-height:1.3}
 .prose p,.prose li{line-height:1.8}
 </style>
+<link rel="stylesheet" href="/assets/theme.css" media="screen">
 </head>
 <body>
 <nav class="top" aria-label="Main">
@@ -71,6 +72,7 @@
     <a href="/" class="logo"><span class="logo-mark"><img src="/assets/logo-mark.svg" width="20" height="20" alt=""></span><span class="logo-text">HeyRanks</span></a>
     <div class="nav-links">
       <a href="/sample-report" class="nav-sample"><span class="dot" aria-hidden="true"></span>Sample report</a>
+      <a href="/how-it-works">How it works</a>
       <a href="/blog" class="nav-blog">Blog</a>
       <a href="/pricing">Pricing</a>
       <a href="/#scan" class="btn primary sm">Free AI check</a>
@@ -83,7 +85,7 @@
     <span class="eyebrow">गाइड · हिंदी में</span>
     <h1 style="font-size:clamp(2rem,5vw,3rem);margin:12px 0 14px">AI search (GEO) क्या है? ChatGPT पर अपना बिज़नेस कैसे लाएं</h1>
     <p class="lead">अब बहुत से ग्राहक Google पर लिंक ढूंढने के बजाय सीधे ChatGPT, Gemini या Perplexity से पूछते हैं: "भुवनेश्वर में सबसे अच्छा डेंटिस्ट कौन है?" AI दो-तीन नाम बताता है। अगर उनमें आपका नाम नहीं है, तो वह ग्राहक किसी और के पास चला जाता है। यह गाइड आसान भाषा में बताती है कि AI किन बिज़नेस का नाम लेता है, और आप अपनी वेबसाइट पर क्या बदल सकते हैं।</p>
-    <p class="updated" style="margin-top:10px;color:#64748b;font-size:.9rem">अपडेट: 17 दिसंबर 2026</p>
+    <p class="updated" style="margin-top:10px;color:var(--muted,#64748b);font-size:.9rem">अपडेट: 17 दिसंबर 2026</p>
 
     <nav class="toc" aria-label="इस पेज पर"><b>इस पेज पर</b>
       <ol>
@@ -164,10 +166,22 @@
 </article>
 </main>
 
-<footer>
+<footer class="site-foot">
   <div class="wrap">
-    <div>© 2026 HeyRanks · a product of DexoSoft Solutions, Bhubaneswar, India · Udyam Reg. No. UDYAM-OD-19-0169974</div>
-    <div class="links"><a href="/pricing">Pricing</a><a href="/blog">Blog</a><a href="/sample-report">Sample report</a><a href="/white-label">For agencies</a><a href="/business">For businesses</a><a href="/ai-search-optimization">AI search optimization guide</a><a href="/ai-seo-skills">AI skills for SEO</a><a href="/ai-search-kya-hai" lang="hi">AI search गाइड (हिंदी)</a><a href="/get-recommended-by-chatgpt">Get recommended by ChatGPT</a><a href="/for-dentists">For dentists</a><a href="/for-restaurants">For restaurants</a><a href="/for-clinics">For clinics</a><a href="/for-coaching-institutes">For coaching institutes</a><a href="/for-online-stores">For online stores</a><a href="/for-real-estate">For real estate</a><a href="/llms-txt-generator">Free llms.txt generator</a><a href="/llms-txt">llms.txt guide</a><a href="/terms">Terms &amp; Conditions</a><a href="/privacy">Privacy</a><a href="/refund">Refunds &amp; Cancellations</a><a href="/about">About us</a><a href="/contact">Contact us</a></div>
+    <div class="ft-top"><a href="/" class="ft-logo"><img src="/assets/logo-mark.svg" width="34" height="34" alt="" loading="lazy">HeyRanks</a>
+      <p>See whether AI recommends your business, then get the fixes that help it name you. The first check is free.</p></div>
+    <div class="ft-cols">
+      <nav aria-label="Product"><h2>Product</h2><ul><li><a href="/#scan">Free AI check</a></li><li><a href="/sample-report">Sample report</a></li><li><a href="/how-it-works">How it works</a></li><li><a href="/pricing">Pricing</a></li><li><a href="/llms-txt-generator">Free llms.txt generator</a></li><li><a href="/login">Log in</a></li></ul></nav>
+      <nav aria-label="Guides"><h2>Guides</h2><ul><li><a href="/get-recommended-by-chatgpt">Get recommended by ChatGPT</a></li><li><a href="/ai-search-optimization">AI search optimization</a></li><li><a href="/ai-seo-skills">AI skills for SEO</a></li><li><a href="/llms-txt">llms.txt guide</a></li><li><a href="/ai-search-kya-hai" lang="hi">AI search गाइड (हिंदी)</a></li><li><a href="/india-ai-search-study">India AI search study</a></li><li><a href="/blog" class="all">All guides →</a></li></ul></nav>
+      <nav aria-label="Who it's for"><h2>Who it's for</h2><ul><li><a href="/for-dentists">Dentists</a></li><li><a href="/for-clinics">Clinics</a></li><li><a href="/for-restaurants">Restaurants</a></li><li><a href="/for-coaching-institutes">Coaching institutes</a></li><li><a href="/for-online-stores">Online stores</a></li><li><a href="/for-real-estate">Real estate</a></li></ul></nav>
+      <nav aria-label="Company"><h2>Company</h2><ul><li><a href="/about">About us</a></li><li><a href="/how-it-works#faq">FAQ</a></li><li><a href="/white-label">For agencies</a></li><li><a href="/business">For multi-site businesses</a></li><li><a href="/contact">Contact us</a></li></ul></nav>
+      <div class="ft-talk"><h2>Talk to us</h2><p>Questions about a check, a report or a payment? We reply within 1 business day.</p>
+        <ul><li><a href="tel:+917325883395"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>+91 73258 83395</a></li>
+        <li><a href="mailto:hello@dexosoftsolutions.com"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>hello@dexosoftsolutions.com</a></li></ul></div>
+    </div>
+    <p class="ft-note">HeyRanks is independent and not connected to OpenAI, Google, Anthropic or Perplexity. AI answers change from day to day, and nobody can guarantee that an AI will recommend a business. Results are for information only.</p>
+    <div class="ft-legal"><div><a href="/privacy">Privacy</a><a href="/terms">Terms &amp; Conditions</a><a href="/refund">Refunds &amp; Cancellations</a></div><a href="#" class="ft-up">↑ Back to top</a></div>
+    <p class="ft-small">© 2026 DexoSoft Solutions. HeyRanks is a product of DexoSoft Solutions, Plot No. 756, Raghunathpur, Bhubaneswar, Odisha 751024, India · Udyam Reg. No. UDYAM-OD-19-0169974 · Grievance officer: Dibyajyoti</p>
   </div>
 </footer>
 <script src="/assets/track.js" defer></script>

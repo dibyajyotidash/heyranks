@@ -1,10 +1,10 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#0f1720">
+<meta name="theme-color" content="#0b1529">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -40,6 +40,7 @@
  ]}
 ]}
 </script>
+<link rel="stylesheet" href="/assets/theme.css" media="screen">
 </head>
 <body>
 <nav class="top" aria-label="Main">
@@ -47,6 +48,7 @@
     <a href="/" class="logo"><span class="logo-mark"><img src="/assets/logo-mark.svg" width="20" height="20" alt=""></span><span class="logo-text">HeyRanks</span></a>
     <div class="nav-links">
       <a href="/sample-report" class="nav-sample"><span class="dot" aria-hidden="true"></span>Sample report</a>
+      <a href="/how-it-works">How it works</a>
       <a href="/blog" class="nav-blog">Blog</a>
       <a href="/pricing">Pricing</a>
       <a href="/#scan" class="btn primary sm">Free AI check</a>
@@ -67,26 +69,6 @@
         <a href="/pricing" class="btn">See pricing</a>
       </div>
       <p class="note">No sign-up for the free check. Card needed only for the 180-Day Pass.</p>
-    </div>
-    <div>
-      <div class="mock" role="img" aria-label="Illustration: an AI answer naming a restaurant">
-        <div class="mock-top"><span class="mock-brand">Perplexity</span><span>Live search</span></div>
-        <h3>Spice Garden Restaurant</h3>
-        <span class="mono">spice-garden.example · AI visibility report</span>
-        <div class="mock-stats">
-          <div><b>78<small>/100</small></b><span>Website health</span></div>
-          <div><b>3<small>/3</small></b><span>AI knows you</span></div>
-          <div><b>3<small>/3</small></b><span>AI recommends</span></div>
-          <div><b>14<small>/18</small></b><span>Fixes done</span></div>
-        </div>
-        <div class="mock-rows" style="margin-top:16px">
-          <div class="mock-row"><span>Restaurant schema</span><i><b style="width:100%"></b></i><span style="color:#d9f99d">✓</span></div>
-          <div class="mock-row"><span>AI crawlers</span><i><b style="width:100%"></b></i><span style="color:#d9f99d">✓</span></div>
-          <div class="mock-row"><span>Mobile speed</span><i><b style="width:88%"></b></i><span>88</span></div>
-          <div class="mock-row"><span>Menu on website</span><i><b style="width:100%"></b></i><span style="color:#d9f99d">✓</span></div>
-        </div>
-      </div>
-      <p class="mock-cap">Illustration with a made-up restaurant.</p>
     </div>
   </div>
 </header>
@@ -136,24 +118,24 @@
     <h2 id="how-title">From free check to AI recommendation in 180 days</h2>
     <div class="grid3">
       <div class="card">
-        <div style="font:700 1.4rem Fraunces,serif;color:#ff5a1f;margin-bottom:10px">01</div>
+        <div style="font:700 1.4rem Fraunces,serif;color:var(--link,#c8440f);margin-bottom:10px">01</div>
         <h3>Free check, under a minute</h3>
         <p>Enter your restaurant's website. We scan it for the signals above and ask an AI assistant the question your diners ask. You see your score and who the AI named.</p>
       </div>
       <div class="card">
-        <div style="font:700 1.4rem Fraunces,serif;color:#ff5a1f;margin-bottom:10px">02</div>
+        <div style="font:700 1.4rem Fraunces,serif;color:var(--link,#c8440f);margin-bottom:10px">02</div>
         <h3>180 days of weekly fixes</h3>
         <p>Every Monday: up to 5 fixes, most important first, with the exact text or code to paste. No jargon. Forward it to your web person if needed.</p>
       </div>
       <div class="card">
-        <div style="font:700 1.4rem Fraunces,serif;color:#ff5a1f;margin-bottom:10px">03</div>
+        <div style="font:700 1.4rem Fraunces,serif;color:var(--link,#c8440f);margin-bottom:10px">03</div>
         <h3>14-day money-back guarantee</h3>
-        <p>If HeyRanks isn't useful to you, ask within 14 days of paying and we refund the full amount you paid. Nobody can promise what an AI will say, so we don't. <a href="/refund" style="color:#ff5a1f">See the terms →</a></p>
+        <p>If HeyRanks isn't useful to you, ask within 14 days of paying and we refund the full amount you paid. Nobody can promise what an AI will say, so we don't. <a href="/refund" style="color:var(--link,#c8440f)">See the terms →</a></p>
       </div>
     </div>
     <div style="margin-top:28px;text-align:center">
       <a href="/#scan" class="btn primary" style="font-size:1rem;padding:14px 32px">Check my restaurant — free →</a>
-      <p style="margin-top:12px;font-size:.86rem;color:#64748b">No sign-up for the free check · {{P180}} one-time for the 180-Day Pass</p>
+      <p style="margin-top:12px;font-size:.86rem;color:var(--muted,#64748b)">No sign-up for the free check · {{P180}} one-time for the 180-Day Pass</p>
     </div>
   </div>
 </section>
@@ -161,21 +143,33 @@
 <section class="block" aria-labelledby="faq-title">
   <div class="wrap" style="max-width:760px">
     <h2 id="faq-title">Questions</h2>
-    <details style="border-top:1px solid #e2e8f0;padding:16px 0"><summary style="cursor:pointer;font-weight:600;font-size:1rem">What questions do diners ask AI about restaurants?</summary><p style="margin-top:10px;color:#334155">Common queries: "best restaurant near me", "best [cuisine] in [city]", "restaurants open late in [area]", "family restaurant in [city]", "affordable dinner in [city]", "restaurants with parking in [area]". AI answers from your website, Zomato, Swiggy, Google reviews and business details.</p></details>
-    <details style="border-top:1px solid #e2e8f0;padding:16px 0"><summary style="cursor:pointer;font-weight:600;font-size:1rem">Does being on Zomato help with ChatGPT?</summary><p style="margin-top:10px;color:#334155">Yes, indirectly. Zomato, Swiggy and Google Maps are sources AI search engines index and cross-reference. A complete, well-reviewed presence on these platforms, combined with a clear website that AI crawlers can read, creates consistent signals across multiple sources — which is what AI assistants look for before naming a restaurant.</p></details>
-    <details style="border-top:1px solid #e2e8f0;padding:16px 0"><summary style="cursor:pointer;font-weight:600;font-size:1rem">My restaurant has great Zomato reviews. Do I still need this?</summary><p style="margin-top:10px;color:#334155">Zomato reviews are one signal, not the whole picture. AI assistants also look at your website content, schema markup, AI-crawler access and whether your own site confirms what Zomato says. Many highly-rated restaurants are invisible to AI because their websites don't have the right technical setup.</p></details>
-    <details style="border-top:1px solid #e2e8f0;padding:16px 0"><summary style="cursor:pointer;font-weight:600;font-size:1rem">How long before my restaurant appears in AI answers?</summary><p style="margin-top:10px;color:#334155">Changes to your website count only after crawlers have read it again, which can take days or weeks. What ChatGPT says changes when its training data updates or during a live search. Check monthly and look for improvement over 90–180 days.</p></details>
-    <details style="border-top:1px solid #e2e8f0;padding:16px 0;border-bottom:1px solid #e2e8f0"><summary style="cursor:pointer;font-weight:600;font-size:1rem">Do I need a developer to use HeyRanks?</summary><p style="margin-top:10px;color:#334155">No. Every fix is explained in plain language with the exact text or code to copy. If someone manages your website, just forward them the Monday email.</p></details>
-    <p style="margin-top:16px;font-size:.88rem;color:#64748b">Other industries: <a href="/for-dentists" style="color:#ff5a1f">dentists</a> · <a href="/for-clinics" style="color:#ff5a1f">clinics &amp; doctors</a> · <a href="/for-coaching-institutes" style="color:#ff5a1f">coaching institutes</a> · <a href="/for-online-stores" style="color:#ff5a1f">online stores</a> · <a href="/for-real-estate" style="color:#ff5a1f">real estate</a> · <a href="/ai-search-optimization" style="color:#ff5a1f">Full AEO guide</a></p>
+    <details style="border-top:1px solid var(--line,#e2e8f0);padding:16px 0"><summary style="cursor:pointer;font-weight:600;font-size:1rem">What questions do diners ask AI about restaurants?</summary><p style="margin-top:10px;color:var(--ink2,#334155)">Common queries: "best restaurant near me", "best [cuisine] in [city]", "restaurants open late in [area]", "family restaurant in [city]", "affordable dinner in [city]", "restaurants with parking in [area]". AI answers from your website, Zomato, Swiggy, Google reviews and business details.</p></details>
+    <details style="border-top:1px solid var(--line,#e2e8f0);padding:16px 0"><summary style="cursor:pointer;font-weight:600;font-size:1rem">Does being on Zomato help with ChatGPT?</summary><p style="margin-top:10px;color:var(--ink2,#334155)">Yes, indirectly. Zomato, Swiggy and Google Maps are sources AI search engines index and cross-reference. A complete, well-reviewed presence on these platforms, combined with a clear website that AI crawlers can read, creates consistent signals across multiple sources — which is what AI assistants look for before naming a restaurant.</p></details>
+    <details style="border-top:1px solid var(--line,#e2e8f0);padding:16px 0"><summary style="cursor:pointer;font-weight:600;font-size:1rem">My restaurant has great Zomato reviews. Do I still need this?</summary><p style="margin-top:10px;color:var(--ink2,#334155)">Zomato reviews are one signal, not the whole picture. AI assistants also look at your website content, schema markup, AI-crawler access and whether your own site confirms what Zomato says. Many highly-rated restaurants are invisible to AI because their websites don't have the right technical setup.</p></details>
+    <details style="border-top:1px solid var(--line,#e2e8f0);padding:16px 0"><summary style="cursor:pointer;font-weight:600;font-size:1rem">How long before my restaurant appears in AI answers?</summary><p style="margin-top:10px;color:var(--ink2,#334155)">Changes to your website count only after crawlers have read it again, which can take days or weeks. What ChatGPT says changes when its training data updates or during a live search. Check monthly and look for improvement over 90–180 days.</p></details>
+    <details style="border-top:1px solid var(--line,#e2e8f0);padding:16px 0;border-bottom:1px solid var(--line,#e2e8f0)"><summary style="cursor:pointer;font-weight:600;font-size:1rem">Do I need a developer to use HeyRanks?</summary><p style="margin-top:10px;color:var(--ink2,#334155)">No. Every fix is explained in plain language with the exact text or code to copy. If someone manages your website, just forward them the Monday email.</p></details>
+    <p style="margin-top:16px;font-size:.88rem;color:var(--muted)">Other industries: <a href="/for-dentists" style="color:var(--link,#c8440f)">dentists</a> · <a href="/for-clinics" style="color:var(--link,#c8440f)">clinics &amp; doctors</a> · <a href="/for-coaching-institutes" style="color:var(--link,#c8440f)">coaching institutes</a> · <a href="/for-online-stores" style="color:var(--link,#c8440f)">online stores</a> · <a href="/for-real-estate" style="color:var(--link,#c8440f)">real estate</a> · <a href="/ai-search-optimization" style="color:var(--link,#c8440f)">Full AEO guide</a></p>
   </div>
 </section>
 
 </main>
 
-<footer>
+<footer class="site-foot">
   <div class="wrap">
-    <div>© 2026 HeyRanks · a product of DexoSoft Solutions, Bhubaneswar, India · Udyam Reg. No. UDYAM-OD-19-0169974</div>
-    <div class="links"><a href="/pricing">Pricing</a><a href="/blog">Blog</a><a href="/white-label">For agencies</a><a href="/business">For businesses</a><a href="/ai-search-optimization">AI search optimization guide</a><a href="/ai-seo-skills">AI skills for SEO</a><a href="/ai-search-kya-hai" lang="hi">AI search गाइड (हिंदी)</a><a href="/get-recommended-by-chatgpt">Get recommended by ChatGPT</a><a href="/for-dentists">For dentists</a><a href="/for-restaurants">For restaurants</a><a href="/for-clinics">For clinics</a><a href="/for-coaching-institutes">For coaching institutes</a><a href="/for-online-stores">For online stores</a><a href="/for-real-estate">For real estate</a><a href="/llms-txt-generator">Free llms.txt generator</a><a href="/llms-txt">llms.txt guide</a><a href="/terms">Terms &amp; Conditions</a><a href="/privacy">Privacy</a><a href="/refund">Refunds &amp; Cancellations</a><a href="/about">About us</a><a href="/contact">Contact us</a></div>
+    <div class="ft-top"><a href="/" class="ft-logo"><img src="/assets/logo-mark.svg" width="34" height="34" alt="" loading="lazy">HeyRanks</a>
+      <p>See whether AI recommends your business, then get the fixes that help it name you. The first check is free.</p></div>
+    <div class="ft-cols">
+      <nav aria-label="Product"><h2>Product</h2><ul><li><a href="/#scan">Free AI check</a></li><li><a href="/sample-report">Sample report</a></li><li><a href="/how-it-works">How it works</a></li><li><a href="/pricing">Pricing</a></li><li><a href="/llms-txt-generator">Free llms.txt generator</a></li><li><a href="/login">Log in</a></li></ul></nav>
+      <nav aria-label="Guides"><h2>Guides</h2><ul><li><a href="/get-recommended-by-chatgpt">Get recommended by ChatGPT</a></li><li><a href="/ai-search-optimization">AI search optimization</a></li><li><a href="/ai-seo-skills">AI skills for SEO</a></li><li><a href="/llms-txt">llms.txt guide</a></li><li><a href="/ai-search-kya-hai" lang="hi">AI search गाइड (हिंदी)</a></li><li><a href="/india-ai-search-study">India AI search study</a></li><li><a href="/blog" class="all">All guides →</a></li></ul></nav>
+      <nav aria-label="Who it's for"><h2>Who it's for</h2><ul><li><a href="/for-dentists">Dentists</a></li><li><a href="/for-clinics">Clinics</a></li><li><a href="/for-restaurants">Restaurants</a></li><li><a href="/for-coaching-institutes">Coaching institutes</a></li><li><a href="/for-online-stores">Online stores</a></li><li><a href="/for-real-estate">Real estate</a></li></ul></nav>
+      <nav aria-label="Company"><h2>Company</h2><ul><li><a href="/about">About us</a></li><li><a href="/how-it-works#faq">FAQ</a></li><li><a href="/white-label">For agencies</a></li><li><a href="/business">For multi-site businesses</a></li><li><a href="/contact">Contact us</a></li></ul></nav>
+      <div class="ft-talk"><h2>Talk to us</h2><p>Questions about a check, a report or a payment? We reply within 1 business day.</p>
+        <ul><li><a href="tel:+917325883395"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>+91 73258 83395</a></li>
+        <li><a href="mailto:hello@dexosoftsolutions.com"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>hello@dexosoftsolutions.com</a></li></ul></div>
+    </div>
+    <p class="ft-note">HeyRanks is independent and not connected to OpenAI, Google, Anthropic or Perplexity. AI answers change from day to day, and nobody can guarantee that an AI will recommend a business. Results are for information only.</p>
+    <div class="ft-legal"><div><a href="/privacy">Privacy</a><a href="/terms">Terms &amp; Conditions</a><a href="/refund">Refunds &amp; Cancellations</a></div><a href="#" class="ft-up">↑ Back to top</a></div>
+    <p class="ft-small">© 2026 DexoSoft Solutions. HeyRanks is a product of DexoSoft Solutions, Plot No. 756, Raghunathpur, Bhubaneswar, Odisha 751024, India · Udyam Reg. No. UDYAM-OD-19-0169974 · Grievance officer: Dibyajyoti</p>
   </div>
 </footer>
 <script src="/assets/partners.js" defer></script>

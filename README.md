@@ -147,6 +147,7 @@ audit while one is running joins it.
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | optional | "Continue with Google" on login and signup (see *Sign in with Google*). The button only shows when both are set |
 | `SITE_URL` | yes | `https://heyranks.com`. Used for links in emails and payment return URLs. Without it, links use `https://heyranks.com` (never the request's Host header) |
 | `FREE_SCANS_PER_HOUR` | optional | Site-wide cap on free homepage scans (default 300), on top of 10 per visitor per hour |
+| `FREE_COMPARES_PER_HOUR` | optional | Site-wide limit on competitor websites checked for the free comparison table (default 600) |
 | `CRON_SECRET` | Vercel | Protects `/api/cron` (Vercel sends it automatically). Also signs audit continuations (with `SITE_URL`) |
 | `ADMIN_SECRET` | optional | Manual job run: `POST /api/weekly` with header `X-Admin-Secret`. Signs audit continuations when `CRON_SECRET` isn't set |
 | `AUDIT_DAILY_STARTS` | optional | With continuations on, how many due audits the daily cron starts (default 25) |
@@ -163,8 +164,8 @@ audit while one is running joins it.
 | `HEYRANKS_CLAUDE_MODEL` | optional | Claude model for all of the above (default `claude-opus-5-5`). `claude-sonnet-5-5` or `claude-haiku-5-5` cost less; see the cost model below |
 | `FREE_AI_MODEL` | optional | Claude model for the homepage's free "would AI recommend you?" check only (defaults to `HEYRANKS_CLAUDE_MODEL`). A larger model (e.g. `claude-sonnet-5-5`) knows more real local businesses, so the competitors it lists look right to owners |
 | `FREE_AI_CHECK_COST_CAP_USD` | optional | Hard cap on paid calls per free AI check (default 0.15). It covers Claude's answers, one call to each other assistant, and one web search when Claude names nobody |
-| `PRICE_180DAY_INR`, `PRICE_180DAY_USD`, `PRICE_DFY_INR` | optional | 180-Day Pass price in rupees and dollars, and the "We do it for you" price (defaults 2549, 30 and 4999; `lib/plans.js`). Redeploy after changing them |
-| `PRICE_DISPLAY` | optional | Unset: visitors in India see rupees, everyone else dollars. `USD`: dollars for everyone |
+| `PRICE_180DAY_INR`, `PRICE_180DAY_USD`, `PRICE_DFY_INR`, `PRICE_DFY_USD` | optional | 180-Day Pass price in rupees and dollars, and the "We do it for you" price (defaults 2549, 30, 4999 and 59; `lib/plans.js`). Redeploy after changing them |
+| `PRICE_DISPLAY` | optional | Unset: everyone sees dollars, and checkout shows the rupee charge. `INR`: rupees for visitors in India |
 | `DATAFORSEO_LOGIN`, `DATAFORSEO_PASSWORD` | optional | Keyword volumes/difficulty/rankings, competitor suggestions, keyword overlap and backlinks. Without them those sections say "not configured" (nothing is estimated) |
 | `OPENAI_API_KEY` (+ optional `OPENAI_MODEL`, default gpt-6.1-terra) | optional | ChatGPT (OpenAI API) as an AI-visibility provider, also asked once in the free AI check |
 | `GEMINI_API_KEY` (`GEMINI_MODEL` optional, default `gemini-3.8-flash`) | optional | Gemini as an AI-visibility provider |
