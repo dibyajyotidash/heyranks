@@ -35,7 +35,7 @@
       t: "You pay securely through **Cashfree**: UPI, debit or credit card, or net banking. Your plan switches on as soon as the payment goes through, and a receipt is emailed to you.",
       l: [L("Start for {{P180}}", "/signup?plan=180day")] }) },
     { k: /ai check|free check|how.*(work|check)|chatgpt|gemini|claude|perplexity|recommend|ai search|aeo|geo/i, a: () => ({
-      t: "The free check reads your homepage to understand what you do and where, then asks an AI assistant the question your customers ask (like \"best dental clinic in Bhubaneswar\"), **without showing it your website**. You see who it recommends and whether you're one of them.\n\nThe fixes we send help every assistant understand you: ChatGPT, Gemini, Claude and Perplexity.",
+      t: "The free check reads your homepage to understand what you do and where, then asks Claude, an AI assistant, the question your customers ask (like \"best dental clinic in Bhubaneswar\"), **without showing it your website**. You see who it recommends and whether you're one of them.\n\nThe fixes we send help every assistant understand you: ChatGPT, Gemini, Claude and Perplexity.",
       l: [L("Run the free check", "/#scan")] }) },
     { k: /how long|when|results?|time|days|weeks|fast|quick/i, a: () => ({
       t: "Your first report arrives on the Monday after you sign up. Most fixes take minutes to apply. AI assistants update what they know over weeks, which is why the pass runs **180 days** and re-checks AI answers every month.",
