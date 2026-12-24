@@ -27,7 +27,7 @@
 <style>body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--card,#fff);color:var(--ink,#0f1720);line-height:1.7;margin:0}
 .w{max-width:760px;margin:0 auto;padding:40px 24px 80px}a{color:var(--link,#c8440f)}nav a{color:var(--ink,#0f1720);font-weight:700;text-decoration:none}
 h1{font-family:Fraunces,serif;font-size:2.4rem;margin:36px 0 4px}h2{font-size:1.15rem;margin-top:32px}small{color:var(--muted,#64748b)}
-li{margin:6px 0}
+li{margin:6px 0}.px,.px-until{font-style:normal}.px s{opacity:.7;font-weight:400}.tier h2 .px s{font-size:.6em}
 /* Faint HeyRanks logo watermark, top right behind the content (same look as og.png). The same rule is in index.html, assets/partners.css, assets/app.css and the pages with their own styles; test/watermark.test.js checks they all have it. */
 body::before{content:"";position:absolute;top:110px;right:0;width:430px;height:470px;background:url(/assets/logo-mark.svg) no-repeat 0 0/470px 470px;opacity:.12;pointer-events:none;z-index:-1}
 @media(max-width:700px){body::before{top:96px;width:200px;height:240px;background-size:240px 240px;opacity:.07}}
@@ -46,7 +46,7 @@ body::before{content:"";position:absolute;top:110px;right:0;width:430px;height:4
     </div>
   </div>
 </nav>
-<div class="w wide"><h1>Products &amp; Pricing</h1><small>180-Day Pass: {{P180}} ({{P180_ALT}}). Done for you: {{P180_DFY}}. Checkout shows the exact amount and currency you will be charged in before you pay. One-time payments, no auto-renewal.</small>
+<div class="w wide"><h1>Products &amp; Pricing</h1><small>180-Day Pass: <span class="px">{{P180}}</span> (<span class="px-until" hidden></span>{{P180_ALT}}). Done for you: {{P180_DFY}}. Checkout shows the exact amount and currency you will be charged in before you pay. One-time payments, no auto-renewal.</small>
 <p>HeyRanks is an online service that checks your website for the technical basics Google and AI assistants rely on (SEO, speed, security, email authentication and AI-crawler access), explains each problem in plain English, and gives you the code to fix it.</p>
 <div class="tiers">
 <section class="tier"><h2>1. Free website scan <b>{{P180_FREE}}</b><span>no signup</span></h2><ul>
@@ -57,7 +57,7 @@ body::before{content:"";position:absolute;top:110px;right:0;width:430px;height:4
 </ul>
 <a class="tier-btn" href="/#scan">Start free analysis →</a>
 </section>
-<section class="tier main"><h2>2. 180-Day Pass <b>{{P180}}</b><span>one-time; {{P180_ALT}}</span></h2><ul>
+<section class="tier main"><h2>2. 180-Day Pass <b><i class="px">{{P180}}</i></b><span>one-time; <i class="px-until" hidden></i>{{P180_ALT}}</span></h2><ul>
 <li>A website report by email every Monday for 180 days (26 reports)</li>
 <li>Full-site audit of up to 50 pages, with evidence and a fix for every issue</li>
 <li>Up to 5 prioritised fixes a week, each with code to copy</li>
@@ -66,7 +66,7 @@ body::before{content:"";position:absolute;top:110px;right:0;width:430px;height:4
 <li>Monthly, quarterly, half-yearly and yearly summaries, score history and dashboard</li>
 <li>Rescan any time (up to 10 times a day), for 1 website</li>
 </ul>
-<a class="tier-btn" href="/signup?plan=180day">Buy the 180-Day Pass for {{P180}} →</a>
+<a class="tier-btn" href="/signup?plan=180day">Buy the 180-Day Pass for <span class="px">{{P180}}</span> →</a>
 <p><a href="/sample-report">See a full sample report first</a>: what one Monday report contains, for a made-up business.</p>
 </section>
 <section class="tier"><h2 id="done-for-you">3. We do it for you <b>{{P180_DFY}}</b><span>one-time; includes the 180-Day Pass</span></h2><ul>
@@ -105,4 +105,19 @@ body::before{content:"";position:absolute;top:110px;right:0;width:430px;height:4
     <div class="ft-legal"><div><a href="/privacy">Privacy</a><a href="/terms">Terms &amp; Conditions</a><a href="/refund">Refunds &amp; Cancellations</a></div><a href="#" class="ft-up">↑ Back to top</a></div>
     <p class="ft-small">© 2026 DexoSoft Solutions. HeyRanks is a product of DexoSoft Solutions, Plot No. 756, Raghunathpur, Bhubaneswar, Odisha 751024, India · Udyam Reg. No. UDYAM-OD-19-0169974 · Grievance officer: Dibyajyoti</p>
   </div>
-</footer><script src="/assets/track.js" defer></script><script>(function(){var l=0;function g(){if(l)return;l=1;var s=document.createElement('script');s.src='/assets/support.js';document.head.appendChild(s);}['scroll','mousemove','touchstart','keydown'].forEach(function(e){document.addEventListener(e,g,{once:true,passive:true})});setTimeout(g,5000)})();</script></body></html>
+</footer><script>
+// Shows the launch price while the server says the offer is on (same rule and session cache as index.html).
+// Without an offer, or if the request fails, the full price above stays. Checkout applies the code itself.
+(()=>{
+  let c=null;try{c=JSON.parse(sessionStorage.getItem('hr_cfg')||'null')}catch{}
+  if(c&&(!c.offer_display&&c.offer||c.plans?.['180day']?.cashfree_price!=={{P180_PAISE}}))c=null;
+  (c?Promise.resolve(c):fetch('/api/config').then(r=>r.ok?r.json():null)).then(c=>{
+    const o=c&&(c.offer_display||c.offer);
+    if(!o||o.plan!=='180day'||!(o.ends_at>new Date().toISOString()))return;
+    const fmt=n=>new Intl.NumberFormat(o.currency==='USD'?'en-US':'en-IN',{style:'currency',currency:o.currency,minimumFractionDigits:n%100?2:0}).format(n/100);
+    const ends=new Date(o.ends_at).toLocaleDateString('en-GB',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'});
+    document.querySelectorAll('.px').forEach(el=>{const s=document.createElement('s');s.textContent=fmt(o.base_paise);el.replaceChildren(s,' '+fmt(o.price_paise))});
+    document.querySelectorAll('.px-until').forEach(el=>{el.textContent=`launch price until ${ends}, `;el.hidden=false});
+  }).catch(()=>{});
+})();
+</script><script src="/assets/track.js" defer></script><script>(function(){var l=0;function g(){if(l)return;l=1;var s=document.createElement('script');s.src='/assets/support.js';document.head.appendChild(s);}['scroll','mousemove','touchstart','keydown'].forEach(function(e){document.addEventListener(e,g,{once:true,passive:true})});setTimeout(g,5000)})();</script></body></html>
