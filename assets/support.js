@@ -32,7 +32,7 @@
       t: "**180-Day Pass: {{P180_NOW}} one-time** (less than {{P180_DAY}} a day). You make the fixes with our step-by-step help.\n\n**We do it for you: {{P180_DFY}} one-time**, with the pass included.\n\nNo subscription and no auto-renewal.\n\nThe AI check on the homepage is **free**, with no signup.",
       l: [L("Start for {{P180_NOW}}", "/signup?plan=180day"), L("We do it for you", "/pricing#done-for-you")] }) },
     { k: /pay|upi|card|net.?bank|cashfree|invoice|gst|receipt/i, a: () => ({
-      t: "You pay securely through **Cashfree**, by debit or credit card. In India you can also use UPI or net banking. Your plan switches on as soon as the payment goes through, and a receipt is emailed to you.",
+      t: "You pay securely through **{{P180_PROVIDER}}**, by debit or credit card. In India you can also use UPI or net banking. Your plan switches on as soon as the payment goes through, and a receipt is emailed to you.",
       l: [L("Start for {{P180_NOW}}", "/signup?plan=180day")] }) },
     { k: /ai check|free check|how.*(work|check)|chatgpt|gemini|claude|perplexity|recommend|ai search|aeo|geo/i, a: () => ({
       t: "The free check reads your homepage to understand what you do and where, then asks Claude, an AI assistant, the question your customers ask (like \"best dental clinic in Austin\"), **without showing it your website**. You see who it recommends and whether you're one of them.\n\nThe fixes we send help every assistant understand you: ChatGPT, Gemini, Claude and Perplexity.",
@@ -53,7 +53,7 @@
       t: "You can log in with your password, or ask for a one-time login link by email. Forgot your password? Reset it in a few seconds.",
       l: [L("Log in", "/login"), L("Reset password", "/reset")] }) },
     { k: /privacy|data|safe|secure|gdpr|store/i, a: () => ({
-      t: "We only read your public website and DNS records. We never ask for your passwords, we don't store card details (Cashfree handles payments), and you can delete your account at any time.",
+      t: "We only read your public website and DNS records. We never ask for your passwords, we don't store card details (payments are handled by {{P180_PROVIDER}}), and you can delete your account at any time.",
       l: [L("Privacy policy", "/privacy")] }) },
     { k: /who|company|team|founder|dexosoft|trust|real|legit|scam|contact|human|talk|call|phone|email|whatsapp|support/i, a: () => ({
       t: "HeyRanks is made by **DexoSoft Solutions**, a Udyam-registered software company in Bhubaneswar. Email hello@dexosoftsolutions.com and a person replies within 1 business day.",

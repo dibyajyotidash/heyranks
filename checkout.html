@@ -196,7 +196,7 @@ payBtn.addEventListener("click", async () => {
   payBtn.disabled = true; payBtn.textContent = "Opening payment…"; say("");
   try {
     const config = await api("config");
-    if (!config.cashfree) {
+    if (!config.pay_with) {
       const link = config.payment_links?.[plan];
       if (link) { location.href = link; return; }
       throw new Error("Online payment isn't set up yet. Email hello@dexosoftsolutions.com.");
@@ -225,7 +225,10 @@ api("me").then(d => {
   try { stored = sessionStorage.getItem("hr_coupon"); sessionStorage.removeItem("hr_coupon"); } catch {}
   if (stored) { openCouponRow(true); applyCoupon(stored); }
   else priceReady.then(c => c && showOffer(c.offer));
-  priceReady.then(() => { if (!IN_INDIA) document.getElementById("co-secure").textContent = `🔒 Secure payment via Cashfree · debit or credit card${CURRENCY === "USD" ? ", charged in US dollars" : ". Your bank converts the rupee charge and may add a fee"}`; });
+  priceReady.then(c => {
+    if (c?.pay_with === "dodo") document.getElementById("co-secure").textContent = "🔒 Secure payment via Dodo Payments · debit or credit card, charged in US dollars";
+    else if (!IN_INDIA) document.getElementById("co-secure").textContent = `🔒 Secure payment via Cashfree · debit or credit card${CURRENCY === "USD" ? ", charged in US dollars" : ". Your bank converts the rupee charge and may add a fee"}`;
+  });
 }).catch(() => {
   location.replace("/login?next=" + encodeURIComponent(location.pathname + location.search));
 });

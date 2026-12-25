@@ -1212,14 +1212,14 @@ function renderAccount() {
 
 async function renderPlan() {
   config ??= await api("config").catch(() => ({ payment_links: {}, plans: {} }));
-  // Cashfree checkout when it's configured; otherwise a payment link, otherwise email us.
+  // Online checkout when it's configured; otherwise a payment link, otherwise email us.
   const link = plan => {
-    if (config.cashfree) return "#";
+    if (config.pay_with) return "#";
     const url = config.payment_links?.[plan];
     return url ? `${esc(url)}${url.includes("?") ? "&" : "?"}prefilled_email=${encodeURIComponent(me.email)}`
       : `mailto:hello@dexosoftsolutions.com?subject=${encodeURIComponent(`Upgrade ${me.email} to ${plan}`)}`;
   };
-  // Shown in the site's currency, or in rupees to buyers in India. This button goes straight to Cashfree, so the hint
+  // Shown in the site's currency, or in rupees to buyers in India. This button goes straight to the payment page, so the hint
   // below it states the exact charge when that differs.
   // While the launch offer lasts, both are the launch price: the server applies it to every order.
   const now = (price, offer) => price && offer?.plan === "180day" ? { currency: price.currency, amount: offer.price_paise } : price;
@@ -1238,7 +1238,9 @@ async function renderPlan() {
     ${p !== "lifetime" ? `<div class="row">
       <a class="btn primary sm" data-buy="180day" href="${link("180day")}">${p === "180day" ? "Add 180 days" : "180-Day Pass"} · ${HR.money(shown.amount, shown.currency)}</a>
     </div>
-    <p class="hint" style="margin-top:8px">${config.cashfree
+    <p class="hint" style="margin-top:8px">${config.pay_with === "dodo"
+      ? "One-time payment in US dollars through Dodo Payments, by debit or credit card. Your plan switches on as soon as it goes through."
+      : config.pay_with
       ? charged + "One-time payment through Cashfree: UPI, cards, net banking or wallets. Your plan switches on as soon as it goes through."
       : config.payment_links?.["180day"]
         ? `Pay with ${esc(me.email)} and your plan switches on automatically${me.email_verified ? "" : " once your email is confirmed"}.`
@@ -1246,7 +1248,7 @@ async function renderPlan() {
 }
 document.getElementById("plan-card").addEventListener("click", async e => {
   const b = e.target.closest("[data-buy]");
-  if (!b || !config?.cashfree) return;
+  if (!b || !config?.pay_with) return;
   e.preventDefault();
   b.classList.add("disabled"); b.textContent = "Opening payment…";
   try { await HR.checkout(b.dataset.buy); }
