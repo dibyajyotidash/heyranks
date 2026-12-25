@@ -1221,9 +1221,12 @@ async function renderPlan() {
   };
   // Shown in the site's currency, or in rupees to buyers in India. This button goes straight to Cashfree, so the hint
   // below it states the exact charge when that differs.
-  const shown = (config.country === "IN" && config.price) || config.display || { currency: "USD", amount: config.plans?.["180day"]?.price ?? 0 };
-  const charged = config.price && config.price.currency !== shown.currency
-    ? `You'll be charged ${HR.money(config.price.amount, config.price.currency)} (Indian rupees). ` : "";
+  // While the launch offer lasts, both are the launch price: the server applies it to every order.
+  const now = (price, offer) => price && offer?.plan === "180day" ? { currency: price.currency, amount: offer.price_paise } : price;
+  const price = now(config.price, config.offer), display = now(config.display, config.offer_display || config.offer);
+  const shown = (config.country === "IN" && price) || display || { currency: "USD", amount: config.plans?.["180day"]?.price ?? 0 };
+  const charged = price && price.currency !== shown.currency
+    ? `You'll be charged ${HR.money(price.amount, price.currency)} (Indian rupees). ` : "";
   const p = me.plan_active;
   document.getElementById("plan-card").innerHTML = `
     <div class="card-head"><div><h2>Plan</h2><p>${p === "free" ? "Free forever. Upgrade any time." : p === "lifetime" ? "Paid once. Reports for life." : `Active until ${date(me.plan_expires_at)}`}</p></div><span class="badge ${p === "free" ? "" : "good"}">${esc(me.plan_label)}</span></div>

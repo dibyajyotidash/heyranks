@@ -27,7 +27,7 @@
     return fmt(Math.round(n));
   };
   const money = (minor, cur = "INR") => new Intl.NumberFormat(cur === "INR" ? "en-IN" : "en-US", {
-    style: "currency", currency: cur, maximumFractionDigits: minor % 100 ? 2 : 0, minimumFractionDigits: 0,
+    style: "currency", currency: cur, maximumFractionDigits: minor % 100 ? 2 : 0, minimumFractionDigits: minor % 100 ? 2 : 0,
   }).format((minor || 0) / 100);
   const date = (iso, o = { day: "numeric", month: "short", year: "numeric" }) =>
     iso ? new Date(iso.length === 10 ? iso + "T00:00:00Z" : iso).toLocaleDateString("en-GB", { timeZone: "UTC", ...o }) : "–";
