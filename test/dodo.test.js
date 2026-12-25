@@ -75,6 +75,15 @@ test("buyers outside India pay dollars through Dodo, buyers in India rupees thro
   assert.equal(r.data.checkout_url, undefined);
 });
 
+test("TEST_COUNTRY works on preview deployments and never in production", async () => {
+  Object.assign(env, { TEST_COUNTRY: "US", VERCEL_ENV: "production" });
+  try {
+    assert.equal((await call("GET", "config", { headers: IN })).data.pay_with, "cashfree");
+    env.VERCEL_ENV = "preview";
+    assert.equal((await call("GET", "config", { headers: IN })).data.pay_with, "dodo");
+  } finally { delete env.TEST_COUNTRY; delete env.VERCEL_ENV; }
+});
+
 test("without the Dodo variables nothing changes", async () => {
   const id = env.DODO_PRODUCT_180DAY;
   delete env.DODO_PRODUCT_180DAY;

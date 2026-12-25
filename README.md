@@ -158,6 +158,7 @@ audit while one is running joins it.
 | `DODO_PAYMENTS_API_KEY`, `DODO_PRODUCT_180DAY` | optional | Dodo Payments key and product id. With both set, buyers outside India pay in US dollars through Dodo |
 | `DODO_ENV` | with Dodo | `test` (default) or `live` |
 | `DODO_WEBHOOK_SECRET` | with Dodo | Signing secret of the webhook (`whsec_…`) |
+| `TEST_COUNTRY` | preview only | Country code (e.g. `US`) used instead of the visitor's on Vercel preview deployments, to test the dollar checkout. Ignored in production |
 | `PAYMENT_LINK_180DAY`, `PAYMENT_LINK_LIFETIME` | optional | Fallback payment links, used only when Cashfree isn't configured |
 | `GA4_MEASUREMENT_ID` | optional | Google Analytics 4 id (`G-…`). Loaded by `assets/track.js` with conversion events `scan_completed`, `generate_lead`, `sign_up`, `begin_checkout`, `purchase` |
 | `GOOGLE_ADS_ID` | optional | Google Ads tag (`AW-…`), loaded alongside GA4 |
