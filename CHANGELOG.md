@@ -3,6 +3,7 @@
 ## Unreleased (branch `claude/project-thread-n18v5a`, 24 December 2026)
 
 ### Changed
+- **Price outside India:** $29 once the launch offer ends and dollar payments are on; India stays at ₹999, shown as $12.
 - **Prices:** dollars on every page and rupees at checkout for buyers in India, filled in by one script (`assets/price.js`) on every public page. When the
   launch offer ends on 31 December 2026 the 180-Day Pass is a plain ₹999 ($12), with nothing struck through.
 - **Free check:** Claude also answers once from a web search, shown as its own column. A name with no website that the

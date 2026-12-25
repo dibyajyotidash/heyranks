@@ -284,15 +284,16 @@ test("PRICE_DISPLAY=INR shows rupees on the pages again", async () => {
   assert.equal(t.P180_PAISE, "47500", "what Cashfree charges in India");
 });
 
-const defaultTokens = async at => {
+const defaultTokens = async (at, extra = {}) => {
   const { execFileSync } = await import("node:child_process");
-  const env = { ...process.env };
+  const env = { ...process.env, ...extra };
   delete env.PRICE_180DAY_USD; delete env.PRICE_180DAY_INR; delete env.PRICE_DISPLAY;
   const out = execFileSync(process.execPath, ["--input-type=module", "-e",
     `const D = Date, t = D.parse(${JSON.stringify(at)});
      globalThis.Date = class extends D { constructor(...a) { a.length ? super(...a) : super(t); } static now() { return t; } };
      const m = await import(${JSON.stringify(new URL("../lib/plans.js", import.meta.url).href)});
-     console.log(JSON.stringify({ t: m.PRICE_TOKENS, plan: m.PLANS["180day"], inr: m.publicOffer(), usd: m.publicOffer(undefined, "USD") }))`],
+     console.log(JSON.stringify({ t: m.PRICE_TOKENS, plan: m.PLANS["180day"], inr: m.publicOffer(), usd: m.publicOffer(undefined, "USD"),
+       shown: m.planPrice("180day", "USD", "INR"), shownNext: m.publicOffer(undefined, "USD", "INR")?.next_paise }))`],
     { env }).toString();
   return JSON.parse(out);
 };
@@ -309,7 +310,7 @@ test("while the launch offer runs, pages show dollars and what a buyer pays toda
   assert.equal(t.P180_DFY, "$59");
   assert.deepEqual([plan.price, plan.cashfree_price], [3000, 254900]);
   assert.deepEqual([inr.price_paise, usd.price_paise], [76470, 900]);
-  assert.deepEqual([inr.next_paise, usd.next_paise], [99900, 1200], "pages say what it costs when the offer ends");
+  assert.deepEqual([inr.next_paise, usd.next_paise], [99900, 2900], "pages say what it costs when the offer ends");
 });
 
 test("from 1 January the pass is a plain ₹999 ($12) with no offer", async () => {
@@ -320,5 +321,19 @@ test("from 1 January the pass is a plain ₹999 ($12) with no offer", async () =
   assert.equal(t.P180_DAY, "$0.07");
   assert.equal(t.P180_ALT, "charged in Indian rupees at checkout");
   assert.equal(t.P180_LD, '"price": "12", "priceCurrency": "USD"');
-  assert.deepEqual([plan.price, plan.cashfree_price, inr], [1200, 99900, null]);
+  assert.deepEqual([plan.price, plan.cashfree_price, inr], [2900, 99900, null]);
+});
+
+test("with dollar payments on, buyers outside India see $29 after the launch and India keeps ₹999 ($12)", async () => {
+  const dodo = { DODO_PAYMENTS_API_KEY: "k", DODO_PRODUCT_180DAY: "p" };
+  const now = await defaultTokens("2026-12-25T00:00:00Z", dodo);
+  assert.equal(now.t.P180_NOW, "$9");
+  assert.equal(now.t.P180_TERMS, "$9 until 31 Dec 2026, then $29 (in India ₹764.70, then ₹999)");
+  assert.equal(now.shownNext, 1200, "visitors in India are told $12, the rupee price in dollars");
+  const later = await defaultTokens("2027-01-01T00:00:00Z", dodo);
+  assert.equal(later.t.P180_NOW, "$29");
+  assert.equal(later.t.P180_TERMS, "$29 (₹999 in India)");
+  assert.equal(later.t.P180_ALT, "₹999 in India");
+  assert.equal(later.t.P180_LD, '"price": "29", "priceCurrency": "USD"');
+  assert.deepEqual([later.plan.price, later.plan.cashfree_price, later.shown], [2900, 99900, 1200]);
 });

@@ -3,7 +3,7 @@
      now    the price today
      day    the same price per day          alt    a note about the other currency or the offer
      free   zero in the right currency      dfy    "we do it for you"
-     until  "$9 until …, then $12"          topbar " Until …, then $12."         offer  the offer line under the price
+     until  "$9 until …, then $29"          topbar " Until …, then $29."         offer  the offer line under the price
    If the request fails, the price the page was built with stays. Checkout always states the exact charge.
    window.hrPrice.ready resolves to the config (or null), for scripts that need it. */
 (() => {
