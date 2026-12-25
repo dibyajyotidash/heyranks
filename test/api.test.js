@@ -202,6 +202,7 @@ test("white-label and business requests: validated, saved, admin-only", async ()
   assert.equal((await call("POST", "partners", { body: good })).status, 201);
   for (const [field, value] of [["kind", "reseller"], ["name", "A"], ["company", ""], ["email", "nope"], ["phone", "12345"], ["phone", "call me maybe 1234567890"], ["sites", "lots"], ["website", "not a site"]])
     assert.equal((await call("POST", "partners", { body: { ...good, [field]: value } })).status, 400, `${field}=${value}`);
+  assert.equal((await call("POST", "partners", { body: { ...good, phone: "", sites: "bad" } })).data.error, "Please choose how many websites.", "the phone number is optional");
   assert.equal((await call("POST", "partners", { body: { ...good, company: "Spam Co", website_url: "http://spam.example" } })).status, 201, "bots get a normal answer");
   assert.equal((await call("POST", "partners", { body: { ...good, kind: "business", company: "Smile Chain", sites: "21-50", cities: "Bhubaneswar, Cuttack", needs: ["city_questions"] } })).status, 201);
 

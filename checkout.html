@@ -225,7 +225,7 @@ api("me").then(d => {
   try { stored = sessionStorage.getItem("hr_coupon"); sessionStorage.removeItem("hr_coupon"); } catch {}
   if (stored) { openCouponRow(true); applyCoupon(stored); }
   else priceReady.then(c => c && showOffer(c.offer));
-  priceReady.then(() => { if (CURRENCY === "USD") document.getElementById("co-secure").textContent = "🔒 Secure payment via Cashfree · charged in US dollars by card"; });
+  priceReady.then(() => { if (!IN_INDIA) document.getElementById("co-secure").textContent = `🔒 Secure payment via Cashfree · debit or credit card${CURRENCY === "USD" ? ", charged in US dollars" : ". Your bank converts the rupee charge and may add a fee"}`; });
 }).catch(() => {
   location.replace("/login?next=" + encodeURIComponent(location.pathname + location.search));
 });

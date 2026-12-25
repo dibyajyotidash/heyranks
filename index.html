@@ -96,7 +96,7 @@
       </div>
       <div class="search">
         <svg class="globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>
-        <input id="kw" type="text" maxlength="80" enterkeyhint="go" placeholder="Keyword (optional), like dentist in Pune" autocomplete="off" aria-label="Keyword your customers search for (optional)" title="What your customers type. Your rank is for this keyword. Leave it empty and we choose the question from your homepage.">
+        <input id="kw" type="text" maxlength="80" enterkeyhint="go" placeholder="Keyword (optional), like dentist in Austin" autocomplete="off" aria-label="Keyword your customers search for (optional)" title="What your customers type. Your rank is for this keyword. Leave it empty and we choose the question from your homepage.">
       </div></div>
       <fieldset class="picks">
         <legend>What we check for you</legend>
@@ -393,6 +393,8 @@ function cmpCell(k,x,c){
   if(k==='ready'){const v=x.facts.readiness;return v==null?NA:`<b class="${v>=80?'hi':v>=60?'mid':'lo'}">${v}%</b>`}
   const v=x.facts.areas[k]; return v==null?NA:v>=AREA_OK?YES:pct(v);
 }
+// A question that quotes the keyword, shown inside quotation marks itself: use single marks for the inner pair.
+const inQuotes=q=>String(q).replace(/“([^”]*)”/g,'‘$1’');
 // Best average position first. An assistant that didn't name a business counts as one place below the end of a list.
 const avgRank=(x,c)=>{const e=c.engines.filter(k=>x.ranks[k]!=null);return e.length?e.reduce((t,k)=>t+(Number(x.ranks[k])||11),0)/e.length:99};
 const shown=c=>c.read?c.engines.filter(e=>c.me.ranks[e]!=null):c.engines;
@@ -434,7 +436,7 @@ function drawAll(c){
   document.getElementById('you-box').innerHTML=`<div class="you-name"><b>${esc(c.me.host)}</b> <i>YOU</i>${c.me.state==='closed'?'<small>your site blocks our reader</small>':''}</div><dl class="big">${[['Your website rank',webBig],['Your website score',myBig]].map(([t,v])=>`<div><dt>${t}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
   document.getElementById('cmp-scroll').hidden=c.read&&!c.rivals.length; // your own row alone compares nothing
   document.getElementById('cmp-t').innerHTML=`<thead><tr><th scope="col">AI rank</th><th scope="col">Website</th>${cols.map(([t])=>`<th scope="col">${esc(t)}</th>`).join('')}</tr></thead><tbody>${rows.map(x=>`<tr${x===c.me?' class="you"':''}><td class="rk">${!c.read?WAIT:r.place(x)?`#${r.place(x)}`:'–'}</td><th scope="row">${esc(x.name||x.host)}${x===c.me?' <i>YOU</i>':''}${rowNote(x)}</th>${cols.map(([,f])=>`<td>${f(x)}</td>`).join('')}</tr>`).join('')}</tbody>`;
-  document.getElementById('cmp-key').textContent=`AI rank: the average position across the assistants shown, when we asked them ${c.question?`“${c.question}”`:"your customers' question"}. An assistant that left a business out counts as 11th place; “–” means none of them gave it a position. If a number is missing from the list, AI named a business there that didn't fit in the table. Claude is asked 3 times from memory and its answers are combined; every other column is one answer. Answers change from day to day, so treat a rank as a snapshot. Website score: the same 60+ homepage checks for every website, out of 100, with its place next to it. It doesn't decide the AI rank. Percentages: how much of that area's checks passed. Competitor Gap: basics they have and you don't. n/a: we couldn't measure it this time; we never fill in a guess.`;
+  document.getElementById('cmp-key').textContent=`AI rank: the average position across the assistants shown, when we asked them ${c.question?`“${inQuotes(c.question)}”`:"your customers' question"}. An assistant that left a business out counts as 11th place; “–” means none of them gave it a position. If a number is missing from the list, AI named a business there that didn't fit in the table. Claude is asked 3 times from memory and its answers are combined; every other column is one answer. Answers change from day to day, so treat a rank as a snapshot. Website score: the same 60+ homepage checks for every website, out of 100, with its place next to it. It doesn't decide the AI rank. Percentages: how much of that area's checks passed. Competitor Gap: basics they have and you don't. n/a: we couldn't measure it this time; we never fill in a guess.`;
 }
 // Once everything is checked, competitors we couldn't open go last: a row of n/a at the top hides the useful ones.
 const shut=(x,c)=>c.done&&!x.facts&&x!==c.me?1:0;
@@ -449,12 +451,12 @@ function drawCmp(c){
   const rivals=[...c.rivals].sort((a,b)=>(scanned?shut(a,c)-shut(b,c):0)||avgRank(a,c)-avgRank(b,c)||(b.facts?.readiness??-1)-(a.facts?.readiness??-1));
   const r=compareRanks(c),row=x=>`<tr><td class="rk">${!c.read?WAIT:r.place(x)?`#${r.place(x)}`:'–'}</td><th scope="row">${esc(x.name||x.host)}${rowNote(x)}</th>${cols.map(([k])=>`<td>${cmpCell(k,x,c)}</td>`).join('')}</tr>`;
   document.getElementById('cmp-t').innerHTML=`<thead><tr><th scope="col">#</th><th scope="col">Competitor</th>${cols.map(([,t])=>`<th scope="col">${esc(t)}</th>`).join('')}</tr></thead><tbody>${rivals.map(row).join('')}</tbody>`;
-  document.getElementById('cmp-key').textContent=`${c.want.includes('ai')?`#: overall place among every business named, you included; “–” means not named. AI columns: the position in that assistant's list when we asked it ${c.question?`“${c.question}”`:"your customers' question"}. Claude is asked 3 times from memory and its answers are combined; every other column is one answer. Answers change from day to day, so treat a rank as a snapshot. n/a: we couldn't ask or check it this time. `:''}${c.want.includes('gap')?`Competitor Gap: basics they have and you don't. `:''}${scanned?`✓: at least ${AREA_OK}% of that area's checks passed. A percentage: how much of that area passed. Homepage readiness: how well AI tools can read the homepage, not whether they name you.`:''}`;
+  document.getElementById('cmp-key').textContent=`${c.want.includes('ai')?`#: overall place among every business named, you included; “–” means not named. AI columns: the position in that assistant's list when we asked it ${c.question?`“${inQuotes(c.question)}”`:"your customers' question"}. Claude is asked 3 times from memory and its answers are combined; every other column is one answer. Answers change from day to day, so treat a rank as a snapshot. n/a: we couldn't ask or check it this time. `:''}${c.want.includes('gap')?`Competitor Gap: basics they have and you don't. `:''}${scanned?`✓: at least ${AREA_OK}% of that area's checks passed. A percentage: how much of that area passed. Homepage readiness: how well AI tools can read the homepage, not whether they name you.`:''}`;
 }
 let cmpRun=0;
 /** The three most important homepage fixes, right under the rank: what to do about it. */
 function topFixes(d){
-  const box=document.getElementById('top-fixes'),list=(d?.top_issues||[]).slice(0,3);
+  const box=document.getElementById('top-fixes'),all=d?.top_issues||[],main=all.filter(x=>x.severity!=='low'),list=(main.length?main:all).slice(0,3); // minor points only when there is nothing bigger
   box.hidden=!list.length;
   if(list.length) box.innerHTML=`<h3>Fix ${list.length>1?'these':'this'} first</h3><ol>${list.map(x=>`<li><b>${esc(x.label)}</b> ${esc(x.fix)}</li>`).join('')}</ol>`;
 }
@@ -530,7 +532,7 @@ async function compare(scanId,host,want,engines,typed,aiP,healthP,all=false,keyw
   c.rivals=c.rivals.sort((x,y)=>(y.typed?1:0)-(x.typed?1:0)||avgRank(x,c)-avgRank(y,c)).slice(0,MAX_RIVALS);
   const todo=c.rivals.filter(r=>r.job||r.state==='wait'),total=todo.length;
   const silent=a?engines.filter(e=>c.me.ranks[e]===null).map(e=>AI_NAME[e]):[];
-  const asked=a?`We asked: “${a.question}” ${silent.length?`${silent.join(' and ')} didn't answer this time. `:''}`:'';
+  const asked=a?`We asked: “${inQuotes(a.question)}” ${silent.length?`${silent.join(' and ')} didn't answer this time. `:''}`:'';
   say=()=>{if(live())note.textContent=asked+(!gap?'':!c.rivals.length?(a?'No competitors were named.':''):done<total?`Checking ${total} competitor website${total>1?'s':''}: ${done} done…`:`${c.rivals.length} competitor${c.rivals.length>1?'s':''} compared.`)||'Your homepage results.'};
   say();draw();
   bar.aiDone(total+1);
@@ -745,9 +747,6 @@ async function runHealth(v,scanId,slot,out,focus=[],want=['ai','gap']){
   }
 }
 
-// "We do it for you" over WhatsApp, with the website already filled in.
-const dfyUrl=site=>`https://wa.me/917325883395?text=${encodeURIComponent(`Hi, I'd like the done-for-you setup. My website is: ${site}`)}`;
-
 // "Would an AI assistant recommend you?": asked after the scan results are on screen, so they never wait for it.
 // Note: text in this function uses template literals only, so apostrophes can't break the script.
 async function aiCheck(id,site,box,out,want=['ai','gap'],keyword=''){
@@ -790,10 +789,10 @@ async function aiCheck(id,site,box,out,want=['ai','gap'],keyword=''){
     const when=new Date(a.checked_at||Date.now()).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
     const raw=(a.answers||[]).map((l,i)=>`<li><b>Answer ${i+1}:</b> ${l.length?l.map(r=>esc(r.name)+(r.is_you?' (you)':'')).join(', '):'no specific businesses named'}</li>`).join('');
     box.innerHTML=`<h3>🤖 Would an AI assistant recommend ${esc(a.brand||site)}?</h3>
-      <div class="q">We asked: “${esc(a.question)}”${many?` (${n} times, separately)`:''}</div>
+      <div class="q">We asked: “${esc(inQuotes(a.question))}”${many?` (${n} times, separately)`:''}</div>
       ${claude?'':engines_+(list&&showGap?`<div class="verdict">Businesses Claude named for the same question:</div>`:'')}${!claude?'':showYou||!list?(showGap?verdict:verdict.replace(` It named these businesses instead:`,` It named other businesses.`)):`<div class="verdict">Businesses Claude named for this question:</div>`}${showGap&&list?`<ol>${list}</ol>`:''}${showGap?web:''}${a.left_out?`<div class="scan-sub">Claude also named ${a.left_out} ${a.left_out===1?`business`:`businesses`} we left out because ${a.left_out===1?`it isn't`:`they aren't`} ${esc(a.business_type||`the same kind of business`)}${a.city?` in ${esc(a.city)}`:``}.</div>`:''}${a.unverified?`<div class="scan-sub">We left out ${a.unverified} ${a.unverified===1?`name`:`names`} Claude gave only once, with no website, that a web search didn't find either.</div>`:''}${claude?engines_:''}
       <details class="ai-how"><summary>How this was measured</summary><ul>
-        <li><b>Question:</b> “${esc(a.question)}”</li>
+        <li><b>Question:</b> “${esc(inQuotes(a.question))}”</li>
         <li><b>Assistant:</b> ${esc(a.model||'Claude')} (Anthropic), via its API on ${esc(when)}. ${web?`The verdict above comes from its answers.`:`The list and verdict above are its answers.`}</li>
         ${asked.length?`<li><b>Also asked:</b> ${asked.map(p=>`${esc(SHORT[p.id]||p.label)} (${esc(p.model||p.label)})`).join(`, `)}, once each through their APIs, with the same question. Your rank is your position in the list each one gave.</li>`:``}
         <li><b>Location:</b> ${place?`the question names ${esc(place)}; the AI was not given any other location`:`no place in the question; the AI was not given a location`}</li>
@@ -807,7 +806,7 @@ async function aiCheck(id,site,box,out,want=['ai','gap'],keyword=''){
         <div>→ <b>Every Monday:</b> up to 5 fixes, most important first</div>
         <div>→ <b>Every month:</b> we ask AI your customers' questions again and show who it names</div>14-day money-back guarantee.</div>
       <a class="btn primary" style="margin-top:10px" href="/signup?plan=180day&website=${encodeURIComponent(site)}" onclick="window.hrEvent&&hrEvent('begin_checkout',{source:'ai_check'})"><span>Get my AI visibility fixes, ${priceHtml()} for 180 days →</span></a>
-      <span class="dfy">Rather not do it yourself? <a href="${dfyUrl(site)}" target="_blank" rel="noopener" onclick="window.hrEvent&&hrEvent('whatsapp_click',{from:'dfy_result'})">We'll do it for ${dfyPrice()}, live in 7 days →</a></span>
+      <span class="dfy">Rather not do it yourself? <a href="/pricing#done-for-you" onclick="window.hrEvent&&hrEvent('dfy_click',{from:'result'})">We'll do it for ${dfyPrice()}, live in 7 days →</a></span>
       <div class="fine">Answers from ${esc(a.model||'an AI assistant')}, ${esc(when)}. No one can guarantee an AI will recommend a business.</div>`;
     // One main button per result: the paid next step above takes over, the free save becomes the quieter option.
     out.dataset.ai='1'; out.querySelector('.save-cta')?.classList.remove('primary');
