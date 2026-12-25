@@ -11,6 +11,10 @@ const dir = mkdtempSync(join(process.cwd(), ".data", "test-cf-"));
 process.env.TURSO_DATABASE_URL = `file:${join(dir, "cf.db").replace(/\\/g, "/")}`;
 const { handleApi } = await import("../lib/api.js");
 const { d1 } = await import("../lib/db.js");
+// What every buyer is charged right now: the launch price while the public offer runs, then the full price.
+const { publicOffer: runningOffer } = await import("../lib/plans.js");
+const todays = (full, currency) => runningOffer(undefined, currency)?.price_paise ?? full;
+const NOW_PAISE = todays(84900, "INR");
 
 const env = { ...process.env, DB: d1(process.env), CASHFREE_APP_ID: "TEST_APP", CASHFREE_SECRET_KEY: "TEST_SECRET",
   CASHFREE_ENV: "sandbox", CASHFREE_WEBHOOK_SECRET: "whsec_test", SITE_URL: "https://heyranks.test" };
@@ -80,7 +84,7 @@ test("checkout needs a login and a paid plan name", async () => {
 });
 
 let orderId;
-test("checkout creates a ₹849 Cashfree order and reuses it on a retry", async () => {
+test("checkout charges the advertised price without being given the code, and reuses the order on a retry", async () => {
   const r = await call("POST", "checkout", { cookie: priya, body: { plan: "180day" } });
   assert.equal(r.status, 200, JSON.stringify(r.data));
   assert.equal(r.data.mode, "sandbox");
@@ -89,7 +93,7 @@ test("checkout creates a ₹849 Cashfree order and reuses it on a retry", async 
   assert.equal(r.data.payment_session_id, `session_${orderId}`);
 
   const sent = orders.get(orderId);
-  assert.equal(sent.order_amount, 849);
+  assert.equal(sent.order_amount, NOW_PAISE / 100);
   assert.equal(sent.order_currency, "INR");
   assert.equal(sent.customer_details.customer_email, "priya@example.com");
   assert.equal(sent.customer_details.customer_phone, "9876543210");
@@ -105,7 +109,7 @@ test("checkout creates a ₹849 Cashfree order and reuses it on a retry", async 
 test("an unpaid order changes nothing", async () => {
   const r = await call("GET", `checkout/${orderId}`, { cookie: priya });
   assert.equal(r.data.status, "pending");
-  assert.equal(r.data.amount, 84900);
+  assert.equal(r.data.amount, NOW_PAISE);
   assert.equal(r.data.user.plan_active, "free");
   assert.equal((await call("GET", `checkout/${orderId}`, { cookie: ravi })).status, 404, "other users can't see it");
 });
@@ -139,7 +143,7 @@ test("Lifetime can't be bought any more", async () => {
 
 test("a webhook can't be believed over Cashfree's API", async () => {
   const r = await call("POST", "checkout", { cookie: ravi, body: { plan: "180day" } });
-  assert.equal(orders.get(r.data.order_id).order_amount, 849);
+  assert.equal(orders.get(r.data.order_id).order_amount, NOW_PAISE / 100);
   // Signed event says paid, but the API still shows the order ACTIVE.
   assert.equal((await signedWebhook(paidEvent(r.data.order_id))).data.status, "pending");
   // Paid, but for the wrong amount.
@@ -147,7 +151,7 @@ test("a webhook can't be believed over Cashfree's API", async () => {
   assert.equal((await signedWebhook(paidEvent(r.data.order_id))).data.status, "pending");
   assert.equal((await call("GET", "me", { cookie: ravi })).data.user.plan_active, "free");
   // Correct amount: the pass is granted.
-  orders.get(r.data.order_id).order_amount = 849;
+  orders.get(r.data.order_id).order_amount = NOW_PAISE / 100;
   assert.equal((await call("GET", `checkout/${r.data.order_id}`, { cookie: ravi })).data.user.plan_active, "180day");
 });
 
@@ -158,14 +162,14 @@ test("a partial refund leaves access alone", async () => {
 });
 
 test("a full refund takes the payment out of revenue and the plan away", async () => {
-  await signedWebhook({ type: "REFUND_STATUS_WEBHOOK", data: { refund: { order_id: orderId, refund_status: "SUCCESS", refund_amount: 849 } } });
+  await signedWebhook({ type: "REFUND_STATUS_WEBHOOK", data: { refund: { order_id: orderId, refund_status: "SUCCESS", refund_amount: NOW_PAISE / 100 } } });
   const row = await env.DB.prepare("SELECT status FROM payments WHERE provider_ref = ?").bind(orderId).first();
   assert.equal(row.status, "refunded");
   const paid = await env.DB.prepare("SELECT SUM(amount) AS n FROM payments WHERE status = 'paid'").first();
-  assert.equal(paid.n, 84900, "only Ravi's payment counts");
+  assert.equal(paid.n, NOW_PAISE, "only Ravi's payment counts");
   assert.equal((await call("GET", "me", { cookie: priya })).data.user.plan_active, "free", "the refunded 180 days are gone");
   // Replaying the same refund webhook changes nothing.
-  await signedWebhook({ type: "REFUND_STATUS_WEBHOOK", data: { refund: { order_id: orderId, refund_status: "SUCCESS", refund_amount: 849 } } });
+  await signedWebhook({ type: "REFUND_STATUS_WEBHOOK", data: { refund: { order_id: orderId, refund_status: "SUCCESS", refund_amount: NOW_PAISE / 100 } } });
   assert.equal((await call("GET", "me", { cookie: priya })).data.user.plan_active, "free");
 });
 
@@ -242,7 +246,7 @@ test("visitors outside India are charged in dollars only once CASHFREE_USD=1", a
     assert.equal(r.status, 200, JSON.stringify(r.data));
     assert.equal(r.data.currency, "USD");
     const sent = orders.get(r.data.order_id);
-    assert.deepEqual([sent.order_amount, sent.order_currency], [10, "USD"]);
+    assert.deepEqual([sent.order_amount, sent.order_currency], [todays(1000, "USD") / 100, "USD"]);
     // Paid in dollars: the plan is granted after Cashfree confirms the amount and currency.
     sent.order_status = "PAID";
     const s = await call("GET", `checkout/${r.data.order_id}`, { cookie: buyer });
