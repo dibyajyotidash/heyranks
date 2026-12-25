@@ -67,7 +67,7 @@ async function poll(tries = 0) {
       return show("⚠️", "Payment didn't go through", "No money was taken for this order. You can try again.",
         `<button class="btn primary" data-retry="${esc(r.plan)}">Try again</button><a class="btn ghost" href="/dashboard">Dashboard</a>`);
     }
-    // Pending: Cashfree may still be confirming (UPI and net banking can take a moment).
+    // Pending: the bank may still be confirming (UPI and net banking can take a moment).
     if (tries < 12) return setTimeout(() => poll(tries + 1), 2500);
     show("⏳", "Still waiting for your bank", "If you completed the payment, your plan switches on automatically within a few minutes and we'll email you. If you cancelled, you can try again.",
       `<button class="btn primary" data-retry="${esc(r.plan)}">Try again</button><a class="btn ghost" href="/dashboard">Dashboard</a>`);

@@ -55,7 +55,7 @@
   }
 
   /**
-   * Opens Cashfree's checkout for a paid plan. Cashfree sends the buyer back to
+   * Opens the checkout for a paid plan: Cashfree's, or Dodo's for dollar payments. Both send the buyer back to
    * /payment?order_id=..., which confirms the payment. Throws if checkout can't start.
    * couponCode is optional; pass null/undefined to skip.
    */
@@ -63,6 +63,7 @@
     const body = { plan };
     if (couponCode) body.coupon_code = couponCode;
     const order = await api("checkout", { method: "POST", body });
+    if (order.checkout_url) { location.href = order.checkout_url; return; }
     if (!window.Cashfree) {
       await new Promise((resolve, reject) => {
         const s = document.createElement("script");

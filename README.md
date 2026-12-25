@@ -155,6 +155,9 @@ audit while one is running joins it.
 | `CASHFREE_APP_ID`, `CASHFREE_SECRET_KEY` | yes (payments) | Cashfree API keys (merchant.cashfree.com → Developers → API keys) |
 | `CASHFREE_ENV` | yes (payments) | `sandbox` for test keys, `production` for live keys |
 | `CASHFREE_WEBHOOK_SECRET` | optional | Webhook signing secret, if different from the secret key |
+| `DODO_PAYMENTS_API_KEY`, `DODO_PRODUCT_180DAY` | optional | Dodo Payments key and product id. With both set, buyers outside India pay in US dollars through Dodo |
+| `DODO_ENV` | with Dodo | `test` (default) or `live` |
+| `DODO_WEBHOOK_SECRET` | with Dodo | Signing secret of the webhook (`whsec_…`) |
 | `PAYMENT_LINK_180DAY`, `PAYMENT_LINK_LIFETIME` | optional | Fallback payment links, used only when Cashfree isn't configured |
 | `GA4_MEASUREMENT_ID` | optional | Google Analytics 4 id (`G-…`). Loaded by `assets/track.js` with conversion events `scan_completed`, `generate_lead`, `sign_up`, `begin_checkout`, `purchase` |
 | `GOOGLE_ADS_ID` | optional | Google Ads tag (`AW-…`), loaded alongside GA4 |
@@ -443,6 +446,16 @@ Setup in the Cashfree dashboard: add the webhook URL `https://heyranks.com/api/w
 (payment success, failed and refund events), whitelist `heyranks.com`, then set the `CASHFREE_*`
 variables. Test with sandbox keys and `CASHFREE_ENV=sandbox` first. Locally, Cashfree can't reach
 your webhook, so the `/payment` page settles the order instead.
+
+**Dollars outside India (Dodo Payments, `lib/dodo.js`):** off until its variables are set. The flow is the same, with
+Dodo's hosted checkout page and `/api/webhook/dodo`. In the Dodo dashboard:
+
+1. Create a one-time product "HeyRanks 180-Day Pass" in USD, with Pay What You Want on (minimum $9), tax-inclusive
+   pricing on, and tax category SaaS. Each checkout sends today's price from `lib/plans.js`. Sell only the pass there:
+   Dodo doesn't accept done-for-you services.
+2. Add the webhook `https://www.heyranks.com/api/webhook/dodo` for the payment and refund events.
+3. Set the `DODO_*` variables in Vercel and redeploy (the terms, privacy and pricing pages name Dodo from then on).
+   Use `DODO_ENV=test` with a test key only on a preview deployment: test payments grant real passes.
 
 **Other providers:** `/api/webhook` still accepts signed Stripe (`checkout.session.completed`),
 Razorpay (`payment.captured`) and Lemon Squeezy (`order_created`) events, with `plan` in the

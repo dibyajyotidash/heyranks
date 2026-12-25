@@ -232,6 +232,8 @@ api("config").then(c => {
     warn.push("<b>Payments are OFF.</b> Nobody can buy the 180-Day Pass: set CASHFREE_APP_ID, CASHFREE_SECRET_KEY and CASHFREE_ENV=production (or PAYMENT_LINK_180DAY) in Vercel → Settings → Environment Variables, then redeploy.");
   else if (c.cashfree && c.cashfree.mode !== "production")
     warn.push("<b>Cashfree is in sandbox mode.</b> Real customers can't pay until CASHFREE_ENV=production.");
+  if (c.dodo && c.dodo.mode !== "live")
+    warn.push("<b>Dodo Payments is in test mode.</b> Buyers outside India can't really pay until DODO_ENV=live.");
   const a = c.analytics || {};
   if (!a.ga4 && !a.meta_pixel)
     warn.push("Marketing tracking is off: set GA4_MEASUREMENT_ID and/or META_PIXEL_ID in Vercel to measure ads and conversions.");
