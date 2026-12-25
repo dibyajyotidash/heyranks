@@ -105,10 +105,12 @@ const plan = "180day"; // only plan sold
 let BASE_PAISE = {{P180_PAISE}}, CURRENCY = "INR";
 const inr = p => new Intl.NumberFormat(CURRENCY === "USD" ? "en-US" : "en-IN", { style: "currency", currency: CURRENCY, minimumFractionDigits: p % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(p / 100);
 let SHOW = null; // { currency, amount } shown when it differs from what's charged (dollars shown, rupees charged)
+let launchCode = null; // the public launch offer: today's price for everyone, so it isn't shown as a saving
 let IN_INDIA = false; // buyers in India see the rupee charge as the main price, with the dollar price underneath
 const priceReady = api("config").then(c => {
   if (c?.price?.amount) { BASE_PAISE = c.price.amount; CURRENCY = c.price.currency; }
   if (c?.display?.currency && c.display.currency !== CURRENCY) SHOW = c.display;
+  launchCode = c?.offer?.code || null;
   IN_INDIA = String(c?.country || "").toUpperCase() === "IN";
   return c;
 }).catch(() => null);
@@ -132,10 +134,10 @@ priceReady.then(() => { if (!validatedCoupon) finalPaise = BASE_PAISE; updatePri
 
 function updatePriceDisplay() {
   const top = p => (IN_INDIA ? inr(p) : shown(p) || inr(p));
-  if (validatedCoupon) {
+  if (validatedCoupon && validatedCoupon.code !== launchCode) {
     priceDisplay.innerHTML = `<span class="co-strike">${top(BASE_PAISE)}</span> <span class="co-final">${top(finalPaise)}</span> <span class="co-saving">${Number(validatedCoupon.discount_pct)}% off</span>`;
   } else {
-    priceDisplay.textContent = top(BASE_PAISE);
+    priceDisplay.textContent = top(validatedCoupon ? finalPaise : BASE_PAISE);
   }
   // Shown in dollars, charged in rupees: say the exact charge before they pay.
   const charge = validatedCoupon ? finalPaise : BASE_PAISE;
@@ -162,7 +164,7 @@ async function applyCoupon(code) {
     const r = await api(`coupon?code=${encodeURIComponent(code)}&plan=${plan}`);
     validatedCoupon = { code, ...r };
     finalPaise = r.final_amount_paise;
-    note(`✓ ${r.discount_pct}% off applied: you save ${(!IN_INDIA && shown(BASE_PAISE - finalPaise)) || inr(BASE_PAISE - finalPaise)}`, "ok");
+    note(code === launchCode ? "✓ Launch price applied" : `✓ ${r.discount_pct}% off applied: you save ${(!IN_INDIA && shown(BASE_PAISE - finalPaise)) || inr(BASE_PAISE - finalPaise)}`, "ok");
     couponInput.value = code;
     couponInput.disabled = true;
     document.getElementById("apply-coupon").textContent = "Applied ✓";

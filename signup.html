@@ -111,9 +111,11 @@ async function showOrder() {
     box.classList.remove("hidden");
   };
   render(inr(BASE));
+  const o = cfg?.offer_display || cfg?.offer;
   let code = null;
   try { code = sessionStorage.getItem("hr_coupon"); } catch {}
-  if (code) {
+  // The launch code is today's price for everyone, shown below; other codes are a discount.
+  if (code && code !== o?.code) {
     try {
       const r = await api(`coupon?code=${encodeURIComponent(code)}&plan=180day`);
       render(`<s>${inr(BASE)}</s><span class="now">${inr(Math.round(BASE * (1 - r.discount_pct / 100)))}</span>`, `<div class="offer">Code <b>${esc(code)}</b> applied: ${Number(r.discount_pct)}% off. You'll see it again before you pay.</div>`);
@@ -121,10 +123,9 @@ async function showOrder() {
     } catch { /* expired or mistyped: fall back to the current offer, if any */ }
   }
   try {
-    const o = cfg?.offer_display || cfg?.offer;
     if (o && o.ends_at > new Date().toISOString()) {
       const ends = new Date(o.ends_at).toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" });
-      render(`<s>${inr(BASE)}</s><span class="now">${inr(o.price_paise)}</span>`, `<div class="offer"><b>Launch price</b> until ${esc(ends)}: ${Number(o.discount_pct)}% off, applied automatically on the next screen.</div>`);
+      render(`<span class="now">${inr(o.price_paise)}</span>`, `<div class="offer"><b>Launch price</b> until ${esc(ends)}, then ${inr(o.next_paise)}. Applied automatically on the next screen.</div>`);
     }
   } catch { /* the plain summary above is still right */ }
 }
