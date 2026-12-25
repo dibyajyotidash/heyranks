@@ -75,6 +75,15 @@ test("buyers outside India pay dollars through Dodo, buyers in India rupees thro
   assert.equal(r.data.checkout_url, undefined);
 });
 
+test("TEST_COUNTRY works on preview deployments and never in production", async () => {
+  Object.assign(env, { TEST_COUNTRY: "US", VERCEL_ENV: "production" });
+  try {
+    assert.equal((await call("GET", "config", { headers: IN })).data.pay_with, "cashfree");
+    env.VERCEL_ENV = "preview";
+    assert.equal((await call("GET", "config", { headers: IN })).data.pay_with, "dodo");
+  } finally { delete env.TEST_COUNTRY; delete env.VERCEL_ENV; }
+});
+
 test("without the Dodo variables nothing changes", async () => {
   const id = env.DODO_PRODUCT_180DAY;
   delete env.DODO_PRODUCT_180DAY;
@@ -95,6 +104,7 @@ test("checkout sends only the pass, at today's price, in dollars", async () => {
   assert.deepEqual(sent.product_cart, [{ product_id: "pdt_pass", quantity: 1, amount: NOW_CENTS }]);
   assert.equal(sent.billing_currency, "USD");
   assert.equal(sent.feature_flags.allow_discount_code, false);
+  assert.equal(sent.feature_flags.allow_tax_id, false);
   assert.equal(sent.return_url, `https://${HOST}/payment?order_id=${order}`);
   assert.equal(sent.customer.email, "ana@example.com");
   assert.equal((await call("GET", `checkout/${order}`, { cookie: ana })).data.status, "pending");
