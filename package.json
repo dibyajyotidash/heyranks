@@ -13,7 +13,8 @@
   },
   "dependencies": {
     "@libsql/client": "^0.15.0",
-    "@vercel/functions": "^2.0.0"
+    "@vercel/functions": "^2.0.0",
+    "pdfkit": "^0.21.0"
   },
   "engines": {
     "node": ">=20"

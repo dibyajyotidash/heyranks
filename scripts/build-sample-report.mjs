@@ -297,6 +297,9 @@ try {
   rep.integrations = { ...rep.integrations, dataforseo: { configured: false }, gbp: { configured: false } };
   for (const p of rep.pages || []) delete p.headers;
   writeFileSync("assets/sample-report.json", JSON.stringify(rep));
+  const { auditInput, reportPdf } = await import("../lib/finalreport.js");
+  writeFileSync("assets/sample-report.pdf", await reportPdf(auditInput({ site: rep.audit.hostname, date: rep.audit.finished_at, score: rep.audit.score,
+    findings: rep.findings.filter(f => f.severity !== "info"), pages: rep.summary.pages?.crawled, vis: rep.modules.ai_visibility })));
   log(`assets/sample-report.json: score ${rep.audit.score}, ${rep.findings.length} findings, ${rep.pages?.length} pages, ${(JSON.stringify(rep).length / 1024).toFixed(0)} KB`);
 } finally {
   try { rmSync(dir, { recursive: true, force: true }); } catch { /* locked on Windows: cleared on the next run */ }

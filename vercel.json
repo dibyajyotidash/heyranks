@@ -78,7 +78,8 @@
   ],
   "functions": {
     "api/index.js": {
-      "maxDuration": 300
+      "maxDuration": 300,
+      "includeFiles": "lib/report-fonts/**"
     }
   },
   "crons": [

@@ -881,6 +881,7 @@ function renderTasks() {
   const t = journey.tasks, box = document.getElementById("tasks");
   document.getElementById("tasks-title").textContent = t.source === "audit" ? "Your next fixes" : "Your next fixes · from your homepage check";
   box.innerHTML = t.next.length ? t.next.map((x, i) => taskCard(x, i + 1)).join("")
+    : t.source !== "audit" && !journey.rings.health ? `<div class="card"><p>Your fixes appear here as soon as your homepage has been checked.</p></div>`
     : `<div class="card"><p><b class="up">Nothing left to fix right now.</b> ${t.source === "audit" ? "If the next full audit finds something, it shows up here." : "Every homepage check passed."}</p></div>`;
   const later = document.getElementById("later");
   later.classList.toggle("hidden", !t.later.length);

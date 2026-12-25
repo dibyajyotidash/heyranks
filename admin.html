@@ -502,14 +502,14 @@ async function loadVisitors() {
 const EVENT_NAMES = {
   scan_completed: "Ran a free scan", scan_blocked: "Free scan (their site blocked it)", ai_check: "Ran the AI check",
   generate_lead: "Clicked to save report / sign up", begin_checkout: "Started checkout", sign_up: "Signed up", purchase: "Paid",
-  chat_open: "Opened the chat", chat_question: "Asked the chat a question", whatsapp_click: "Clicked WhatsApp",
+  chat_open: "Opened the chat", chat_question: "Asked the chat a question", whatsapp_click: "Clicked WhatsApp", report_download: "Downloaded the report", support_email_click: "Clicked the support email", dfy_email_click: "Emailed about done for you", dfy_click: "Looked at done for you",
   partner_cta: "Clicked the agency / business offer", survey_answer: "Answered “What's holding you back?”",
   exit_intent_shown: "Saw the exit pop-up", exit_intent_check: "Used the exit pop-up", tool_llms_txt: "Used the llms.txt generator",
   app_install_offer: "Saw the install-app bar", app_install_prompt: "Install-app prompt", app_install_dismiss: "Dismissed the install-app bar",
 };
 const SECTION_NAMES = { how: "How it works", compare: "Comparison", guarantee: "Guarantee", pricing: "Pricing", partners: "Agency / business offers",
   team: "Team", faq: "FAQ", contact: "Contact", included: "What's included", request: "Request form" };
-const HOT_EVENTS = new Set(["purchase", "begin_checkout", "sign_up", "scan_completed", "scan_blocked", "ai_check", "chat_question", "whatsapp_click", "generate_lead"]);
+const HOT_EVENTS = new Set(["purchase", "begin_checkout", "sign_up", "scan_completed", "scan_blocked", "ai_check", "chat_question", "whatsapp_click", "dfy_email_click", "support_email_click", "generate_lead"]);
 const dur = s => { s = Math.round(Number(s) || 0); return s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, "0")}s`; };
 let actFilter = "all", actSort = "new", openSession = null;
 

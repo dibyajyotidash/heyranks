@@ -1,0 +1,86 @@
+// The final report (lib/finalreport.js): the PDF itself, the free check's download and email, and a paid audit's PDF.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync, mkdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
+mkdirSync(".data", { recursive: true });
+process.env.TURSO_DATABASE_URL = `file:${join(mkdtempSync(join(process.cwd(), ".data", "test-report-")), "r.db").replace(/\\/g, "/")}`;
+const { handleApi } = await import("../lib/api.js");
+const { d1 } = await import("../lib/db.js");
+const { reportPdf, freeReportInput, auditReportInput, reportFindings, reportFilename } = await import("../lib/finalreport.js");
+
+const env = { ...process.env, DB: d1(process.env), RESEND_API_KEY: "re_test" }, HOST = "heyranks.test";
+const sent = [];
+globalThis.fetch = async (url, init) => { assert.equal(String(url), "https://api.resend.com/emails"); sent.push(JSON.parse(init.body)); return Response.json({ id: "em_1" }); };
+const call = (method, route, body, cookie = "") => handleApi(new Request(`https://${HOST}/api/${route}`, { method,
+  headers: { host: HOST, origin: `https://${HOST}`, "content-type": "application/json", "x-forwarded-for": "203.0.113.7", cookie }, body: body && JSON.stringify(body) }), env, {}, route.split("?")[0]);
+
+const F = [
+  { check_id: "headers", category: "security", severity: "low", title: "Small thing", evidence: { detected: "x" } },
+  { check_id: "dmarc", category: "email", severity: "high", title: "No DMARC record", evidence: { detected: "No DMARC record." } },
+  { check_id: "x", category: "onpage", severity: "info", title: "Only information" },
+];
+const AI = { question: "Which businesses do you recommend for “vet in New York”?", samples: 3, mentioned_in: 1, providers: [{ id: "claude_web", mentioned: false }, { id: "openai", error: "timeout" }],
+  recommendations: [{ name: "Us", is_you: true }, { name: "दंत Clinic 🦷" }] };
+const pages = pdf => (pdf.toString("latin1").match(/\/Type \/Page\b/g) || []).length;
+
+test("a scan keeps its fixes, most important first, without information-only notes", () => {
+  assert.deepEqual(reportFindings({ findings: F, issues: [] }).map(f => f.title), ["No DMARC record", "Small thing"]);
+});
+
+test("the report counts AI answers like the page does and adds steps and code", () => {
+  const input = freeReportInput({ hostname: "vet.example", score: 80, ai: JSON.stringify(AI), report: JSON.stringify(reportFindings({ findings: F, issues: [] })) });
+  assert.equal(`${input.ai.named} of ${input.ai.asked}`, "1 of 4");
+  assert.deepEqual(input.ai.rivals, ["दंत Clinic 🦷"]);
+  assert.ok(input.findings[0].steps.length);
+  assert.match(input.findings[0].code, /_dmarc/);
+  assert.equal(reportFilename("www.vet.example"), "heyranks-report-vet.example.pdf");
+});
+
+test("the PDF is made for any input: no AI answer, nothing to fix, a blocked site, very long text", async () => {
+  for (const row of [{ hostname: "a.example", score: 100 }, { hostname: "b.example", score: null, ai: JSON.stringify(AI) }, { hostname: "c.example", score: 1, ai: "broken", report: "broken" }]) {
+    const pdf = await reportPdf(freeReportInput(row));
+    assert.equal(pdf.subarray(0, 5).toString(), "%PDF-");
+    assert.equal(pages(pdf), 1);
+  }
+  const long = await reportPdf({ kind: "audit", site: "long.example", score: 10, findings: [{ severity: "high", title: "T ".repeat(80), steps: ["word ".repeat(3000)], code: `${"x".repeat(4000)}\n`.repeat(30), evidence: {} }] });
+  assert.ok(pages(long) > 5 && pages(long) < 60, `${pages(long)} pages`);
+});
+
+test("a free check's report downloads for two days and is attached to the email", async () => {
+  assert.equal((await call("GET", "scan/report?id=nope")).status, 404);
+  const add = (id, at) => env.DB.prepare("INSERT INTO free_scans (id, hostname, score, issues, context, ai, top_issues, report, created_at) VALUES (?, 'vet.example', 58, 2, '{}', ?, '[]', ?, ?)")
+    .bind(id, JSON.stringify(AI), JSON.stringify(F.slice(0, 2)), new Date(at).toISOString()).run();
+  await add("new", Date.now()); await add("old", Date.now() - 3 * 864e5);
+  const r = await call("GET", "scan/report?id=new");
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get("content-type"), "application/pdf");
+  assert.match(r.headers.get("content-disposition"), /attachment; filename="heyranks-report-vet\.example\.pdf"/);
+  assert.equal((await call("GET", "scan/report?id=old")).status, 404);
+  assert.equal((await call("POST", "lead", { email: "owner@vet.example", scan_id: "new" })).status, 200);
+  const mail = sent.at(-1);
+  assert.equal(mail.attachments[0].filename, "heyranks-report-vet.example.pdf");
+  assert.equal(Buffer.from(mail.attachments[0].content, "base64").subarray(0, 5).toString(), "%PDF-");
+  assert.match(mail.html, /attached as a PDF/);
+});
+
+test("a full audit's report leaves out finished fixes and is only for its owner", async () => {
+  const now = new Date().toISOString();
+  const signup = async email => (await call("POST", "auth/signup", { email, password: "a long password", website: "" })).headers.get("set-cookie").split(";")[0];
+  const owner = await signup("o@vet.example"), other = await signup("p@else.example");
+  const u = await env.DB.prepare("SELECT id FROM users WHERE email = 'o@vet.example'").first();
+  await env.DB.prepare("INSERT INTO sites (id, user_id, hostname, created_at) VALUES ('s1', ?, 'vet.example', ?)").bind(u.id, now).run();
+  await env.DB.prepare("INSERT INTO audits (id, site_id, user_id, kind, status, page_limit, score, summary, modules, created_at, finished_at, updated_at) VALUES ('a1', 's1', ?, 'premium', 'complete', 50, 70, '{}', '{}', ?, ?, ?)").bind(u.id, now, now, now).run();
+  for (const [fp, f] of [["one", F[1]], ["two", F[0]]])
+    await env.DB.prepare("INSERT INTO findings (id, audit_id, site_id, user_id, fingerprint, check_id, category, severity, title, data, created_at) VALUES (?, 'a1', 's1', ?, ?, ?, ?, ?, ?, '{}', ?)").bind(fp, u.id, fp, f.check_id, f.category, f.severity, f.title, now).run();
+  await env.DB.prepare("INSERT INTO finding_status (site_id, fingerprint, status, updated_at) VALUES ('s1', 'two', 'done', ?)").bind(now).run();
+  assert.deepEqual((await auditReportInput(env.DB, "a1")).findings.map(f => f.title), ["No DMARC record"]);
+  assert.equal((await call("GET", "audits/a1/pdf", undefined, owner)).headers.get("content-type"), "application/pdf");
+  assert.equal((await call("GET", "audits/a1/pdf", undefined, other)).status, 404);
+  assert.equal((await call("GET", "audits/a1/pdf")).status, 401);
+});
+
+test("the fonts the report needs are shipped with the function", () => {
+  assert.match(readFileSync("vercel.json", "utf8"), /"includeFiles": "lib\/report-fonts\/\*\*"/);
+});
