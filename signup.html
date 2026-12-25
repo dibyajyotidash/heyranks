@@ -93,7 +93,7 @@ const say = text => { msg.innerHTML = text ? `<div class="alert error">${esc(tex
 if (plan) {
   document.getElementById("plan-note").textContent = `Step 1 of 2: create your account. Next, review your order and pay.`;
   document.getElementById("side-title").textContent = `You picked the ${PLAN_NAMES[plan]}`;
-  document.getElementById("side-sub").textContent = "Create your account first. On the next screen you can enter a coupon code and pay securely with UPI, card or net banking.";
+  document.getElementById("side-sub").textContent = "Create your account first. On the next screen you can enter a coupon code and pay securely.";
   showOrder();
 }
 
@@ -101,6 +101,8 @@ if (plan) {
 async function showOrder() {
   // What this visitor is charged (rupees in India; dollars elsewhere once international payments are on).
   const cfg = await api("config").catch(() => null);
+  if (cfg?.pay_with) document.getElementById("side-sub").textContent =
+    `Create your account first. On the next screen you can enter a coupon code and pay securely with ${cfg.pay_with === "dodo" ? "a debit or credit card" : "UPI, card or net banking"}.`;
   // Shown in the display currency (dollars, unless PRICE_DISPLAY=INR); checkout shows the exact charge.
   const show = cfg?.display?.amount ? cfg.display : cfg?.price;
   const BASE = show?.amount || Math.round({{P180_NUM}} * 100), CUR = show?.currency || "{{P180_CUR}}";
