@@ -67,6 +67,9 @@ const link = (u, text) => { const s = safeUrl(u); return s ? `<a href="${esc(s)}
 const ms = v => (v === null || v === undefined ? "–" : v >= 1000 ? `${(v / 1000).toFixed(1)} s` : `${Math.round(v)} ms`);
 const pct = v => (v === null || v === undefined ? "–" : `${v}%`);
 
+/** The final report: a short PDF with every open fix, its steps and code. The sample has a ready-made file. */
+function downloadPdf() { location.href = SAMPLE ? "/assets/sample-report.pdf" : `/api/audits/${encodeURIComponent(auditId)}/pdf`; }
+
 // ─── loading, progress, empty states ──────────────────────────────────────────
 function setState(html) { document.getElementById("state").innerHTML = html; document.getElementById("report").classList.toggle("hidden", !!html); }
 
@@ -97,7 +100,7 @@ async function load() {
   const a = data.audit;
   if (a.status === "complete") {
     R = data; setState(""); render();
-    if (printPending) { printPending = false; setTimeout(() => window.print(), 600); } // the dashboard's "Download PDF"
+    if (printPending) { printPending = false; downloadPdf(); } // the dashboard's "Download PDF"
     return;
   }
   if (a.status === "queued" || a.status === "running") return showProgress(a);
@@ -852,7 +855,7 @@ function bindReport() {
     if (card) return openIssue(card.dataset.fp);
     const open = e.target.closest("[data-open]");
     if (open) { e.preventDefault(); return openIssue(open.dataset.open); }
-    if (e.target.closest("[data-print]")) return window.print();
+    if (e.target.closest("[data-print]")) return downloadPdf();
     if (e.target.id === "new-audit") {
       e.target.disabled = true;
       try { const r = await api(`sites/${siteId}/audits`, { method: "POST", body: {} }); auditId = r.audit.id; R = null; load(); }
@@ -923,7 +926,7 @@ document.addEventListener("click", async e => {
   try { await navigator.clipboard.writeText(b.nextElementSibling.textContent); b.textContent = "Copied"; setTimeout(() => (b.textContent = "Copy"), 1500); }
   catch { toast("Select the code and copy it manually."); }
 });
-document.getElementById("pdf").addEventListener("click", () => window.print());
+document.getElementById("pdf").addEventListener("click", downloadPdf);
 
 // Highlight the section in view.
 const io = new IntersectionObserver(entries => {

@@ -465,6 +465,10 @@ If you take a payment some other way, record it in Admin → Users → Manage so
    are described as "where those data sources are switched on".
 
 
+## Final report (PDF)
+
+`lib/finalreport.js` draws one short PDF: where the site stands, the fixes in order, then each fix with its steps and code. The free check offers it as a download (`GET /api/scan/report?id=`, two days) and attaches it to the results email; paid sites get it on the report page (`GET /api/audits/:id/pdf`) and attached to the Monday email. Fonts are in `lib/report-fonts` and shipped with the function through `includeFiles` in `vercel.json`. `scripts/build-sample-report.mjs` also writes `assets/sample-report.pdf`.
+
 ## WhatsApp weekly summary
 
 Paying users who save a WhatsApp number in Account and tick "Send me a short weekly summary on WhatsApp" (`users.whatsapp_weekly_at`) get a short summary after their weekly email (best effort: a failed WhatsApp never re-sends the email). Numbers saved before the box existed get nothing until the user ticks it: they were saved under "we don't send WhatsApp messages yet".
