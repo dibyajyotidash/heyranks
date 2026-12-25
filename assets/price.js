@@ -1,9 +1,9 @@
 /* The prices shown on the public pages, in one place. The server (/api/config) decides the currency (dollars, unless
    PRICE_DISPLAY=INR), the full price and whether the launch offer is on; this fills it in wherever a page says data-p:
-     now    the price today, with the full price struck through while the offer lasts
+     now    the price today
      day    the same price per day          alt    a note about the other currency or the offer
      free   zero in the right currency      dfy    "we do it for you"
-     until  "launch price until …, "        topbar " Launch price until …."      offer  the offer line under the price
+     until  "$9 until …, then $12"          topbar " Until …, then $12."         offer  the offer line under the price
    If the request fails, the price the page was built with stays. Checkout always states the exact charge.
    window.hrPrice.ready resolves to the config (or null), for scripts that need it. */
 (() => {
@@ -11,7 +11,7 @@
   const live = o => !!o && o.ends_at > new Date().toISOString();
   // A copy saved by an older page (in rupees, say), or while an offer that has since ended was on, would show an old
   // price: ask again.
-  const usable = c => !!c?.display?.amount && !!c.price && !!c.ai_check && !!c.dfy_display && ("{{P180_CUR}}" === "INR" || c.display.currency === "USD") && (!c.offer_display || live(c.offer_display));
+  const usable = c => !!c?.display?.amount && !!c.price && !!c.ai_check && !!c.dfy_display && (!c.offer_display || !!c.offer_display.next_paise) && ("{{P180_CUR}}" === "INR" || c.display.currency === "USD") && (!c.offer_display || live(c.offer_display));
   const fmt = (minor, cur) => new Intl.NumberFormat(cur === "USD" ? "en-US" : "en-IN",
     { style: "currency", currency: cur, minimumFractionDigits: minor % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(minor / 100);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -25,13 +25,13 @@
     const ends = o && new Date(o.ends_at).toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" });
     P.full = { currency: cur, amount: full };
     P.text = fmt(now, cur);
-    P.html = o ? `<s class="was">${fmt(full, cur)}</s> ${P.text}` : P.text;
+    P.html = P.text;
     P.day = cur === "USD" ? `$${((Math.floor(now / 180) + 1) / 100).toFixed(2)}` : `₹${Math.ceil(now / 100 / 180)}`;
     P.dfy = fmt(c.dfy_display.amount, cur);
     const alt = [o && "launch price", inRupees && "charged in Indian rupees at checkout"].filter(Boolean).join(", ");
     const fill = { now: P.html, day: P.day, dfy: P.dfy, free: cur === "USD" ? "$0" : "₹0", alt: alt || "no auto-renewal",
-      until: o ? `launch price until ${ends}` : "one payment", topbar: o ? ` Launch price until ${ends}.` : "",
-      offer: o ? `<span><b>Launch offer:</b> ${Number(o.discount_pct)}% off, so ${P.text} instead of ${fmt(full, cur)} until ${ends}. Applied automatically at checkout (code <b>${esc(o.code)}</b>).</span>` : "" };
+      until: o ? `launch price until ${ends}, then ${fmt(o.next_paise, cur)}` : "one payment", topbar: o ? ` Launch price until ${ends}, then ${fmt(o.next_paise, cur)}.` : "",
+      offer: o ? `<span><b>Launch offer:</b> ${P.text} until ${ends}, then ${fmt(o.next_paise, cur)}. Applied automatically at checkout (code <b>${esc(o.code)}</b>).</span>` : "" };
     root.querySelectorAll("[data-p]").forEach(el => {
       const v = fill[el.dataset.p]; if (v === undefined) return;
       el.innerHTML = v; el.hidden = !v;

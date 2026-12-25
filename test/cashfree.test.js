@@ -200,7 +200,7 @@ test("the public launch offer is advertised only until the code expires", async 
   const launch = COUPON_CONFIG.find(c => c.code === "LAUNCH70");
   const before = new Date(Date.parse(launch.expires_at) - 864e5).toISOString();
   const after = new Date(Date.parse(launch.expires_at) + 1000).toISOString();
-  assert.deepEqual(publicOffer(before), { code: "LAUNCH70", plan: "180day", discount_pct: 70, base_paise: 84900, price_paise: 25470, ends_at: launch.expires_at, currency: "INR" });
+  assert.deepEqual(publicOffer(before), { code: "LAUNCH70", plan: "180day", discount_pct: 70, base_paise: 84900, price_paise: 25470, ends_at: launch.expires_at, currency: "INR", next_paise: 84900 });
   assert.equal(publicOffer(after), null, "an expired code is never shown");
   const { data } = await call("GET", "config");
   assert.deepEqual(data.offer, publicOffer(), "config sends whatever is valid right now");
@@ -305,6 +305,7 @@ test("while the launch offer runs, pages show dollars and what a buyer pays toda
   assert.equal(t.P180_DFY, "$59");
   assert.deepEqual([plan.price, plan.cashfree_price], [3000, 254900]);
   assert.deepEqual([inr.price_paise, usd.price_paise], [76470, 900]);
+  assert.deepEqual([inr.next_paise, usd.next_paise], [99900, 1200], "pages say what it costs when the offer ends");
 });
 
 test("from 1 January the pass is a plain ₹999 ($12) with no offer", async () => {
