@@ -161,7 +161,7 @@ audit while one is running joins it.
 | `TEST_COUNTRY` | preview only | Country code (e.g. `US`) used instead of the visitor's on Vercel preview deployments, to test the dollar checkout. Ignored in production |
 | `PAYMENT_LINK_180DAY`, `PAYMENT_LINK_LIFETIME` | optional | Fallback payment links, used only when Cashfree isn't configured |
 | `GA4_MEASUREMENT_ID` | optional | Google Analytics 4 id (`G-…`). Loaded by `assets/track.js` with conversion events `scan_completed`, `generate_lead`, `sign_up`, `begin_checkout`, `purchase` |
-| `GOOGLE_ADS_ID` | optional | Google Ads tag (`AW-…`), loaded alongside GA4 |
+| `GOOGLE_ADS_ID`, `GOOGLE_ADS_PURCHASE_LABEL` | optional | Google Ads tag (`AW-…`) and the label of its Purchase conversion, to use another Ads account. Loaded alongside GA4 only for visitors in the countries the ads run in (`ADS_COUNTRIES` in `lib/api.js`), never on previews |
 | `META_PIXEL_ID` | optional | Meta (Facebook/Instagram) Pixel id; the same events are sent as Lead, CompleteRegistration, InitiateCheckout, Purchase |
 | `STRIPE_SECRET` / `RAZORPAY_SECRET` / `LEMONSQUEEZY_SECRET` | optional | Signing secrets for other providers' webhooks. Unsigned webhooks are rejected |
 | `CURRENCY` | optional | Main currency in the admin revenue view (default `INR`) |
