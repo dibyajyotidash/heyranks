@@ -161,7 +161,7 @@ audit while one is running joins it.
 | `TEST_COUNTRY` | preview only | Country code (e.g. `US`) used instead of the visitor's on Vercel preview deployments, to test the dollar checkout. Ignored in production |
 | `PAYMENT_LINK_180DAY`, `PAYMENT_LINK_LIFETIME` | optional | Fallback payment links, used only when Cashfree isn't configured |
 | `GA4_MEASUREMENT_ID` | optional | Google Analytics 4 id (`G-…`). Loaded by `assets/track.js` with conversion events `scan_completed`, `generate_lead`, `sign_up`, `begin_checkout`, `purchase` |
-| `GOOGLE_ADS_ID` | optional | Google Ads tag (`AW-…`), loaded alongside GA4 |
+| `GOOGLE_ADS_ID`, `GOOGLE_ADS_PURCHASE_LABEL` | optional | Google Ads tag (`AW-…`) and the label of its Purchase conversion, to use another Ads account. Loaded alongside GA4 only for visitors in the countries the ads run in (`ADS_COUNTRIES` in `lib/api.js`), never on previews |
 | `META_PIXEL_ID` | optional | Meta (Facebook/Instagram) Pixel id; the same events are sent as Lead, CompleteRegistration, InitiateCheckout, Purchase |
 | `STRIPE_SECRET` / `RAZORPAY_SECRET` / `LEMONSQUEEZY_SECRET` | optional | Signing secrets for other providers' webhooks. Unsigned webhooks are rejected |
 | `CURRENCY` | optional | Main currency in the admin revenue view (default `INR`) |
@@ -170,7 +170,7 @@ audit while one is running joins it.
 | `FREE_AI_MODEL` | optional | Claude model for the homepage's free "would AI recommend you?" check only (defaults to `HEYRANKS_CLAUDE_MODEL`). A larger model (e.g. `claude-sonnet-5-5`) knows more real local businesses, so the competitors it lists look right to owners |
 | `FREE_AI_CHECK_COST_CAP_USD` | optional | Hard cap on paid calls per free AI check (default 0.20). It covers Claude's answers, one web search, and one call to each other assistant |
 | `FREE_AI_WEB` | optional | `0`: the free AI check runs its web search only when Claude names nobody, which is cheaper but leaves made-up names easier to miss |
-| `PRICE_180DAY_INR`, `PRICE_180DAY_USD`, `PRICE_DFY_INR`, `PRICE_DFY_USD` | optional | 180-Day Pass price in rupees and dollars, and the "We do it for you" price (defaults 2549 and 30 until the launch offer ends on 31 Dec 2026, then 999 and 12; 4999 and 59; `lib/plans.js`). Redeploy after changing them |
+| `PRICE_180DAY_INR`, `PRICE_180DAY_USD`, `PRICE_DFY_INR`, `PRICE_DFY_USD` | optional | 180-Day Pass price in rupees and dollars, and the "We do it for you" price (defaults 2549 and 30 until the launch offer ends on 31 Dec 2026, then 999 and 29; 4999 and 59; `lib/plans.js`). `PRICE_180DAY_USD_INDIA` (default 12) is the dollar figure shown to visitors who pay in rupees. Redeploy after changing them |
 | `PRICE_DISPLAY` | optional | Unset: every page shows dollars, and buyers in India see rupees at checkout. `INR`: pages show rupees in India (or when the country is unknown), dollars elsewhere. Checkout always shows the exact charge |
 | `DATAFORSEO_LOGIN`, `DATAFORSEO_PASSWORD` | optional | Keyword volumes/difficulty/rankings, competitor suggestions, keyword overlap and backlinks. Without them those sections say "not configured" (nothing is estimated) |
 | `FREE_AI_ENGINES` | optional | Other assistants the free AI check asks besides Claude, such as `openai,gemini,perplexity` (each also needs its key). Empty by default: Claude only |

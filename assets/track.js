@@ -118,10 +118,13 @@
   // Free text (chat questions) and the website someone checked stay in our own log: Google and Meta don't get them.
   const PRIVATE_KEYS = ["q", "site"];
   let ready = false;
+  let adsPurchase = null; // where Google Ads counts a sale ("AW-…/label"), when its tag is loaded
   const send = (name, params = {}) => {
     const p = { ...params };
     PRIVATE_KEYS.forEach(k => delete p[k]);
     if (window.gtag) window.gtag("event", name, p);
+    // Only the order number (so a repeat isn't counted twice) and the amount.
+    if (window.gtag && adsPurchase && name === "purchase") window.gtag("event", "conversion", { send_to: adsPurchase, transaction_id: p.transaction_id, value: p.value, currency: p.currency });
     if (window.fbq) META_EVENTS[name] ? window.fbq("track", META_EVENTS[name], p) : window.fbq("trackCustom", name, p);
   };
   // Page addresses for Google without query strings (one can carry the website someone typed, e.g. /signup?website=…),
@@ -167,7 +170,11 @@
       if (ref) page.page_referrer = ref;
       window.gtag("set", page); // applies to the page view and every later event on this page
       window.gtag("config", a.ga4, page);
-      if (a.google_ads && /^AW-\d+$/.test(a.google_ads)) window.gtag("config", a.google_ads);
+      const ads = a.google_ads;
+      if (ads && /^AW-\d+$/.test(ads.id)) {
+        window.gtag("config", ads.id, { ...page, allow_ad_personalization_signals: false }); // counts sales; no ads that follow people
+        if (/^[\w-]+$/.test(ads.purchase || "")) adsPurchase = `${ads.id}/${ads.purchase}`;
+      }
     }
     if (a.meta_pixel && /^\d+$/.test(a.meta_pixel)) {
       const f = window.fbq = function () { f.callMethod ? f.callMethod.apply(f, arguments) : f.queue.push(arguments); };
