@@ -104,6 +104,7 @@ test("checkout sends only the pass, at today's price, in dollars", async () => {
   assert.deepEqual(sent.product_cart, [{ product_id: "pdt_pass", quantity: 1, amount: NOW_CENTS }]);
   assert.equal(sent.billing_currency, "USD");
   assert.equal(sent.feature_flags.allow_discount_code, false);
+  assert.equal(sent.feature_flags.allow_tax_id, false);
   assert.equal(sent.return_url, `https://${HOST}/payment?order_id=${order}`);
   assert.equal(sent.customer.email, "ana@example.com");
   assert.equal((await call("GET", `checkout/${order}`, { cookie: ana })).data.status, "pending");
