@@ -104,3 +104,11 @@ test("what the website itself says isn't 'wrong', and old text in the page code 
   assert.equal(checkAdvice({ wrong_facts: [w] }, c).wrong_facts[0].in_code, false);
   assert.deepEqual(checkAdvice({ wrong_facts: [w] }, { ...c, sitePages: [...ctx.sitePages, { ref: "P2", url: "https://example.com/old", text: code }] }).wrong_facts, []);
 });
+
+test("a company in the same trade isn't an outreach target, even when its page is a list; a review site is", () => {
+  const src = (ref, url) => ({ ref, url, title: "Top 10" });
+  const c = { ...ctx, answers: [{ kind: "customer", answer: "Trigma, Intuz and Quytech appear on lists. Clutch has reviews." }],
+    sources: [src("S1", "https://trigma.com/top"), src("S2", "https://clutch.co/list"), src("S3", "https://blog.seller.example/top"), src("S4", "https://journal.example/top")] };
+  const out = checkAdvice({ outreach: [["S1", "publication"], ["S2", "directory"], ["S3", "seller"], ["S4", "publication"]].map(([source_ref, site_kind]) => ({ source_ref, site_kind, why: "", subject: "Hi", message: long })) }, c).outreach;
+  assert.deepEqual(out.map(o => o.host), ["clutch.co", "journal.example"]);
+});
