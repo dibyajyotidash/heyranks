@@ -130,6 +130,9 @@ header.hero.home.solo { padding: 0; }
   .site-foot { padding-bottom: 88px !important; margin-bottom: -72px !important; } /* sits under the space support.js keeps for the chat button */
   .go2 .btn { flex: 1; padding-inline: 12px; } .go2 #scan-go { flex: 2; white-space: nowrap; }
   .glass { padding: 14px; border-radius: 20px; } .solo .lead .more { display: none; }
+  /* The button sits right under the two boxes, on the first screen; what we check comes after it. */
+  #scan.glass { display: flex; flex-direction: column; } #scan .picks, #scan .rivals { order: 1; }
+  #scan[hidden] { display: none; }
   .picks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .picks legend { grid-column: 1; font-size: .84rem; } .engines-pick { grid-auto-flow: row; } .engines-pick legend { margin: 0 0 8px; } .pick-all { font-size: .84rem; }
   .pick { padding: 8px 9px; gap: 7px; font-size: .84rem; min-height: 44px; }

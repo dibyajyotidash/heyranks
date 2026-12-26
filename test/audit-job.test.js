@@ -240,6 +240,8 @@ test("scores, coverage, summary, roadmap and modules", () => {
   assert.equal(finding("ai_outreach").subject, "city-guide.example");
   assert.match(finding("ai_outreach").code, /^Subject: Please list us/);
   assert.equal(finding("ai_facts").severity, "info", "advice never lowers the score");
+  const told = net.claude.find(b => b.output_config?.format?.schema?.properties?.executive_summary).messages[0].content;
+  assert.doesNotMatch(told, /marked noindex/, "plain notes never reach the summary writer as problems");
   assert.equal(report.summary.cost_usd, undefined, "internal cost isn't shown to customers");
   assert.ok(report.methodology.limitations.length && report.integrations.dataforseo.configured === false);
 });
