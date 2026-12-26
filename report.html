@@ -119,7 +119,6 @@ async function load() {
 
 async function bootSample() {
   document.body.classList.add("sample");
-  setState(`<div class="card empty-state"><span class="spinner"></span> Loading the sample report…</div>`);
   try { R = await (await fetch("/assets/sample-report.json")).json(); } catch { return setState(`<div class="card empty-state"><h2>The sample didn't load</h2><a class="btn primary" href="/">Back to HeyRanks</a></div>`); }
   document.getElementById("tb-host").textContent = `${R.audit.hostname} (sample)`;
   const dash = document.getElementById("tb-dash");

@@ -51,7 +51,7 @@ createServer(async (req, res) => {
     let data = await readFile(file);
     // Same price tokens and social icons the build fills in (lib/plans.js, lib/social.js).
     if (/\.(html|txt)$/.test(file) || /(support|price)\.js$/.test(file)) data = Buffer.from(fillSocial(fillPrices(data.toString("utf8"))));
-    if (url.pathname === "/sample-report") data = Buffer.from(samplePage(data.toString("utf8")));
+    if (url.pathname === "/sample-report") data = Buffer.from(samplePage(data.toString("utf8"), JSON.parse(await readFile(join(ROOT, "assets/sample-report.json"), "utf8"))));
     res.writeHead(200, { "content-type": TYPES[extname(file)] || "application/octet-stream" }).end(data);
   } catch (err) {
     if (err.code === "ENOENT") { res.writeHead(404).end("Not found"); return; }

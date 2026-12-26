@@ -34,7 +34,8 @@ for (const f of files.filter(f => f.endsWith(".html"))) {
 }
 // /sample-report is the report page itself with its own title and introduction (see sample-page.mjs).
 copyFileSync("public/report.html", "public/sample-report.html");
-writeFileSync("public/sample-report.html", samplePage(readFileSync("public/sample-report.html", "utf8")));
+writeFileSync("public/sample-report.html", samplePage(readFileSync("public/sample-report.html", "utf8"),
+  JSON.parse(readFileSync("assets/sample-report.json", "utf8"))));
 
 // Regenerate sitemap.xml with per-file last-commit dates from git log.
 // Falls back to today's date for any file not yet committed.
