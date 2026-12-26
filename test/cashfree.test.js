@@ -337,3 +337,46 @@ test("with dollar payments on, buyers outside India see $29 after the launch and
   assert.equal(later.t.P180_LD, '"price": "29", "priceCurrency": "USD"');
   assert.deepEqual([later.plan.price, later.plan.cashfree_price, later.shown], [2900, 99900, 1200]);
 });
+
+test("\"We do it for you\" is ₹4,999 after the work is agreed, includes the pass, and a refund takes it back", async (t) => {
+  const mails = [], before = globalThis.fetch;
+  globalThis.fetch = async (url, init) => String(url) === "https://api.resend.com/emails"
+    ? (mails.push(JSON.parse(init.body)), Response.json({ id: "em_1" })) : before(url, init);
+  env.RESEND_API_KEY = "re_test";
+  t.after(() => { globalThis.fetch = before; delete env.RESEND_API_KEY; });
+  const cookie = (await call("POST", "auth/signup", { body: { email: "clinic@example.com", password: "clinic password" } })).cookie;
+  const buy = body => call("POST", "checkout", { cookie, body: { plan: "dfy", ...body }, headers: { "x-vercel-ip-country": "US" } });
+  const me = async () => (await call("GET", "me", { cookie })).data.user;
+
+  assert.deepEqual((await call("GET", "config")).data.dfy_price, { currency: "INR", amount: 499900 });
+  assert.equal((await buy()).status, 400, "not before the work is agreed");
+  assert.equal((await buy({ agreed: "yes" })).status, 400);
+  assert.equal((await buy({ agreed: true, coupon_code: "LAUNCH70" })).status, 400, "the pass's coupon isn't for this");
+
+  // Rupees through Cashfree wherever the client is, even when dollar payments are on for the pass.
+  Object.assign(env, { DODO_PAYMENTS_API_KEY: "k", DODO_PRODUCT_180DAY: "p" });
+  const r = await buy({ agreed: true });
+  delete env.DODO_PAYMENTS_API_KEY; delete env.DODO_PRODUCT_180DAY;
+  assert.equal(r.status, 200, JSON.stringify(r.data));
+  const order = orders.get(r.data.order_id);
+  assert.equal(order.order_amount, 4999, "the launch offer doesn't apply");
+  assert.equal(order.order_currency, "INR");
+  assert.equal(order.order_note, "HeyRanks We do it for you");
+  assert.equal((await me()).plan_active, "free");
+
+  order.order_status = "PAID";
+  await signedWebhook(paidEvent(r.data.order_id));
+  await signedWebhook(paidEvent(r.data.order_id));
+  const user = await me(), days = (new Date(user.plan_expires_at) - Date.now()) / 864e5;
+  assert.equal(user.plan_active, "180day");
+  assert.ok(days > 179 && days < 181, `granted once: ${days} days`);
+  assert.equal((await call("GET", `checkout/${r.data.order_id}`, { cookie })).data.plan, "dfy");
+  await new Promise(done => setTimeout(done, 50));
+  const receipts = mails.filter(m => /received your payment/.test(m.subject));
+  assert.equal(receipts.length, 1, "one receipt");
+  assert.match(receipts[0].html, /₹4,999/);
+  assert.match(receipts[0].html, /within 7 days/);
+
+  await signedWebhook({ type: "REFUND_STATUS_WEBHOOK", data: { refund: { order_id: r.data.order_id, refund_status: "SUCCESS", refund_amount: 4999 } } });
+  assert.equal((await me()).plan_active, "free");
+});

@@ -78,27 +78,35 @@
         <button class="btn primary block" id="submit">Create account →</button>
         <p class="hint" style="text-align:center;margin-top:10px">By signing up you agree to our <a href="/terms">Terms &amp; Conditions</a>, <a href="/refund">Refunds &amp; Cancellations</a> and <a href="/privacy">Privacy policy</a>.</p>
       </form>
-      <p class="auth-foot">Already have an account? <a href="/login">Log in</a></p>
+      <p class="auth-foot">Already have an account? <a href="/login" id="login-link">Log in</a></p>
     </div>
   </main>
 </div>
 <script>
 const { api, esc } = HR;
 const params = new URLSearchParams(location.search);
-const plan = params.get("plan") === "180day" ? "180day" : null;
-const PLAN_NAMES = { "180day": "180-Day Pass" };
+const PLAN_NAMES = { "180day": "180-Day Pass", dfy: "“We do it for you” service" };
+const plan = ["180day", "dfy"].find(p => p === params.get("plan")) || null;
 const msg = document.getElementById("msg");
 const say = text => { msg.innerHTML = text ? `<div class="alert error">${esc(text)}</div>` : ""; };
 
 if (plan) {
   document.getElementById("plan-note").textContent = `Step 1 of 2: create your account. Next, review your order and pay.`;
   document.getElementById("side-title").textContent = `You picked the ${PLAN_NAMES[plan]}`;
-  document.getElementById("side-sub").textContent = "Create your account first. On the next screen you can enter a coupon code and pay securely.";
+  document.getElementById("side-sub").textContent = plan === "dfy" ? "Create your account first. On the next screen you can review the order and pay securely."
+    : "Create your account first. On the next screen you can enter a coupon code and pay securely.";
+  if (plan === "dfy") document.getElementById("login-link").href = `/login?next=${encodeURIComponent("/checkout?plan=dfy")}`;
   showOrder();
 }
 
 // What they're buying stays on screen on every width (the side panel with the plan name is hidden on phones).
 async function showOrder() {
+  if (plan === "dfy") {
+    const box = document.getElementById("order-sum"), paise = (await api("config").catch(() => null))?.dfy_price?.amount || {{P180_DFY_PAISE}};
+    box.innerHTML = `<div class="row"><span><b>We do it for you</b><br><span class="muted small">One-time payment · includes the 180-Day Pass</span></span><span class="price">₹${(paise / 100).toLocaleString("en-IN")}</span></div>`;
+    box.classList.remove("hidden");
+    return;
+  }
   // What this visitor is charged (rupees in India; dollars elsewhere once international payments are on).
   const cfg = await api("config").catch(() => null);
   if (cfg?.pay_with) document.getElementById("side-sub").textContent =
