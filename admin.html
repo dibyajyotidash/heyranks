@@ -103,7 +103,7 @@
     <!-- ─── Partners: white-label and business requests ─── -->
     <section id="view-partners" class="hidden">
       <div class="card">
-        <div class="card-head"><div><h2>Partner requests</h2><p>From /white-label (agencies) and /business (many websites). Each one is also emailed to you.</p></div>
+        <div class="card-head"><div><h2>Requests and messages</h2><p>From /white-label (agencies), /business (many websites) and /contact. Each one is also emailed to you.</p></div>
           <div class="tabs" role="tablist" id="p-status" aria-label="Filter by status"></div></div>
         <div id="p-list"></div>
       </div>
@@ -620,10 +620,10 @@ async function loadPartners() {
     const det = r.details || {};
     const wa = `https://wa.me/${String(r.phone).replace(/\D/g, "").replace(/^(?=\d{10}$)/, "91")}`;
     return `<div class="fix" data-pid="${esc(r.id)}" style="margin-top:12px">
-      <div class="row between"><div><b>${esc(r.company)}</b> <span class="badge">${esc(d.kinds[r.kind] || r.kind)}</span> <span class="badge ${P_STATUS[r.status]?.[0] || ""}">${esc(P_STATUS[r.status]?.[1] || r.status)}</span></div>
+      <div class="row between"><div><b>${esc(r.company || r.name)}</b> <span class="badge">${esc(d.kinds[r.kind] || r.kind)}</span> <span class="badge ${P_STATUS[r.status]?.[0] || ""}">${esc(P_STATUS[r.status]?.[1] || r.status)}</span></div>
         <span class="small muted">${esc(date(r.created_at))} · ${esc(ago(r.created_at))}</span></div>
-      <p class="small" style="margin-top:6px">${esc(r.name)} · <a href="mailto:${esc(r.email)}">${esc(r.email)}</a> · <a href="tel:${esc(r.phone)}">${esc(r.phone)}</a> · <a href="${esc(wa)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>${r.website ? ` · <a href="https://${esc(r.website)}" target="_blank" rel="noopener noreferrer">${esc(r.website)}</a>` : ""}</p>
-      <p class="small" style="margin-top:4px"><b>${esc(r.sites)}</b> websites${det.industry ? ` · ${esc(det.industry)}` : ""}${det.role ? ` · ${esc(det.role)}` : ""}${det.cities ? ` · ${esc(det.cities)}` : ""}</p>
+      <p class="small" style="margin-top:6px">${esc(r.name)} · <a href="mailto:${esc(r.email)}">${esc(r.email)}</a>${r.phone ? ` · <a href="tel:${esc(r.phone)}">${esc(r.phone)}</a> · <a href="${esc(wa)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>` : ""}${r.website ? ` · <a href="https://${esc(r.website)}" target="_blank" rel="noopener noreferrer">${esc(r.website)}</a>` : ""}</p>
+      <p class="small" style="margin-top:4px">${det.topic ? `About: <b>${esc(det.topic)}</b>` : `<b>${esc(r.sites)}</b> websites`}${det.industry ? ` · ${esc(det.industry)}` : ""}${det.role ? ` · ${esc(det.role)}` : ""}${det.cities ? ` · ${esc(det.cities)}` : ""}</p>
       ${det.needs?.length ? `<ul class="pill-list" style="margin-top:8px">${det.needs.map(n => `<li>${esc(d.needs[n] || n)}</li>`).join("")}</ul>` : ""}
       ${det.notes ? `<p class="small muted" style="margin-top:8px;white-space:pre-wrap">“${esc(det.notes)}”</p>` : ""}
       <div class="row" style="margin-top:10px">
