@@ -7,7 +7,7 @@
   180-Day Pass switches on by itself. The page isn't linked anywhere: send it to the client.
 
 ### Changed
-- **Contact page:** WhatsApp, phone and email first, a message form (saved in Admin and emailed to us), hours and a map link.
+- **Contact page:** WhatsApp, phone and email first, a message form (saved in Admin and emailed to both our inboxes), hours and a map link.
 - **Footers:** the grievance officer line is only in the privacy policy now.
 - **Google Ads:** paid orders are reported to the Purchase conversion, for visitors in the six countries the ads run in.
 - **Price outside India:** $29 once the launch offer ends and dollar payments are on; India stays at ₹999, shown as $12.
