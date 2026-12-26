@@ -57,10 +57,11 @@
   /**
    * Opens the checkout for a paid plan: Cashfree's, or Dodo's for dollar payments. Both send the buyer back to
    * /payment?order_id=..., which confirms the payment. Throws if checkout can't start.
-   * couponCode is optional; pass null/undefined to skip.
+   * couponCode is optional; pass null/undefined to skip. `agreed` is for "we do it for you" only.
    */
-  async function checkout(plan, couponCode) {
+  async function checkout(plan, couponCode, agreed) {
     const body = { plan };
+    if (agreed) body.agreed = true;
     if (couponCode) body.coupon_code = couponCode;
     const order = await api("checkout", { method: "POST", body });
     if (order.checkout_url) { location.href = order.checkout_url; return; }

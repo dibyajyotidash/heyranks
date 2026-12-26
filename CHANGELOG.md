@@ -2,6 +2,10 @@
 
 ## Unreleased (branch `claude/project-thread-n18v5a`, 24 December 2026)
 
+### Added
+- **Payment for "We do it for you":** clients pay ₹4,999 at `/checkout?plan=dfy`, after confirming the list of work was agreed. The
+  180-Day Pass switches on by itself. The page isn't linked anywhere: send it to the client.
+
 ### Changed
 - **Google Ads:** paid orders are reported to the Purchase conversion, for visitors in the six countries the ads run in.
 - **Price outside India:** $29 once the launch offer ends and dollar payments are on; India stays at ₹999, shown as $12.

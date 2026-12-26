@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://www.googletagmanager.com">
 <style>@font-face{font-family:Fraunces;src:url(/assets/fonts/fraunces-600.woff2) format("woff2");font-weight:400 900;font-display:swap}</style>
 <link rel="stylesheet" href="/assets/app.css">
-<script src="/assets/app.js"></script>
+<script src="/assets/app.js?v=2"></script>
 <link rel="stylesheet" href="/assets/theme.css" media="screen">
 <style>
 /* Colours come from app.css's theme variables, so the card, the price and the Pay button stay readable in dark mode too. */
@@ -45,6 +45,8 @@
 .co-feat li{font-size:.88rem;color:var(--ink-2);display:flex;gap:8px;align-items:flex-start}
 .co-feat li::before{content:"✓";color:var(--good);font-weight:700;flex:none}
 .co-secure{text-align:center;font-size:.8rem;color:var(--muted);margin-top:12px}
+.co-agree{display:flex;gap:10px;align-items:flex-start;margin-top:18px;font-size:.92rem;line-height:1.45;cursor:pointer}
+.co-agree input{width:20px;height:20px;flex:none;margin:1px 0 0}
 .co-login{text-align:center;margin-top:20px;font-size:.88rem;color:var(--muted)}
 .co-login a{color:var(--ink);font-weight:600}
 </style>
@@ -59,10 +61,10 @@
   <div id="msg" role="alert" style="margin-bottom:12px"></div>
 
   <div class="co-card" id="order-card">
-    <h1 class="co-plan-name">180-Day Pass</h1>
-    <p class="co-plan-sub">26 weekly reports · Full-site audit · AI check every month</p>
+    <h1 class="co-plan-name" id="plan-name">180-Day Pass</h1>
+    <p class="co-plan-sub" id="plan-sub">26 weekly reports · Full-site audit · AI check every month</p>
     <p class="co-for hidden" id="for-site"></p>
-    <ul class="co-feat">
+    <ul class="co-feat" id="plan-feat">
       <li>AI answers about you re-checked every month</li>
       <li>A website report every Monday for 180 days</li>
       <li>Up to 5 fixes a week with copy-paste code</li>
@@ -73,13 +75,15 @@
       <li><b>14-day money-back guarantee</b></li>
     </ul>
 
+    <p class="small muted hidden" id="plan-not" style="margin:12px 0 0">Not included: a new website, ads or ongoing content.</p>
+
     <div class="co-line co-total" style="margin-top:16px">
       <span>Total <span class="small muted" style="font-weight:400">· one-time, no auto-renewal</span></span>
       <span id="price-display">…</span>
     </div>
 
     <div class="small muted" id="charge-note" style="text-align:right;margin-top:4px"></div>
-    <div class="co-coupon-wrap">
+    <div class="co-coupon-wrap" id="coupon-wrap">
       <div class="co-offer hidden" id="offer"></div>
       <button type="button" class="co-coupon-toggle" id="coupon-toggle" aria-expanded="false" aria-controls="coupon-row">Have a coupon code?</button>
       <div id="coupon-row" class="co-coupon-row hidden">
@@ -89,6 +93,7 @@
       <div class="co-coupon-msg" id="coupon-msg" role="status" aria-live="polite"></div>
     </div>
 
+    <label class="co-agree hidden" id="agree-row"><input type="checkbox" id="agree" required><span>HeyRanks has agreed the list of work with me in writing, and I accept the <a href="/terms" target="_blank" rel="noopener">terms</a>.</span></label>
     <button type="button" class="btn primary co-pay" id="pay-btn">Pay now →</button>
     <div class="co-secure" id="co-secure">🔒 Secure payment via Cashfree · UPI, card, net banking</div>
   </div>
@@ -99,17 +104,31 @@
 <script>
 const { api, esc } = HR;
 const params = new URLSearchParams(location.search);
-const plan = "180day"; // only plan sold
+const signIn = () => location.replace(DFY ? "/signup?plan=dfy" : "/login?next=" + encodeURIComponent(location.pathname + location.search));
+// "dfy" is "We do it for you": a page we send to a client once the list of work is agreed.
+const DFY = params.get("plan") === "dfy";
+const plan = DFY ? "dfy" : "180day";
+if (DFY) {
+  document.getElementById("plan-name").textContent = "We do it for you";
+  document.getElementById("plan-sub").textContent = "We make the fixes. The 180-Day Pass is included.";
+  document.getElementById("plan-feat").innerHTML = ["The fixes from your first full audit, made on your website", "Your Google Business Profile set up or cleaned up",
+    "Your business added to the main listing sites for your trade and city", "Pages that say what you do and where", "A link customers can use to leave a Google review",
+    "A website report every Monday for 180 days", "<b>Live within 7 days of you giving us access, or a full refund</b>"].map(t => `<li>${t}</li>`).join("");
+  document.getElementById("plan-not").classList.remove("hidden");
+  document.getElementById("coupon-wrap").classList.add("hidden");
+  document.getElementById("agree-row").classList.remove("hidden");
+}
 // The price and currency this visitor is charged come from /api/config (rupees in India; dollars elsewhere once
 // international payments are on). Exact amounts: a 70% discount is charged to the paisa, so don't round it.
-let BASE_PAISE = {{P180_PAISE}}, CURRENCY = "INR";
+let BASE_PAISE = DFY ? {{P180_DFY_PAISE}} : {{P180_PAISE}}, CURRENCY = "INR";
 const inr = p => new Intl.NumberFormat(CURRENCY === "USD" ? "en-US" : "en-IN", { style: "currency", currency: CURRENCY, minimumFractionDigits: p % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(p / 100);
 let SHOW = null; // { currency, amount } shown when it differs from what's charged (dollars shown, rupees charged)
 let launchCode = null; // the public launch offer: today's price for everyone, so it isn't shown as a saving
 let IN_INDIA = false; // buyers in India see the rupee charge as the main price, with the dollar price underneath
 const priceReady = api("config").then(c => {
-  if (c?.price?.amount) { BASE_PAISE = c.price.amount; CURRENCY = c.price.currency; }
-  if (c?.display?.currency && c.display.currency !== CURRENCY) SHOW = c.display;
+  const price = DFY ? c?.dfy_price : c?.price, display = DFY ? c?.dfy_display : c?.display;
+  if (price?.amount) { BASE_PAISE = price.amount; CURRENCY = price.currency; }
+  if (display?.currency && display.currency !== CURRENCY) SHOW = display;
   launchCode = c?.offer?.code || null;
   IN_INDIA = String(c?.country || "").toUpperCase() === "IN";
   return c;
@@ -193,15 +212,17 @@ function showOffer(o) {
 
 // Pay button
 payBtn.addEventListener("click", async () => {
+  const agree = document.getElementById("agree"), agreed = agree.checked;
+  if (DFY && !agree.reportValidity()) return; // the browser points at the box, so it's seen on a phone too
   payBtn.disabled = true; payBtn.textContent = "Opening payment…"; say("");
   try {
     const config = await api("config");
-    if (!config.pay_with) {
+    if (DFY ? !config.cashfree : !config.pay_with) {
       const link = config.payment_links?.[plan];
       if (link) { location.href = link; return; }
       throw new Error("Online payment isn't set up yet. Email hello@dexosoftsolutions.com.");
     }
-    await HR.checkout(plan, validatedCoupon?.code || null);
+    await HR.checkout(plan, validatedCoupon?.code || null, DFY && agreed);
   } catch (err) {
     say(err.message);
     payBtn.disabled = false; updatePriceDisplay();
@@ -219,19 +240,17 @@ if (forSite) {
 
 // Require login — redirect to /login if not signed in
 api("me").then(d => {
-  if (!d?.user) { location.replace("/login?next=" + encodeURIComponent(location.pathname + location.search)); return; }
+  if (!d?.user) { signIn(); return; }
   // A code the visitor already applied on the homepage or at signup comes with them.
   let stored = null;
-  try { stored = sessionStorage.getItem("hr_coupon"); sessionStorage.removeItem("hr_coupon"); } catch {}
+  if (!DFY) try { stored = sessionStorage.getItem("hr_coupon"); sessionStorage.removeItem("hr_coupon"); } catch {}
   if (stored) { openCouponRow(true); applyCoupon(stored); }
-  else priceReady.then(c => c && showOffer(c.offer));
+  else if (!DFY) priceReady.then(c => c && showOffer(c.offer));
   priceReady.then(c => {
-    if (c?.pay_with === "dodo") document.getElementById("co-secure").textContent = "🔒 Secure payment via Dodo Payments · debit or credit card, charged in US dollars";
+    if (c?.pay_with === "dodo" && !DFY) document.getElementById("co-secure").textContent = "🔒 Secure payment via Dodo Payments · debit or credit card, charged in US dollars";
     else if (!IN_INDIA) document.getElementById("co-secure").textContent = `🔒 Secure payment via Cashfree · debit or credit card${CURRENCY === "USD" ? ", charged in US dollars" : ". Your bank converts the rupee charge and may add a fee"}`;
   });
-}).catch(() => {
-  location.replace("/login?next=" + encodeURIComponent(location.pathname + location.search));
-});
+}).catch(signIn);
 </script>
 <script src="/assets/track.js" defer></script>
 </body>

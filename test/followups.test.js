@@ -187,6 +187,11 @@ test("one reminder for an unpaid checkout; none after paying, for demo users, or
   await user("u-demo", "demo@owner.example", "demo");
   await pay("u-demo", "demo@owner.example", "failed", DAY);
 
+  // An unpaid "we do it for you" order isn't about the pass, so it gets no "finish buying the pass" email.
+  await user("u-dfy", "dfy@owner.example");
+  await pay("u-dfy", "dfy@owner.example", "failed", DAY);
+  await db.prepare("UPDATE payments SET plan = 'dfy' WHERE user_id = 'u-dfy'").run();
+
   const count = sent.length;
   assert.equal((await sendCheckoutReminders(env)).checkout_reminders, 1);
   assert.deepEqual(sent.at(-1).to, ["abandon@owner.example"]);

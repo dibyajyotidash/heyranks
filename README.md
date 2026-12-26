@@ -93,6 +93,9 @@ to `legacy_customers`/`legacy_reports`, and their data is copied into users, sit
 
 Prices live in `PLANS` in `lib/plans.js`: `price` is the advertised USD price in cents, `cashfree_price`
 is what Cashfree charges in paise. The landing page copy repeats the $10, so change both.
+**We do it for you** (`PRICE_DFY_INR`, ₹4,999 by default) is paid at `/checkout?plan=dfy`. Send that link to a client after
+agreeing the list of work in writing. Payment switches on their 180-Day Pass; a full refund takes it away.
+
 New accounts start on Free. A paid plan is switched on by a **Cashfree payment**, by a verified
 webhook from another provider (INR at ≥ `cashfree_price`, or USD at ≥ `price`), or by an admin
 (Admin → Users → Manage).
