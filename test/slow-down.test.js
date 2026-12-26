@@ -50,7 +50,8 @@ test("a firewall's browser check is recognised", () => {
 test("the messages say what happened and what to do", () => {
   const vercel = unreachableMessage("www.example.com", { status: 429, challenge: "vercel" });
   assert.match(vercel, /Vercel's firewall/);
-  assert.match(vercel, /Attack Challenge Mode/);
+  assert.match(vercel, /User Agent contains "HeyRanksBot", then Bypass/, "a narrow exception comes first");
+  assert.doesNotMatch(vercel, /turn off/, "never tells an owner to switch their protection off");
   assert.match(vercel, /HeyRanksBot/);
   assert.match(vercel, /Trying again won't change that/);
   assert.match(unreachableMessage("www.example.com", { status: 403, challenge: "cloudflare" }), /Cloudflare.*WAF.*HeyRanksBot/s);
