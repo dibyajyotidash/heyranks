@@ -8,6 +8,7 @@
 
 ### Changed
 - **Contact page:** WhatsApp, phone and email first, a message form (saved in Admin and emailed to both our inboxes), hours and a map link.
+- **Replies to our emails:** every email now sends replies to hello@dexosoftsolutions.com, because reports@heyranks.com has no inbox.
 - **Footers:** the grievance officer line is only in the privacy policy now.
 - **Google Ads:** paid orders are reported to the Purchase conversion, for visitors in the six countries the ads run in.
 - **Price outside India:** $29 once the launch offer ends and dollar payments are on; India stays at ₹999, shown as $12.
