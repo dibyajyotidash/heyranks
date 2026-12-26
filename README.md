@@ -306,7 +306,7 @@ dashboard and admin pages aren't tracked.
 what every website gets today and what is set up per partner (branding, one login, combined reports,
 invoicing). The second list is marked "Set up with you" and the pages say plainly that it isn't self-serve
 yet. Prices are quoted on request. The form (`assets/partners.js`) posts to `POST /api/partners`: requests
-are saved in `partner_requests`, emailed to the first `ADMIN_EMAILS` address (else hello@dexosoftsolutions.com; contact messages go to both),
+are saved in `partner_requests`, emailed to the first `ADMIN_EMAILS` address (else info@heyranks.com; contact messages go to both),
 and listed in **Admin → Partners**, where you set a status and a note. Requests are deleted 2 years after
 the last update.
 

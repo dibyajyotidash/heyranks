@@ -4,7 +4,7 @@
 (() => {
   if (/^\/admin(\/|$)/.test(location.pathname)) return; // staff page: no support widgets
 
-  const MAIL_URL = `mailto:hello@dexosoftsolutions.com?subject=${encodeURIComponent("A question about HeyRanks")}`;
+  const MAIL_URL = `mailto:info@heyranks.com?subject=${encodeURIComponent("A question about HeyRanks")}`;
   const track = (name, params) => { try { window.hrEvent && window.hrEvent(name, params || {}); } catch {} };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   // The price this visitor sees (assets/price.js), in place of the one the page was built with.
@@ -56,11 +56,11 @@
       t: "We only read your public website and DNS records. We never ask for your passwords, we don't store card details (payments are handled by {{P180_PROVIDER}}), and you can delete your account at any time.",
       l: [L("Privacy policy", "/privacy")] }) },
     { k: /who|company|team|founder|dexosoft|trust|real|legit|scam|contact|human|talk|call|phone|email|whatsapp|support/i, a: () => ({
-      t: "HeyRanks is made by **DexoSoft Solutions**, a Udyam-registered software company in Bhubaneswar. Email hello@dexosoftsolutions.com and a person replies within 1 business day.",
+      t: "HeyRanks is made by **DexoSoft Solutions**, a Udyam-registered software company in Bhubaneswar. Email info@heyranks.com and a person replies within 1 business day.",
       l: [L("Email us", MAIL_URL), L("Contact page", "/contact")] }) },
   ];
   const FALLBACK = () => ({
-    t: "I'm not sure about that one, but a person can: email hello@dexosoftsolutions.com and we reply within 1 business day.\n\nOr try asking:\n• \"How does the free check work?\"\n• \"What do I get for {{P180_NOW}}?\"\n• \"How does the refund work?\"",
+    t: "I'm not sure about that one, but a person can: email info@heyranks.com and we reply within 1 business day.\n\nOr try asking:\n• \"How does the free check work?\"\n• \"What do I get for {{P180_NOW}}?\"\n• \"How does the refund work?\"",
     l: [L("Email us", MAIL_URL), L("Run a free check", "/#scan")] });
   const answer = q => (RULES.find(r => r.k.test(q)) || { a: FALLBACK }).a(q);
   const PROMPTS = ["How does the free check work?", "What do I get for {{P180_NOW}}?", "How does the refund work?", "Contact support"];

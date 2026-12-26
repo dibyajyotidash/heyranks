@@ -70,7 +70,7 @@ test("emailing a free check validates input, sends the saved results and starts 
   assert.match(mail.html, /didn't name you in any of the 3 answers/);
   assert.match(mail.html, /Smile &lt;b&gt;Care&lt;\/b&gt;/); // AI output is escaped
   assert.match(mail.html, /four short emails/);
-  assert.equal(mail.reply_to, "hello@dexosoftsolutions.com");
+  assert.equal(mail.reply_to, "info@heyranks.com");
   assert.equal(mail.headers["List-Unsubscribe"], `<https://www.heyranks.com/api/lead/unsubscribe?id=${lead.id}>`);
   assert.equal(mail.headers["List-Unsubscribe-Post"], "List-Unsubscribe=One-Click");
 });
@@ -213,5 +213,5 @@ test("replies to any email reach the team, unless the email sets its own reply a
   const env = { RESEND_API_KEY: "re_test" };
   await sendEmail("a@example.com", "Log in", "<p>Hi</p>", env);
   await sendEmail("team@example.com", "Contact form", "<p>Hi</p>", env, { reply_to: "customer@example.com" });
-  assert.deepEqual(sent.slice(-2).map(m => m.reply_to), ["hello@dexosoftsolutions.com", "customer@example.com"]);
+  assert.deepEqual(sent.slice(-2).map(m => m.reply_to), ["info@heyranks.com", "customer@example.com"]);
 });

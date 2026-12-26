@@ -14,7 +14,7 @@
     try {
       const r = await fetch("/api/partners", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
       const d = await r.json().catch(() => null);
-      if (!r.ok) throw new Error(d?.error || "That didn't go through. Please try again, or email hello@dexosoftsolutions.com.");
+      if (!r.ok) throw new Error(d?.error || "That didn't go through. Please try again, or email info@heyranks.com.");
       const done = document.getElementById("req-done");
       form.hidden = true;
       done.hidden = false;
