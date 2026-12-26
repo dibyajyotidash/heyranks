@@ -110,3 +110,9 @@ test("the homepage shows the AI verdict first and keeps 'AI' in the headline as 
   assert.ok(html.includes("/api/scan/start"));
   assert.ok(html.indexOf('class="ai-slot"') < html.indexOf('class="health-slot"'), "AI result slot comes before the health scan");
 });
+
+test("phones see the check button before the options, and the report leads to a next step", () => {
+  assert.match(readFileSync("assets/theme.css", "utf8"), /#scan \.picks, #scan \.rivals \{ order: 1; \}/);
+  const html = readFileSync("index.html", "utf8"), at = html.indexOf("hrEvent('report_download')"), next = html.slice(at, html.indexOf("getElementById('full-go')", at));
+  for (const want of ["/signup?plan=180day", "/pricing#done-for-you", "wa.me/917325883395", "encodeURIComponent(host)"]) assert.ok(next.includes(want), want);
+});

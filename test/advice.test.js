@@ -1,9 +1,10 @@
 // What AI says about a business with web search on (lib/advice.js): nothing the model makes up may reach the report.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { checkAdvice, confirmNumbers, webAnswers, aiAdvice, FACT_PAGE, ADVICE_MODEL } from "../lib/advice.js";
+import { checkAdvice, sameNameSite, confirmNumbers, webAnswers, aiAdvice, FACT_PAGE, ADVICE_MODEL } from "../lib/advice.js";
 import { monthTasks, mergeSpeed, adviceDone, diffFindings } from "../lib/analysis.js";
 import { Budget } from "../lib/ai.js";
+import { CHECKS } from "../lib/catalog.js";
 
 const ctx = {
   domain: "example.com",
@@ -111,4 +112,27 @@ test("a company in the same trade isn't an outreach target, even when its page i
     sources: [src("S1", "https://trigma.com/top"), src("S2", "https://clutch.co/list"), src("S3", "https://blog.seller.example/top"), src("S4", "https://journal.example/top")] };
   const out = checkAdvice({ outreach: [["S1", "publication"], ["S2", "directory"], ["S3", "seller"], ["S4", "publication"]].map(([source_ref, site_kind]) => ({ source_ref, site_kind, why: "", subject: "Hi", message: long })) }, c).outreach;
   assert.deepEqual(out.map(o => o.host), ["clutch.co", "journal.example"]);
+});
+
+test("an answer about another website with the same name isn't called wrong facts", () => {
+  const src = url => ({ url, title: "" });
+  const name = { kind: "name", answer: "Example Tools is a UK service at example.co.uk. It starts at ₹333 a month.", sources: [src("https://example.co.uk/a"), src("https://news.example.net/b")] };
+  const c = { ...ctx, answers: [name, ctx.answers[1]] };
+  const d = checkAdvice(raw, c);
+  assert.equal(d.namesake, "example.co.uk");
+  assert.deepEqual([d.wrong_facts, d.missing_facts], [[], []]);
+  assert.deepEqual(d.rivals.map(r => r.name), ["Multibagg"], "the customer's question still counts");
+  assert.equal(checkAdvice(raw, { ...c, linked: ["www.example.co.uk"] }).namesake, null, "a site the business links to is probably its own");
+  assert.equal(checkAdvice(raw, { ...c, answers: [{ ...name, sources: [...name.sources, src("https://www.example.com/")] }] }).namesake, null, "AI read the right site too");
+  assert.equal(checkAdvice(raw, { ...c, answers: [{ ...name, answer: "Example Tools starts at ₹333 a month." }] }).namesake, null, "only one of the pages found, and never named");
+  assert.equal(checkAdvice(raw, ctx).namesake, null);
+  for (const h of ["example.co.uk", "www.example.in", "example.com.au"]) assert.ok(sameNameSite(h, "www.example.com"), h);
+  for (const h of ["example.com", "example.medium.com", "examples.in", "blog.example.com"]) assert.ok(!sameNameSite(h, "example.com"), h);
+});
+
+test("the task for a same-name mix-up names the other website", () => {
+  const advice = { by_name: true, namesake: "example.co.uk", wrong_facts: [], missing_facts: [], rivals: [], outreach: [], facts_text: "Example at a glance" };
+  const f = { check_id: "ai_facts", data: { text: advice.facts_text, namesake: advice.namesake } };
+  assert.match(CHECKS.ai_facts.steps({ f }).join(" "), /not connected to example\.co\.uk/);
+  assert.doesNotMatch(CHECKS.ai_facts.steps({ f: { data: {} } }).join(" "), /not connected/);
 });

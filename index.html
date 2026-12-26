@@ -146,6 +146,7 @@
         <h2>Your final report is ready</h2>
         <p id="final-what"></p>
         <a class="btn primary" id="final-pdf" download>Download the PDF</a>
+        <div class="final-next" id="final-next" role="status" hidden></div>
         <div id="final-mail"></div>
       </div>
       <details class="all-results" id="all-results" open><summary>See every number behind the report</summary>
@@ -612,8 +613,18 @@ function readyReport(scanId,host,d){
   document.getElementById('final-what').textContent=`${host}: ${n?`${n} thing${n>1?'s':''} to fix, in order, with the steps and the code. Made for you and whoever looks after your website.`:'what AI says about you, and what we could check on your website.'}`;
   document.getElementById('final-pdf').href=`/api/scan/report?id=${encodeURIComponent(scanId)}`;
   document.getElementById('final-mail').innerHTML=leadForm(scanId);
+  const next=document.getElementById('final-next');next.hidden=true;next.dataset.host=host;
 }
-document.getElementById('final-pdf').addEventListener('click',()=>{window.hrEvent&&hrEvent('report_download')});
+document.getElementById('final-pdf').addEventListener('click',()=>{
+  window.hrEvent&&hrEvent('report_download');
+  // They have the report: the next question is who makes the changes.
+  const next=document.getElementById('final-next'),host=next.dataset.host||'';
+  next.innerHTML=`<b>Your report is downloading. Who will make the changes?</b>
+    <a href="/signup?plan=180day&website=${encodeURIComponent(host)}" onclick="window.hrEvent&&hrEvent('begin_checkout',{source:'final_report'})"><b>I will, with your help</b><span>New fixes every Monday for 180 days, ${priceHtml()} →</span></a>
+    <a href="/pricing#done-for-you" onclick="window.hrEvent&&hrEvent('dfy_click',{from:'final_report'})"><b>Do it for me</b><span>Live in 7 days, ${dfyPrice()} →</span></a>
+    <a href="https://wa.me/917325883395?text=${encodeURIComponent(`Hi, I just checked ${host} on HeyRanks and have a question about my report.`)}" target="_blank" rel="noopener"><b>I have a question</b><span>Ask a person on WhatsApp →</span></a>`;
+  next.hidden=false;
+});
 // The full results were filled in behind the summary; this opens the final report, with the numbers folded away under it.
 document.getElementById('full-go').addEventListener('click',()=>{
   const p=document.getElementById('preview');p.classList.add('show','has-final');
