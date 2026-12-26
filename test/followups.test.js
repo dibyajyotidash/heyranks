@@ -207,3 +207,11 @@ test("the emailed check works without AI results or fixes", () => {
   assert.doesNotMatch(m.html, /homepage health/);
   assert.match(m.html, /signup\?website=blocked\.example&amp;utm_source=heyranks/);
 });
+
+test("replies to any email reach the team, unless the email sets its own reply address", async () => {
+  const { sendEmail } = await import("../lib/core.js");
+  const env = { RESEND_API_KEY: "re_test" };
+  await sendEmail("a@example.com", "Log in", "<p>Hi</p>", env);
+  await sendEmail("team@example.com", "Contact form", "<p>Hi</p>", env, { reply_to: "customer@example.com" });
+  assert.deepEqual(sent.slice(-2).map(m => m.reply_to), ["hello@dexosoftsolutions.com", "customer@example.com"]);
+});
