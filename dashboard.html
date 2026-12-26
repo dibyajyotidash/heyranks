@@ -1217,7 +1217,7 @@ async function renderPlan() {
     if (config.pay_with) return "#";
     const url = config.payment_links?.[plan];
     return url ? `${esc(url)}${url.includes("?") ? "&" : "?"}prefilled_email=${encodeURIComponent(me.email)}`
-      : `mailto:hello@dexosoftsolutions.com?subject=${encodeURIComponent(`Upgrade ${me.email} to ${plan}`)}`;
+      : `mailto:info@heyranks.com?subject=${encodeURIComponent(`Upgrade ${me.email} to ${plan}`)}`;
   };
   // Shown in the site's currency, or in rupees to buyers in India. This button goes straight to the payment page, so the hint
   // below it states the exact charge when that differs.

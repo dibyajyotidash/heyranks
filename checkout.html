@@ -220,7 +220,7 @@ payBtn.addEventListener("click", async () => {
     if (DFY ? !config.cashfree : !config.pay_with) {
       const link = config.payment_links?.[plan];
       if (link) { location.href = link; return; }
-      throw new Error("Online payment isn't set up yet. Email hello@dexosoftsolutions.com.");
+      throw new Error("Online payment isn't set up yet. Email info@heyranks.com.");
     }
     await HR.checkout(plan, validatedCoupon?.code || null, DFY && agreed);
   } catch (err) {

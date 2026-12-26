@@ -110,7 +110,7 @@ async function load() {
       ${stopped >= 0 ? `<p class="small muted">It stopped at step ${stopped + 1} of ${HR.AUDIT_STEPS.length}: ${esc(HR.AUDIT_STEPS[stopped][1])}.</p>` : ""}
       <p style="text-align:left;max-width:560px;margin:12px auto 0">${esc(a.error || "Something went wrong.")}</p>
       <button class="btn primary" id="start" style="margin-top:16px">Try again</button>
-      <p class="audit-help">Stuck? Email <a href="mailto:hello@dexosoftsolutions.com">hello@dexosoftsolutions.com</a> and we'll look at it with you.</p></div>`);
+      <p class="audit-help">Stuck? Email <a href="mailto:info@heyranks.com">info@heyranks.com</a> and we'll look at it with you.</p></div>`);
     return bindStart();
   }
   setState(`<div class="card empty-state"><h2>This audit was cancelled</h2><p>Start a new one whenever you're ready.</p><button class="btn primary" id="start">Run a full audit</button></div>`);
