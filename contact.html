@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="HeyRanks">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script src="/assets/pwa.js" defer></script>
-<title>Contact us | HeyRanks</title><meta name="description" content="Contact HeyRanks (DexoSoft Solutions, Bhubaneswar, Odisha, India) by email, phone or WhatsApp.">
+<title>Contact us | HeyRanks</title><meta name="description" content="Contact HeyRanks by WhatsApp, phone, email or message form. A person replies within 1 business day. DexoSoft Solutions, Bhubaneswar, India.">
 <link rel="canonical" href="https://www.heyranks.com/contact">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="HeyRanks">
@@ -20,7 +20,7 @@
 <meta name="twitter:title" content="Contact HeyRanks">
 <meta name="twitter:description" content="Email, phone or WhatsApp HeyRanks (DexoSoft Solutions, Bhubaneswar, India).">
 <meta name="twitter:image" content="https://www.heyranks.com/og.png">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ContactPage", "url": "https://www.heyranks.com/contact", "about": {"@type": "Organization", "name": "HeyRanks", "url": "https://www.heyranks.com/", "email": "hello@dexosoftsolutions.com", "telephone": "+91-7325883395"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ContactPage", "url": "https://www.heyranks.com/contact", "about": {"@type": "Organization", "name": "HeyRanks", "url": "https://www.heyranks.com/", "email": "hello@dexosoftsolutions.com", "telephone": "+91-7325883395", "address": {"@type": "PostalAddress", "streetAddress": "Plot No. 756, Raghunathpur", "addressLocality": "Bhubaneswar", "addressRegion": "Odisha", "postalCode": "751024", "addressCountry": "IN"}, "contactPoint": {"@type": "ContactPoint", "contactType": "customer support", "email": "hello@dexosoftsolutions.com", "telephone": "+91-7325883395", "hoursAvailable": {"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], "opens": "10:00", "closes": "19:00"}}}}</script>
 <link rel="preload" href="/assets/fonts/fraunces-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://www.googletagmanager.com">
 <style>@font-face{font-family:Fraunces;src:url(/assets/fonts/fraunces-600.woff2) format("woff2");font-weight:400 900;font-display:swap}</style>
@@ -28,6 +28,15 @@
 .w{max-width:760px;margin:0 auto;padding:40px 24px 80px}a{color:var(--link,#c8440f)}nav a{color:var(--ink,#0f1720);font-weight:700;text-decoration:none}
 h1{font-family:Fraunces,serif;font-size:2.4rem;margin:36px 0 4px}h2{font-size:1.15rem;margin-top:32px}small{color:var(--muted,#64748b)}
 li{margin:6px 0}
+.w{max-width:1000px}.lead{margin:6px 0 0;font-size:1.08rem}.w h2{margin-top:0}
+.ways{list-style:none;padding:0;margin:26px 0 36px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.ways li{margin:0}
+.ways a{display:block;height:100%;box-sizing:border-box;padding:16px 18px;border:1px solid rgba(190,205,230,.4);border-radius:14px;background:rgba(255,255,255,.06);text-decoration:none}.ways a:hover{background:rgba(255,255,255,.13)}
+.ways b,.ways span{display:block}.ways b{color:#fff;font-size:1.08rem}
+.cols{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:44px;margin-bottom:36px}aside h2:not(:first-child){margin-top:26px}aside p{margin:6px 0}address{font-style:normal}
+#req{display:grid;gap:16px;margin-top:14px}#req[hidden]{display:none}.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.field label{display:block;font-weight:600;font-size:.92rem;margin-bottom:5px}
+.field input,.field select,.field textarea{box-sizing:border-box;width:100%;font:inherit;font-size:16px;padding:11px 13px;border:1.5px solid #cbd5e1;border-radius:10px}.field textarea{resize:vertical}.field option{color:#0f1720}
+.field :focus-visible{outline:2px solid #ffb27a;outline-offset:2px}#req .btn{justify-self:start;padding:13px 28px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer}#req .btn:disabled{opacity:.6;cursor:default}.form-msg{margin:0}.form-msg:empty{display:none}.form-msg.err{color:#ffb4a8}.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+@media(max-width:760px){.cols,.two{grid-template-columns:1fr}.cols{gap:32px}.ways{grid-template-columns:1fr;gap:10px}.ways a{padding:12px 16px}}
 /* Faint HeyRanks logo watermark, top right behind the content (same look as og.png). The same rule is in index.html, assets/partners.css, assets/app.css and the pages with their own styles; test/watermark.test.js checks they all have it. */
 body::before{content:"";position:absolute;top:110px;right:0;width:430px;height:470px;background:url(/assets/logo-mark.svg) no-repeat 0 0/470px 470px;opacity:.12;pointer-events:none;z-index:-1}
 @media(max-width:700px){body::before{top:96px;width:200px;height:240px;background-size:240px 240px;opacity:.07}}
@@ -46,17 +55,39 @@ body::before{content:"";position:absolute;top:110px;right:0;width:430px;height:4
     </div>
   </div>
 </nav>
-<div class="w"><h1>Contact us</h1><small>We reply within 1 business day (Monday to Saturday, 10:00–19:00 IST).</small>
-<h2>Business details</h2><ul>
-<li><b>Business name:</b> DexoSoft Solutions (HeyRanks is a product of DexoSoft Solutions)</li>
-<li><b>Udyam Registration No.:</b> UDYAM-OD-19-0169974</li>
-<li><b>Address:</b> Plot No. 756, Raghunathpur, Bhubaneswar, Odisha 751024, India</li>
+<div class="w"><h1>Contact us</h1><p class="lead">Ask us about a check, a report, a payment or having the work done for you. A person replies within 1 business day.</p>
+<ul class="ways">
+<li><a href="https://wa.me/917325883395" target="_blank" rel="noopener"><b>WhatsApp</b><span>Chat with us</span></a></li>
+<li><a href="tel:+917325883395"><b>Call</b><span>+91 73258 83395</span></a></li>
+<li><a href="mailto:hello@dexosoftsolutions.com"><b>Email</b><span>hello@<wbr>dexosoftsolutions.com</span></a></li>
 </ul>
-<h2>Get in touch</h2><ul>
-<li><b>Email:</b> <a href="mailto:hello@dexosoftsolutions.com">hello@dexosoftsolutions.com</a></li>
-<li><b>Phone / WhatsApp:</b> <a href="tel:+917325883395">+91 73258 83395</a> · <a href="https://wa.me/917325883395" target="_blank" rel="noopener">Chat on WhatsApp</a></li>
+<div class="cols">
+<section aria-labelledby="form-title"><h2 id="form-title">Send us a message</h2>
+<form id="req" data-kind="contact">
+<div class="two"><div class="field"><label for="f-name">Your name</label><input id="f-name" name="name" autocomplete="name" required minlength="2" maxlength="100"></div>
+<div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" required maxlength="254"></div></div>
+<div class="two"><div class="field"><label for="f-phone">Phone or WhatsApp <small>(optional)</small></label><input id="f-phone" name="phone" type="tel" autocomplete="tel" maxlength="30"></div>
+<div class="field"><label for="f-website">Your website <small>(optional)</small></label><input id="f-website" name="website" inputmode="url" autocapitalize="none" spellcheck="false" autocomplete="url" placeholder="yourbusiness.com" maxlength="200"></div></div>
+<div class="field"><label for="f-topic">What is it about?</label><select id="f-topic" name="topic" required><option value="">Choose…</option><option>A free check or report</option><option>Buying or "We do it for you"</option><option>A payment or refund</option><option>My account</option><option>Something else</option></select></div>
+<div class="field"><label for="f-notes">Your message</label><textarea id="f-notes" name="notes" required minlength="10" maxlength="1500" rows="5" aria-describedby="notes-hint"></textarea><small id="notes-hint">For a payment or refund, add your order reference if you have it. Please don't send passwords or card details.</small></div>
+<div class="hp" aria-hidden="true"><label for="f-hp">Leave this empty</label><input id="f-hp" name="website_url" tabindex="-1" autocomplete="off"></div>
+<button class="btn primary" type="submit">Send message</button>
+<p class="form-msg" id="req-msg" role="status" aria-live="polite"></p>
+<small>We use these details to reply to you. See our <a href="/privacy">privacy policy</a>.</small>
+</form>
+<div id="req-done" class="done" tabindex="-1" hidden><h3>Thanks, we've got your message.</h3><p>We'll reply by email within 1 business day (Monday to Saturday, 10:00 am to 7:00 pm IST).</p></div>
+</section>
+<aside><h2>Hours</h2><p>Monday to Saturday<br>10:00 am to 7:00 pm IST</p>
+<h2>Address</h2><address>DexoSoft Solutions<br>Plot No. 756, Raghunathpur<br>Bhubaneswar, Odisha 751024<br>India</address><p><a href="https://www.google.com/maps/search/?api=1&amp;query=Raghunathpur%2C%20Bhubaneswar%2C%20Odisha%20751024" target="_blank" rel="noopener">See the area on Google Maps</a></p>
+<h2>Business details</h2><p>HeyRanks is a product of DexoSoft Solutions.<br>Udyam Registration No. UDYAM-OD-19-0169974</p></aside>
+</div>
+<h2>Quick answers</h2><ul>
+<li><a href="/refund">How refunds and cancellations work</a></li>
+<li><a href="/pricing">What each plan costs and includes</a></li>
+<li><a href="/how-it-works#faq">Common questions about the check</a></li>
+<li><a href="/reset">Reset your password</a></li>
+<li><a href="/white-label">For agencies</a> and <a href="/business">businesses with many websites</a></li>
 </ul>
-<h2>Payments, refunds and cancellations</h2><p>For help with a payment, a refund or cancelling your plan, email us from the address on your account and include your order reference if you have one. See our <a href="/refund">Refunds &amp; Cancellations</a> policy.</p>
 </div>
 <footer class="site-foot">
   <div class="wrap">
@@ -74,6 +105,6 @@ body::before{content:"";position:absolute;top:110px;right:0;width:430px;height:4
     </div>
     <p class="ft-note">HeyRanks is independent and not connected to OpenAI, Google, Anthropic or Perplexity. AI answers change from day to day, and nobody can guarantee that an AI will recommend a business. Results are for information only.</p>
     <div class="ft-legal"><div><a href="/privacy">Privacy</a><a href="/terms">Terms &amp; Conditions</a><a href="/refund">Refunds &amp; Cancellations</a></div><a href="#" class="ft-up">↑ Back to top</a></div>
-    <p class="ft-small">© 2026 DexoSoft Solutions. HeyRanks is a product of DexoSoft Solutions, Plot No. 756, Raghunathpur, Bhubaneswar, Odisha 751024, India · Udyam Reg. No. UDYAM-OD-19-0169974 · Grievance officer: <a href="mailto:hello@dexosoftsolutions.com">hello@dexosoftsolutions.com</a></p>
+    <p class="ft-small">© 2026 DexoSoft Solutions. HeyRanks is a product of DexoSoft Solutions, Plot No. 756, Raghunathpur, Bhubaneswar, Odisha 751024, India · Udyam Reg. No. UDYAM-OD-19-0169974</p>
   </div>
-</footer><script src="/assets/track.js" defer></script><script>(function(){var l=0;function g(){if(l)return;l=1;var s=document.createElement('script');s.src='/assets/support.js';document.head.appendChild(s);}['scroll','mousemove','touchstart','keydown'].forEach(function(e){document.addEventListener(e,g,{once:true,passive:true})});setTimeout(g,5000)})();</script></body></html>
+</footer><script src="/assets/partners.js" defer></script><script src="/assets/track.js" defer></script><script>(function(){var l=0;function g(){if(l)return;l=1;var s=document.createElement('script');s.src='/assets/support.js';document.head.appendChild(s);}['scroll','mousemove','touchstart','keydown'].forEach(function(e){document.addEventListener(e,g,{once:true,passive:true})});setTimeout(g,5000)})();</script></body></html>

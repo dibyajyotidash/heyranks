@@ -202,14 +202,21 @@ test("white-label and business requests: validated, saved, admin-only", async ()
   assert.equal((await call("POST", "partners", { body: good })).status, 201);
   for (const [field, value] of [["kind", "reseller"], ["name", "A"], ["company", ""], ["email", "nope"], ["phone", "12345"], ["phone", "call me maybe 1234567890"], ["sites", "lots"], ["website", "not a site"]])
     assert.equal((await call("POST", "partners", { body: { ...good, [field]: value } })).status, 400, `${field}=${value}`);
+  for (const bad of [{ topic: "Buy my SEO" }, { topic: "My account", notes: "hi" }])
+    assert.equal((await call("POST", "partners", { body: { kind: "contact", name: "Meera Das", email: "meera@clinic.example", notes: "A long enough message", ...bad } })).status, 400);
   assert.equal((await call("POST", "partners", { body: { ...good, phone: "", sites: "bad" } })).data.error, "Please choose how many websites.", "the phone number is optional");
   assert.equal((await call("POST", "partners", { body: { ...good, company: "Spam Co", website_url: "http://spam.example" } })).status, 201, "bots get a normal answer");
   assert.equal((await call("POST", "partners", { body: { ...good, kind: "business", company: "Smile Chain", sites: "21-50", cities: "Bhubaneswar, Cuttack", needs: ["city_questions"] } })).status, 201);
+
+  const hello = { kind: "contact", name: "Meera Das", email: "meera@clinic.example", topic: "A payment or refund", notes: "I paid twice by mistake." };
+  assert.equal((await call("POST", "partners", { body: hello })).status, 201, "a message needs no company, phone or website count");
 
   assert.equal((await call("GET", "admin/partners", { cookie: alice })).status, 403, "customers can't see requests");
   const admin = (await call("POST", "auth/login", { body: { email: "owner@example.com", password: "owner password" } })).cookie;
   const list = await call("GET", "admin/partners", { cookie: admin });
   assert.equal(list.status, 200);
+  const msg = list.data.requests.find(x => x.kind === "contact");
+  assert.deepEqual([msg.name, msg.details.topic, msg.details.notes], ["Meera Das", "A payment or refund", "I paid twice by mistake."]);
   const companies = list.data.requests.map(x => x.company);
   assert.ok(companies.includes("Smile Chain") && companies.includes("BrightPixel Digital"));
   assert.ok(!companies.includes("Spam Co"), "the honeypot request isn't saved");
