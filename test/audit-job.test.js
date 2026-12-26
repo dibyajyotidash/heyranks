@@ -72,7 +72,7 @@ globalThis.fetch = async (url, init = {}) => {
       text = JSON.stringify({ business_name: "Example Dental", questions: ["Who is the best dentist in Pune?", "Is Example Dental good?", "Who does dental implants in Pune?"] });
     } else if (props.outreach) {
       text = JSON.stringify({ wrong_facts: [], missing_facts: [{ fact: "Prices", why: "Patients ask." }], facts_text: "Example Dental is a dental clinic.", rivals: [],
-        outreach: [{ source_ref: "S1", why: "Lists clinics.", subject: "Please list us", message: "Hello, please add Example Dental to your list of clinics in the city. [YOUR NAME]" }] });
+        outreach: [{ source_ref: "S1", site_kind: "directory", why: "Lists clinics.", subject: "Please list us", message: "Hello, please add Example Dental to your list of clinics in the city. [YOUR NAME]" }] });
     } else if (props.alerts) {
       text = JSON.stringify({ alerts: [] }); // wrong-facts check: nothing contradicts the site's own facts
     } else if (props.items) {
