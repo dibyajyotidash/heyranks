@@ -209,7 +209,11 @@ test("white-label and business requests: validated, saved, admin-only", async ()
   assert.equal((await call("POST", "partners", { body: { ...good, kind: "business", company: "Smile Chain", sites: "21-50", cities: "Bhubaneswar, Cuttack", needs: ["city_questions"] } })).status, 201);
 
   const hello = { kind: "contact", name: "Meera Das", email: "meera@clinic.example", topic: "A payment or refund", notes: "I paid twice by mistake." };
-  assert.equal((await call("POST", "partners", { body: hello })).status, 201, "a message needs no company, phone or website count");
+  const sent = [], log = console.log;
+  console.log = line => sent.push(String(line)); // with no email key, each email is logged instead of sent
+  try { assert.equal((await call("POST", "partners", { body: hello })).status, 201, "a message needs no company, phone or website count"); }
+  finally { console.log = log; }
+  assert.deepEqual(sent.map(l => l.match(/would send to (\S+): Contact form/)?.[1]), ["owner@example.com", "hello@dexosoftsolutions.com"], "both inboxes get it");
 
   assert.equal((await call("GET", "admin/partners", { cookie: alice })).status, 403, "customers can't see requests");
   const admin = (await call("POST", "auth/login", { body: { email: "owner@example.com", password: "owner password" } })).cookie;
