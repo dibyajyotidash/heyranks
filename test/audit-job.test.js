@@ -68,12 +68,16 @@ globalThis.fetch = async (url, init = {}) => {
     } else if (props.alternatives) {
       // One real name from the answers, and one the model made up (must be dropped).
       text = JSON.stringify({ alternatives: [{ name: COMP, website: "", reason: "Suggested by name." }, { name: "Made Up Dental", website: "madeup.example", reason: "Invented." }] });
+    } else if (props.outreach) {
+      text = JSON.stringify({ wrong_facts: [], missing_facts: [{ fact: "Prices", why: "Patients ask." }], facts_text: "Example Dental is a dental clinic.", rivals: [],
+        outreach: [{ source_ref: "S1", why: "Lists clinics.", subject: "Please list us", message: "Hello, please add Example Dental to your list of clinics in the city. [YOUR NAME]" }] });
     } else if (props.alerts) {
       text = JSON.stringify({ alerts: [] }); // wrong-facts check: nothing contradicts the site's own facts
     } else if (props.items) {
       text = JSON.stringify({ items: [...body.messages[0].content.matchAll(/"ref":"(A\d+)"/g)].map(m => ({ ref: m[1], sentiment: "positive", reason: "well reviewed" })) });
     } else text = "Example Dental and a few other clinics are well reviewed.";
-    return Response.json({ model: "claude-opus-5-5", stop_reason: "end_turn", usage: { input_tokens: 2000, output_tokens: 800 }, content: [{ type: "text", text }] });
+    return Response.json({ model: "claude-opus-5-5", stop_reason: "end_turn", usage: { input_tokens: 2000, output_tokens: 800 }, content: [
+      ...(body.tools ? [{ type: "web_search_tool_result", content: [{ url: "https://city-guide.example/dentists", title: "Dentists" }] }] : []), { type: "text", text }] });
   }
   if (u === "https://api.openai.com/v1/chat/completions") return Response.json({ model: "test-model", choices: [{ message: { content: `Try ${COMP} or a local clinic.` } }] });
   if (u.startsWith("https://places.googleapis.com/v1/places/")) return Response.json({ id: "ChIJexample0000000001", displayName: { text: "Example Dental" },
@@ -228,7 +232,12 @@ test("scores, coverage, summary, roadmap and modules", () => {
   assert.equal(vis.competitors[0].mentioned, 1);
   assert.deepEqual(vis.share_of_voice.map(r => [r.you, r.answers, r.share]), [[true, 1, 50], [false, 1, 50]], "each named once: 50/50");
   assert.equal(vis.avg_position, 1);
-  assert.ok(net.claude.every(b => b.model === "claude-opus-5-5"));
+  const extra = b => !!b.tools || !!b.output_config?.format?.schema?.properties?.outreach;
+  assert.ok(net.claude.every(b => b.model === (extra(b) ? "claude-sonnet-5-5" : "claude-opus-5-5")));
+  assert.equal(net.claude.filter(extra).length, 3, "by name, the customer's question, and the comparison");
+  assert.equal(finding("ai_outreach").subject, "city-guide.example");
+  assert.match(finding("ai_outreach").code, /^Subject: Please list us/);
+  assert.equal(finding("ai_facts").severity, "info", "advice never lowers the score");
   assert.equal(report.summary.cost_usd, undefined, "internal cost isn't shown to customers");
   assert.ok(report.methodology.limitations.length && report.integrations.dataforseo.configured === false);
 });

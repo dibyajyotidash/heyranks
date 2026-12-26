@@ -81,6 +81,22 @@ test("a full audit's report leaves out finished fixes and is only for its owner"
   assert.equal((await call("GET", "audits/a1/pdf")).status, 401);
 });
 
+test("the monthly proof compares AI's answers with the check before, once, and only for the same questions", async () => {
+  const u = await env.DB.prepare("SELECT id FROM users WHERE email = 'o@vet.example'").first();
+  const mods = (at, mentions, wrong, inputs = "q") => JSON.stringify({
+    ai_visibility: { status: "ok", fetched_at: at, inputs, data: { providers: [{ label: "Claude (Anthropic)" }], questions: [{ question: "Best vet?", answered: 4, mentions }] } },
+    ai_advice: { status: "ok", fetched_at: at, data: { by_name: true, facts_text: "x", missing_facts: [], rivals: [], outreach: [], wrong_facts: Array(wrong).fill({ ai_said: "a b c", site_says: "d e f", url: "https://vet.example/", fix: "" }) } } });
+  const add = (id, at, modules) => env.DB.prepare("INSERT INTO audits (id, site_id, user_id, kind, status, page_limit, score, summary, modules, created_at, finished_at, updated_at) VALUES (?, 's1', ?, 'premium', 'complete', 50, 70, '{}', ?, ?, ?, ?)").bind(id, u.id, modules, at, at, at).run();
+  const [m1, m2, m2b, m3] = ["2027-02-01", "2027-03-01", "2027-03-08", "2027-04-01"].map(d => `${d}T00:00:00.000Z`);
+  await add("m1", m1, mods(m1, 0, 3)); await add("m2", m2, mods(m2, 2, 1)); await add("m2b", m2b, mods(m2, 2, 1)); await add("m3", m3, mods(m3, 4, 0, "other questions"));
+  await env.DB.prepare("INSERT INTO finding_status (site_id, fingerprint, status, updated_at) VALUES ('s1', 'ai_outreach|guide.example', 'done', '2027-02-10T00:00:00.000Z')").run();
+  const input = await auditReportInput(env.DB, "m2");
+  assert.deepEqual(input.aiChange, { since: m1, named: [0, 2], asked: [4, 4], wrong: [3, 1], sent: ["guide.example"] });
+  assert.equal((await reportPdf(input)).subarray(0, 5).toString(), "%PDF-");
+  assert.equal((await auditReportInput(env.DB, "m2b", { since: m2 })).aiChange, null, "the weekly report doesn't repeat it");
+  assert.equal((await auditReportInput(env.DB, "m3")).aiChange, null, "different questions aren't compared");
+});
+
 test("the fonts the report needs are shipped with the function", () => {
   assert.match(readFileSync("vercel.json", "utf8"), /"includeFiles": "lib\/report-fonts\/\*\*"/);
 });

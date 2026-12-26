@@ -103,7 +103,7 @@ const PAGES = {
   "/blog": page("Blog | Sunrise Dental", `<h1>Blog</h1><a href="/blog/how-much-do-dental-implants-cost">How much do dental implants cost?</a>${para("News and tips from our team.")}`, { desc: "Tips from our dentists." }),
   "/blog/how-much-do-dental-implants-cost": page("How much do dental implants cost? | Sunrise Dental", `<article><h1>How much do dental implants cost?</h1><h1>How much do dental implants cost?</h1>
     <p>Published <time datetime="2021-03-04">4 March 2021</time></p>${long("blog")}</article>`, { desc: "What affects the cost of a dental implant, and how to pay for it in parts." }),
-  "/contact": page("Contact | Sunrise Dental", `<h1>Contact us</h1>${para("Call or email us to book.")}<form><input name="name" placeholder="Your name"><input type="email" name="email" placeholder="Email"><textarea name="message"></textarea><button>Send</button></form>`),
+  "/contact": page("Contact | Sunrise Dental", `<h1>Contact us</h1>${para("Call or email us to book. We are open Monday to Saturday, 9am to 7pm.")}<form><input name="name" placeholder="Your name"><input type="email" name="email" placeholder="Email"><textarea name="message"></textarea><button>Send</button></form>`),
   "/book": page("Book an appointment | Sunrise Dental", `<h1>Book an appointment</h1>${para("Choose a day and time and we will call you back to confirm.")}<form><input name="name" placeholder="Your name"><input type="tel" name="phone" placeholder="Phone"><input type="date" name="day"><button>Request appointment</button></form>`,
     { desc: "Request an appointment at Sunrise Dental and we'll call you back to confirm the time." }),
   "/privacy": page("Privacy policy | Sunrise Dental", `<h1>Privacy policy</h1>${long("privacy")}`),
@@ -146,6 +146,18 @@ const STAGE_FOCUS = {
   5: "Ask each happy patient for a Google review, and get listed with the same details on the main dental directories.",
   6: "Finish the security headers and email settings, then compare your AI answers with week 1.",
 };
+const ref = (path, text) => { const m = [...text.matchAll(/"ref":"(P\d+)","url":"([^"]+)"/g)].find(x => new URL(x[2]).pathname === path); return m?.[1] || "P1"; };
+// The same questions with web search on: the answer and the pages it read.
+const WEB = {
+  name: ["Sunrise Dental is a family dental clinic in Bhubaneswar. It offers check-ups, fillings, root canal treatment and dental implants. It is open Monday to Friday, 9am to 5pm. It does not offer teeth whitening. I couldn't find its prices or its address.",
+    [[`${S}/`, "Sunrise Dental"]]],
+  customer: ["Two names come up most. Clinic A lists its treatments, timings and fees clearly and is praised for children's care. Clinic B says on its website that it opens on Sunday from 10am to 2pm.",
+    [["https://clinic-a.example/", "Clinic A"], ["https://city-guide.example/best-family-dentists-bhubaneswar", "Best family dentists in Bhubaneswar"]]],
+};
+function webReply(text) {
+  const [answer, pages] = WEB[/^What is Sunrise Dental/.test(text) ? "name" : "customer"];
+  return [{ type: "web_search_tool_result", content: pages.map(([url, title]) => ({ type: "web_search_result", url, title })) }, { type: "text", text: answer }];
+}
 function claudeReply(body) {
   const props = body.output_config?.format?.schema?.properties || {};
   const text = body.messages.map(m => typeof m.content === "string" ? m.content : m.content.map(c => c.text || "").join(" ")).join("\n");
@@ -204,6 +216,15 @@ function claudeReply(body) {
     { point: "honesty", verdict: "weak", quote: "We are the best dental clinic for your family", finding: "\"Best\" can't be checked, and AI assistants ignore it.", rewrite: "Families across Bhubaneswar have trusted us with their check-ups since [year]." },
   ] };
   if (props.alternatives) return { alternatives: Object.entries(RIVALS).map(([website, name]) => ({ name, website, reason: "Named in several answers." })) };
+  if (props.outreach) return {
+    wrong_facts: [{ answer_ref: "A1", ai_said: "open Monday to Friday, 9am to 5pm", page_ref: ref("/contact", text), site_says: "open Monday to Saturday, 9am to 7pm", fix: "Show the same opening hours on every page." },
+      { answer_ref: "A1", ai_said: "does not offer teeth whitening", page_ref: ref("/", text), site_says: "dental implants and teeth whitening for the whole family", fix: "Say it in a plain list of treatments." }],
+    missing_facts: [{ fact: "What a check-up or an implant costs", why: "Patients ask about price before they book." }, { fact: "The clinic's address", why: "AI can't answer \"near me\" questions without it." }],
+    facts_text: "Sunrise Dental: facts at a glance\n\nWhat we are\nSunrise Dental is a family dental clinic in Bhubaneswar.\n\nWhat we offer\nCheck-ups, cleaning, fillings, root canal treatment, dental implants and teeth whitening.\n\nOpening hours\nWe are open Monday to Saturday, 9am to 7pm. Sunday: [ADD: open or closed]\n\nPrices\nCheck-up: [ADD: price]\nSingle implant with crown: [ADD: price range]\nYou can pay by card, UPI or cash, and in parts for longer treatments.\n\nWhere to find us\n[ADD: full address, phone number and map link]",
+    rivals: [{ name: "Clinic A", reason: "Lists its treatments, timings and fees clearly, and is praised for children's care.", source_refs: ["S2", "S3"] }, { name: "Clinic B", reason: "Its website says it opens on Sunday from 10am to 2pm.", source_refs: ["S3"] }],
+    outreach: [{ source_ref: "S3", why: "This guide lists family dentists in Bhubaneswar and doesn't mention Sunrise Dental.", subject: "Sunrise Dental for your Bhubaneswar dentist guide",
+      message: "Hello,\n\nI'm [YOUR NAME] from Sunrise Dental, a family dental clinic in Bhubaneswar. I read your guide to family dentists in the city.\n\nWould you consider adding us at your next update? We offer check-ups, root canal treatment, dental implants and teeth whitening, and we are open Monday to Saturday, 9am to 7pm. We write down the cost of each option before treatment starts.\n\nOur website is sunrise-dental.example. I'm happy to answer any questions.\n\nThank you,\n[YOUR NAME]" }],
+  };
   if (props.alerts) return { alerts: [] };
   if (props.items) return { items: [...text.matchAll(/"ref":"(A\d+)"/g)].map(m => ({ ref: m[1], sentiment: "positive", reason: "Described as gentle care with modern equipment." })) };
   return null;
@@ -238,6 +259,7 @@ globalThis.fetch = async (url, init = {}) => {
   }
   if (u.href === "https://api.anthropic.com/v1/messages") {
     const body = JSON.parse(init.body);
+    if (body.tools) return Response.json({ model: body.model, stop_reason: "end_turn", usage: { input_tokens: 9000, output_tokens: 300, server_tool_use: { web_search_requests: 1 } }, content: webReply(body.messages[0].content) });
     const structured = claudeReply(body);
     const text = structured ? JSON.stringify(structured) : answerFor("claude", body.messages.map(m => typeof m.content === "string" ? m.content : m.content.map(c => c.text || "").join(" ")).join("\n"));
     return Response.json({ model: "claude-opus-5-5", stop_reason: "end_turn", usage: { input_tokens: 2000, output_tokens: 600 }, content: [{ type: "text", text }] });
@@ -297,9 +319,8 @@ try {
   rep.integrations = { ...rep.integrations, dataforseo: { configured: false }, gbp: { configured: false } };
   for (const p of rep.pages || []) delete p.headers;
   writeFileSync("assets/sample-report.json", JSON.stringify(rep));
-  const { auditInput, reportPdf } = await import("../lib/finalreport.js");
-  writeFileSync("assets/sample-report.pdf", await reportPdf(auditInput({ site: rep.audit.hostname, date: rep.audit.finished_at, score: rep.audit.score,
-    findings: rep.findings.filter(f => f.severity !== "info"), pages: rep.summary.pages?.crawled, vis: rep.modules.ai_visibility })));
+  const { auditReportInput, reportPdf } = await import("../lib/finalreport.js");
+  writeFileSync("assets/sample-report.pdf", await reportPdf(await auditReportInput(env.DB, start.data.audit.id)));
   log(`assets/sample-report.json: score ${rep.audit.score}, ${rep.findings.length} findings, ${rep.pages?.length} pages, ${(JSON.stringify(rep).length / 1024).toFixed(0)} KB`);
 } finally {
   try { rmSync(dir, { recursive: true, force: true }); } catch { /* locked on Windows: cleared on the next run */ }
