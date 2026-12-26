@@ -97,3 +97,19 @@ test("every public footer shows the social icons, and only for pages that exist"
   for (const s of SOCIAL) assert.equal(html.includes(`HeyRanks on ${s.name}"`), !!s.url, s.name);
   assert.doesNotMatch(html, /href=""/);
 });
+
+test("the sample report's findings are in the page itself, for readers that don't run scripts", async () => {
+  const { samplePage } = await import("../scripts/sample-page.mjs");
+  const report = JSON.parse(read("assets/sample-report.json"));
+  const html = samplePage(read("report.html"), report);
+  const text = html.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " ");
+  assert.doesNotMatch(html, /content="noindex"/);
+  assert.equal((html.replace(/<script[\s\S]*?<\/script>/g, "").match(/<h1/g) || []).length, 1);
+  assert.ok(text.includes(`${report.audit.score} out of 100`));
+  assert.ok(text.split(/\s+/).length > 1500, "the report's contents, not just an introduction");
+  const shown = report.findings.filter(f => f.severity !== "info").length;
+  assert.equal((html.match(/<article>/g) || []).length, shown);
+  // A finding's own text can't add markup to the page.
+  const odd = { ...report, findings: [{ ...report.findings[0], title: "<img src=x>" }] };
+  assert.ok(!samplePage(read("report.html"), odd).includes("<img src=x>"));
+});
