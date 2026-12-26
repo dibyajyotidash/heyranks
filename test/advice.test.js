@@ -95,3 +95,12 @@ test("without the by-name answer the report never says AI got nothing wrong", as
   assert.equal(d.by_name, false);
   assert.equal(checkAdvice(raw, ctx).by_name, true);
 });
+
+test("what the website itself says isn't 'wrong', and old text in the page code is named as the source", () => {
+  const code = "Enterprise software: incident resolution, crash debugging and zero-downtime legacy migrations.";
+  const w = { answer_ref: "A1", ai_said: "They do incident resolution, crash debugging and zero-downtime legacy migrations", page_ref: "P1", site_says: "Pro costs ₹489 per month", fix: "x" };
+  const c = { ...ctx, answers: [{ kind: "name", answer: `${w.ai_said}.` }] };
+  assert.equal(checkAdvice({ wrong_facts: [w] }, { ...c, codeText: code }).wrong_facts[0].in_code, true);
+  assert.equal(checkAdvice({ wrong_facts: [w] }, c).wrong_facts[0].in_code, false);
+  assert.deepEqual(checkAdvice({ wrong_facts: [w] }, { ...c, sitePages: [...ctx.sitePages, { ref: "P2", url: "https://example.com/old", text: code }] }).wrong_facts, []);
+});

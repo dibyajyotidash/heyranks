@@ -975,7 +975,7 @@ function adviceHtml(a) {
   if (!a) return "";
   const src = r => [...new Map(r.sources.map(s => [s.host, s])).values()].map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener nofollow noreferrer">${esc(s.host)}</a>`).join(", ");
   return `<section class="card"><h2>${a.by_name || a.wrong_facts.length ? "What AI gets wrong about you" : "What AI says about your market"}</h2>${a.wrong_facts.length
-    ? `<ul class="jr-list">${a.wrong_facts.map(w => `<li><b class="down">AI said:</b> “${esc(w.ai_said)}”<br><b class="up">Your website says:</b> “${esc(w.site_says)}”</li>`).join("")}</ul>`
+    ? `<ul class="jr-list">${a.wrong_facts.map(w => `<li><b class="down">AI said:</b> “${esc(w.ai_said)}”<br><b class="up">Your website says:</b> “${esc(w.site_says)}”${w.in_code ? `<br><span class="small muted">The old text is still in your homepage's hidden code, where AI reads it.</span>` : ""}</li>`).join("")}</ul>`
     : a.by_name && `<p class="small muted">Nothing it said contradicted the pages we read on your website.</p>` || ""}
     ${a.by_name && a.missing_facts.length ? `<h2 style="margin-top:20px">What AI couldn't tell your customers</h2><ul class="jr-list">${a.missing_facts.map(m => `<li><b>${esc(m.fact)}</b>${m.why ? `: ${esc(m.why)}` : ""}</li>`).join("")}</ul>` : ""}
     ${a.rivals.length ? `<h2 style="margin-top:20px">Why AI names others</h2><ul class="jr-list">${a.rivals.map(r => `<li><b>${esc(r.name)}</b>${r.reason ? `: ${esc(r.reason)}` : ""}${r.sources.length ? `<br><span class="small muted">AI read: ${src(r)}</span>` : ""}</li>`).join("")}</ul>` : ""}
