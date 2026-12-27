@@ -87,7 +87,7 @@
 <header class="hero home solo">
   <div class="hero-top"><div class="wrap">
     <h1>Be the business <span class="nowrap"><span class="ai-word">AI<svg class="ai-spark" aria-hidden="true" viewBox="0 0 26 26"><path fill="url(#ai-g)" d="M13 0c1.6 8.6 4.4 11.4 13 13-8.6 1.6-11.4 4.4-13 13-1.6-8.6-4.4-11.4-13-13 8.6-1.6 11.4-4.4 13-13z"/><defs><linearGradient id="ai-g" x1="0" y1="0" x2="26" y2="26" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#d61fd6"/></linearGradient></defs></svg></span> recommends.</span></h1>
-    <p class="lead">See if AI search recommends your business, and how you compare with up to 10 competitors. <span class="more">Find out who AI names first, then get the fixes that help it name you.</span></p>
+    <p class="lead">See if AI search recommends your business, and how you compare with up to 10 competitors. <span class="more">Find out who AI recommends first, then get the fixes that help it recommend you.</span></p>
 
     <form class="glass" id="scan">
       <div class="ask"><div class="search">
@@ -101,7 +101,7 @@
       <fieldset class="picks">
         <legend>What we check for you</legend>
         <label class="pick-all"><input type="checkbox" id="pick-all" checked> <span>Select all (<span id="pick-n">6/6</span>)</span></label>
-        <label class="pick"><input type="checkbox" name="check" value="ai" checked> <span>AI Recommend<span class="long">ation</span>s<small>Does AI name you?</small></span></label>
+        <label class="pick"><input type="checkbox" name="check" value="ai" checked> <span>AI Recommend<span class="long">ation</span>s<small>Does AI mention you?</small></span></label>
         <label class="pick"><input type="checkbox" name="check" value="gap" checked> <span>Competitor Gap<small>Who AI puts ahead of you</small></span></label>
         <label class="pick"><input type="checkbox" name="check" value="schema" checked> <span>Schema &amp; Local Data<small>Can AI read your details?</small></span></label>
         <label class="pick"><input type="checkbox" name="check" value="crawler" checked> <span>AI Crawler Access<small>Can AI open your site?</small></span></label>
@@ -156,7 +156,7 @@
       <template id="fb">
       <div style="color:var(--muted);font-size:.9rem;margin-top:6px">Once we can open your site, this is what the 180-Day Pass covers. Weekly reports arrive on Mondays.</div>
       <ul>
-        <li><b>🤖 AI recommendations</b>Whether AI assistants name you for the questions your customers ask</li>
+        <li><b>🤖 AI recommendations</b>Whether AI assistants mention you for the questions your customers ask</li>
         <li><b>🧩 What AI needs to know</b>Business details, opening hours, Schema.org markup and useful words your site is missing</li>
         <li><b>🔎 Search basics</b>Titles, descriptions, headings, sitemap and AI-crawler access</li>
         <li><b>⚡ Speed and security</b>Google PageSpeed, HTTPS, domain expiry and email authentication</li>
@@ -174,7 +174,7 @@
 <footer class="site-foot">
   <div class="wrap">
     <div class="ft-top"><a href="/" class="ft-logo"><img src="/assets/logo-mark.svg" width="34" height="34" alt="" loading="lazy">HeyRanks</a>
-      <p>See whether AI recommends your business, then get the fixes that help it name you. The first check is free.</p></div>
+      <p>See whether AI recommends your business, and get clear fixes to improve your chances. The first check is free.</p></div>
     <div class="ft-cols">
       <nav aria-label="Product"><h2>Product</h2><ul><li><a href="/#scan">Free AI check</a></li><li><a href="/sample-report">Sample report</a></li><li><a href="/how-it-works">How it works</a></li><li><a href="/pricing">Pricing</a></li><li><a href="/llms-txt-generator">Free llms.txt generator</a></li><li><a href="/login">Log in</a></li></ul></nav>
       <nav aria-label="Guides"><h2>Guides</h2><ul><li><a href="/get-recommended-by-chatgpt">Get recommended by ChatGPT</a></li><li><a href="/ai-search-optimization">AI search optimization</a></li><li><a href="/ai-seo-skills">AI skills for SEO</a></li><li><a href="/llms-txt">llms.txt guide</a></li><li><a href="/heyranks-vs-seo-agency">HeyRanks or an SEO agency</a></li><li><a href="/ai-search-kya-hai" lang="hi">AI search गाइड (हिंदी)</a></li><li><a href="/india-ai-search-study">India AI search study</a></li><li><a href="/blog" class="all">All guides →</a></li></ul></nav>
@@ -425,11 +425,11 @@ function rankLine(c){
   if(c.off) return `<b class="mid">Rank not available.</b> <span>The AI check isn't switched on for this copy of the site, so there is no rank and no list of competitors ${q}.</span>`;
   if(!on.length) return `<b class="mid">Rank not available.</b> <span>AI didn't answer this time, so we have no rank and no list of competitors ${q}. Please try again in a few minutes.</span>`;
   // Found by searching is not the same as being known: don't turn it into a rank Claude never gave from memory.
-  if(mine&&c.me.ranks.claude_web&&on.every(e=>e==='claude_web'||c.me.ranks[e]===0)) return `<b><em class="mid">Found by web search only</em> ${q}</b> <span>Claude lists you #${c.me.ranks.claude_web} when it searches the web, but doesn't name you from memory.</span>`;
+  if(mine&&c.me.ranks.claude_web&&on.every(e=>e==='claude_web'||c.me.ranks[e]===0)) return `<b><em class="mid">Found by web search only</em> ${q}</b> <span>Claude lists you #${c.me.ranks.claude_web} when it searches the web, but doesn't mention you from memory.</span>`;
   if(mine) return `<b>You rank <em class="${mine<=3?'hi':'mid'}">#${mine}</em> ${q}</b> <span>${on.length>1?`Your average place across ${list}`:`Your place in ${list}'s answers`}, out of ${r.named} business${r.named>1?'es':''} named.</span>`;
   if(on.some(e=>c.me.ranks[e]==='named')) return `<b><em class="mid">No exact rank</em> ${q}</b> <span>AI mentions you, but not in a ranked list.</span>`;
   const top=c.pool.filter(x=>x!==c.me&&r.place(x)===1)[0];
-  return `<b><em class="lo">No rank</em> ${q}</b> <span>${list} didn't name you. ${r.named?`${r.named} other business${r.named>1?'es were':' was'} named${top?`, first ${esc(top.name||top.host)}`:''}.`:'No other business was named either.'}</span>`;
+  return `<b><em class="lo">No rank</em> ${q}</b> <span>${list} didn't mention you. ${r.named?`${r.named} other business${r.named>1?'es were':' was'} named${top?`, first ${esc(top.name||top.host)}`:''}.`:'No other business was named either.'}</span>`;
 }
 const pct=v=>v==null?NA:`<b class="${v>=80?'hi':v>=60?'mid':'lo'}">${v}%</b>`;
 /** The Compare report: your website inside the table, at its real place, with every score as a number. */
@@ -460,7 +460,7 @@ function drawCmp(c){
   const rivals=[...c.rivals].sort((a,b)=>(scanned?shut(a,c)-shut(b,c):0)||avgRank(a,c)-avgRank(b,c)||(b.facts?.readiness??-1)-(a.facts?.readiness??-1));
   const r=compareRanks(c),row=x=>`<tr><td class="rk">${!c.read?WAIT:r.place(x)?`#${r.place(x)}`:'–'}</td><th scope="row">${esc(x.name||x.host)}${rowNote(x)}</th>${cols.map(([k])=>`<td>${cmpCell(k,x,c)}</td>`).join('')}</tr>`;
   document.getElementById('cmp-t').innerHTML=`<thead><tr><th scope="col">#</th><th scope="col">Competitor</th>${cols.map(([,t])=>`<th scope="col">${esc(t)}</th>`).join('')}</tr></thead><tbody>${rivals.map(row).join('')}</tbody>`;
-  document.getElementById('cmp-key').textContent=`${c.want.includes('ai')?`#: overall place among every business named, you included; “–” means not named. AI columns: the position in that assistant's list when we asked it ${c.question?`“${inQuotes(c.question)}”`:"your customers' question"}. Claude is asked 3 times from memory and its answers are combined; every other column is one answer. Answers change from day to day, so treat a rank as a snapshot. n/a: we couldn't ask or check it this time. `:''}${c.want.includes('gap')?`Competitor Gap: basics they have and you don't. `:''}${scanned?`✓: at least ${AREA_OK}% of that area's checks passed. A percentage: how much of that area passed. Homepage readiness: how well AI tools can read the homepage, not whether they name you.`:''}`;
+  document.getElementById('cmp-key').textContent=`${c.want.includes('ai')?`#: overall place among every business named, you included; “–” means not named. AI columns: the position in that assistant's list when we asked it ${c.question?`“${inQuotes(c.question)}”`:"your customers' question"}. Claude is asked 3 times from memory and its answers are combined; every other column is one answer. Answers change from day to day, so treat a rank as a snapshot. n/a: we couldn't ask or check it this time. `:''}${c.want.includes('gap')?`Competitor Gap: basics they have and you don't. `:''}${scanned?`✓: at least ${AREA_OK}% of that area's checks passed. A percentage: how much of that area passed. Homepage readiness: how well AI tools can read the homepage, not whether they mention you.`:''}`;
 }
 let cmpRun=0;
 /** The three most important homepage fixes, right under the rank: what to do about it. */
@@ -684,9 +684,9 @@ document.getElementById('scan').addEventListener('submit',async e=>{
     if(r.status===404&&!s?.scan_id) s={site:v,scan_id:null,ai_check:false}; // older server: health scan only
     else if(!r.ok||!s) throw new Error(s?.error||"We couldn't start the check right now. Please try again in a minute.");
     // The AI answer is the headline result, so it gets the top slot; the 60+ check health scan fills in below it.
-    // Two separate results: a healthy homepage doesn't mean AI names you, and one good score must not hide the other.
+    // Two separate results: a healthy homepage doesn't mean AI mentions you, and one good score must not hide the other.
     const focus=want.filter(x=>x!=='ai'&&x!=='gap'),runAi=s.ai_check&&s.scan_id&&(want.includes('ai')||want.includes('gap'));
-    const two=runAi&&want.includes('ai')&&focus.length?`<div class="score2"><div><b class="s-ai">…</b><small>AI answers that name you</small></div><div><b class="s-health">…</b><small>Homepage health</small></div></div><div class="score2-note" hidden></div>`:'';
+    const two=runAi&&want.includes('ai')&&focus.length?`<div class="score2"><div><b class="s-ai">…</b><small>AI answers that mention you</small></div><div><b class="s-health">…</b><small>Homepage health</small></div></div><div class="score2-note" hidden></div>`:'';
     out.innerHTML=`${two}<div class="ai-slot"></div><div class="health-slot"${focus.length?'':' hidden'}><h3 class="health-h">Homepage health</h3>
       <div class="scan-load">Running 60+ checks on your homepage, including Google's speed test (about 30–50 seconds)…</div></div>`;
     const aiSlot=out.querySelector('.ai-slot'),health=out.querySelector('.health-slot');
@@ -712,7 +712,7 @@ function setScore(out,key,text,color,value){
   const el=out.querySelector(`.s-${key}`); if(!el) return;
   el.textContent=text; el.style.color=color; el.dataset.v=value;
   const ai=out.querySelector('.s-ai').dataset.v,health=out.querySelector('.s-health').dataset.v,note=out.querySelector('.score2-note');
-  if(ai==='0'&&Number(health)>=75){note.textContent=`Your homepage is in good shape, but AI still doesn't name you. A healthy website alone isn't enough.`;note.hidden=false}
+  if(ai==='0'&&Number(health)>=75){note.textContent=`Your homepage is in good shape, but AI still doesn't mention you. A healthy website alone isn't enough.`;note.hidden=false}
 }
 
 // The 60+ check homepage scan, shown under the AI answer. A failure here only affects this section.
@@ -753,7 +753,7 @@ async function runHealth(v,scanId,slot,out,focus=[],want=['ai','gap']){
       'Next.js':`Your developer can paste the ready-made code from the report (app/robots.ts, metadata and JSON-LD).`};
     const plat=d.platform?`<div class="scan-sub" style="margin-top:10px">🧩 Built with <b>${esc(d.platform)}</b>. ${PLAT[d.platform]||''}</div>`:'';
     slot.innerHTML=`${h}<div class="scan-score small"><b style="color:${tone(d.score)}">${d.score}</b><span>/100${d.capped?' (capped by a critical issue)':''}</span></div>
-      <div class="scan-sub">${d.passed.length} checks passed · ${d.top_issues.length+d.more_issues} need work · ${d.coverage}% of checks could be measured. This scores your homepage itself${want.includes('ai')?'; whether AI actually names you is the check above':', not whether AI names you'}.</div>
+      <div class="scan-sub">${d.passed.length} checks passed · ${d.top_issues.length+d.more_issues} need work · ${d.coverage}% of checks could be measured. This scores your homepage itself${want.includes('ai')?'; whether AI actually mentions you is the check above':', not whether AI mentions you'}.</div>
       ${d.score_after_top>d.score?`<div class="scan-sub" style="margin-top:8px;color:var(--ink)"><b>Room to improve:</b> fix the ${d.top_issues.length>1?`${d.top_issues.length} problems`:'problem'} below and this score goes from ${d.score} to ${d.score_after_top}.</div>`:''}
       ${alerts}<div class="scan-cats">${cats}</div>${plat}${em}${dom}
       ${d.top_issues.length||!d.more_issues?'':`<div class="scan-sub" style="margin-top:10px"><b>${focus.includes('speed')&&d.speed==null?(focus.length>1?'No problems found in the other areas you ticked, but speed could not be measured this time.':'Speed could not be measured this time.'):'No problems found in the areas you ticked.'}</b></div>`}${d.top_issues.map((x,i)=>`<div class="task"><i class="${x.severity==='critical'||x.severity==='high'?'p1':'p2'}">${i+1}</i><div><b>${esc(x.label)}</b> <span style="color:var(--muted);font-size:.8rem">${esc(SEVL[x.severity]||'')} · ${esc(x.category||'')}</span><br>${esc(x.fix)}</div></div>`).join('')}
@@ -795,22 +795,22 @@ async function aiCheck(id,site,box,out,want=['ai','gap'],keyword=''){
     const list=(a.recommendations||[]).map(x=>`<li class="${x.is_you?'you':''}">${esc(x.name)}${x.website?` <span class="scan-sub">(${esc(x.website)})</span>`:''}${many?` <span class="scan-sub">· named in ${x.count||1} of ${n}</span>`:''}${x.is_you?' ← you':''}</li>`).join('');
     const ans=many?`${n} answers`:`one answer`;
     const verdict=hit===n
-      ?`<div class="verdict yes">✓ Claude named you in ${many?`all ${n} answers`:`its answer`}. A strong start. Answers change over time, so keep checking.</div>`
+      ?`<div class="verdict yes">✓ Claude mentioned you in ${many?`all ${n} answers`:`its answer`}. A strong start. Answers change over time, so keep checking.</div>`
       :hit>0
-        ?`<div class="verdict mid">◐ Claude named you in ${hit} of ${n} answers. You're on its radar, but not reliably yet.</div>`
+        ?`<div class="verdict mid">◐ Claude mentioned you in ${hit} of ${n} answers. It mentions you sometimes, but not every time yet.</div>`
         :(a.recommendations||[]).length
-          ?`<div class="verdict no">✗ Claude didn't name you in ${many?`any of the ${n} answers`:`this answer`}. It named these businesses instead:</div>`
-          :`<div class="verdict no">✗ Claude didn't name you, or any other ${esc(a.business_type||`business`)}${a.city?` in ${esc(a.city)}`:``}, in ${ans}.${a.left_out||(a.web_names||[]).length?``:` No rival holds this spot yet either.`}</div>`;
+          ?`<div class="verdict no">✗ Claude didn't mention you in ${many?`any of the ${n} answers`:`this answer`}. It named these businesses instead:</div>`
+          :`<div class="verdict no">✗ Claude didn't mention you, or any other ${esc(a.business_type||`business`)}${a.city?` in ${esc(a.city)}`:``}, in ${ans}.${a.left_out||(a.web_names||[]).length?``:` No competitor was mentioned in that place either.`}</div>`;
     // The same question, answered from one web search. Shown apart: these are not names Claude gave from memory.
     const web=(a.web_names||[]).length?`<div><b>With a web search, Claude finds these businesses:</b><ol>${a.web_names.map(x=>`<li class="${x.is_you?'you':''}">${esc(x.name)}${x.website?` <span class="scan-sub">(${esc(x.website)})</span>`:''}${x.is_you?' ← you':''}</li>`).join('')}</ol>
       <div class="scan-sub">Sources: ${(a.web_sources||[]).filter(x=>/^https?:/.test(x.url)).map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener nofollow" style="text-decoration:underline">${esc(x.title||x.url)}</a>`).join(' · ')}</div></div>`:'';
-    // Other assistants were asked the same question once each (free text, so only "named you or not").
+    // Other assistants were asked the same question once each (free text, so only "mentioned you or not").
     const others=!showYou?[]:(a.providers||[]).filter(p=>p.id==='claude_web'?engines.includes('anthropic'):engines.includes(p.id)&&p.id!=='anthropic')
       .concat(engines.filter(e=>e!=='anthropic'&&!(a.providers||[]).some(p=>p.id===e)).map(e=>({id:e,label:AI_NAME[e],error:'unavailable'})));
     const SHORT=AI_NAME,asked=others.filter(p=>!p.error);
     // Claude's answers also stand in when none of the ticked assistants could be asked.
     const claude=!showYou||engines.includes('anthropic')||!asked.length;
-    const engines_=showYou&&others.length?`<div class="engines"><b>${claude?`Also asked once each:`:`Asked once each:`}</b> ${others.map(p=>`${esc(SHORT[p.id]||p.label)} ${p.error?`<span class="scan-sub">(${p.error==='timeout'?`no answer in time`:`couldn't be asked this time`})</span>`:p.mentioned?`<span class="yes">✓ named you</span>`:`<span class="no">✗ did not name you</span>`}`).join(` · `)}</div>`:``;
+    const engines_=showYou&&others.length?`<div class="engines"><b>${claude?`Also asked once each:`:`Asked once each:`}</b> ${others.map(p=>`${esc(SHORT[p.id]||p.label)} ${p.error?`<span class="scan-sub">(${p.error==='timeout'?`no answer in time`:`couldn't be asked this time`})</span>`:p.mentioned?`<span class="yes">✓ mentioned you</span>`:`<span class="no">✗ did not mention you</span>`}`).join(` · `)}</div>`:``;
     const named=(claude?hit:0)+asked.filter(p=>p.mentioned).length,total=(claude?n:0)+asked.length;
     if(!total) setScore(out,'ai','–','#b4c1d3','');
     else setScore(out,'ai',`${named} of ${total}`,named===0?'#ff9f7a':named===total?'#5fe08a':'#ffc65c',named);

@@ -254,7 +254,7 @@ test("the page is told which assistants the free check can ask, never the keys",
 
 test("the homepage: two separate results, the done-for-you offer, and no zeros for AI tools to read as our numbers", () => {
   const html = readFileSync("index.html", "utf8");
-  assert.match(html, /AI answers that name you/);
+  assert.match(html, /AI answers that mention you/);
   assert.match(html, /Homepage health<\/small>/);
   assert.doesNotMatch(html, /id="live-[a-z]+">0</);
   for (const f of ["index.html", "pricing.html", "terms.html", "refund.html", "llms.txt", "assets/support.js"]) {
