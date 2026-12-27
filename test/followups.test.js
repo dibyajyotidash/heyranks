@@ -67,7 +67,7 @@ test("emailing a free check validates input, sends the saved results and starts 
   assert.deepEqual(mail.to, ["owner@dentist.example"]);
   assert.match(mail.subject, /dentist\.example scores 58\/100/);
   assert.match(mail.html, /Allow GPTBot in robots\.txt\./);
-  assert.match(mail.html, /didn't name you in any of the 3 answers/);
+  assert.match(mail.html, /didn't mention you in any of the 3 answers/);
   assert.match(mail.html, /Smile &lt;b&gt;Care&lt;\/b&gt;/); // AI output is escaped
   assert.match(mail.html, /four short emails/);
   assert.equal(mail.reply_to, "info@heyranks.com");

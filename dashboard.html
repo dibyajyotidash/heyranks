@@ -157,7 +157,7 @@
             <button role="tab" data-type="weekly">Weekly</button>
             <button role="tab" data-type="monthly">Monthly</button>
             <button role="tab" data-type="quarterly">Quarterly</button>
-            <button role="tab" data-type="half_yearly">Half-yearly</button>
+            <button role="tab" data-type="half_yearly">Six-monthly</button>
             <button role="tab" data-type="yearly">Yearly</button>
           </div>
         </div>
@@ -251,7 +251,7 @@
 
 <script>
 const { api, esc, fmt, date, ago, toast, initials, scoreClass, scoreWord, signed, lineChart } = HR;
-const TYPE_NAMES = { weekly: "Weekly", monthly: "Monthly", quarterly: "Quarterly", half_yearly: "Half-yearly", yearly: "Yearly" };
+const TYPE_NAMES = { weekly: "Weekly", monthly: "Monthly", quarterly: "Quarterly", half_yearly: "Six-monthly", yearly: "Yearly" };
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} }, del(k) { try { localStorage.removeItem(k); } catch {} } };
 
@@ -464,12 +464,12 @@ function renderPath() {
     : `<p class="small up" style="margin-top:12px"><b>Nothing left to fix on your homepage.</b> Your weekly scan watches for new problems.</p>`;
 }
 
-// AI visibility is a different measure (share of AI answers naming you), so it's stated here, not drawn on the same axis.
+// AI visibility is a different measure (share of AI answers mentioning you), so it's stated here, not drawn on the same axis.
 function renderPathAi() {
   const ai = detail.ai_history || [], el = document.getElementById("path-ai");
   if (!ai.length) { el.textContent = ""; return; }
   const last = ai[ai.length - 1], first = ai[0];
-  el.innerHTML = `<b>AI visibility:</b> assistants named you in ${last.score}% of answers in your latest audit`
+  el.innerHTML = `<b>AI visibility:</b> assistants mentioned you in ${last.score}% of answers in your latest audit`
     + (ai.length > 1 ? ` (${first.score}% on ${esc(date(first.at))}).` : ".")
     + ` Fixes in the AI-readiness and structured-data checks make your business easier for them to read; each weekly audit measures it again.`;
 }
@@ -901,7 +901,7 @@ function renderAiBox() {
   box.innerHTML = `<div class="card-head"><div><h2>What AI assistants said</h2><p>${ai.source === "free_check" ? "From your free AI check" : "From your full audit"}${ai.checked_at ? `, ${date(ai.checked_at)}` : ""}.</p></div>
       <button class="btn ghost sm" type="button" data-goto="report">Read the answers →</button></div>
     ${ai.questions.map(q => `<div class="ai-q"><q>${esc(q.question)}</q>
-      <div class="small muted" style="margin-top:4px">${q.mentions ? `<b class="up">Named you in ${q.mentions} of ${plural(q.answered, "answer")}</b>` : `<b class="down">Not named</b> in ${plural(q.answered, "answer")}`}${q.competitors.length ? ` · named instead: ${q.competitors.slice(0, 4).map(esc).join(", ")}` : ""}</div></div>`).join("")}`;
+      <div class="small muted" style="margin-top:4px">${q.mentions ? `<b class="up">Mentioned you in ${q.mentions} of ${plural(q.answered, "answer")}</b>` : `<b class="down">Not mentioned</b> in ${plural(q.answered, "answer")}`}${q.competitors.length ? ` · mentioned instead: ${q.competitors.slice(0, 4).map(esc).join(", ")}` : ""}</div></div>`).join("")}`;
 }
 document.getElementById("ai-box").addEventListener("click", e => {
   const b = e.target.closest("[data-goto]");
@@ -922,8 +922,8 @@ function renderFeed() {
 
 // ─── Report tab: what the assistants said, word for word ──────────────────────
 const VERDICT = {
-  recommended: ["good", c => `Named you · ${c.named_in} of ${plural(c.answers, "answer")}`],
-  not_recommended: ["bad", c => `Not named · 0 of ${plural(c.answers, "answer")}`],
+  recommended: ["good", c => `Mentioned you · ${c.named_in} of ${plural(c.answers, "answer")}`],
+  not_recommended: ["bad", c => `Not mentioned · 0 of ${plural(c.answers, "answer")}`],
   knows: ["good", () => "Knows you"],
   unknown: ["warn", () => "Doesn't know you"],
   not_checked: ["", () => "Not checked"],
@@ -945,7 +945,7 @@ function knowBullets(ai) {
   });
 }
 function recommendBullets(ai) {
-  const out = ai.questions.map(q => `Asked “${esc(q.question)}”: ${q.mentions ? `<b class="up">named you in ${q.mentions} of ${plural(q.answered, "answer")}</b>` : `<b class="down">you weren't named</b> in ${plural(q.answered, "answer")}`}${q.competitors.length ? `. Named: ${q.competitors.slice(0, 5).map(esc).join(", ")}` : ""}.`);
+  const out = ai.questions.map(q => `Asked “${esc(q.question)}”: ${q.mentions ? `<b class="up">mentioned you in ${q.mentions} of ${plural(q.answered, "answer")}</b>` : `<b class="down">you weren't mentioned</b> in ${plural(q.answered, "answer")}`}${q.competitors.length ? `. Mentioned: ${q.competitors.slice(0, 5).map(esc).join(", ")}` : ""}.`);
   const alt = (ai.alternatives || []).slice(0, 3);
   if (alt.length) out.push(`Named most often instead: ${alt.map(a => `${esc(a.name)} (${plural(a.answers, "answer")})`).join(", ")}.`);
   return out;
@@ -955,9 +955,9 @@ function measuredHtml(ai) {
   const items = [
     ai.source === "free_check"
       ? `This is your free check: Claude was asked one customer question ${plural(ai.sample_size || 0, "time")}${ai.checked_at ? ` on ${date(ai.checked_at)}` : ""}. The full audit also asks by name and checks more assistants.`
-      : `${plural(ai.sample_size || 0, "answer")} to customer questions, plus one question per assistant that names you${ai.checked_at ? `, asked on ${date(ai.checked_at)}` : ""}. Weekly audits reuse these answers for up to 4 weeks, then ask again.`,
+      : `${plural(ai.sample_size || 0, "answer")} to customer questions, plus one question per assistant that mentions you${ai.checked_at ? `, asked on ${date(ai.checked_at)}` : ""}. Weekly audits reuse these answers for up to 4 weeks, then ask again.`,
     asked.length ? `Asked: ${asked.map(r => `${esc(r.label)}${r.model ? ` (${esc(r.model)})` : ""}`).join(", ")}.` : "No assistant has been asked yet.",
-    "“Named you” means your business name or website appears in the answer. “Knows you” means the answer to the by-name question describes you instead of saying it has no information.",
+    "“Mentioned you” means your business name or website appears in the answer. “Knows you” means the answer to the by-name question describes you instead of saying it has no information.",
     "We ask through each assistant's API. The ChatGPT, Claude or Gemini apps (with web search, memory and location) can answer differently, and answers change over time. The sample is small, so treat one round as a snapshot, not a verdict.",
   ];
   return `<ul class="jr-list">${items.map(i => `<li>${i}</li>`).join("")}</ul>`;
@@ -1195,7 +1195,7 @@ async function renderPlan() {
     <ul class="check-list" style="grid-template-columns:1fr;margin-bottom:16px">
       <li>${me.limits.sites} website${me.limits.sites > 1 ? "s" : ""}</li>
       <li>${me.limits.rescansPerDay} rescans a day</li>
-      ${me.limits.weekly ? "<li>Weekly report by email every Monday</li><li>Monthly, quarterly, half-yearly and yearly summaries</li>" : ""}
+      ${me.limits.weekly ? "<li>Weekly report by email every Monday</li><li>Monthly, quarterly, six-monthly and yearly summaries</li>" : ""}
     </ul>
     ${p !== "lifetime" ? `<div class="row">
       <a class="btn primary sm" data-buy="180day" href="${link("180day")}">${p === "180day" ? "Add 180 days" : "180-Day Pass"} · ${HR.money(shown.amount, shown.currency)}</a>
