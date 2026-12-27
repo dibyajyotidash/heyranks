@@ -163,7 +163,10 @@ nav:has(> .wrap), nav.top, header.topbar { background: var(--navy); border-botto
 .nav-links a.nav-sample, .nav-links a.nav-sample:hover { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .45); color: #fff; }
 .nav-sample .dot { background: #fb923c; }
 .menu-btn { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .45); color: #fff; }
-.menu { background: #fff; color: var(--ink); }
+.menu { background: var(--navy); border-top-color: rgba(255, 255, 255, .16); }
+.menu a { color: #fff; font-weight: 700; border-bottom-color: rgba(255, 255, 255, .2); }
+.menu a:hover, .menu a:focus-visible { color: #ffc4a8; }
+.menu a.menu-hl { background: rgba(255, 255, 255, .08); border: 1.5px solid rgba(255, 196, 168, .7); color: #ffc4a8; }
 div.topbar { background: linear-gradient(90deg, #9a3412, #c2410c 60%, #b45309); color: #fff; }
 div.topbar b { color: #fff; }
 .topbar select { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .35); color: #fff; }
