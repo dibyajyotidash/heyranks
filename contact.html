@@ -64,12 +64,12 @@ body::before{content:"";position:absolute;top:110px;right:0;width:430px;height:4
 <div class="cols">
 <section aria-labelledby="form-title"><h2 id="form-title">Send us a message</h2>
 <form id="req" data-kind="contact">
-<div class="two"><div class="field"><label for="f-name">Your name</label><input id="f-name" name="name" autocomplete="name" required minlength="2" maxlength="100"></div>
+<div class="two"><div class="field"><label for="f-name">Your name</label><input id="f-name" name="name" autocomplete="name" required minlength="2"></div>
 <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" required maxlength="254"></div></div>
 <div class="two"><div class="field"><label for="f-phone">Phone or WhatsApp <small>(optional)</small></label><input id="f-phone" name="phone" type="tel" autocomplete="tel" maxlength="30"></div>
 <div class="field"><label for="f-website">Your website <small>(optional)</small></label><input id="f-website" name="website" inputmode="url" autocapitalize="none" spellcheck="false" autocomplete="url" placeholder="yourbusiness.com" maxlength="200"></div></div>
 <div class="field"><label for="f-topic">What is it about?</label><select id="f-topic" name="topic" required><option value="">Choose…</option><option>A free check or report</option><option>Buying or "We do it for you"</option><option>A payment or refund</option><option>My account</option><option>Something else</option></select></div>
-<div class="field"><label for="f-notes">Your message</label><textarea id="f-notes" name="notes" required minlength="10" maxlength="1500" rows="5" aria-describedby="notes-hint"></textarea><small id="notes-hint">For a payment or refund, add your order reference if you have it. Please don't send passwords or card details.</small></div>
+<div class="field"><label for="f-notes">Your message</label><textarea id="f-notes" name="notes" required minlength="10" rows="5" aria-describedby="notes-hint"></textarea><small id="notes-hint">10 to 1,500 characters. For a payment or refund, add your order reference if you have it. Please don't send passwords or card details.</small></div>
 <div class="hp" aria-hidden="true"><label for="f-hp">Leave this empty</label><input id="f-hp" name="website_url" tabindex="-1" autocomplete="off"></div>
 <button class="btn primary" type="submit">Send message</button>
 <p class="form-msg" id="req-msg" role="status" aria-live="polite"></p>
