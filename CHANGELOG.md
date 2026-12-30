@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased (branch `claude/contact-form-checks`, 29 December 2026)
+
+### Fixed
+- **Contact, white-label and business forms:** the sixth message in an hour said "Thanks, we've received your requests" although it wasn't saved or emailed. It now says it was not sent.
+- The same forms refuse a name with no letters, a message with no words, and a name or message that is too long. Pasted text used to be cut without a warning.
+- Email addresses with an empty part in the domain (`a@mail..com`) are refused on every form.
+
 ## Unreleased (branch `claude/project-thread-n18v5a`, 24 December 2026)
 
 ### Added
