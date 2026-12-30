@@ -590,9 +590,11 @@ async function rescan(first = false) {
     loadReports();
     await loadJourney();
     toast(`Scan complete: ${detail.latest.score}/100${before !== null ? ` (${signed(detail.latest.score - before)})` : ""}`);
-  } catch (err) { toast(err.message); }
+    status.textContent = "";
+  } catch (err) {
+    status.innerHTML = `${esc(err.message)}${me.plan_active === "free" && err.status === 429 ? ` <a href="#account">See plans</a>` : ""}`;
+  }
   btn.disabled = false;
-  status.textContent = "";
 }
 document.getElementById("rescan").addEventListener("click", () => rescan());
 
@@ -1195,7 +1197,7 @@ async function renderPlan() {
     <div class="card-head"><div><h2>Plan</h2><p>${p === "free" ? "Free forever. Upgrade any time." : p === "lifetime" ? "Paid once. Reports for life." : `Active until ${date(me.plan_expires_at)}`}</p></div><span class="badge ${p === "free" ? "" : "good"}">${esc(me.plan_label)}</span></div>
     <ul class="check-list" style="grid-template-columns:1fr;margin-bottom:16px">
       <li>${me.limits.sites} website${me.limits.sites > 1 ? "s" : ""}</li>
-      <li>${me.limits.rescansPerDay} rescans a day</li>
+      <li>${me.limits.scansPerMonth ? `${me.limits.scansPerMonth} checks a month` : `${me.limits.rescansPerDay} rescans a day`}</li>
       ${me.limits.weekly ? "<li>Weekly report by email every Monday</li><li>Monthly, quarterly, six-monthly and yearly summaries</li>" : ""}
     </ul>
     ${p !== "lifetime" ? `<div class="row">

@@ -455,12 +455,12 @@ async function loadVisitors() {
   const contactCell = r => [r.contact_email && `<a href="mailto:${esc(r.contact_email)}">${esc(r.contact_email)}</a>`,
     r.contact_whatsapp && `<a href="https://wa.me/${esc(r.contact_whatsapp.replace(/\D/g, ""))}" target="_blank" rel="noopener">WhatsApp ${esc(r.contact_whatsapp)}</a>`].filter(Boolean).join("<br>") || "–";
   document.getElementById("v-scans").innerHTML = fs.map(r => `<tr><td>${ago(r.created_at)}</td>
-    <td><a href="https://${esc(r.hostname)}" target="_blank" rel="noopener">${esc(r.hostname)}</a></td>
+    <td><a href="https://${esc(r.hostname)}" target="_blank" rel="noopener">${esc(r.hostname)}</a>${r.times > 1 ? ` <span class="badge">rescanned</span>` : ""}</td>
     <td class="num">${r.score ?? "–"}</td><td class="num">${fmt(r.issues ?? 0)}</td><td>${aiCell(r.ai_mentioned)}</td>
     <td class="num">${fmt(r.times)}</td><td>${r.has_account ? "Yes" : "–"}</td><td>${contactCell(r)}</td></tr>`).join("")
     || `<tr><td colspan="8" class="muted">No free scans in this range yet. Every scan on the homepage appears here.</td></tr>`;
   document.getElementById("v-scans-export").onclick = () => {
-    const rows = [["when", "website", "score", "issues", "ai_named", "scans", "has_account", "email", "whatsapp", "contact_left_at"], ...fs.map(r => [r.created_at, r.hostname, r.score, r.issues, r.ai_mentioned === null ? "" : r.ai_mentioned ? "yes" : "no", r.times, r.has_account ? "yes" : "no", r.contact_email, r.contact_whatsapp, r.contact_at])];
+    const rows = [["when", "website", "score", "issues", "ai_named", "scans", "rescanned", "has_account", "email", "whatsapp", "contact_left_at"], ...fs.map(r => [r.created_at, r.hostname, r.score, r.issues, r.ai_mentioned === null ? "" : r.ai_mentioned ? "yes" : "no", r.times, r.times > 1 ? "yes" : "no", r.has_account ? "yes" : "no", r.contact_email, r.contact_whatsapp, r.contact_at])];
     const blob = new Blob([rows.map(r => r.map(csvCell).join(",")).join("\n")], { type: "text/csv" });
     const a2 = document.createElement("a"); a2.href = URL.createObjectURL(blob); a2.download = `heyranks-free-scans-${days}d.csv`; a2.click();
   };

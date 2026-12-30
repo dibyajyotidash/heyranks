@@ -382,6 +382,11 @@ body:has(.site-foot) .preview .ai-box ol li { background: none; padding: 4px 0; 
 .top-fixes ol { margin: 0; padding-left: 1.3em; } .top-fixes li { margin: 6px 0; font-size: .92rem; line-height: 1.5; color: #d5deea; overflow-wrap: anywhere; }
 .top-fixes li b { color: #fff; }
 #lead-box { padding: 0; border: 0; }
+/* Recently checked (home): below the first screen */
+.recent { max-width: 1092px; padding: 0 0 40px; text-align: center; }
+.recent .mq-label { margin: 0 0 12px; color: #d5deea; }
+.recent > p { margin: 12px 16px 0; font-size: .82rem; color: #b4c1d3; }
+.recent .mq-item { flex: none; }
 .named ul { margin: 0; padding: 0; list-style: none; } .named li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; padding: 6px 0; margin: 0; border-bottom: 1px solid rgba(190, 205, 230, .16); }
 .named li span { margin-left: auto; white-space: nowrap; } .named li i { font-size: .72rem; font-style: normal; font-weight: 700; color: #ff9d6b; } .named li.you b { color: #ff9d6b; }
 .named p { margin: 8px 0 0; font-size: .84rem; color: #b4c1d3; }
