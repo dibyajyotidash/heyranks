@@ -439,8 +439,9 @@ body::before{content:"";position:absolute;top:110px;right:0;width:430px;height:4
 .ai-names li{display:flex;align-items:center;gap:9px;padding:9px 16px;border:1px solid rgba(190,205,230,.28);border-radius:14px;background:rgba(255,255,255,.07);color:#fff;font-weight:700}
 .ai-names svg{width:20px;height:20px;color:var(--c)}
 .st-lead{max-width:860px;margin:0 auto 18px;font-size:1.06rem;text-wrap:balance}
-.st-box{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:26px;align-items:center;max-width:1000px;margin:0 auto;text-align:left}
-.st-stage{position:relative;height:380px;border:1px solid rgba(190,205,230,.3);border-radius:22px;background:#f8fafc;color:#1e293b;overflow:hidden;box-shadow:0 30px 60px -30px #000}
+/* not laid out until someone scrolls near it, so it does not slow the first screen */
+.st-box{content-visibility:auto;contain-intrinsic-size:auto 400px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:26px;align-items:center;max-width:1000px;margin:0 auto;text-align:left}
+.st-stage{position:relative;height:380px;border:1px solid rgba(190,205,230,.3);border-radius:22px;background:#f8fafc;color:#1e293b;overflow:hidden}
 .st-bar{display:flex;align-items:center;gap:6px;height:38px;padding:0 14px;background:#e8edf4}.st-bar i{width:10px;height:10px;border-radius:50%;background:#b6c2d2}.st-bar span{margin-left:auto;font-size:.8rem;font-weight:700;color:#475569}
 .scene{position:absolute;inset:38px 0 0;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:20px 26px;font-size:1.08rem;visibility:hidden;opacity:0;transition:opacity .35s}
 .scene.on{visibility:visible;opacity:1}

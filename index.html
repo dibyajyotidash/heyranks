@@ -935,7 +935,7 @@ try{const v=sessionStorage.getItem('hr_site');if(v){sessionStorage.removeItem('h
   if(still) play.hidden=true;
   play.addEventListener('click',()=>{if(box.classList.contains('done')) show(0);run(!box.classList.contains('playing'))});
   document.getElementById('st-go').addEventListener('click',e=>{e.preventDefault();const u=document.getElementById('url');u.scrollIntoView({block:'center'});u.focus({preventScroll:true})});
-  if(!still&&'IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();run(true)}},{threshold:.6});io.observe(box.querySelector('.st-stage'))}
+  if(!still&&'IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();run(true)}},{threshold:.6});io.observe(box.querySelector('.st-box'))}
 })();
 
 // ─── Recently checked: asked for after the page has loaded, so it never slows it down ───
