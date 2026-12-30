@@ -147,7 +147,17 @@
     ready ? send(name, params) : queue.push([name, params]);
   };
 
-  const load = src => { const s = document.createElement("script"); s.async = true; s.src = src; document.head.append(s); };
+  const add = src => { const s = document.createElement("script"); s.async = true; s.src = src; document.head.append(s); };
+  // Google's and Meta's scripts are bigger than the page itself: start them at the first touch, scroll or key, or 4 seconds
+  // after the page has loaded. Events wait in their queues until then. At once where people pay, so no sale is missed.
+  const START = ["pointerdown", "touchstart", "keydown", "scroll", "mousemove"];
+  const load = src => {
+    if (/^\/(checkout|payment)/.test(location.pathname)) return add(src);
+    let done = false;
+    const go = () => { if (done) return; done = true; START.forEach(e => removeEventListener(e, go)); add(src); };
+    START.forEach(e => addEventListener(e, go, { passive: true }));
+    document.readyState === "complete" ? setTimeout(go, 4000) : addEventListener("load", () => setTimeout(go, 4000));
+  };
   // Cache /api/config within the session so page 2+ skips the serverless round-trip.
   const getConfig = () => {
     if (window.hrPrice?.ready) return window.hrPrice.ready.then(c => c || {}); // assets/price.js already asked

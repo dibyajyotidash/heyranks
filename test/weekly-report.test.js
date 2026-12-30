@@ -53,7 +53,7 @@ test("the email links to the report, attaches it, and says what changed and how 
   assert.deepEqual(await runWeekly(env), { week, due: 1, sent: 1, failed: 0, waiting: 0, deferred: 0 });
   const { subject, html, attachments } = sent[0];
   assert.equal(subject, `Your weekly report is ready: ${SITE} scores 72/100, 1 fixed`);
-  assert.ok(html.includes(`https://heyranks.com/report?audit=${id}`));
+  assert.ok(html.includes(`https://www.heyranks.com/report?audit=${id}`));
   assert.equal(Buffer.from(attachments[0].content, "base64").subarray(0, 5).toString(), "%PDF-");
   assert.match(html, /up 12<\/span> since/);
   assert.match(html, /Fixed since [^<]*\(1\)<\/div><ul[^>]*><li[^>]*>Broken links/);

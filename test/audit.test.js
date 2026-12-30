@@ -234,7 +234,7 @@ test("#7 DNS-over-HTTPS answers are read when node:dns isn't available", async (
 // ─── #8 links in emails ───────────────────────────────────────────────────────
 test("#8 login and payment links never use a Host header from the request", () => {
   const req = host => new Request(`https://${host}/api/auth/magic`, { headers: { host } });
-  assert.equal(siteOrigin(req("evil.example"), {}), "https://heyranks.com");
+  assert.equal(siteOrigin(req("evil.example"), {}), "https://www.heyranks.com");
   assert.equal(siteOrigin(req("evil.example"), { SITE_URL: "https://www.heyranks.com/" }), "https://www.heyranks.com");
   assert.equal(siteOrigin(req("evil.example"), { VERCEL_ENV: "preview", VERCEL_URL: "heyranks-git-x.vercel.app" }), "https://heyranks-git-x.vercel.app");
   assert.equal(siteOrigin(new Request("http://localhost:8787/x", { headers: { host: "localhost:8787" } }), {}), "http://localhost:8787");
