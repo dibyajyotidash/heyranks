@@ -129,7 +129,9 @@
         <div class="prog-bar" id="prog-bar" role="progressbar" aria-labelledby="prog-t" aria-valuemin="0" aria-valuemax="100"><i></i></div></div>
       <p class="cmp-note" id="cmp-note" role="status"></p>
       <p class="rank-line" id="rank-line" role="status"></p>
+      <div class="top-fixes named" id="named" hidden></div>
       <div class="top-fixes" id="top-fixes" hidden></div>
+      <div class="top-fixes" id="lead-box" hidden></div>
       <div class="you-box" id="you-box"></div>
       <div class="cmp-scroll" id="cmp-scroll" tabindex="0" role="region" aria-label="Competitor comparison"><table id="cmp-t"></table></div>
       <details class="cmp-key"><summary>How to read this</summary><p id="cmp-key"></p></details>
@@ -213,9 +215,9 @@ document.addEventListener('submit',async e=>{
     f.innerHTML=d.status==='approved'?`<b>Your site is already listed.</b> Thanks!`:`<b>Thanks.</b> We'll check your site and add it to the list within a few days.`;
   }catch(err){msg.textContent=err.message;btn.disabled=false}
 });
-// "Email me these results": only offered when the scan was saved, because the email is built from the saved scan.
-const leadForm=id=>id?`<form class="lead-form" data-scan="${esc(id)}"><label for="lead-email"><b>Or get it by email.</b> We also send 4 short tips over the next 2 weeks. Unsubscribe any time.</label>
-  <div class="lead-row"><input id="lead-email" type="email" required autocomplete="email" placeholder="you@yourbusiness.com"><button class="btn" type="submit">Email my report</button></div>
+// "Send me the report": only offered when the scan was saved, because the report is built from the saved scan.
+const leadForm=(id,at,title)=>id?`<form class="lead-form" data-scan="${esc(id)}"><label for="lead-${at}"><b>${title}</b> Email: the PDF comes now, then 4 short tips over 2 weeks. Unsubscribe any time. WhatsApp: a person from our team sends it to you.</label>
+  <div class="lead-row"><input id="lead-${at}" type="text" inputmode="email" maxlength="254" required autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="Email or WhatsApp number"><button class="btn" type="submit">Send my report</button></div>
   <div class="scan-sub" role="status" aria-live="polite" style="margin:6px 0 0"></div></form>`:'';
 document.addEventListener('submit',async e=>{
   const f=e.target.closest('.lead-form');if(!f)return;
@@ -223,11 +225,12 @@ document.addEventListener('submit',async e=>{
   const btn=f.querySelector('button'),msg=f.querySelector('[role=status]');
   btn.disabled=true;msg.textContent='Sending…';
   try{
-    const r=await fetch('/api/lead',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:f.querySelector('input').value.trim(),scan_id:f.dataset.scan})});
+    const r=await fetch('/api/lead',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({contact:f.querySelector('input').value.trim(),scan_id:f.dataset.scan})});
     const d=await r.json().catch(()=>null);
     if(!r.ok) throw new Error(d?.error||`We couldn't send it right now. Please try again in a minute.`);
-    f.innerHTML=`<div style="color:#5fe08a"><b>Sent.</b> Your report is on its way as a PDF. If it's not in your inbox in a few minutes, check the spam folder.</div>`;
-    window.hrEvent&&hrEvent('generate_lead',{method:'email_results'});
+    const wa=d?.via==='whatsapp',done=wa?`<b>Saved.</b> A person from our team will send your report on WhatsApp. You can also make and download it on this page now.`:`<b>Sent.</b> Your report is on its way as a PDF. If it's not in your inbox in a few minutes, check the spam folder.`;
+    document.querySelectorAll('.lead-form').forEach(x=>{x.innerHTML=`<div style="color:#5fe08a" role="status">${done}</div>`});
+    window.hrEvent&&hrEvent('generate_lead',{method:wa?'whatsapp_results':'email_results'});
   }catch(err){msg.textContent=err.message;btn.disabled=false}
 });
 // "What anyone can find out": renders the public-footprint panel from /api/scan. Everything is escaped; the data is
@@ -463,6 +466,13 @@ function drawCmp(c){
   document.getElementById('cmp-key').textContent=`${c.want.includes('ai')?`#: overall place among every business named, you included; “–” means not named. AI columns: the position in that assistant's list when we asked it ${c.question?`“${inQuotes(c.question)}”`:"your customers' question"}. Claude is asked 3 times from memory and its answers are combined; every other column is one answer. Answers change from day to day, so treat a rank as a snapshot. n/a: we couldn't ask or check it this time. `:''}${c.want.includes('gap')?`Competitor Gap: basics they have and you don't. `:''}${scanned?`✓: at least ${AREA_OK}% of that area's checks passed. A percentage: how much of that area passed. Homepage readiness: how well AI tools can read the homepage, not whether they mention you.`:''}`;
 }
 let cmpRun=0;
+/** Who Claude named for this question and in how many of its answers, with your own website in the same list. */
+function namedList(a,host){
+  const n=a.samples||1,list=(a.recommendations||[]).slice(0,10),you=list.some(x=>x.is_you)?'':a.mentioned_in??(a.mentioned?1:0);
+  if(!list.length) return '';
+  const row=(name,count,me)=>`<li${me?' class="you"':''}><b>${esc(name)}</b>${me?' <i>YOU</i>':''} <span>named in ${count} of ${n}</span></li>`;
+  return `<h3>Who AI recommends${list.every(x=>x.is_you)?'':you===0?' instead of you':''}</h3><ul>${list.map(x=>row(x.name,x.count||1,x.is_you)).join('')}${you===''?'':row(host,you,true)}</ul><p>From ${n>1?`${n} separate answers`:'one answer'} by Claude to the question above.</p>`;
+}
 /** The three most important homepage fixes, right under the rank: what to do about it. */
 function topFixes(d){
   const box=document.getElementById('top-fixes'),all=d?.top_issues||[],main=all.filter(x=>x.severity!=='low'),list=(main.length?main:all).slice(0,3); // minor points only when there is nothing bigger
@@ -497,7 +507,7 @@ async function compare(scanId,host,want,engines,typed,aiP,healthP,all=false,keyw
   const go=document.getElementById('full-go');
   Promise.allSettled([aiP,healthP]).then(([,h])=>{if(live()){readyReport(scanId,host,h.value);go.disabled=false}});
   note.textContent=want.includes('ai')||gap?'Asking AI the question your customers ask…':'Checking your homepage…';draw();
-  const tf=document.getElementById('top-fixes');tf.hidden=true;tf.innerHTML='';
+  for(const id of ['named','top-fixes','lead-box']){const b=document.getElementById(id);b.hidden=true;b.innerHTML=''}
   healthP.then(d=>{if(live())topFixes(d);c.me.facts=d?.compare||null;c.me.state=d?.blocked?'closed':'done';draw()});
   // One competitor, checked once. The ones typed in don't have to wait for the AI answer.
   let done=0,say=()=>{};
@@ -512,6 +522,7 @@ async function compare(scanId,host,want,engines,typed,aiP,healthP,all=false,keyw
   if(gap) c.rivals.forEach(check);
   const res=want.includes('ai')||gap?await aiP:null,a=res?.question?res:null; if(!live()) return;
   c.bad=res?.bad||'';c.off=!!res?.off;
+  if(a){const b=document.getElementById('named');b.innerHTML=namedList(a,host);b.hidden=!b.innerHTML}
   // Each assistant's list, in its own order. Claude's stands in when none of the chosen ones answered.
   const provider=e=>(a?.providers||[]).find(p=>p.id===e&&!p.error);
   if(a&&!c.engines.some(provider)&&!c.engines.includes('anthropic')) c.engines.push('anthropic');
@@ -612,7 +623,8 @@ function readyReport(scanId,host,d){
   const n=d&&!d.blocked?d.top_issues.length+d.more_issues:0;
   document.getElementById('final-what').textContent=`${host}: ${n?`${n} thing${n>1?'s':''} to fix, in order, with the steps and the code. Made for you and whoever looks after your website.`:'what AI says about you, and what we could check on your website.'}`;
   document.getElementById('final-pdf').href=`/api/scan/report?id=${encodeURIComponent(scanId)}`;
-  document.getElementById('final-mail').innerHTML=leadForm(scanId);
+  document.getElementById('final-mail').innerHTML=leadForm(scanId,'final','Or have it sent to you.');
+  const box=document.getElementById('lead-box');box.innerHTML=leadForm(scanId,'top','Get your full report and fixes on email or WhatsApp.');box.hidden=!scanId;
   const next=document.getElementById('final-next');next.hidden=true;next.dataset.host=host;
 }
 document.getElementById('final-pdf').addEventListener('click',()=>{

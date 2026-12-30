@@ -381,6 +381,10 @@ body:has(.site-foot) .preview .ai-box ol li { background: none; padding: 4px 0; 
 .top-fixes h3 { margin: 0 0 8px; font-size: 1.05rem; color: #fff; }
 .top-fixes ol { margin: 0; padding-left: 1.3em; } .top-fixes li { margin: 6px 0; font-size: .92rem; line-height: 1.5; color: #d5deea; overflow-wrap: anywhere; }
 .top-fixes li b { color: #fff; }
+#lead-box { padding: 0; border: 0; }
+.named ul { margin: 0; padding: 0; list-style: none; } .named li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; padding: 6px 0; margin: 0; border-bottom: 1px solid rgba(190, 205, 230, .16); }
+.named li span { margin-left: auto; white-space: nowrap; } .named li i { font-size: .72rem; font-style: normal; font-weight: 700; color: #ff9d6b; } .named li.you b { color: #ff9d6b; }
+.named p { margin: 8px 0 0; font-size: .84rem; color: #b4c1d3; }
 .not-measured { margin: 12px 0 0; }
 .more-links { margin-top: 24px; color: var(--ink2); }
 .more-links a { text-decoration: underline; }

@@ -519,6 +519,7 @@ function renderAudit() {
   }
   const c = a.counts || {}, cls = scoreClass(a.score);
   box.innerHTML = `<div class="card-head"><div><h2>Full-site audit</h2><p>${date(a.finished_at)} · ${a.pages_crawled} pages · coverage ${a.coverage}%</p></div><span class="badge ${cls}">${a.score}/100</span></div>
+    ${a.blocked ? `<p class="small"><b>We couldn't read your pages this time.</b> ${esc(a.blocked)}</p>` : ""}
     <p class="small">${c.critical ? `<b class="down">${c.critical} critical</b>, ` : ""}${c.high ?? 0} high and ${c.medium ?? 0} medium issues.${a.diff ? ` Since the previous audit: <b class="up">${a.diff.resolved} fixed</b>, <b class="down">${a.diff.new} new</b>.` : ""}</p>
     <div class="row" style="margin-top:12px"><a href="${report}" class="btn primary sm">Open full report</a><button class="btn ghost sm" id="start-audit">Run again</button></div>`;
   document.getElementById("start-audit").addEventListener("click", startAuditFromDashboard);

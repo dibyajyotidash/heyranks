@@ -96,7 +96,8 @@ test("the Visitors report is admin-only and adds up", async () => {
   const s = data.sessions.find(x => x.session_id === "sess_abcdef12");
   assert.equal(s.pages, "/ → /signup", "pages in the order they were seen");
   assert.equal(s.email, "alice@example.com");
-  assert.equal(data.funnel.signups, 2);
+  assert.equal(data.funnel.signups, 1, "the admin's own account isn't a sign-up");
+  assert.equal((await call("GET", "admin/analytics?days=7&own=1", { cookie: admin })).data.funnel.signups, 2);
   assert.equal(data.funnel.visitors, 2);
 });
 

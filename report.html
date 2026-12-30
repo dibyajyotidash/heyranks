@@ -240,8 +240,9 @@ function summarySection() {
   const byFp = new Map(R.findings.map(f => [f.fingerprint, f]));
   const prios = (s.top_priorities || []).map(p => byFp.get(p.fingerprint) ? `<li><a href="#issue=${encodeURIComponent(p.fingerprint)}" data-open="${esc(p.fingerprint)}">${esc(byFp.get(p.fingerprint).title)}</a>${p.why_first ? ` <span class="muted">— ${esc(p.why_first)}</span>` : ""}</li>` : "").join("");
   const d = s.diff;
+  const blocked = s.blocked ? `<div class="banner warn" style="margin:0 0 10px"><span><b>We couldn't read your pages this time.</b> ${esc(s.blocked)} This report covers what we could check without them, so the score isn't comparable with a full audit.</span></div>` : "";
   return section("summary", "Executive summary", `Audit of <b>${esc(a.hostname)}</b> finished ${date(a.finished_at)} · ${s.pages?.crawled ?? "?"} pages crawled${s.pages?.complete ? " (whole site)" : ` (limit ${s.pages?.limit})`}.`, `
-    ${alerts}
+    ${blocked}${alerts}
     <div class="grid cols-3">
       <div class="card tile hero">
         <div class="row between"><span class="label">Website Growth Health Score</span><span class="badge ${cls}">${word}</span></div>
@@ -257,7 +258,7 @@ function summarySection() {
       <div class="card tile">
         <div class="label">Since the previous audit</div>
         ${d ? `<div class="value"><span class="${d.resolved.length ? "up" : ""}">${d.resolved.length}</span><small> fixed · </small><span class="${d.new.length ? "down" : ""}">${d.new.length}</span><small> new</small></div><div class="delta">${d.persisting} still open.</div>`
-            : `<div class="value">–</div><div class="delta">This is the first audit. Changes show from the next one.</div>`}
+            : `<div class="value">–</div><div class="delta">${s.blocked ? "Changes show again once we can read your pages." : "This is the first audit. Changes show from the next one."}</div>`}
       </div>
     </div>
     ${aiAnswersStrip()}
