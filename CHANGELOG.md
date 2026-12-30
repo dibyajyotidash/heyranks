@@ -3,6 +3,7 @@
 ## Unreleased (30 December 2026, second change)
 
 ### Added
+- **Home page:** a "Chat on WhatsApp" button to our own WhatsApp, where a person replies (`WA_NUMBER` in `assets/support.js`).
 - **Home page:** "Recently checked with HeyRanks", a moving strip of real free checks from the last 30 days by kind of business, city
   and score. Never a name or website. Our own websites, big brands and checks we can't place are left out; hidden below 5.
 - **Free check:** checking the same website again within 7 days asks for an email or WhatsApp number, then shows how the score changed
