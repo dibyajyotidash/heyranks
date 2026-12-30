@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased (30 December 2026, second change)
+
+### Fixed
+- **Admin:** a real person who adds one of our websites to their account counts as a sign-up again. Only admins, accounts marked as
+  test and our own email addresses are left out.
+
 ## Unreleased (30 December 2026)
 
 ### Added

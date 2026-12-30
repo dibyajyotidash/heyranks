@@ -34,7 +34,7 @@ const userId = async email => (await db.prepare("SELECT id FROM users WHERE emai
 
 let admin;
 before(async () => {
-  for (const [email, website] of [["boss@example.com"], ["client@clinic.example"], ["staff@dexosoftsolutions.com"], ["tester@mail.example"], ["owner2@mail.example", "www.checkmyplot.com"]]) {
+  for (const [email, website] of [["boss@example.com"], ["client@clinic.example"], ["staff@dexosoftsolutions.com"], ["tester@mail.example"], ["curious@mail.example", "www.checkmyplot.com"]]) {
     const r = await call("POST", "auth/signup", { body: { email, password: "a long password", website } });
     assert.ok(r.status < 300, JSON.stringify(r.data));
     await db.prepare("DELETE FROM rate_limits").run();
@@ -93,11 +93,11 @@ test("our own accounts, websites, visits and payments are left out unless asked 
   assert.equal(patch.status, 200, JSON.stringify(patch.data));
 
   const o = (await call("GET", "admin/overview?days=7", { cookie: admin })).data;
-  assert.equal(o.kpis.users, 1, "only the client");
+  assert.equal(o.kpis.users, 2, "the client, and a real person who tried it on one of our websites");
   assert.equal(o.kpis.visitors, 2);
   assert.equal(o.revenue[0].total, 84900);
   const v = (await call("GET", "admin/analytics?days=7", { cookie: admin })).data;
-  assert.deepEqual([v.funnel.visitors, v.funnel.free_scans, v.funnel.signups, v.funnel.checkouts, v.funnel.paid], [2, 3, 1, 1, 1], "notheyranks.com is somebody else's website");
+  assert.deepEqual([v.funnel.visitors, v.funnel.free_scans, v.funnel.signups, v.funnel.checkouts, v.funnel.paid], [2, 3, 2, 1, 1], "notheyranks.com is somebody else's website");
   assert.deepEqual(v.sessions.map(s => s.session_id).sort(), ["sess_real1", "sess_real2"]);
   assert.equal(v.actions.events.length, 0);
   assert.equal((await call("GET", "admin/analytics/sessions?days=7", { cookie: admin })).data.sessions.length, 2);
@@ -107,9 +107,9 @@ test("our own accounts, websites, visits and payments are left out unless asked 
   assert.deepEqual((await call("GET", "admin/analytics?days=7&own=1", { cookie: admin })).data.funnel.free_scans, 4);
 
   const users = (await call("GET", "admin/users", { cookie: admin })).data.users;
-  assert.deepEqual(users.filter(u => !u.is_own).map(u => u.email), ["client@clinic.example"]);
+  assert.deepEqual(users.filter(u => !u.is_own).map(u => u.email).sort(), ["client@clinic.example", "curious@mail.example"]);
   assert.equal((await call("PATCH", `admin/users/${tester}`, { cookie: admin, body: { is_test: false } })).status, 200);
-  assert.equal((await call("GET", "admin/overview?days=7", { cookie: admin })).data.kpis.users, 2);
+  assert.equal((await call("GET", "admin/overview?days=7", { cookie: admin })).data.kpis.users, 3);
 });
 
 test("failed audits reach the admin with the real cause", async () => {
