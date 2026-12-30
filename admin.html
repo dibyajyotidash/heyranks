@@ -98,6 +98,7 @@
         <button role="tab" data-days="365">12 months</button>
       </div>
       <label class="check" id="demo-wrap"><input type="checkbox" id="demo"> Include demo data</label>
+      <label class="check" id="own-wrap" title="Admins, accounts marked as test, our own email addresses and our own websites"><input type="checkbox" id="own"> Include my own/test data</label>
     </div>
 
     <!-- ─── Partners: white-label and business requests ─── -->
@@ -126,14 +127,14 @@
         <div class="card"><div class="card-head"><div><h2>Interest funnel</h2><p id="v-funnel-sub">From first visit to paying customer</p></div></div><div id="v-funnel"></div></div>
       </div>
       <div class="card" style="margin-top:16px">
-        <div class="card-head"><div><h2>Who's interested</h2><p id="v-scans-sub">Websites scanned with the free check, newest first. These are warm leads: follow up with the owners.</p></div><button class="btn ghost sm" id="v-scans-export">Export CSV</button></div>
+        <div class="card-head"><div><h2>Who's interested</h2><p id="v-scans-sub">Websites scanned with the free check, newest first. Those who asked for the report come first: follow up with them.</p></div><button class="btn ghost sm" id="v-scans-export">Export CSV</button></div>
         <div class="table-wrap"><table>
-          <thead><tr><th>When</th><th>Website</th><th class="num">Score</th><th class="num">Issues</th><th>AI named them?</th><th class="num">Scans</th><th>Account</th></tr></thead>
+          <thead><tr><th>When</th><th>Website</th><th class="num">Score</th><th class="num">Issues</th><th>AI named them?</th><th class="num">Scans</th><th>Account</th><th>Contact they left</th></tr></thead>
           <tbody id="v-scans"></tbody>
         </table></div>
       </div>
       <div class="grid cols-2 vgrid">
-        <div class="card"><div class="card-head"><div><h2>Why visitors don't buy yet</h2><p id="v-obj-sub">Answers to "What's holding you back?" under the homepage pricing</p></div></div><div id="v-objections"></div></div>
+        <div class="card"><div class="card-head"><div><h2>Why visitors don't buy yet</h2><p id="v-obj-sub">Answers to "What's holding you back?" on the How it works page</p></div></div><div id="v-objections"></div></div>
         <div class="card"><div class="card-head"><div><h2>In their own words</h2><p>Latest written comments from that question</p></div></div><div id="v-obj-comments"></div></div>
       </div>
       <div class="grid cols-3 vgrid">
@@ -202,6 +203,7 @@
       <div class="card" style="margin-top:16px">
         <div class="card-head"><div><h2>External API costs</h2><p id="cost-sub">AI and keyword/backlink data, from recorded usage</p></div></div>
         <div class="table-wrap"><table><thead><tr><th>Provider</th><th class="num">Calls</th><th class="num">Cost (USD)</th></tr></thead><tbody id="costs"></tbody></table></div>
+        <div id="audit-problems"></div>
       </div>
     </div>
 
@@ -241,7 +243,9 @@ api("config").then(c => {
 }).catch(() => {});
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
 const PLAN_LABEL = { free: "Free", "180day": "180-Day Pass", lifetime: "Lifetime" };
-let days = Number(store.get("hr-admin-days")) || 30, demo = store.get("hr-admin-demo") === "1";
+let days = Number(store.get("hr-admin-days")) || 30, demo = store.get("hr-admin-demo") === "1", own = store.get("hr-admin-own") === "1";
+// Visitor-typed text (chat questions, contacts) must not run as a spreadsheet formula when an export is opened in Excel.
+const csvCell = v => `"${String(v ?? "").replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`;
 let users = [], total = 0, query = "", openRow = null;
 
 const pct = (a, b) => (b ? `${((a / b) * 100).toFixed(1)}%` : "–");
@@ -252,7 +256,7 @@ async function loadOverview() {
   document.getElementById("demo").checked = demo;
   const content = document.getElementById("content");
   content.classList.add("loading");
-  const o = await api(`admin/overview?days=${days}&demo=${demo ? 1 : 0}`);
+  const o = await api(`admin/overview?days=${days}&demo=${demo ? 1 : 0}&own=${own ? 1 : 0}`);
   content.classList.remove("loading");
   const k = o.kpis, cur = o.currency;
   // The homepage's main hook: say plainly when the free AI check is failing, with Anthropic's own error text.
@@ -272,7 +276,7 @@ async function loadOverview() {
   const rev = o.revenue.find(r => r.currency === cur) || { total: 0, recent: 0, n: 0 };
   const signups = o.series.reduce((a, d) => a + d.signups, 0);
   const label = days === 365 ? "12 months" : `${days} days`;
-  document.getElementById("as-of").textContent = `Live from the database · updated ${new Date().toLocaleTimeString()}${demo ? " · including demo data" : ""}`;
+  document.getElementById("as-of").textContent = `Live from the database · updated ${new Date().toLocaleTimeString()}${demo ? " · including demo data" : ""}${own ? "" : " · your own and test accounts left out"}`;
 
   document.getElementById("kpis").innerHTML = `
     <div class="card tile hero"><div class="label">Revenue · last ${label}</div><div class="value">${money(rev.recent, cur)}</div><div class="delta">${money(rev.total, cur)} all time · ${fmt(rev.n)} payments</div></div>
@@ -301,6 +305,10 @@ async function loadOverview() {
   const ah = o.audits || { by_status: {}, stuck: 0 };
   const health = `Audits started: ${Object.entries(ah.by_status).map(([k, n]) => `${fmt(n)} ${k}`).join(", ") || "none"}${ah.stuck ? ` · ${fmt(ah.stuck)} waiting over an hour` : ""}${ah.continuation === false ? " · self-continuation off (set SITE_URL and CRON_SECRET)" : ""}.`;
   document.getElementById("cost-sub").textContent = `Last ${label}: ${usd(c.total_usd)} in total · ${fmt(c.audits)} audits completed · ${usd(c.avg_per_audit_usd)} average and ${usd(c.max_per_audit_usd)} highest per audit. Non-Anthropic AI answers are estimates. ${health}`;
+  document.getElementById("audit-problems").innerHTML = ah.problems?.length ? `<h3 style="margin-top:18px">Audits that failed or were blocked</h3><div class="table-wrap"><table>
+    <thead><tr><th>When</th><th>Website</th><th>Result</th><th>Why</th></tr></thead><tbody>${ah.problems.map(p => `<tr><td>${ago(p.created_at)}</td><td>${esc(p.hostname)}<br><span class="small muted">${esc(p.email)}</span></td>
+      <td>${p.status === "failed" ? `<span class="badge bad">Failed</span> <span class="small muted">${esc(p.stage || "")}</span>` : `<span class="badge warn">Partial</span>`}</td>
+      <td class="wrap small">${esc(p.reason || "")}${p.error_detail ? `<br><code>${esc(p.error_detail)}</code>` : ""}</td></tr>`).join("")}</tbody></table></div>` : "";
   document.getElementById("costs").innerHTML = c.by_provider.map(p => `<tr><td>${esc(p.provider)}</td><td class="num">${fmt(p.calls)}</td><td class="num">${usd(p.usd)}</td></tr>`).join("")
     || `<tr><td colspan="3" class="muted">No paid API calls in this range.</td></tr>`;
 }
@@ -323,7 +331,7 @@ function renderUsers() {
   document.getElementById("user-count").textContent = `${fmt(total)} user${total === 1 ? "" : "s"}${query ? ` matching “${query}”` : ""}`;
   document.getElementById("users").innerHTML = users.map(u => `
     <tr>
-      <td class="user-cell"><b>${esc(u.name || "—")}${u.role === "admin" ? ` <span class="badge">admin</span>` : ""}${u.status === "disabled" ? ` <span class="badge bad">disabled</span>` : ""}</b><span>${esc(u.email)}${u.email_verified ? "" : " · unconfirmed"}</span></td>
+      <td class="user-cell"><b>${esc(u.name || "—")}${u.role === "admin" ? ` <span class="badge">admin</span>` : ""}${u.is_own ? ` <span class="badge">own/test</span>` : ""}${u.status === "disabled" ? ` <span class="badge bad">disabled</span>` : ""}</b><span>${esc(u.email)}${u.email_verified ? "" : " · unconfirmed"}</span></td>
       <td>${planBadge(u)}</td>
       <td>${u.plan === "180day" ? date(u.plan_expires_at) : u.plan === "lifetime" ? "never" : "—"}</td>
       <td class="num">${u.sites}</td>
@@ -348,6 +356,7 @@ function manageRow(u) {
         <select name="status"><option value="">${u.status === "active" ? "Active" : "Disabled"}</option>${u.status === "active" ? `<option value="disabled">Disable (logs out)</option>` : `<option value="active">Re-enable</option>`}</select></div>
       <div><div class="small muted">Role</div>
         <select name="role"><option value="">${u.role}</option>${u.role !== "admin" ? `<option value="admin">Make admin</option>` : `<option value="user">Remove admin</option>`}</select></div>
+      <label class="check"><input type="checkbox" name="is_test" ${u.is_test ? "checked" : ""}> Test account (left out of the numbers)</label>
       <button class="btn primary sm">Save</button>
       <button type="button" class="btn ghost sm" data-cancel>Cancel</button>
     </form>
@@ -365,6 +374,7 @@ document.getElementById("users").addEventListener("submit", async e => {
   if (f.get("plan")) body.plan = f.get("plan");
   if (f.get("status")) body.status = f.get("status");
   if (f.get("role")) body.role = f.get("role");
+  if (!!f.get("is_test") !== !!users.find(u => u.id === id)?.is_test) body.is_test = !!f.get("is_test");
   if (Number(f.get("amount")) > 0) {
     if (!body.plan) return toast("Pick the plan this payment is for.");
     body.payment = { amount: Number(f.get("amount")), currency: f.get("currency") };
@@ -411,13 +421,13 @@ async function loadVisitors() {
   document.querySelectorAll("#range button").forEach(b => b.setAttribute("aria-selected", Number(b.dataset.days) === days));
   const box = document.getElementById("view-visitors");
   box.classList.add("loading");
-  const a = await api(`admin/analytics?days=${days}`);
+  const a = await api(`admin/analytics?days=${days}&own=${own ? 1 : 0}`);
   box.classList.remove("loading");
   lastVisitors = a;
   const t = a.totals, c = a.compare, f = a.funnel;
   const label = days === 365 ? "12 months" : `${days} days`;
   const change = (now, before) => before ? `${now >= before ? "▲" : "▼"} ${Math.abs(Math.round((now - before) / before * 100))}% vs yesterday` : "";
-  document.getElementById("as-of").textContent = `Live from the database · updated ${new Date().toLocaleTimeString()}`;
+  document.getElementById("as-of").textContent = `Live from the database · updated ${new Date().toLocaleTimeString()}${own ? "" : " · your own and test accounts left out"}`;
 
   document.getElementById("v-kpis").innerHTML = `
     <div class="card tile hero"><div class="label">Unique visitors · last ${label}</div><div class="value">${compact(t.visitors)}</div>
@@ -442,14 +452,16 @@ async function loadVisitors() {
   document.getElementById("v-funnel-sub").textContent = `Last ${label}: ${fmt(f.free_scans ?? 0)} free scans of ${fmt(f.scanned_sites ?? 0)} websites · ${fmt(f.ai_checks ?? 0)} AI checks`;
   const fs = a.free_scans || [];
   const aiCell = v => v === null || v === undefined ? `<span class="muted">not checked</span>` : v ? `<span class="up">Yes</span>` : `<span class="down">No</span>`;
+  const contactCell = r => [r.contact_email && `<a href="mailto:${esc(r.contact_email)}">${esc(r.contact_email)}</a>`,
+    r.contact_whatsapp && `<a href="https://wa.me/${esc(r.contact_whatsapp.replace(/\D/g, ""))}" target="_blank" rel="noopener">WhatsApp ${esc(r.contact_whatsapp)}</a>`].filter(Boolean).join("<br>") || "–";
   document.getElementById("v-scans").innerHTML = fs.map(r => `<tr><td>${ago(r.created_at)}</td>
     <td><a href="https://${esc(r.hostname)}" target="_blank" rel="noopener">${esc(r.hostname)}</a></td>
     <td class="num">${r.score ?? "–"}</td><td class="num">${fmt(r.issues ?? 0)}</td><td>${aiCell(r.ai_mentioned)}</td>
-    <td class="num">${fmt(r.times)}</td><td>${r.has_account ? "Yes" : "–"}</td></tr>`).join("")
-    || `<tr><td colspan="7" class="muted">No free scans in this range yet. Every scan on the homepage appears here.</td></tr>`;
+    <td class="num">${fmt(r.times)}</td><td>${r.has_account ? "Yes" : "–"}</td><td>${contactCell(r)}</td></tr>`).join("")
+    || `<tr><td colspan="8" class="muted">No free scans in this range yet. Every scan on the homepage appears here.</td></tr>`;
   document.getElementById("v-scans-export").onclick = () => {
-    const rows = [["when", "website", "score", "issues", "ai_named", "scans", "has_account"], ...fs.map(r => [r.created_at, r.hostname, r.score, r.issues, r.ai_mentioned === null ? "" : r.ai_mentioned ? "yes" : "no", r.times, r.has_account ? "yes" : "no"])];
-    const blob = new Blob([rows.map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n")], { type: "text/csv" });
+    const rows = [["when", "website", "score", "issues", "ai_named", "scans", "has_account", "email", "whatsapp", "contact_left_at"], ...fs.map(r => [r.created_at, r.hostname, r.score, r.issues, r.ai_mentioned === null ? "" : r.ai_mentioned ? "yes" : "no", r.times, r.has_account ? "yes" : "no", r.contact_email, r.contact_whatsapp, r.contact_at])];
+    const blob = new Blob([rows.map(r => r.map(csvCell).join(",")).join("\n")], { type: "text/csv" });
     const a2 = document.createElement("a"); a2.href = URL.createObjectURL(blob); a2.download = `heyranks-free-scans-${days}d.csv`; a2.click();
   };
   document.getElementById("v-funnel").innerHTML = steps.map(([name, n], i) => `<div class="rank">
@@ -582,17 +594,15 @@ document.getElementById("v-export").addEventListener("click", async e => {
   // The table lists the latest 100 visits; the file has every visit in the chosen range (up to the server's limit).
   const btn = e.currentTarget; btn.disabled = true;
   let data;
-  try { data = await api(`admin/analytics/sessions?days=${days}`); } catch (err) { return toast(err.message || "The export didn't work. Please try again."); } finally { btn.disabled = false; }
+  try { data = await api(`admin/analytics/sessions?days=${days}&own=${own ? 1 : 0}`); } catch (err) { return toast(err.message || "The export didn't work. Please try again."); } finally { btn.disabled = false; }
   const rows = data.sessions;
   if (rows.length >= data.limit) toast(`Only the latest ${fmt(data.limit)} visits are in the file. Pick a shorter range to get the rest.`);
   if (!rows.length) return toast("Nothing to export yet.");
-  // Visitor-typed text (chat questions) must not run as a spreadsheet formula when the file is opened in Excel.
-  const cell = v => `"${String(v ?? "").replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`;
   const csv = [["last_visit", "interest", "score", "tags", "scanned_site", "pages", "views", "time_s", "max_scroll_pct", "actions", "referrer", "utm_source", "city", "country", "device", "browser", "account"],
     ...rows.map(s => [s.last_at, s.level, s.score, s.tags.join("; "), s.scanned_site, s.pages, s.views, s.duration_s, s.scroll_pct,
       s.timeline.filter(i => i.kind === "event").map(i => eventText(i.label).text).join("; "),
       s.referrer, s.utm_source, s.city, s.country, s.device, s.browser, s.email])]
-    .map(r => r.map(cell).join(",")).join("\n");
+    .map(r => r.map(csvCell).join(",")).join("\n");
   const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([csv], { type: "text/csv" })), download: `heyranks-sessions-${days}d.csv` });
   a.click();
   URL.revokeObjectURL(a.href);
@@ -604,6 +614,7 @@ function loadView() {
   document.getElementById("view-visitors").classList.toggle("hidden", view !== "visitors");
   document.getElementById("view-partners").classList.toggle("hidden", view !== "partners");
   document.getElementById("demo-wrap").classList.toggle("hidden", view !== "business");
+  document.getElementById("own-wrap").classList.toggle("hidden", view === "partners");
   document.querySelector(".filters #range").classList.toggle("hidden", view === "partners");
   document.getElementById("view-title").textContent = { visitors: "Visitor analytics", partners: "Partner requests" }[view] || "Business overview";
   return view === "visitors" ? loadVisitors() : view === "partners" ? Promise.all([loadPartners(), loadFeatured()]) : loadOverview();
@@ -684,6 +695,11 @@ document.querySelectorAll("#views button").forEach(b => b.addEventListener("clic
 document.getElementById("demo").addEventListener("change", e => {
   demo = e.target.checked; store.set("hr-admin-demo", demo ? "1" : "0");
   Promise.all([loadOverview(), loadUsers()]).catch(err => toast(err.message));
+});
+document.getElementById("own").checked = own;
+document.getElementById("own").addEventListener("change", e => {
+  own = e.target.checked; store.set("hr-admin-own", own ? "1" : "0");
+  loadView().catch(err => toast(err.message));
 });
 document.getElementById("logout").addEventListener("click", async () => {
   await api("auth/logout", { method: "POST", body: {} }).catch(() => {});

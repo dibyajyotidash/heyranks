@@ -138,7 +138,7 @@
     <div>
       <form class="req" id="req" data-kind="business">
         <div class="two">
-          <div class="field"><label for="f-name">Your name</label><input id="f-name" name="name" autocomplete="name" required minlength="2" maxlength="100"></div>
+          <div class="field"><label for="f-name">Your name</label><input id="f-name" name="name" autocomplete="name" required minlength="2"></div>
           <div class="field"><label for="f-company">Company</label><input id="f-company" name="company" autocomplete="organization" required minlength="2" maxlength="150"></div>
         </div>
         <div class="two">
@@ -164,7 +164,7 @@
             <label><input type="checkbox" name="needs" value="export"> Data export or API</label>
           </div>
         </fieldset>
-        <div class="field"><label for="f-notes">Anything else? <small>(optional)</small></label><textarea id="f-notes" name="notes" maxlength="1500" placeholder="For example: which branches matter most, or when you'd like to start."></textarea></div>
+        <div class="field"><label for="f-notes">Anything else? <small>(optional)</small></label><textarea id="f-notes" name="notes" placeholder="For example: which branches matter most, or when you'd like to start."></textarea></div>
         <div class="hp" aria-hidden="true"><label for="f-hp">Leave this empty</label><input id="f-hp" name="website_url" tabindex="-1" autocomplete="off"></div>
         <button class="btn primary" type="submit">Get a quote</button>
         <p class="form-msg" id="req-msg" role="status" aria-live="polite"></p>

@@ -12,6 +12,8 @@ const { handleApi } = await import("../lib/api.js");
 const { d1 } = await import("../lib/db.js");
 const { fetchPageRecord, retryAfterMs, botChallenge } = await import("../lib/crawler.js");
 const { collectSite, unreachableMessage } = await import("../lib/scan.js");
+const { startAudit, runAudit, enqueueWeeklyAudits } = await import("../lib/audit.js");
+const { auditReportInput, reportPdf } = await import("../lib/finalreport.js");
 
 // Only what these tests need: no AI or data-provider keys, so nothing paid is called.
 const env = { TURSO_DATABASE_URL: process.env.TURSO_DATABASE_URL, DB: d1(process.env) };
@@ -153,13 +155,74 @@ test("mid-crawl 'slow down': the audit pauses, asks again, finishes, and says wh
   assert.ok(row.note, "the last progress note is kept");
 });
 
-test("a homepage behind a firewall check fails at once with the fix, not 'try again later'", async () => {
+/** Runs one audit of the test site and returns { audit, data }. */
+async function auditOnce(opts = {}) {
   await env.DB.prepare("DELETE FROM rate_limits").run().catch(() => {});
-  site = { "/": () => slow({ "x-vercel-mitigated": "challenge" }) };
-  const r = await call("POST", `sites/${siteId}/audits`, { cookie: owner, body: {} });
-  await drain();
-  const res = await call("GET", `audits/${r.data.audit.id}`, { cookie: owner });
-  assert.equal(res.data.audit.status, "failed");
-  assert.equal(res.data.audit.stage, "collect");
-  assert.match(res.data.audit.error, /Vercel's firewall.*HeyRanksBot/s);
+  hits.length = 0;
+  const { audit } = await startAudit(env.DB, { site: await env.DB.prepare("SELECT * FROM sites WHERE id = ?").bind(siteId).first(), kind: "premium", ...opts });
+  return audit.id;
+}
+const scan = { retryWaitMs: 10, tls: async () => null };
+const row = id => env.DB.prepare("SELECT * FROM audits WHERE id = ?").bind(id).first();
+
+test("a site behind a firewall check still gets a report on what doesn't need its pages, with the fix", async () => {
+  site = { "/": () => slow({ "x-vercel-mitigated": "challenge", "x-robots-tag": "noindex" }) };
+  const id = await auditOnce();
+  assert.equal((await runAudit(env.DB, env, id, { scan })).status, "complete");
+  assert.deepEqual(hits.filter(h => h !== "/"), [], "nothing else is asked of a site that turned us away");
+  const { data } = await call("GET", `audits/${id}`, { cookie: owner });
+  assert.match(data.summary.blocked, /Vercel's firewall.*HeyRanksBot/s);
+  assert.equal(data.summary.pages.crawled, 0);
+  assert.equal(data.summary.diff, null, "never compared with an audit that could read the pages");
+  const ids = data.findings.map(f => f.check_id);
+  for (const no of ["hsts", "csp", "noindex_home", "title", "desc", "h1", "robots_missing", "sitemap", "broken_links", "schema"]) assert.ok(!ids.includes(no), `${no}: the firewall's page isn't the customer's page`);
+  const input = await auditReportInput(env.DB, id);
+  assert.match(input.blocked, /HeyRanksBot/);
+  assert.equal(input.progress, null);
+  assert.ok((await reportPdf(input)).length > 1000, "the PDF is made");
+});
+
+test("a site that's down for a moment is asked again; one that stays down says why", async () => {
+  site = { "/": n => (n <= 2 ? new Response("oops", { status: 503 }) : html("Home", "<h1>Home</h1>")) };
+  const ok = await auditOnce();
+  assert.equal((await runAudit(env.DB, env, ok, { scan })).status, "complete");
+  assert.equal(JSON.parse((await row(ok)).summary).blocked, null);
+
+  site = { "/": () => new Response("oops", { status: 503 }) };
+  const id = await auditOnce();
+  assert.equal((await runAudit(env.DB, env, id, { scan })).status, "failed");
+  const a = await row(id);
+  assert.match(a.error, /server error \(HTTP 503\)/);
+  assert.equal(a.error_detail, "homepage: HTTP 503");
+  assert.equal((await call("GET", `audits/${id}`, { cookie: owner })).data.audit.error_detail, undefined, "the cause is for the admin only");
+});
+
+test("an unexpected error is tried again from the same step, then recorded with its cause", async () => {
+  site = { "/": () => html("Home", "<h1>Home</h1>") };
+  let calls = 0;
+  const once = { ...scan, get tls() { if (++calls === 1) throw new Error("database hiccup"); return async () => null; } };
+  const id = await auditOnce();
+  assert.equal((await runAudit(env.DB, env, id, { scan: once })).status, "running");
+  assert.match((await row(id)).error_detail, /database hiccup/);
+  assert.equal((await runAudit(env.DB, env, id, { scan: once })).status, "complete");
+
+  const always = { ...scan, get tls() { throw new Error("broken for good"); } }, bad = await auditOnce(), got = [];
+  for (let i = 0; i < 3; i++) got.push((await runAudit(env.DB, env, bad, { scan: always })).status);
+  assert.deepEqual(got, ["running", "running", "failed"], "never an endless loop");
+  assert.match((await row(bad)).error, /Something went wrong/);
+  assert.match((await row(bad)).error_detail, /broken for good/);
+});
+
+test("a failed weekly audit is queued again the next day, not the next week", async () => {
+  await env.DB.prepare("DELETE FROM audits").run();
+  const at = h => new Date(Date.now() - h * 3600_000).toISOString();
+  const put = (id, status, h) => env.DB.prepare(`INSERT INTO audits (id, site_id, user_id, kind, status, stage, page_limit, created_at, updated_at) SELECT ?, id, user_id, 'weekly', ?, 'collect', 50, ?, ? FROM sites WHERE id = ?`).bind(id, status, at(h), at(h), siteId).run();
+  await env.DB.prepare("UPDATE sites SET last_weekly_at = ? WHERE id = ?").bind(at(0), siteId).run();
+  await put("f1", "failed", 3);
+  assert.equal((await enqueueWeeklyAudits(env.DB)).audits_queued, 0, "not again the same day");
+  await env.DB.prepare("UPDATE audits SET created_at = ? WHERE id = 'f1'").bind(at(24)).run();
+  assert.equal((await enqueueWeeklyAudits(env.DB)).audits_queued, 1);
+  await env.DB.prepare("DELETE FROM audits WHERE id != 'f1'").run();
+  await put("c1", "complete", 24);
+  assert.equal((await enqueueWeeklyAudits(env.DB)).audits_queued, 0, "a complete one still counts for the week");
 });

@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased (30 December 2026)
+
+### Added
+- **Free check:** right after the rank, who Claude named and in how many of its 3 answers, with your own website in the same list.
+- **Free check:** "Get your full report" takes an email address or a WhatsApp number. An email gets the PDF straight away; a WhatsApp
+  number is saved for a person to follow up. Admin → Visitors shows the contact next to the scan, and in the CSV.
+- **Admin:** our own accounts, websites and visits are left out of the numbers, unless "Include my own/test data" is ticked. Any
+  account can be marked as a test under Manage. Visitors are now counted per person per day, not once per page.
+- **Admin:** failed and partial audits are listed with the website, the step and the real cause.
+
+### Fixed
+- **Full audit:** a website whose firewall turns our crawler away gets a report on everything that doesn't need its pages (email,
+  domain, certificate, speed, AI answers) and how to let us in. It used to get nothing.
+- **Full audit:** a website that's down for a moment is tried 3 times, an unexpected error is tried again from the same step, and a
+  failed weekly audit runs again the next day instead of the next week.
+- **Contact, white-label and business forms:** the sixth message in an hour said "Thanks, we've received your requests" although it wasn't saved or emailed. It now says it was not sent.
+- The same forms refuse a name with no letters, a message with no words, and a name or message that is too long. Pasted text used to be cut without a warning.
+- Email addresses with an empty part in the domain (`a@mail..com`) are refused on every form.
+
 ## Unreleased (branch `claude/project-thread-n18v5a`, 24 December 2026)
 
 ### Added
