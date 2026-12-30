@@ -54,6 +54,18 @@ test("an online-only business isn't asked for an address, opening hours or a tap
   assert.equal(r.schema_contact.status, "pass", "no address needed online");
 });
 
+test("software with an office address and a phone isn't asked for opening hours, and gets review sites that fit it", () => {
+  const page = type => clarity(doc(`<title>Invoicing software</title>${ld({ "@type": type, name: "Bill", telephone: "+91-98765-43210" })}`,
+    `<h1>Invoicing software</h1><p>${words(120)}</p><p>Plot No. 7, Station Road, Bhubaneswar 751001</p><a href="tel:+919876543210">Call</a>`));
+  const saas = page("SoftwareApplication"), shop = page("Dentist");
+  assert.equal(saas.opening_hours, undefined);
+  assert.equal(shop.opening_hours.status, "fail", "a local business still is");
+  const steps = r => CHECKS.reviews_linked.steps({ f: r.reviews_linked }).join(" ") + CHECKS.reviews_linked.code({ f: r.reviews_linked });
+  assert.match(steps(saas), /Trustpilot, G2/);
+  assert.doesNotMatch(steps(saas), /Google/);
+  assert.match(steps(shop), /Google Business Profile/);
+});
+
 test("a problem another check already reports isn't counted again", () => {
   const noSchema = clarity(doc("<title>Plumber in Pune</title>", `<h1>Plumber in Pune</h1><p>${words(120)}</p>`));
   assert.equal(noSchema.schema_contact, undefined, "no structured data: reported by the schema check");

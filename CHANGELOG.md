@@ -16,6 +16,13 @@
   everyone else.
 
 ### Fixed
+- **Scanner:** analytics started from a site's own script file, or seen loading in the speed test, now counts as found. PostHog added.
+- **Scanner:** the speed test runs on the address visitors end up on (example.com -> www.example.com), so its redirect no longer
+  lowers the score. Links that redirect twice or more are still reported.
+- **Scanner:** software and online shops aren't asked for opening hours, and get review sites that fit them (Trustpilot, G2,
+  Capterra, Product Hunt) instead of Google.
+- **Home page:** Google's and Meta's scripts start at the first touch, or 4 seconds after loading; at once on checkout and payment.
+  Support hours are in the footer. Links in emails go straight to www.heyranks.com.
 - **Admin:** a real person who adds one of our websites to their account counts as a sign-up again. Only admins, accounts marked as
   test and our own email addresses are left out.
 
