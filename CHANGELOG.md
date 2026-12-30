@@ -2,6 +2,10 @@
 
 ## Unreleased (30 December 2026, second change)
 
+### Added
+- **Home page:** "Recently checked with HeyRanks", a moving strip of real free checks from the last 30 days by kind of business, city
+  and score. Never a name or website. Our own websites, big brands and checks we can't place are left out; hidden below 5.
+
 ### Fixed
 - **Admin:** a real person who adds one of our websites to their account counts as a sign-up again. Only admins, accounts marked as
   test and our own email addresses are left out.

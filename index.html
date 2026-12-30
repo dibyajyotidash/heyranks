@@ -168,6 +168,12 @@
       <a href="/pricing" style="margin-top:18px" class="btn" id="paycta"><span>Or get weekly reports for <span data-p="now">{{P180_NOW}}</span> →</span></a>
     </div>
 
+    <!-- Real free checks by kind of business and city, never a name. Hidden until there are at least 5. -->
+    <section class="mq recent" id="recent" hidden aria-label="Recently checked with HeyRanks">
+      <h2 class="mq-label">Recently checked with HeyRanks</h2>
+      <div class="mq-track"></div>
+      <p>Real free checks from the last 30 days. Names hidden for privacy.</p>
+    </section>
   </div>
 </header>
 
@@ -858,6 +864,13 @@ async function aiCheck(id,site,box,out,want=['ai','gap'],keyword=''){
 
 // ─── A website typed into the box on /how-it-works: run it here ───
 try{const v=sessionStorage.getItem('hr_site');if(v){sessionStorage.removeItem('hr_site');document.getElementById('url').value=v;addEventListener('load',()=>document.getElementById('scan').requestSubmit())}}catch{}
+
+// ─── Recently checked: asked for after the page has loaded, so it never slows it down ───
+addEventListener('load',()=>fetch('/api/recent').then(r=>r.ok?r.json():null).then(d=>{
+  const list=d?.checks||[];if(!list.length) return;
+  const row=list.map(x=>`<span class="mq-item">${esc(x.label)} · score ${Number(x.score)}</span>`).join(''),box=document.getElementById('recent');
+  box.querySelector('.mq-track').innerHTML=`<div class="mq-group">${row}</div><div class="mq-group" aria-hidden="true">${row}</div>`;box.hidden=false;
+}).catch(()=>{}));
 
 // ─── Phone menu (the section links fold into it below 1040px) ─────────────────
 (()=>{
