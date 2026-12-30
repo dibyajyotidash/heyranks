@@ -9,6 +9,8 @@
   and what is still open. Never asked twice in the same browser. The admin marks these websites "rescanned".
 - **Free limits:** a website can be checked free 3 times in 30 days in all, whoever runs the checks. A free account gets 3 checks a
   calendar month for its website, and one before its email is confirmed. Paid plans keep their limits; admin and test accounts have none.
+- **Free report:** the free PDF, email and free account list every issue, with the steps and code for the top 3. The rest say "Fix
+  included in the 180-Day Pass". A paid plan gets every fix for its own website; admin and test accounts for any.
 
 ### Fixed
 - **Admin:** a real person who adds one of our websites to their account counts as a sign-up again. Only admins, accounts marked as

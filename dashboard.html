@@ -562,12 +562,13 @@ function renderKpis(month) {
     </div>`;
 }
 
+const LOCKED = `<p><a href="#account">Fix included in the 180-Day Pass</a></p>`;
 function fixHtml(i) {
   const [cls, word] = priority(i.w, i.severity);
   return `<div class="fix">
     <div class="fix-head"><span class="badge ${cls}">${word}</span><b>${esc(i.label)}</b></div>
     <p>${esc(i.fix)}</p>
-    ${i.snippet ? `<details><summary>Show copy-paste fix</summary><div class="code"><button type="button" data-copy>Copy</button><pre>${esc(i.snippet)}</pre></div></details>` : ""}
+    ${i.snippet ? `<details><summary>Show copy-paste fix</summary><div class="code"><button type="button" data-copy>Copy</button><pre>${esc(i.snippet)}</pre></div></details>` : i.locked ? LOCKED : ""}
   </div>`;
 }
 document.addEventListener("click", async e => {
@@ -1076,7 +1077,7 @@ function openGuide(t) {
     ${t.why ? `<p>${esc(t.why)}</p>` : ""}
     ${t.steps?.length ? `<h3>What to do</h3><ol>${t.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>` : ""}
     ${t.affected?.length ? `<h3>Where we found it</h3><ul class="pill-list">${t.affected.map(u => `<li>${esc(u)}</li>`).join("")}</ul>` : ""}
-    ${t.code ? `<h3>Text to copy</h3><div class="code"><button type="button" data-copy>Copy</button><pre>${esc(t.code)}</pre></div>` : ""}
+    ${t.code ? `<h3>Text to copy</h3><div class="code"><button type="button" data-copy>Copy</button><pre>${esc(t.code)}</pre></div>` : t.locked ? LOCKED : ""}
     ${t.verify ? `<h3>How to check it worked</h3><p class="small">${esc(t.verify)}</p>` : ""}
     ${t.expertise ? `<p class="small muted" style="margin-top:16px">Who can do it: ${esc(t.expertise)}</p>` : ""}
     ${t.refs?.length ? `<h3>Learn more</h3><div class="refs">${t.refs.map(r => `<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.label)} ↗</a>`).join("")}</div>` : ""}
