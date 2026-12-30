@@ -80,7 +80,9 @@ test("downloads and the email follow the same rule", async () => {
   const locked = r => r.buf.toString("latin1").includes("signup?plan=180day");
   assert.equal(locked(await call("GET", "scan/report?id=free-scan")), true);
   assert.equal(locked(await call("GET", "scan/report?id=free-scan", { cookie: users.free.cookie })), true);
-  assert.equal(locked(await call("GET", "scan/report?id=free-scan", { cookie: users.paid.cookie })), false);
+  assert.equal(locked(await call("GET", "scan/report?id=free-scan", { cookie: users.paid.cookie })), true, "a pass covers its own website, not any website");
+  await db.prepare("INSERT INTO free_scans (id, hostname, score, issues, context, report, created_at) VALUES ('paid-scan', 'www.paid.example', 40, 6, '{}', ?, ?)").bind(row.report, row.created_at).run();
+  assert.equal(locked(await call("GET", "scan/report?id=paid-scan", { cookie: users.paid.cookie })), false);
   assert.equal(locked(await call("GET", "scan/report?id=free-scan", { cookie: users.boss.cookie })), false);
   assert.equal(locked(await call("GET", "scan/report?visitor=1&id=free-scan", { cookie: users.boss.cookie })), true, "the file we send on WhatsApp is the visitor's");
   for (const [u, want] of [["free", true], ["paid", false]]) assert.equal(locked(await call("GET", `sites/${users[u].site}/pdf`, { cookie: users[u].cookie })), want, u);
