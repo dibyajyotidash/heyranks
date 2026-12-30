@@ -5,22 +5,21 @@ import { readFileSync } from "node:fs";
 
 const src = readFileSync("assets/support.js", "utf8");
 const el = () => ({ style: {}, attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, addEventListener() {}, append() {} });
-const mounted = (number, pathname) => {
+const mounted = (code, pathname) => {
   const added = [];
   const document = { readyState: "complete", head: el(), body: { style: {}, append: (...e) => added.push(...e) }, createElement: el,
     addEventListener() {}, getElementById: () => null, documentElement: { classList: { toggle() {} } } };
-  vm.runInNewContext(src.replace(/const WA_BOT = "\d*";/, `const WA_BOT = "${number}";`), { window: {}, document, location: { pathname }, encodeURIComponent });
+  vm.runInNewContext(code, { window: {}, document, location: { pathname }, encodeURIComponent });
   return added.filter(e => /hrs-wa-btn/.test(e.className));
 };
 
-test("the WhatsApp assistant button shows only on the home page, and only once it has a number", () => {
-  assert.equal(mounted("", "/").length, 0);
-  assert.equal(mounted("14155550123", "/pricing").length, 0);
-  const [a] = mounted("14155550123", "/");
-  assert.equal(a.href, "https://wa.me/14155550123?text=Hi");
-  assert.match(a.attrs["aria-label"], /automated/);
+test("the WhatsApp button opens our own WhatsApp from the home page only", () => {
+  const [a] = mounted(src, "/");
+  assert.equal(a.href, "https://wa.me/917325883395?text=Hi%2C%20I%20have%20a%20question%20about%20HeyRanks.");
+  assert.equal(a.attrs["aria-label"], "Chat on WhatsApp"); // a person answers: never called automated
+  assert.equal(mounted(src, "/pricing").length, 0);
 });
 
-test("the button never points at our own phone, which a person answers", () => {
-  assert.notEqual(src.match(/const WA_BOT = "(\d*)";/)[1], "917325883395");
+test("without a number there is no WhatsApp button", () => {
+  assert.equal(mounted(src.replace(/const WA_NUMBER = "\d*";/, 'const WA_NUMBER = "";'), "/").length, 0);
 });
