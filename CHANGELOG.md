@@ -15,6 +15,10 @@
 - **Checkout:** an admin can open the dollar checkout from India to test it (`test_country` on `POST /api/checkout`). Ignored for
   everyone else.
 
+### Added
+- **Home page:** a 25-second moving story under the search shows what HeyRanks does in five steps, with the AI assistants people
+  ask. It is drawn in HTML and CSS (no video file), can be paused, and stands still for people who turn animations off.
+
 ### Fixed
 - **Scanner:** analytics started from a site's own script file, or seen loading in the speed test, now counts as found. PostHog added.
 - **Scanner:** the speed test runs on the address visitors end up on (example.com -> www.example.com), so its redirect no longer

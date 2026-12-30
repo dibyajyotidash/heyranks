@@ -39,6 +39,14 @@ test("the home page opens with the search; the full sections are on /how-it-work
   for (const l of ["/pricing", "/privacy", "/terms", "/refund", "/contact"]) assert.ok(home.includes(`href="${l}"`), l);
 });
 
+test("the home page story is marked as an example, promises nothing, and claims no link to the AI companies", () => {
+  const story = read("index.html").match(/<section class="story"[\s\S]*?<\/section>/)[0];
+  assert.equal((story.match(/class="scene/g) || []).length, 5);
+  assert.equal((story.match(/<button type="button"/g) || []).length, 6, "one button per step, and play");
+  for (const t of [/Example/, /made up/, /Nobody can guarantee/, /not connected to the companies/, /The free check asks Claude/]) assert.match(story, t);
+  assert.doesNotMatch(story, /<img|<video|https?:/, "nothing to download, no logos");
+});
+
 test("every public page has the same top bar links and can be read on the dark background", () => {
   for (const f of pages.filter(f => read(f).includes('class="site-foot"'))) {
     const html = read(f), body = html.slice(html.indexOf("<body"), html.indexOf('<footer class="site-foot"'));
