@@ -12,6 +12,9 @@
 - **Free report:** the free PDF, email and free account list every issue, with the steps and code for the top 3. The rest say "Fix
   included in the 180-Day Pass". A paid plan gets every fix for its own website; admin and test accounts for any.
 
+- **Checkout:** an admin can open the dollar checkout from India to test it (`test_country` on `POST /api/checkout`). Ignored for
+  everyone else.
+
 ### Fixed
 - **Admin:** a real person who adds one of our websites to their account counts as a sign-up again. Only admins, accounts marked as
   test and our own email addresses are left out.

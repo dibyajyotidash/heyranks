@@ -84,6 +84,16 @@ test("TEST_COUNTRY works on preview deployments and never in production", async 
   } finally { delete env.TEST_COUNTRY; delete env.VERCEL_ENV; }
 });
 
+test("only an admin can open the checkout of another country", async () => {
+  const cookie = await signup("tester@example.com");
+  const open = () => call("POST", "checkout", { cookie, body: { plan: "180day", test_country: "US" }, headers: IN });
+  assert.equal((await open()).data.payment_session_id, "session_cf", "ignored for everyone else");
+  await env.DB.prepare("UPDATE users SET role = 'admin' WHERE email = 'tester@example.com'").run();
+  const { data } = await open();
+  assert.deepEqual([data.currency, data.amount_paise, !!data.checkout_url], ["USD", NOW_CENTS, true]);
+  assert.equal((await buy(cookie, IN)).data.payment_session_id, "session_cf", "an admin's normal checkout doesn't change");
+});
+
 test("without the Dodo variables nothing changes", async () => {
   const id = env.DODO_PRODUCT_180DAY;
   delete env.DODO_PRODUCT_180DAY;
