@@ -76,7 +76,7 @@
 .hrs-chat-btn{bottom:calc(16px + env(safe-area-inset-bottom, 0px));background:#0f1720;color:#fff}
 .hrs-wa-btn{bottom:calc(78px + env(safe-area-inset-bottom, 0px));background:#25d366;color:#0f1720;text-decoration:none;font:600 14px/1 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
 .hrs-wa-btn span{display:none}
-@media(min-width:768px) and (min-height:501px){.hrs-wa-btn{width:auto;border-radius:26px;gap:8px;padding:0 18px 0 14px}.hrs-wa-btn span{display:inline}}
+@media(min-width:768px) and (min-height:501px){.hrs-wa-btn{width:auto;border-radius:26px;gap:8px;padding:0 18px 0 14px}.hrs-wa-btn span{display:inline}.hrs-away .hrs-wa-btn{visibility:visible;opacity:1;pointer-events:auto}}
 .hrs-panel{position:fixed;right:16px;bottom:80px;z-index:10000;width:min(360px,calc(100vw - 32px));max-height:min(540px,calc(100vh - 110px));max-height:min(540px,calc(100dvh - 110px));display:flex;flex-direction:column;background:#fff;border:1px solid #e2e8f0;border-radius:18px;box-shadow:0 24px 60px rgba(15,23,32,.25);overflow:hidden;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:#0f1720}
 .hrs-panel[hidden]{display:none}
 .hrs-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;background:#0f1720;color:#fff}
@@ -202,7 +202,10 @@
   // On the home page the buttons sat on top of "Start free analysis" on phones. They stay away while the form is on screen,
   // and come back once the visitor scrolls past it or the result replaces it.
   const mount = () => {
-    if (wa) document.body.append(wa);
+    if (wa) {
+      document.body.append(wa);
+      document.body.style.paddingBottom = "calc(138px + env(safe-area-inset-bottom, 0px))"; // two buttons: keep the footer's last links clear of them
+    }
     document.body.append(btn);
     const form = document.getElementById("scan");
     if (!form || !window.IntersectionObserver) return;

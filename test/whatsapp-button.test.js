@@ -7,7 +7,7 @@ const src = readFileSync("assets/support.js", "utf8");
 const el = () => ({ style: {}, attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, addEventListener() {}, append() {} });
 const mounted = (number, pathname) => {
   const added = [];
-  const document = { readyState: "complete", head: el(), body: { append: (...e) => added.push(...e) }, createElement: el,
+  const document = { readyState: "complete", head: el(), body: { style: {}, append: (...e) => added.push(...e) }, createElement: el,
     addEventListener() {}, getElementById: () => null, documentElement: { classList: { toggle() {} } } };
   vm.runInNewContext(src.replace(/const WA_BOT = "\d*";/, `const WA_BOT = "${number}";`), { window: {}, document, location: { pathname }, encodeURIComponent });
   return added.filter(e => /hrs-wa-btn/.test(e.className));
