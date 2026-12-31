@@ -51,6 +51,7 @@ const SITEMAP_URLS = [
   { loc: "https://www.heyranks.com/",                              file: "index.html",                      priority: "1.0" },
   { loc: "https://www.heyranks.com/get-recommended-by-chatgpt",   file: "get-recommended-by-chatgpt.html", priority: "0.8" },
   { loc: "https://www.heyranks.com/ai-search-optimization",       file: "ai-search-optimization.html",     priority: "0.8" },
+  { loc: "https://www.heyranks.com/aeo-before-and-after",         file: "aeo-before-and-after.html",       priority: "0.7" },
   { loc: "https://www.heyranks.com/pricing",                      file: "pricing.html",                    priority: "0.8" },
   { loc: "https://www.heyranks.com/sample-report",                file: "assets/sample-report.json",       priority: "0.8" },
   { loc: "https://www.heyranks.com/how-it-works",                 file: "how-it-works.html",               priority: "0.8" },
