@@ -241,6 +241,12 @@ function claudeReply(body) {
   return null;
 }
 
+/** Made-up Search Console rows: [search, average position, times shown, clicks]. */
+const SEARCHES = [
+  ["dentist bhubaneswar", 14.2, 820, 6], ["dental implants bhubaneswar", 23.6, 410, 1], ["root canal treatment cost", 32.4, 540, 1], ["dental clinic near me", 11.8, 390, 4],
+  ["teeth whitening bhubaneswar", 8.4, 260, 7], ["tooth pain home remedy", 47, 210, 0], ["dentist open on sunday", 6.1, 145, 8], ["sunrise dental", 1.2, 120, 28],
+];
+
 // ─── fake internet ────────────────────────────────────────────────────────────
 const html = (body, status = 200, headers = {}) => new Response(body, { status, headers: { "content-type": "text/html; charset=utf-8", ...headers } });
 const SITE_HEADERS = { server: "nginx", "strict-transport-security": "max-age=31536000" };
@@ -269,6 +275,13 @@ globalThis.fetch = async (url, init = {}) => {
         "render-blocking-resources": { id: "render-blocking-resources", title: "Eliminate render-blocking resources", score: 0.4, scoreDisplayMode: "metricSavings", details: { overallSavingsMs: 600 } },
         "color-contrast": { id: "color-contrast", title: "Background and foreground colors do not have a sufficient contrast ratio", score: 0, scoreDisplayMode: "binary", details: { items: [{}, {}] } },
         "heading-order": { id: "heading-order", title: "Heading elements are not in a sequentially-descending order", score: 0, scoreDisplayMode: "binary", details: { items: [{}] } } } } });
+  }
+  if (u.hostname === "oauth2.googleapis.com") return Response.json({ access_token: "sample" });
+  if (u.hostname === "searchconsole.googleapis.com") return Response.json({}, { status: 404 }); // the made-up site has no index answers
+  if (u.pathname.endsWith("/searchAnalytics/query")) {
+    const { dimensions: [dim], endDate } = JSON.parse(init.body);
+    return Response.json({ rows: dim === "query" ? SEARCHES.map(([q, position, impressions, clicks]) => ({ keys: [q], clicks, impressions, ctr: clicks / impressions, position }))
+      : dim === "date" ? [{ keys: [endDate], clicks: 55, impressions: 2895, ctr: 55 / 2895, position: 14.2 }] : [] });
   }
   if (u.href === "https://api.anthropic.com/v1/messages") {
     const body = JSON.parse(init.body);
@@ -300,7 +313,7 @@ globalThis.fetch = async (url, init = {}) => {
 // ─── run the real audit ───────────────────────────────────────────────────────
 const { handleApi } = await import("../lib/api.js");
 const { d1 } = await import("../lib/db.js");
-const env = { ...process.env, DB: d1(process.env), ANTHROPIC_API_KEY: "sample", OPENAI_API_KEY: "sample" };
+const env = { ...process.env, DB: d1(process.env), ANTHROPIC_API_KEY: "sample", OPENAI_API_KEY: "sample", GOOGLE_CLIENT_ID: "sample", GOOGLE_CLIENT_SECRET: "sample" };
 const jobs = [];
 const ctx = { waitUntil: p => jobs.push(p) };
 async function call(method, route, { body, cookie } = {}) {
@@ -319,6 +332,8 @@ try {
   const siteId = (await call("GET", "sites", { cookie })).data.sites[0]?.id;
   if (!siteId) throw new Error("signup didn't add the site");
   await call("PATCH", `sites/${siteId}`, { cookie, body: { brand: "Sunrise Dental", market: "IN", keywords: ["dentist bhubaneswar", "dental implants bhubaneswar"], ai_questions: Q } });
+  const { sealToken } = await import("../lib/gsc.js");
+  await env.DB.prepare("UPDATE sites SET gsc_token = ?, gsc_property = ? WHERE id = ?").bind(await sealToken(env, "sample"), `sc-domain:${HOST}`, siteId).run();
   for (const d of Object.keys(RIVALS)) await call("POST", `sites/${siteId}/competitors`, { cookie, body: { website: d } });
   const start = await call("POST", `sites/${siteId}/audits`, { cookie, body: {} });
   if (start.status !== 202) throw new Error(`audit didn't start: ${JSON.stringify(start.data)}`);

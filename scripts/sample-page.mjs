@@ -28,7 +28,7 @@ function intro(r) {
   const scores = r.category_meta.map(c => r.categories[c.id]).filter(c => c && c.score !== null && c.score !== undefined);
   return `<div id="state" role="status" aria-live="polite"><div class="card">
     <h1 style="font-size:1.6rem">Sample report: Sunrise Dental</h1>
-    <p>Sunrise Dental is a made-up clinic in Bhubaneswar, and its website and the AI answers here are made up too. The checks, scores and fixes come from our real audit, so you can see what a 180-Day Pass report contains.</p>
+    <p>Sunrise Dental is a made-up clinic in Bhubaneswar, and its website, Google positions and AI answers here are made up too. The checks, scores and fixes come from our real audit, so you can see what a 180-Day Pass report contains.</p>
     <p><a href="/#scan">Check your own website free</a> or <a href="/pricing">see pricing</a>.</p>
     <h2>Executive summary</h2>
     <p>${esc(r.summary.executive_summary)}</p>

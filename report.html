@@ -175,7 +175,7 @@ function bindStart() {
 
 // ─── report ───────────────────────────────────────────────────────────────────
 const SECTIONS = [
-  ["summary", "Summary", "Overview"], ["health", "Website health"], ["critical", "Fix first"], ["roadmap", "Your plan"],
+  ["summary", "Summary", "Overview"], ["positions", "Positions and targets"], ["health", "Website health"], ["critical", "Fix first"], ["roadmap", "Your plan"],
   ["ai_visibility", "AI search visibility", "AI and rivals"], ["competitors", "Competitors"], ["keywords", "Keywords"], ["local", "Google profile"], ["backlinks", "Backlinks"],
   ["technical", "Technical SEO", "Website checks"], ["onpage", "On-page SEO"], ["content", "Content"], ["performance", "Performance"],
   ["ai", "AI readiness"], ["security", "Security & domain"], ["email", "Email security"], ["ux", "User experience"], ["conversion", "Conversion"],
@@ -194,7 +194,7 @@ function render() {
   const hidden = SAMPLE ? new Set([["keywords", "keywords"], ["backlinks", "backlinks"], ["local", "gbp"]].filter(([, m]) => R.modules[m]?.status !== "ok").map(([id]) => id)) : new Set();
   document.getElementById("nav").innerHTML = SECTIONS.filter(([id]) => !hidden.has(id)).map(([id, label, group]) => `${group ? `<span class="rp-group">${group}</span>` : ""}<a href="#${id}">${esc(label)}<span class="n">${counts(id) || ""}</span></a>`).join("");
   document.getElementById("main").innerHTML = [
-    summarySection(), healthSection(), criticalSection(), roadmapSection(),
+    summarySection(), positionsSection(), healthSection(), criticalSection(), roadmapSection(),
     visibilitySection(), competitorsSection(), hidden.has("keywords") ? "" : keywordsSection(), hidden.has("local") ? "" : gbpSection(), hidden.has("backlinks") ? "" : backlinksSection(),
     `<header class="rp-part"><h2>Website checks</h2><p>Nine areas we measured. Open one to see its problems and the evidence.</p></header>`,
     catSection("technical", "Crawlability, indexing, links, redirects, duplicates and site structure.", structureExtra()),
@@ -274,7 +274,7 @@ function summarySection() {
         <p class="kicker">${SAMPLE ? "Sample report" : "Website and AI report"}</p>
         <h1>${esc(name)}</h1>
         <p class="when">${SAMPLE ? `${esc(a.hostname)} · ` : ""}${date(a.finished_at)} · ${pagesRead()}</p>
-        ${SAMPLE ? `<p class="lead">Sunrise Dental is a made-up clinic, and its website and the AI answers here are made up too. The checks, scores and fixes come from our real audit, so this is what a 180-Day Pass report looks like. Yours uses your own website and live AI answers, with a new one every Monday for 26 weeks.</p>
+        ${SAMPLE ? `<p class="lead">Sunrise Dental is a made-up clinic, and its website, Google positions and AI answers here are made up too. The checks, scores and fixes come from our real audit, so this is what a 180-Day Pass report looks like. Yours uses your own website and live AI answers, with a new one every Monday for 26 weeks.</p>
         <div class="row no-print"><a class="btn primary" href="/signup?plan=180day">Get my report</a><a class="btn glassy" href="/#scan">Check my website free</a><button type="button" class="btn glassy" data-print>Download PDF</button></div>`
         : `<div class="row no-print"><button class="btn primary" id="new-audit">Run a new audit</button><button type="button" class="btn glassy" data-print>Download PDF</button></div>`}
       </div>
@@ -324,6 +324,39 @@ function aiAnswersStrip() {
   return `<div class="card ai-strip"><div class="row between"><h3>Who AI assistants name</h3><a class="small" href="#ai_visibility">See every question and answer</a></div>
     <p class="muted small">We asked ${esc(d.providers.map(p => p.label.replace(/ \(.*\)$/, "")).join(" and "))} your customers' questions and got ${count(asked, "answer")}. Each bar is the number of answers that name the business.</p>
     <div class="rp-dots">${rows.map(x => `<div class="${x.you ? "you" : ""}"><span>${esc(x.name)}</span><span class="dots" aria-hidden="true">${asked <= 24 ? Array.from({ length: asked }, (_, i) => `<i class="${i < x.answers ? "on" : ""}"></i>`).join("") : `<i class="on" style="flex:${x.answers}"></i><i style="flex:${asked - x.answers}"></i>`}</span><b>${x.answers} of ${asked}</b></div>`).join("")}</div></div>`;
+}
+
+const goalBar = (label, now, target, of, unit) => `<div class="card rp-now"><h3>${label}</h3>
+  <p class="nums"><span><b>${now}</b> now</span><span><b>${target}</b> ${target === now ? "keep it" : "next target"}</span><span class="muted">${unit}</span></p>
+  <div class="bar" role="img" aria-label="${now} now, ${target === now ? "keep it" : `next target ${target}`}, ${unit}"><i class="now" style="width:${now / of * 100}%"></i>${target > now ? `<i class="next" style="left:${now / of * 100}%;width:${(target - now) / of * 100}%"></i>` : ""}</div></div>`;
+
+/** Where the business stands in each search and each AI question now, and the next target (server side: lib/rankings.js). */
+function positionsSection() {
+  const gs = R.modules.google_searches, g = R.rankings?.google, ai = R.rankings?.ai, score = R.audit.score, next = score >= 90 ? score : score >= 75 ? 90 : score >= 45 ? 75 : 45;
+  const day = d => date(d, { day: "numeric", month: "long" }), place = r => (g.average ? r.now.toFixed(1).replace(/\.0$/, "") : r.now);
+  const tiles = [
+    g ? goalBar("Searches on Google page 1", g.page_one.now, g.page_one.target, g.page_one.of, `of ${count(g.page_one.of, "search", "searches")}`) : "",
+    ai ? goalBar("AI answers that name you", ai.total.now, ai.total.target, ai.total.of, `of ${count(ai.total.of, "answer")}`) : "",
+    score === null || score === undefined ? "" : goalBar("Website health score", score, next, 100, "of 100"),
+  ].join("");
+  const google = g ? `<div class="card rp-pos"><h3>Your position in each Google search</h3>
+    <p class="muted small">${g.average ? `Average position from ${SAMPLE ? "Google Search Console (made up for this sample)" : "your own Google Search Console"}, ${day(g.start)} to ${day(g.end)}. People can see a different place, depending on where they are.` : `Measured by ${esc(g.source)} on ${day(g.at)}.`} Position 1 is the top of Google.</p>
+    <ul class="rp-pos-key"><li><i class="now"></i>Your position now</li><li><i class="next"></i>Next target</li></ul>
+    <div class="rp-pos-head" aria-hidden="true"><span></span><span class="zones">${g.zones.map(z => `<span>${esc(z)}</span>`).join("")}</span><span>Now</span><span>Target</span></div>
+    <ul class="rp-pos-rows">${g.rows.map(r => `<li><span class="q">${esc(r.query)}${r.main ? ` <span class="badge">Your keyword</span>` : ""}${r.size ? `<span class="muted small">${g.average ? `shown ${fmt(r.size)} times` : `${fmt(r.size)} searches a month`}</span>` : ""}</span>
+      <span class="track" aria-hidden="true" title="${esc(`${r.query}: now ${place(r)}, ${r.keep ? "keep it there" : `next target ${r.target}`}`)}">${g.zones.map(() => "<em></em>").join("")}${r.keep ? "" : `<u style="left:${r.now_at}%;width:${(r.target_at - r.now_at).toFixed(1)}%"></u><i class="next" style="left:${r.target_at}%"></i>`}<i class="now" style="left:${r.now_at}%"></i></span>
+      <span class="v"><small>Now </small><b>${place(r)}</b></span><span class="v"><small>Target </small><b>${r.keep ? "Keep" : r.target}</b></span></li>`).join("")}</ul>
+    <p class="source">A target is the next step up: page 2, then page 1, then the top 3. It's a goal to work towards, not a promise. Nobody can guarantee a position on Google.</p></div>`
+    : `<div class="card rp-pos"><h3>Your position in each Google search</h3><p>${gs?.status === "ok" ? "Google hasn't shown your website in any search in the last 28 days. New websites often need a few weeks." : /didn't answer/.test(gs?.message || "") ? esc(gs.message) : "Connect Google Search Console on your dashboard, and your next audit shows your real position and the next target for each search here. We never guess positions."}</p><p class="no-print" style="margin-top:10px"><a class="btn sm" href="/dashboard">Open my dashboard</a></p></div>`;
+  const answers = ai ? `<div class="card rp-pos"><h3>Your place in AI answers</h3>
+    <p class="muted small">Each box is one answer from an AI assistant to a question your customers ask.</p>
+    <ul class="rp-pos-key"><li><i class="box on"></i>Names you now</li><li><i class="box next"></i>Next target</li><li><i class="box"></i>Doesn't name you</li></ul>
+    <div class="rp-dots rp-aipos">${ai.rows.map(r => `<div><span>${esc(r.question)}</span><span class="dots" aria-hidden="true">${Array.from({ length: r.of }, (_, i) => `<i class="${i < r.now ? "on" : i < r.target ? "next" : ""}"></i>`).join("")}</span><span class="v"><b>${r.now} of ${r.of}</b><small>${r.place ? `you're number ${r.place}, ` : ""}${r.target === r.now ? "keep it" : `target ${r.target}`}</small></span></div>`).join("")}</div>
+    <p class="source">AI answers change from day to day, so read this as a snapshot. The next target is one more answer that names you for each question.</p></div>` : "";
+  const todo = openFindings().filter(f => ["google", "ai"].includes(f.goal) && f.severity !== "info").length;
+  return section("positions", "Your positions and targets", "Where you stand today, and the next step to aim for.", `
+    <div class="rp-nows">${tiles}</div>${google}${answers}
+    ${todo ? `<p class="rp-next no-print"><a class="btn sm" href="#roadmap">See the plan to reach these targets</a></p>` : ""}`);
 }
 
 function healthSection() {
@@ -772,6 +805,7 @@ function evidenceSection() {
     ["Crawler", `HeyRanksBot opened ${s.pages?.crawled ?? "?"} addresses${s.pages?.complete ? " (every one it found)" : ` (limit ${s.pages?.limit}; ${s.pages?.queued_left ?? 0} more discovered)`}, respecting robots.txt; ${count(s.pages?.links_checked ?? 0, "extra link")} checked.`],
     ["DNS, RDAP, TLS", "DNS over HTTPS (Cloudflare), rdap.org registration data, a TLS handshake from our server."],
     ["Google PageSpeed Insights", R.modules.performance?.status === "ok" ? "Lighthouse lab tests (mobile + desktop) and Chrome UX Report field data." : `Not available: ${R.modules.performance?.message || ""}`],
+    ["Google Search Console", R.modules.google_searches?.status === "ok" ? "Your searches and average positions, last 28 days, read-only." : "Not included in this report."],
     ["Keyword & backlink data", R.modules.keywords?.status === "ok" || R.modules.backlinks?.status === "ok" ? "DataForSEO." : "Not included in this report.", !i.dataforseo.configured && i.dataforseo.needs ? `Admin: set ${i.dataforseo.needs}` : ""],
     ["AI visibility", ["ok", "partial"].includes(R.modules.ai_visibility?.status) ? R.modules.ai_visibility.data.providers.map(x => x.label).join(", ") : "Not included in this report."],
     ["AI analysts", i.analysts.configured ? `Claude (${i.analysts.model}): executive summary and content suggestions, from measured findings only.` : "Not included; summaries are written from the findings by HeyRanks."],
