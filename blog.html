@@ -44,7 +44,7 @@
 .posts{display:grid;gap:18px;margin-top:32px;max-width:820px}
 .post{display:block;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px 26px;text-decoration:none;color:inherit;transition:border-color .15s,transform .15s}
 .post:hover{border-color:var(--ink);transform:translateY(-2px)}
-.post .meta{font:600 .74rem/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.post .meta{font-size:.86rem;font-weight:500;line-height:1.5;color:var(--muted)}
 .post .meta b{color:var(--accent);font-weight:600}
 .post h2{font-size:clamp(1.25rem,2.6vw,1.55rem);margin:8px 0 6px;line-height:1.25}
 .post p{margin:0;color:var(--ink2);font-size:.98rem}
@@ -64,6 +64,7 @@
       <a href="/sample-report" class="nav-sample"><span class="dot" aria-hidden="true"></span>Sample report</a>
       <a href="/blog" class="nav-blog" aria-current="page">Blog</a>
       <a href="/pricing">Pricing</a>
+      <a href="/login" class="nav-login">Log in</a>
       <a href="/#scan" class="btn primary sm">Free AI check</a>
     </div>
   </div>
@@ -71,7 +72,6 @@
 <main id="main">
 <section class="block" style="padding-top:48px">
   <div class="wrap">
-    <span class="eyebrow">HeyRanks blog</span>
     <h1 style="font-size:clamp(2.1rem,5vw,3.2rem);margin:12px 0 14px">Guides and research on AI search</h1>
     <p class="lead">Plain-English articles on how ChatGPT, Gemini and other AI assistants decide which businesses to recommend, and what you can change on your website so they mention you.</p>
 

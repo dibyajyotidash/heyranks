@@ -75,6 +75,7 @@
       <a href="/how-it-works">How it works</a>
       <a href="/blog" class="nav-blog">Blog</a>
       <a href="/pricing">Pricing</a>
+      <a href="/login" class="nav-login">Log in</a>
       <a href="/#scan" class="btn primary sm">Free AI check</a>
     </div>
   </div>
@@ -85,20 +86,20 @@
   <div class="wrap prose">
     <span class="eyebrow">Guide · AEO / GEO / AI search</span>
     <h1 style="font-size:clamp(2.1rem,5vw,3.2rem);margin:12px 0 14px">AI search optimization: how to rank in ChatGPT, Gemini and Perplexity</h1>
-    <p class="lead">Traditional SEO gets you into Google. Answer engine optimization (AEO) gets you into the AI answer on top of it — and into the standalone responses ChatGPT, Gemini and Perplexity give when no browser is involved. This guide explains how they work and what you can actually change.</p>
+    <p class="lead">Traditional SEO gets you into Google. Answer engine optimization (AEO) gets you into the AI answer on top of it, and into the standalone responses ChatGPT, Gemini and Perplexity give when no browser is involved. This guide explains how they work and what you can actually change.</p>
 
     <div class="cta-box">
-      <p>See whether ChatGPT recommends your business right now — takes about a minute, no sign-up needed.</p>
+      <p>See whether ChatGPT recommends your business right now. It takes about a minute, no sign-up needed.</p>
       <a href="/#scan" class="btn primary" style="color:#fff;text-decoration:none">Free AI check →</a>
     </div>
 
     <h2 id="what">What is AI search optimization?</h2>
-    <p>AI assistants — ChatGPT, Google Gemini, Perplexity, Microsoft Copilot — answer questions in natural language instead of returning a list of links. When someone asks "best accountant near me" or "which yoga studio in Pune should I go to?", the AI picks a few businesses to name. That picking is what AI search optimization tries to influence.</p>
+    <p>AI assistants (ChatGPT, Google Gemini, Perplexity, Microsoft Copilot) answer questions in natural language instead of returning a list of links. When someone asks "best accountant near me" or "which yoga studio in Pune should I go to?", the AI picks a few businesses to name. That picking is what AI search optimization tries to influence.</p>
     <p>The practice goes by several names: <strong>AEO</strong> (answer engine optimization), <strong>GEO</strong> (generative engine optimization) and <strong>LLMO</strong> (large language model optimization). They all describe the same idea: making your business legible to AI, not just to search crawlers.</p>
 
     <h2 id="vs-seo">How it differs from traditional SEO</h2>
     <p>The foundations are the same. A site that is not indexed, not fast, and not mobile-friendly is hard for AI and hard for Google. Google says <a href="https://developers.google.com/search/docs/fundamentals/ai-optimization-guide" rel="noopener" target="_blank">optimizing for its AI search is still SEO</a>. What changes is the weight of a few things:</p>
-    <table class="compare">
+    <div class="table-wrap" role="group" tabindex="0" aria-label="Table" style="overflow-x:auto"><table class="compare">
       <thead><tr><th>Factor</th><th>Classic SEO</th><th>AI search (AEO)</th></tr></thead>
       <tbody>
         <tr><td>Crawlability and indexation</td><td class="yes">Core</td><td class="yes">Core</td></tr>
@@ -107,9 +108,9 @@
         <tr><td>Backlinks</td><td class="yes">Core</td><td class="partial">Third-party mentions matter more than link equity</td></tr>
         <tr><td>Structured data (schema.org)</td><td class="partial">Useful for rich results</td><td class="partial">Helpful, not required: states your facts without guessing</td></tr>
         <tr><td>llms.txt</td><td class="partial">Ignored by Google</td><td class="partial">Optional: no big AI company says its assistant uses it</td></tr>
-        <tr><td>AI-crawler access</td><td class="partial">Not relevant</td><td class="yes">Needed — block OAI-SearchBot and ChatGPT search leaves you out</td></tr>
+        <tr><td>AI-crawler access</td><td class="partial">Not relevant</td><td class="yes">Needed: block OAI-SearchBot and ChatGPT search leaves you out</td></tr>
       </tbody>
-    </table>
+    </table></div>
 
     <h2 id="signals">The 5 signals AI assistants use</h2>
     <div class="signal-grid">
@@ -122,7 +123,7 @@
 
     <h2 id="steps">The practical checklist</h2>
     <ol>
-      <li><strong>Check robots.txt.</strong> Open yoursite.com/robots.txt and confirm OAI-SearchBot, Claude-SearchBot, PerplexityBot, Google-Extended and Bingbot are not in a Disallow rule. GPTBot and ClaudeBot are for training: blocking them is your choice and doesn't remove you from AI search. Also check your CDN or firewall settings — Cloudflare and some WAFs block AI crawlers at the network level.</li>
+      <li><strong>Check robots.txt.</strong> Open yoursite.com/robots.txt and confirm OAI-SearchBot, Claude-SearchBot, PerplexityBot, Google-Extended and Bingbot are not in a Disallow rule. GPTBot and ClaudeBot are for training: blocking them is your choice and doesn't remove you from AI search. Also check your CDN or firewall settings: Cloudflare and some WAFs block AI crawlers at the network level.</li>
       <li><strong>Get indexed in Google and Bing.</strong> Use Google Search Console and Bing Webmaster Tools to submit a sitemap and check for crawl errors. AI search features that do live web searches use these indexes.</li>
       <li><strong>Write the facts plainly.</strong> Your homepage should state, in plain text: what you do, where you're based, who you serve and what makes you different. If your city name only appears in an image or in CSS, AI won't find it.</li>
       <li><strong>Add schema.org markup.</strong> At minimum: LocalBusiness (or a more specific type like Dentist, Restaurant, LegalService) with name, address, telephone, openingHours and url. Use Google's Rich Results Test to check it after adding.</li>
@@ -138,15 +139,15 @@
     <ul>
       <li><strong>Paying for a spot.</strong> ChatGPT, Gemini and Claude don't sell positions in their answers. If someone offers to guarantee your placement, they can't deliver it.</li>
       <li><strong>Keyword stuffing.</strong> AI assistants read for meaning, not keyword density. Clear sentences beat keyword-heavy paragraphs every time.</li>
-      <li><strong>Fake reviews.</strong> They violate platform rules and can get your listing removed. AI also cross-references multiple sources — a cluster of sudden five-star reviews without other signals looks anomalous.</li>
+      <li><strong>Fake reviews.</strong> They violate platform rules and can get your listing removed. AI also cross-references multiple sources: a cluster of sudden five-star reviews without other signals looks anomalous.</li>
       <li><strong>llms.txt alone.</strong> Google says it ignores the file, and no big AI company says its assistant uses it. Optional at best: see our <a href="/llms-txt">llms.txt guide</a>, or draft one with the <a href="/llms-txt-generator">free generator</a>.</li>
     </ul>
 
     <h2 id="verticals">By business type</h2>
     <p>The same signals matter for every business, but the specific schema types and query patterns differ. See these guides for details:</p>
     <ul>
-      <li><a href="/for-dentists">AI visibility for dental clinics</a> — schema types, typical patient queries, local citation sources</li>
-      <li><a href="/for-restaurants">AI visibility for restaurants and cafes</a> — menu markup, review sources, delivery platform signals</li>
+      <li><a href="/for-dentists">AI visibility for dental clinics</a>: schema types, typical patient queries, local citation sources</li>
+      <li><a href="/for-restaurants">AI visibility for restaurants and cafes</a>: menu markup, review sources, delivery platform signals</li>
       <li><a href="/for-clinics">Clinics and doctors</a>: what to write on each doctor's page</li>
       <li><a href="/for-coaching-institutes">Coaching institutes</a>: course pages, admissions timing and results</li>
       <li><a href="/for-online-stores">Online stores</a>: product pages and product data</li>
@@ -177,7 +178,7 @@
 
     <div class="cta-box" style="margin-top:48px">
       <div>
-        <p style="font-weight:700;font-size:1.05rem">See where you stand — free, in about a minute</p>
+        <p style="font-weight:700;font-size:1.05rem">See where you stand. Free, in about a minute</p>
         <p style="margin-top:6px;font-size:.9rem;color:#52606f">We ask an AI assistant the question your customers ask. You see who it names and what to fix.</p>
       </div>
       <a href="/#scan" class="btn primary" style="color:#fff;text-decoration:none">Free AI check →</a>

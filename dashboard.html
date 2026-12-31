@@ -50,7 +50,8 @@
       </form>
     </div>
 
-    <div id="site-view" class="hidden">
+    <div id="site-view" class="hidden wait">
+      <p class="jr-wait" role="status"><span class="spinner" aria-hidden="true"></span> Opening your dashboard…</p>
       <div class="jr-head">
         <div style="min-width:0">
           <h1 id="site-name"></h1>
@@ -94,7 +95,7 @@
             <div class="card hidden" id="gsc-box" style="margin-top:20px"></div>
           </div>
           <aside class="card jr-feed" aria-labelledby="feed-title">
-            <h2 class="eyebrow" id="feed-title">Work we did for you</h2>
+            <h2 class="eyebrow" id="feed-title">Our work for you</h2>
             <ol id="feed"></ol>
           </aside>
         </div>
@@ -137,11 +138,11 @@
         </div>
       </div>
 
-      <div id="ai-summary-card" class="card hidden" style="margin-top:16px;border-left:4px solid var(--series)">
+      <div id="ai-summary-card" class="card hidden" style="margin-top:16px">
         <div class="card-head" style="gap:12px">
           <span style="font-size:1.3rem" aria-hidden="true">✦</span>
           <div>
-            <div class="label" style="text-transform:uppercase;letter-spacing:.06em;font-size:.72rem;color:var(--series);margin-bottom:4px">AI Analysis</div>
+            <div class="label" style="font-size:.84rem;font-weight:600;color:var(--series);margin-bottom:4px">AI Analysis</div>
             <p id="ai-summary-text" style="color:var(--ink);line-height:1.6;margin:0"></p>
           </div>
         </div>
@@ -162,7 +163,7 @@
           </div>
         </div>
         <div class="chart" id="history-chart"></div>
-        <div class="table-wrap" style="margin-top:12px">
+        <div class="table-wrap" style="margin-top:12px" role="group" tabindex="0" aria-label="Table">
           <table>
             <thead><tr><th>Period</th><th class="num">Score</th><th class="num">Change</th><th class="num">Average</th><th class="num">Low–high</th><th class="num">Fixed</th><th class="num">New</th><th class="num">Scans</th><th>Status</th></tr></thead>
             <tbody id="history-rows"></tbody>
@@ -729,7 +730,7 @@ async function loadGsc(siteId, refresh = false) {
     if (d.available === false) { box.classList.add("hidden"); return; }
     box.innerHTML = head + `${d.message ? `<p class="small">${esc(d.message)}</p>` : ""}
       <p class="small">See which Google searches show your site, how often people click, and your average position. Read-only: we can't change anything in your Google account, and you can disconnect any time.</p>
-      <a class="btn sm" href="/api/sites/${encodeURIComponent(siteId)}/gsc/connect">Connect Google Search Console</a>`;
+      <a class="btn sm" style="margin-top:12px" href="/api/sites/${encodeURIComponent(siteId)}/gsc/connect">Connect Google Search Console</a>`;
   } else if (!d.property) {
     box.innerHTML = head + `<p class="small">Connected, but this Google account has no Search Console property for <b>${esc(d.hostname || "")}</b>. Add and verify your site at <a href="https://search.google.com/search-console" target="_blank" rel="noopener">search.google.com/search-console</a>, or connect the Google account that already has it.</p>
       <div class="row"><button class="btn ghost sm" data-gsc="refresh">Check again</button><button class="btn ghost sm" data-gsc="off">Disconnect</button></div>`;
@@ -751,7 +752,7 @@ async function loadGsc(siteId, refresh = false) {
         <div><b style="font-size:1.4rem">${t.ctr ?? 0}%</b><div class="small muted">click rate</div></div>
         <div><b style="font-size:1.4rem">${t.position ?? "–"}</b><div class="small muted">average position</div></div>
       </div>${chart}
-      ${rows ? `<div class="table-wrap"><table><thead><tr><th>Search</th><th class="num">Clicks</th><th class="num">Shown</th><th class="num">Position</th></tr></thead><tbody>${rows}</tbody></table></div>` : `<p class="small">No searches in the last 28 days yet. New sites often take a few weeks to appear.</p>`}
+      ${rows ? `<div class="table-wrap" role="group" tabindex="0" aria-label="Table"><table><thead><tr><th>Search</th><th class="num">Clicks</th><th class="num">Shown</th><th class="num">Position</th></tr></thead><tbody>${rows}</tbody></table></div>` : `<p class="small">No searches in the last 28 days yet. New sites often take a few weeks to appear.</p>`}
       <p class="small muted" style="margin-top:10px">${esc(d.property)} · last 28 days${d.stale ? " · couldn't refresh just now, showing the last numbers" : ""} · <a href="#" data-gsc="refresh">Refresh</a> · <a href="#" data-gsc="off">Disconnect</a></p>`;
   }
   box.classList.remove("hidden");
@@ -770,15 +771,18 @@ document.getElementById("gsc-box").addEventListener("click", async e => {
   } catch (err) { toast(err.message); }
 });
 
+// The first screen appears in one go when its numbers are in, so nothing jumps while it loads.
+function ready() { document.getElementById("site-view").classList.remove("wait"); }
 async function loadJourney(pre) {
   const siteId = current;
   clearTimeout(jPoll);
   let j;
-  try { j = (pre && await pre) || await api(`sites/${siteId}/journey`); } catch (err) { if (siteId === current) toast(err.message); return; }
+  try { j = (pre && await pre) || await api(`sites/${siteId}/journey`); } catch (err) { if (siteId === current) { toast(err.message); ready(); } return; }
   if (siteId !== current) return; // switched site meanwhile
   const wasRunning = !!journey?.audit.current && journey.site_id === siteId;
   journey = { ...j, site_id: siteId };
   renderJourney();
+  ready();
   loadGsc(siteId);
   loadAuditRuns(siteId);
   if (j.audit.current) jPoll = setTimeout(loadJourney, 8000);
@@ -826,7 +830,7 @@ const ratioColor = (yes, of) => `var(--${!of ? "line" : yes / of >= 0.67 ? "good
 
 function renderRings() {
   const j = journey, R = j.rings, paid = j.journey.plan !== "free", cards = [];
-  const card = (ringHtml, title, sub, who = "") => `<div class="card ring-card">${ringHtml}<div style="min-width:0"><h3>${title}</h3><p>${sub}</p>${who}</div></div>`;
+  const card = (ringHtml, title, sub, who = "") => `<div class="card ring-card">${ringHtml}<div style="min-width:0"><h2>${title}</h2><p>${sub}</p>${who}</div></div>`;
   const whoList = items => `<div class="who">${items.map(i => `<span class="${i.ok ? "yes" : "no"}">${esc(i.label)} ${i.ok ? "✓" : "✗"}</span>`).join("")}</div>`;
   const pending = j.audit.current ? "Measuring in your first full audit…" : "Measured in your full audit";
   const h = R.health;
@@ -918,7 +922,7 @@ const shortDate = iso => date(iso, { weekday: "short", day: "numeric", month: "s
 const feedWhen = f => f.state === "running" ? "now" : f.day ? `Day ${f.day}${f.state === "next" ? ` · ${shortDate(f.at)}` : ""}` : f.state === "next" ? shortDate(f.at) : ago(f.at);
 const feedItem = f => `<li class="fi ${f.state}">
     <span class="fi-dot" aria-hidden="true">${{ done: "✓", warn: "!", next: "", running: `<span class="spinner"></span>` }[f.state] ?? "✓"}</span>
-    <div style="min-width:0"><b>${f.href ? `<a href="${esc(f.href)}">${esc(f.title)}</a>` : esc(f.title)}</b> <time datetime="${esc(f.at)}" title="${esc(date(f.at, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }))} UTC">· ${esc(feedWhen(f))}</time>
+    <div style="min-width:0"><b>${f.href ? `<a href="${esc(f.href)}">${esc(f.title)}</a>` : esc(f.title)}</b> <time datetime="${esc(f.at)}" title="${esc(date(f.at, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }))} UTC">${esc(feedWhen(f))}</time>
       <p>${esc(f.text)}</p>${f.helps ? `<p class="fi-helps"><b>Helps:</b> ${esc(f.helps)}</p>` : ""}</div>
   </li>`;
 function renderFeed() {
@@ -1011,7 +1015,7 @@ function weeklyHtml() {
       <td class="num ${diff > 0 ? "up" : diff < 0 ? "down" : ""}">${diff == null ? "–" : signed(diff)}</td>
       </tr>`; }).join("");
   return `<h2>Your weekly reports</h2><p class="small" style="margin-top:4px">${note}</p>
-    ${rows ? `<div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>Date</th><th>Report</th><th class="num">Score</th><th class="num">Change</th></tr></thead><tbody>${rows}</tbody></table></div>`
+    ${rows ? `<div class="table-wrap" style="margin-top:12px" role="group" tabindex="0" aria-label="Table"><table><thead><tr><th>Date</th><th>Report</th><th class="num">Score</th><th class="num">Change</th></tr></thead><tbody>${rows}</tbody></table></div>`
       : `<p class="small muted" style="margin-top:10px">${!loaded ? "Loading your reports…" : w.state === "free" ? "No full reports yet." : "No full reports yet. The first one appears here as soon as it is ready."}</p>`}
     <p class="small muted" style="margin-top:12px">Homepage scores by week, month and year are in <button type="button" style="background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer" data-goto="progress">Progress</button>.</p>`;
 }

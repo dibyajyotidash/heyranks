@@ -48,7 +48,7 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
-<div class="topbar">🛡️ <b><span data-p="now">{{P180_NOW}}</span> for 180 days.</b><span id="topbar-offer" data-p="topbar" hidden></span> 14-day money-back guarantee. No auto-renewal.</div>
+<div class="topbar" role="region" aria-label="Price">🛡️ <b><span data-p="now">{{P180_NOW}}</span> for 180 days.</b><span id="topbar-offer" data-p="topbar" hidden></span><span class="tb-more"> 14-day money-back guarantee. No auto-renewal.</span></div>
 
 <nav>
   <div class="wrap">
@@ -120,7 +120,7 @@
       </details>
       <div class="glass-foot"><span id="pick-note" role="status">Free · No signup · We ask Claude · About a minute</span>
         <div class="go2"><button class="btn" type="button" id="compare-go" title="Runs every check on your website and up to 10 competitors, and shows where you rank">Show my rank</button>
-        <button class="btn primary" type="submit" id="scan-go">Start free analysis →</button></div></div>
+        <button class="btn primary" type="submit" id="scan-go">Start free analysis <span class="arr" aria-hidden="true">→</span></button></div></div>
     </form>
     <section class="glass ranks" id="cmp" aria-labelledby="cmp-h" hidden>
       <button type="button" class="again">← Back</button>

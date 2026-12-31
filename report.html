@@ -129,7 +129,7 @@ async function bootSample() {
   document.getElementById("tb-host").textContent = `${R.audit.hostname} (sample)`;
   const dash = document.getElementById("tb-dash");
   dash.textContent = "Get my report"; dash.href = "/signup?plan=180day";
-  document.body.insertAdjacentHTML("beforeend", `<div class="sample-bar no-print"><span><b>Sample report</b><span class="sb-more"> of a made-up business. Yours comes every Monday for 26 weeks.</span></span><a class="btn primary sm" href="/signup?plan=180day">Get my report</a></div>`);
+  document.body.insertAdjacentHTML("beforeend", `<div class="sample-bar no-print" role="region" aria-label="Sample report"><span><b>Sample report</b><span class="sb-more"> of a made-up business. Yours comes every Monday for 26 weeks.</span></span><a class="btn primary sm" href="/signup?plan=180day">Get my report</a></div>`);
   setState(""); render();
 }
 
@@ -303,12 +303,12 @@ function findingsPanel() {
   const goals = GOALS.map(([id, label, about]) => ({ id, label, about, n: open.filter(f => f.goal === id).length })).filter(g => g.n);
   const bar = list => SEV_ORDER.map(([k, label]) => { const c = list.filter(f => f.severity === k).length; return c ? `<span class="seg ${k}" style="flex:${c}" title="${label}: ${c}"></span>` : ""; }).join("");
   return `<div class="card rp-findings" id="findings-panel">
-    <h3>${count(open.length, "open finding")}</h3>
+    <h2>${count(open.length, "open finding")}</h2>
     <p class="muted small">${parts.join(", ").replace(/, ([^,]*)$/, " and $1")}.${closed ? ` ${count(closed, "more is", "more are")} marked done or ignored.` : ""} Opportunities and info notes don't lower your score.</p>
     <div class="rp-kinds">${KINDS.map(([k, label]) => `<button type="button" class="k-${k}" data-kind="${k}" ${n(k) ? "" : "disabled"}><b>${n(k)}</b><span>${label}</span></button>`).join("")}</div>
-    ${goals.length ? `<h4>What these ${count(open.length, "finding")} can improve</h4>
+    ${goals.length ? `<h3>What these ${count(open.length, "finding")} can improve</h3>
     <ul class="rp-goals">${goals.map(g => `<li><button type="button" data-goal="${g.id}"><b>${g.n}</b><span><strong>${esc(g.label)}</strong>${esc(g.about)}</span></button></li>`).join("")}</ul>` : ""}
-    ${issues.length ? `<h4>The ${count(issues.length, "issue")} by category</h4>
+    ${issues.length ? `<h4>The ${count(issues.length, "issue")} by category</h3>
     <ul class="rp-cats">${cats.map(([c, list]) => `<li><a href="#${c}">${esc(catLabel(c))}</a><span class="track"><span class="fill" style="width:${(list.length / max * 100).toFixed(1)}%">${bar(list)}</span></span><b>${list.length}</b></li>`).join("")}</ul>
     <ul class="seg-legend">${SEV_ORDER.filter(([k]) => n(k)).map(([k, label]) => `<li><i class="seg ${k}"></i>${label}</li>`).join("")}</ul>` : ""}</div>`;
 }
@@ -409,7 +409,7 @@ function contentExtra() {
   if (!c) return `<div style="margin-top:14px">${unavailable({ message: a?.message || "AI content suggestions weren't generated for this audit.", source: "Claude (Anthropic)" })}</div>`;
   return `<div class="card" style="margin-top:14px">
     <h3>AI content suggestions</h3><p class="small muted">Drafts to adapt, based on your own pages. Check facts before publishing; no ranking change is guaranteed.</p>
-    ${c.meta_suggestions.length ? `<div class="table-wrap" style="margin-top:10px"><table><thead><tr><th>Page</th><th class="wrap">Suggested title</th><th class="wrap">Suggested description</th></tr></thead><tbody>
+    ${c.meta_suggestions.length ? `<div class="table-wrap" style="margin-top:10px" role="group" tabindex="0" aria-label="Table"><table><thead><tr><th>Page</th><th class="wrap">Suggested title</th><th class="wrap">Suggested description</th></tr></thead><tbody>
       ${c.meta_suggestions.map(m => `<tr><td class="wrap">${link(m.url, new URL(m.url).pathname)}</td><td class="wrap">${esc(m.title)} <span class="muted small">(${m.title.length})</span></td><td class="wrap">${esc(m.description)} <span class="muted small">(${m.description.length})</span></td></tr>`).join("")}</tbody></table></div>` : ""}
     ${c.article_ideas.length ? `<h3 style="margin-top:16px">Article ideas</h3>${c.article_ideas.map(x => `<details class="ans"><summary><b>${esc(x.title)}</b> <span class="muted small">· targets “${esc(x.target_query)}”</span></summary><p class="small">${esc(x.why)}</p><ol class="steps-list small">${x.outline.map(o => `<li>${esc(o)}</li>`).join("")}</ol></details>`).join("")}` : ""}
     ${c.internal_links.length ? `<h3 style="margin-top:16px">Internal links to add</h3><ul class="steps-list small">${c.internal_links.map(l => `<li>On ${link(l.from, new URL(l.from).pathname)}, link “${esc(l.anchor)}” to ${link(l.to, new URL(l.to).pathname)}. <span class="muted">${esc(l.reason)}</span></li>`).join("")}</ul>` : ""}
@@ -428,9 +428,9 @@ function performanceExtra() {
     <p class="small muted" style="margin-top:4px">${mobile.field ? "Real Chrome users (75th percentile) where Google has them; otherwise the lab test." : "Lab test only: Google has no real-user data for this site yet."}</p>
     <div id="ch-vitals" style="margin-top:12px"></div></div>
   <div class="grid cols-2" style="margin-top:12px;align-items:start">
-    <div class="card"><h3>Lighthouse scores (lab)</h3><div class="table-wrap"><table style="margin-top:8px"><thead><tr><th></th><th class="num">Mobile</th><th class="num">Desktop</th></tr></thead><tbody>
+    <div class="card"><h3>Lighthouse scores (lab)</h3><div class="table-wrap" role="group" tabindex="0" aria-label="Table"><table style="margin-top:8px"><thead><tr><th>Score</th><th class="num">Mobile</th><th class="num">Desktop</th></tr></thead><tbody>
       ${[["Performance", "performance"], ["Accessibility", "accessibility"], ["Best practices", "best_practices"], ["SEO", "seo"]].map(([l, k]) => `<tr><td>${l}</td><td class="num">${sc(mobile, k)}</td><td class="num">${sc(desktop, k)}</td></tr>`).join("")}</tbody></table></div></div>
-    ${mobile.field ? `<div class="card"><h3>Lab test and real visitors (mobile)</h3><div class="table-wrap"><table style="margin-top:8px"><thead><tr><th>Metric</th><th class="num">Lab</th><th class="num">Field p75</th><th class="num">Good</th></tr></thead><tbody>
+    ${mobile.field ? `<div class="card"><h3>Lab test and real visitors (mobile)</h3><div class="table-wrap" role="group" tabindex="0" aria-label="Table"><table style="margin-top:8px"><thead><tr><th>Metric</th><th class="num">Lab</th><th class="num">Field p75</th><th class="num">Good</th></tr></thead><tbody>
       ${row("Largest Contentful Paint", ms(mobile.lab.lcp_ms), ms(mobile.field?.lcp_ms), "≤ 2.5 s")}
       ${row("Interaction to Next Paint", "<span class=muted>field only</span>", ms(mobile.field?.inp_ms), "≤ 200 ms")}
       ${row("Cumulative Layout Shift", mobile.lab.cls?.toFixed(2) ?? "–", mobile.field?.cls?.toFixed(2) ?? "–", "≤ 0.1")}
@@ -484,7 +484,7 @@ function keywordsSection() {
     </div><button class="btn sm">Save</button> <span class="hint">Used from your next audit.</span></form>`;
   if (!m || m.status !== "ok") return section("keywords", "Keyword opportunities", "Search volumes, difficulty and your rankings from a keyword data provider.", unavailable(m) + settings);
   const d = m.data;
-  const table = (rows, cols) => `<div class="table-wrap"><table><thead><tr>${cols.map(c => `<th class="${c[2] || ""}">${c[0]}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${cols.map(c => `<td class="${c[2] || ""}">${c[1](r)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const table = (rows, cols) => `<div class="table-wrap" role="group" tabindex="0" aria-label="Table"><table><thead><tr>${cols.map(c => `<th class="${c[2] || ""}">${c[0]}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${cols.map(c => `<td class="${c[2] || ""}">${c[1](r)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
   const opp = R.findings.filter(f => f.category === "keywords");
   return section("keywords", "Keyword opportunities", `Measured by ${esc(m.source)} on ${date(m.fetched_at)}${m.reused ? " (reused from an earlier audit to keep costs down)" : ""}. Volumes are monthly estimates from the provider; positions are a snapshot.`, `
     <div class="grid cols-3"><div class="card tile"><div class="label">Search visibility</div><div class="value">${d.visibility_score ?? "–"}<small>${d.visibility_score !== null ? "%" : ""}</small></div><div class="delta">Share of your ranked keywords' search volume where you're on page one.</div></div>
@@ -516,7 +516,7 @@ function competitorsSection() {
       <div class="card"><h3>Mobile speed (Lighthouse)</h3><div id="ch-comp-speed" style="margin-top:10px"></div></div>
     </div>
     ${gaps.map(issueCard).join("")}
-    <div class="card" style="margin-top:12px"><h3>Side by side</h3><div class="table-wrap"><table style="margin-top:8px"><thead><tr><th></th><th class="num">You</th>${sites.map(s => `<th class="num">${esc(s.host)}</th>`).join("")}</tr></thead><tbody>
+    <div class="card" style="margin-top:12px"><h3>Side by side</h3><div class="table-wrap" role="group" tabindex="0" aria-label="Table"><table style="margin-top:8px"><thead><tr><th>Measure</th><th class="num">You</th>${sites.map(s => `<th class="num">${esc(s.host)}</th>`).join("")}</tr></thead><tbody>
       <tr><td><b>Homepage score</b></td><td class="num"><b>${cell(d.self.score)}</b></td>${sites.map(s => `<td class="num">${cell(s.score)}</td>`).join("")}</tr>
       ${cats.map(c => `<tr><td>${esc(c.label)}</td><td class="num">${cell(d.self.categories[c.id])}</td>${sites.map(s => `<td class="num">${cell(s.categories[c.id])}</td>`).join("")}</tr>`).join("")}
       <tr><td>Mobile speed (Lighthouse)</td><td class="num">${cell(d.self.speed)}</td>${sites.map(s => `<td class="num">${cell(s.speed)}</td>`).join("")}</tr>
@@ -551,14 +551,14 @@ function visibilitySection() {
     </div>
     ${wordsCard()}
     ${R.findings.filter(f => f.category === "ai_visibility").map(issueCard).join("")}
-    <div class="card" style="margin-top:12px"><h3>By assistant</h3><div class="table-wrap"><table style="margin-top:8px"><thead><tr><th>Assistant</th><th>Model</th><th class="num">Answers</th><th class="num">Mentioned you</th><th>How it answered</th></tr></thead><tbody>
+    <div class="card" style="margin-top:12px"><h3>By assistant</h3><div class="table-wrap" role="group" tabindex="0" aria-label="Table"><table style="margin-top:8px"><thead><tr><th>Assistant</th><th>Model</th><th class="num">Answers</th><th class="num">Mentioned you</th><th>How it answered</th></tr></thead><tbody>
       ${d.providers.map(p => `<tr><td>${esc(p.label)}</td><td>${esc(p.model || "–")}</td><td class="num">${p.answered}${p.errors ? ` <span class="muted">(${p.errors} failed)</span>` : ""}</td><td class="num">${p.mentioned}${p.rate !== null ? ` (${p.rate}%)` : ""}</td><td>${p.grounded ? "searched the web" : "from memory, no web search"}</td></tr>`).join("")}</tbody></table></div></div>
     ${(d.share_of_voice || []).some(r => r.answers) ? `<div class="card" style="margin-top:12px"><h3>Share of voice (you vs the competitors you track)</h3>
       <div id="ch-sov" style="margin-top:10px"></div>
       <p class="small muted" style="margin-top:10px">Each business counted once per answer. Based on ${d.sample_size} answer${d.sample_size === 1 ? "" : "s"} to your questions, not the whole market.${d.avg_position ? ` When you're mentioned, you're placed <b>#${d.avg_position}</b> on average among these businesses (1 = first).` : ""}</p>
-      <div class="table-wrap"><table style="margin-top:8px"><thead><tr><th>Business</th><th class="num">Answers naming them</th><th class="num">Share</th></tr></thead><tbody>
+      <div class="table-wrap" role="group" tabindex="0" aria-label="Table"><table style="margin-top:8px"><thead><tr><th>Business</th><th class="num">Answers naming them</th><th class="num">Share</th></tr></thead><tbody>
       ${d.share_of_voice.map(r => `<tr><td>${r.you ? `<b>${esc(r.name)} (you)</b>` : esc(r.name)}</td><td class="num">${r.answers} of ${d.sample_size}</td><td class="num">${r.share ?? "–"}%</td></tr>`).join("")}</tbody></table></div></div>` : ""}
-    ${d.competitors.length && !(d.share_of_voice || []).some(r => r.answers) ? `<div class="card" style="margin-top:12px"><h3>Competitors mentioned</h3><div class="table-wrap"><table style="margin-top:8px"><thead><tr><th>Competitor</th><th class="num">Answers mentioning them</th></tr></thead><tbody>${d.competitors.map(c => `<tr><td>${esc(c.domain)}</td><td class="num">${c.mentioned}${c.rate !== null ? ` (${c.rate}%)` : ""}</td></tr>`).join("")}</tbody></table></div></div>` : ""}
+    ${d.competitors.length && !(d.share_of_voice || []).some(r => r.answers) ? `<div class="card" style="margin-top:12px"><h3>Competitors mentioned</h3><div class="table-wrap" role="group" tabindex="0" aria-label="Table"><table style="margin-top:8px"><thead><tr><th>Competitor</th><th class="num">Answers mentioning them</th></tr></thead><tbody>${d.competitors.map(c => `<tr><td>${esc(c.domain)}</td><td class="num">${c.mentioned}${c.rate !== null ? ` (${c.rate}%)` : ""}</td></tr>`).join("")}</tbody></table></div></div>` : ""}
     ${alternativesCard(d.alternatives || [])}
     ${wrongFactsCard(R.modules.wrong_facts)}
     <div class="card" style="margin-top:12px"><h3>Every answer</h3>${d.results.map(r => `<details class="ans"><summary>${r.error ? `<span class="badge">Failed</span>` : r.brand_question ? `<span class="badge">Asked by name</span>` : r.brand_mentioned ? `<span class="badge good">Mentioned</span>` : `<span class="badge">Not mentioned</span>`} <b>${esc(r.provider_label)}</b> · ${esc(r.question)}</summary>
@@ -595,7 +595,7 @@ function alternativesCard(alts) {
   };
   const cited = alts.some(a => (a.source_map || []).length);
   const anyDir = alts.some(a => (a.source_map || []).some(s => s.directory));
-  return `<div class="card" style="margin-top:12px"><h3>Who the assistants mentioned instead</h3><div class="table-wrap"><table style="margin-top:8px"><thead><tr><th>Business</th><th class="num">Answers</th><th>Named by</th>${cited ? "<th>Sources cited</th>" : ""}</tr></thead><tbody>
+  return `<div class="card" style="margin-top:12px"><h3>Who the assistants mentioned instead</h3><div class="table-wrap" role="group" tabindex="0" aria-label="Table"><table style="margin-top:8px"><thead><tr><th>Business</th><th class="num">Answers</th><th>Named by</th>${cited ? "<th>Sources cited</th>" : ""}</tr></thead><tbody>
     ${alts.slice(0, 10).map(a => `<tr><td>${a.website ? link(`https://${a.website}/`, a.name) : esc(a.name)}</td><td class="num">${a.answers}</td><td class="small wrap">${esc((a.named_by || []).join(", "))}</td>${cited ? `<td class="small wrap">${sources(a)}</td>` : ""}</tr>`).join("")}</tbody></table></div>
     ${!cited ? "" : `<p class="source">Sources come only from assistants that search the web (such as Perplexity).${anyDir ? " A directory listed here is likely where the assistant found that business: a complete listing there helps you too." : ""}</p>`}</div>`;
 }
@@ -606,7 +606,7 @@ function wrongFactsCard(m) {
   const alerts = m.alerts || [];
   const LABEL = { phone: "Phone", address: "Address", hours: "Hours", name: "Name", status: "Open or closed", other: "Other" };
   return `<div class="card" style="margin-top:12px"><h3>Wrong facts in AI answers</h3>${alerts.length
-    ? `<div class="table-wrap"><table style="margin-top:8px"><thead><tr><th>Fact</th><th>An assistant said</th><th>Your website says</th><th>What to do</th></tr></thead><tbody>
+    ? `<div class="table-wrap" role="group" tabindex="0" aria-label="Table"><table style="margin-top:8px"><thead><tr><th>Fact</th><th>An assistant said</th><th>Your website says</th><th>What to do</th></tr></thead><tbody>
       ${alerts.map(x => `<tr><td>${esc(LABEL[x.fact_type] || x.fact_type)}${x.severity === "high" ? ` <span class="badge bad">High</span>` : ""}</td><td class="wrap">${esc(x.claimed_in_answer)}</td><td class="wrap">${esc(x.expected)}</td><td class="small wrap">${esc(x.fix)}</td></tr>`).join("")}</tbody></table></div>`
     : `<p class="small muted" style="margin-top:6px">No answer contradicted the name, phone number or address in your homepage's structured data.</p>`}
     <p class="source">Claude compared the answers above with the facts in your homepage's JSON-LD${m.model ? ` (${esc(m.model)})` : ""}.</p></div>`;
@@ -629,8 +629,8 @@ function gbpSection() {
       <div class="card tile"><div class="label">Rating</div><div class="value">${star(p.rating)}</div><div class="delta">${p.reviews} review${p.reviews === 1 ? "" : "s"}${d.peer_median?.reviews !== null && d.peer_median?.reviews !== undefined ? ` · rivals' median ${Math.round(d.peer_median.reviews)}` : ""}</div></div>
       <div class="card tile"><div class="label">Listing</div><div class="value" style="font-size:1.05rem">${esc(p.name)}</div><div class="delta">${esc(p.category || "No category")}${p.maps_url ? ` · ${link(p.maps_url, "Open in Maps")}` : ""}</div></div>
     </div>
-    <div class="card" style="margin-top:12px"><h3>Profile checks</h3><div class="table-wrap"><table style="margin-top:8px"><tbody>${d.checks.map(row).join("")}</tbody></table></div></div>
-    ${d.peers.length ? `<div class="card" style="margin-top:12px"><h3>Nearby rivals on Google${d.query_area ? ` (${esc(p.category || "")} in ${esc(d.query_area)})` : ""}</h3><div class="table-wrap"><table style="margin-top:8px"><thead><tr><th>Business</th><th class="num">Rating</th><th class="num">Reviews</th><th class="num">Photos</th></tr></thead><tbody>
+    <div class="card" style="margin-top:12px"><h3>Profile checks</h3><div class="table-wrap" role="group" tabindex="0" aria-label="Table"><table style="margin-top:8px"><tbody>${d.checks.map(row).join("")}</tbody></table></div></div>
+    ${d.peers.length ? `<div class="card" style="margin-top:12px"><h3>Nearby rivals on Google${d.query_area ? ` (${esc(p.category || "")} in ${esc(d.query_area)})` : ""}</h3><div class="table-wrap" role="group" tabindex="0" aria-label="Table"><table style="margin-top:8px"><thead><tr><th>Business</th><th class="num">Rating</th><th class="num">Reviews</th><th class="num">Photos</th></tr></thead><tbody>
       <tr><td><b>${esc(p.name)} (you)</b></td><td class="num">${star(p.rating)}</td><td class="num">${p.reviews}</td><td class="num">${p.photos >= 10 ? "10+" : p.photos}</td></tr>
       ${d.peers.map(x => `<tr><td>${x.maps_url ? link(x.maps_url, x.name) : esc(x.name)}</td><td class="num">${star(x.rating)}</td><td class="num">${x.reviews}</td><td class="num">${x.photos >= 10 ? "10+" : x.photos}</td></tr>`).join("")}</tbody></table></div>
       <p class="source">Google returns at most 10 photos per listing, so "10+" means ten or more.</p></div>` : ""}
@@ -649,12 +649,12 @@ function backlinksSection() {
       <div class="card tile"><div class="label">Backlinks</div><div class="value">${fmt(s.backlinks)}</div><div class="delta">${s.nofollow_links !== null ? `${fmt(s.nofollow_links)} nofollow` : ""}${s.broken_backlinks ? ` · ${fmt(s.broken_backlinks)} pointing to broken pages` : ""}</div></div>
       <div class="card tile"><div class="label">Profile vs competitors</div><div class="value">${d.score ?? "–"}${d.score !== null ? "<small>/100</small>" : ""}</div><div class="delta">${d.score !== null ? "Your referring domains as a share of the median tracked competitor's (capped at 100)." : "Add competitors to compare."}</div></div>
     </div>
-    ${comp.length ? `<div class="card" style="margin-top:12px"><h3>Compared with competitors</h3><div class="table-wrap"><table style="margin-top:8px"><thead><tr><th>Site</th><th class="num">Referring domains</th><th class="num">Backlinks</th><th class="num">Rank</th></tr></thead><tbody>
+    ${comp.length ? `<div class="card" style="margin-top:12px"><h3>Compared with competitors</h3><div class="table-wrap" role="group" tabindex="0" aria-label="Table"><table style="margin-top:8px"><thead><tr><th>Site</th><th class="num">Referring domains</th><th class="num">Backlinks</th><th class="num">Rank</th></tr></thead><tbody>
       <tr><td><b>You</b></td><td class="num">${fmt(s.referring_domains)}</td><td class="num">${fmt(s.backlinks)}</td><td class="num">${s.rank ?? "–"}</td></tr>
       ${comp.map(c => `<tr><td>${esc(c.target)}</td><td class="num">${fmt(c.referring_domains)}</td><td class="num">${fmt(c.backlinks)}</td><td class="num">${c.rank ?? "–"}</td></tr>`).join("")}</tbody></table></div></div>` : ""}
     <div class="grid cols-2" style="margin-top:12px;align-items:start">
-      <div class="card"><h3>Top referring domains</h3><div class="table-wrap"><table style="margin-top:8px"><tbody>${d.top_referring_domains.map(r => `<tr><td>${esc(r.domain)}</td><td class="num">${r.rank ?? "–"}</td></tr>`).join("") || `<tr><td class="muted">None found</td></tr>`}</tbody></table></div></div>
-      <div class="card"><h3>Top anchor texts</h3><div class="table-wrap"><table style="margin-top:8px"><tbody>${d.anchors.map(a => `<tr><td class="wrap">${esc(a.anchor)}</td><td class="num">${fmt(a.backlinks)}</td></tr>`).join("") || `<tr><td class="muted">None found</td></tr>`}</tbody></table></div></div>
+      <div class="card"><h3>Top referring domains</h3><div class="table-wrap" role="group" tabindex="0" aria-label="Table"><table style="margin-top:8px"><tbody>${d.top_referring_domains.map(r => `<tr><td>${esc(r.domain)}</td><td class="num">${r.rank ?? "–"}</td></tr>`).join("") || `<tr><td class="muted">None found</td></tr>`}</tbody></table></div></div>
+      <div class="card"><h3>Top anchor texts</h3><div class="table-wrap" role="group" tabindex="0" aria-label="Table"><table style="margin-top:8px"><tbody>${d.anchors.map(a => `<tr><td class="wrap">${esc(a.anchor)}</td><td class="num">${fmt(a.backlinks)}</td></tr>`).join("") || `<tr><td class="muted">None found</td></tr>`}</tbody></table></div></div>
     </div>`);
 }
 
@@ -811,7 +811,7 @@ function evidenceSection() {
     ["AI analysts", i.analysts.configured ? `Claude (${i.analysts.model}): executive summary and content suggestions, from measured findings only.` : "Not included; summaries are written from the findings by HeyRanks."],
   ];
   return fold("evidence", "How we checked", "Pages read, data sources, how scores work and what we can't see", `
-    ${p ? `<div class="card"><h3>Addresses we opened (${p.length})</h3><div class="table-wrap"><table style="margin-top:8px"><thead><tr><th>URL</th><th class="num">Status</th><th class="num">Depth</th><th class="wrap">Title</th><th class="num">Words</th><th class="num">Issues</th></tr></thead><tbody>
+    ${p ? `<div class="card"><h3>Addresses we opened (${p.length})</h3><div class="table-wrap" role="group" tabindex="0" aria-label="Table"><table style="margin-top:8px"><thead><tr><th>URL</th><th class="num">Status</th><th class="num">Depth</th><th class="wrap">Title</th><th class="num">Words</th><th class="num">Issues</th></tr></thead><tbody>
       ${p.map(x => `<tr><td class="wrap">${link(x.url, new URL(x.url).pathname + new URL(x.url).search)}${x.noindex ? ` <span class="badge">noindex</span>` : ""}</td><td class="num">${x.status ?? "–"}</td><td class="num">${x.depth ?? "–"}</td><td class="wrap">${esc(x.title || "–")}</td><td class="num">${fmt(x.words)}</td><td class="num">${x.issues || ""}</td></tr>`).join("")}</tbody></table></div></div>`
       : `<div class="unavailable">Page-level evidence is kept for 45 days (always for your latest audit).</div>`}
     <div class="card" style="margin-top:12px"><h3>Data sources</h3><dl class="kv-list" style="margin-top:8px">${src.map(([k, v, admin]) => `<div><dt>${esc(k)}</dt><dd style="text-align:right;font-weight:500">${esc(v)}${admin ? `<span class="no-print small muted"> (${esc(admin)})</span>` : ""}</dd></div>`).join("")}</dl></div>
@@ -848,7 +848,7 @@ function detailHtml(f) {
       ${ev.actual && !(items.length > 1) ? `<dt>What it is now</dt><dd>${esc(ev.actual)}</dd>` : ""}
       ${f.subject ? `<dt>Applies to</dt><dd>${esc(f.subject)}</dd>` : ""}
       ${ev.source ? `<dt>Where we looked</dt><dd>${esc(SOURCES[ev.source] || ev.source)}</dd>` : ""}</dl></div>
-    ${items.length ? `<div class="dr-block"><h3>${items.some(i => i.url) ? "Where" : "Details"} (${items.length}${items.length >= 50 ? "+" : ""})</h3><div class="table-wrap"><table><tbody>${items.map(i => `<tr><td class="wrap">${i.url ? link(i.url) : ""}${i.keyword && !i.url ? esc(i.keyword) : ""}<div class="small muted">${esc(i.actual || "")}${i.from?.length ? ` · linked from ${i.from.slice(0, 3).map(u => esc(new URL(u).pathname)).join(", ")}` : ""}${i.files?.length ? `<br>${i.files.map(esc).join("<br>")}` : ""}${i.examples?.length ? `<br>e.g. ${i.examples.map(esc).join(", ")}` : ""}</div></td></tr>`).join("")}</tbody></table></div></div>` : ""}
+    ${items.length ? `<div class="dr-block"><h3>${items.some(i => i.url) ? "Where" : "Details"} (${items.length}${items.length >= 50 ? "+" : ""})</h3><div class="table-wrap" role="group" tabindex="0" aria-label="Table"><table><tbody>${items.map(i => `<tr><td class="wrap">${i.url ? link(i.url) : ""}${i.keyword && !i.url ? esc(i.keyword) : ""}<div class="small muted">${esc(i.actual || "")}${i.from?.length ? ` · linked from ${i.from.slice(0, 3).map(u => esc(new URL(u).pathname)).join(", ")}` : ""}${i.files?.length ? `<br>${i.files.map(esc).join("<br>")}` : ""}${i.examples?.length ? `<br>e.g. ${i.examples.map(esc).join(", ")}` : ""}</div></td></tr>`).join("")}</tbody></table></div></div>` : ""}
     ${f.why ? `<div class="dr-block"><h3>Why it matters</h3><p>${esc(f.why)}</p></div>` : ""}
     ${f.proof ? `<div class="dr-block rp-proof p-${f.proof.level}"><h3>Does this fix help?</h3><p><span class="badge">${esc(f.proof.label)}</span> <b>Helps: ${esc(f.goal_label)}.</b> ${esc(f.proof.text)}${f.proof.refs.length ? ` ${f.proof.refs.map(r => link(r.url, r.label)).join(", ")}.` : ""}</p></div>` : ""}
     ${f.impact ? `<div class="dr-block"><h3>Business impact</h3><p>${esc(f.impact)}</p></div>` : ""}
