@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased (1 January 2027)
+
+### Changed
+- **Price outside India:** $30 instead of $29 once the launch offer ends. India stays at ₹999, shown as $12.
+
 ## Unreleased (30 December 2026, second change)
 
 ### Added
