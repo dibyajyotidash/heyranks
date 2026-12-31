@@ -136,3 +136,14 @@ test("the task for a same-name mix-up names the other website", () => {
   assert.match(CHECKS.ai_facts.steps({ f }).join(" "), /not connected to example\.co\.uk/);
   assert.doesNotMatch(CHECKS.ai_facts.steps({ f: { data: {} } }).join(" "), /not connected/);
 });
+
+test("an answer isn't called wrong when any page of the website says the same, such as the refund policy", async () => {
+  const said = "If your first full-site audit report isn't in your dashboard within 7 days of payment, you also get a full refund.";
+  const c = { ...ctx, answers: [{ kind: "name", answer: said }], sitePages: [{ ref: "P1", url: "https://example.com/pricing", text: "Full refund if you ask within 14 days of paying." }] };
+  const r = { wrong_facts: [{ answer_ref: "A1", ai_said: said, page_ref: "P1", site_says: "Full refund if you ask within 14 days of paying.", fix: "x" }] };
+  assert.equal(checkAdvice(r, c).wrong_facts.length, 1);
+  assert.deepEqual(checkAdvice(r, { ...c, siteTexts: ["If your first full-site audit report isn't ready within 7 days of your payment, we refund the full amount."] }).wrong_facts, []);
+  const { POLICY_PAGE } = await import("../lib/advice.js");
+  for (const p of ["/refund", "/terms", "/refund-policy", "/terms-and-conditions", "/pages/shipping-policy", "/policies/refund-policy", "/returns/"]) assert.match(p, POLICY_PAGE);
+  for (const p of ["/", "/pricing", "/blog/long-terms-seo/part-two"]) assert.doesNotMatch(p, POLICY_PAGE);
+});

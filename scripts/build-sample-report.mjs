@@ -326,7 +326,7 @@ async function call(method, route, { body, cookie } = {}) {
 }
 const log = console.log; console.log = () => {}; console.error = () => {}; console.warn = () => {};
 try {
-  const cookie = (await call("POST", "auth/signup", { body: { email: "owner@sunrise-dental.example", password: "sample password", website: HOST } })).cookie;
+  const cookie = (await call("POST", "auth/signup", { body: { name: "Sample Owner", email: "owner@sunrise-dental.example", password: "sample report owner 7", website: HOST } })).cookie;
   // Week 1 of the pass, so the plan starts at the beginning.
   await env.DB.prepare("UPDATE users SET plan = '180day', plan_expires_at = ? WHERE email = 'owner@sunrise-dental.example'").bind(new Date(Date.now() + 179.5 * 864e5).toISOString()).run();
   const siteId = (await call("GET", "sites", { cookie })).data.sites[0]?.id;

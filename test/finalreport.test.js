@@ -103,3 +103,24 @@ test("the monthly proof compares AI's answers with the check before, once, and o
 test("the fonts the report needs are shipped with the function", () => {
   assert.match(readFileSync("vercel.json", "utf8"), /"includeFiles": "lib\/report-fonts\/\*\*"/);
 });
+
+test("a customer's report has the sample's positions page, also before Search Console is connected", async () => {
+  const { auditInput } = await import("../lib/finalreport.js");
+  const base = { site: "vet.example", score: 98, findings: [], keywords: ["vet near me"], areas: { technical: { score: 100 }, security: { score: 95 }, keywords: { score: 5 } } };
+  const off = auditInput(base);
+  assert.equal(off.noGoogle.connect, true);
+  assert.match(off.noGoogle.text, /We never guess/);
+  assert.deepEqual(off.areas, [{ label: "Technical SEO", score: 100 }, { label: "Security", score: 95 }]);
+  assert.equal(auditInput({ ...base, searches: { status: "ok", data: { queries: [] } } }).noGoogle.connect, false);
+  const g = { source: "Google Search Console", average: true, start: "2026-12-02", end: "2026-12-29", zones: ["Page 3 and lower", "Page 2", "Page 1", "Top 3"], page_one: { now: 1, target: 1, of: 1 }, rows: [{ query: "vet", now: 2, target: 2, now_at: 90, target_at: 90, keep: true }] };
+  assert.equal(auditInput({ ...base, ranks: { google: g, ai: null } }).noGoogle, null);
+  // Page 1 and the positions page, whatever was measured. Nothing to fix, so there are no other pages.
+  assert.equal(pages(await reportPdf(off)), 2);
+  assert.equal(pages(await reportPdf(auditInput({ ...base, ranks: { google: g, ai: null } }))), 2);
+});
+
+test("a homepage-only report says that it isn't the full one", () => {
+  const row = { hostname: "vet.example", score: 80 };
+  assert.equal(freeReportInput(row).full, false);
+  assert.equal(freeReportInput(row, true).full, true);
+});
