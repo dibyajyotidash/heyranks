@@ -118,13 +118,16 @@
   // Free text (chat questions) and the website someone checked stay in our own log: Google and Meta don't get them.
   const PRIVATE_KEYS = ["q", "site"];
   let ready = false;
-  let adsPurchase = null; // where Google Ads counts a sale ("AW-…/label"), when its tag is loaded
+  let adsPurchase = null, adsFreeCheck = null; // where Google Ads counts a sale and a free check ("AW-…/label"), when its tag is loaded
+  let ga4Only = {}; // with the Google Ads tag loaded: our own events go to Analytics only, Google Ads gets just the conversions below
   const send = (name, params = {}) => {
     const p = { ...params };
     PRIVATE_KEYS.forEach(k => delete p[k]);
-    if (window.gtag) window.gtag("event", name, p);
+    if (window.gtag) window.gtag("event", name, { ...p, ...ga4Only });
     // Only the order number (so a repeat isn't counted twice) and the amount.
     if (window.gtag && adsPurchase && name === "purchase") window.gtag("event", "conversion", { send_to: adsPurchase, transaction_id: p.transaction_id, value: p.value, currency: p.currency });
+    // A finished free check, with nothing about the website or its result. Its health and AI parts finish separately; Google Ads counts one per ad click.
+    if (window.gtag && adsFreeCheck && (name === "scan_completed" || name === "ai_check")) window.gtag("event", "conversion", { send_to: adsFreeCheck });
     if (window.fbq) META_EVENTS[name] ? window.fbq("track", META_EVENTS[name], p) : window.fbq("trackCustom", name, p);
   };
   // Page addresses for Google without query strings (one can carry the website someone typed, e.g. /signup?website=…),
@@ -182,8 +185,10 @@
       window.gtag("config", a.ga4, page);
       const ads = a.google_ads;
       if (ads && /^AW-\d+$/.test(ads.id)) {
-        window.gtag("config", ads.id, { ...page, allow_ad_personalization_signals: false }); // counts sales; no ads that follow people
+        window.gtag("config", ads.id, { ...page, allow_ad_personalization_signals: false }); // counts sales and free checks; no ads that follow people
         if (/^[\w-]+$/.test(ads.purchase || "")) adsPurchase = `${ads.id}/${ads.purchase}`;
+        if (/^[\w-]+$/.test(ads.free_check || "")) adsFreeCheck = `${ads.id}/${ads.free_check}`;
+        ga4Only = { send_to: a.ga4 };
       }
     }
     if (a.meta_pixel && /^\d+$/.test(a.meta_pixel)) {
