@@ -58,7 +58,8 @@ const SHARED = [
 const OWN = {
   home: ["Our dentists use digital X-rays, which need less radiation than film, and we sterilise every instrument after each patient. Appointments run on time, and we keep a slot free each day for people in pain.",
     "Children are welcome from their first tooth. We show them the chair and the tools before we start, and parents can stay in the room for the whole visit if the child prefers.",
-    "After your treatment we call you the next day to check how you feel. If anything hurts more than we said it would, you can come back the same day without an appointment, and that visit is free."],
+    "After your treatment we call you the next day to check how you feel. If anything hurts more than we said it would, you can come back the same day without an appointment, and that visit is free.",
+    "New patients get a printed plan after the first visit: what we found, which treatment we suggest, how many visits it takes and what happens if you wait. Take it home and decide in your own time."],
   about: ["The clinic opened in a two-room practice and has grown into a five-chair clinic with its own X-ray room, a sterilisation room and a waiting area with space for prams and wheelchairs.",
     "We believe a dental visit should never be a surprise. That is why we explain every option, including doing nothing, and write down what each one costs before you decide anything.",
     "Our nurses and receptionists have worked with us for years. Many patients now bring their children and grandchildren, and we keep everyone's records together so the whole family's care is joined up."],
@@ -67,10 +68,14 @@ const OWN = {
     "Crowns and bridges protect weak teeth and fill gaps. We take a digital scan instead of a messy mould, and the finished crown is usually ready within a week."],
   implants: ["An implant replaces the root of a missing tooth with a small titanium post. After it has fused with the bone, usually in three to four months, we fit a crown that looks and works like a natural tooth.",
     "Before we suggest an implant we take a 3D scan to check the bone. If there isn't enough bone, we explain the options, including a bridge or a denture, and what each one costs over the years.",
-    "Implants need the same care as natural teeth: brushing twice a day, cleaning between the teeth and a check-up every six months. Looked after well, an implant can last for decades."],
+    "Implants need the same care as natural teeth: brushing twice a day, cleaning between the teeth and a check-up every six months. Looked after well, an implant can last for decades.",
+    "The treatment has three stages. At the first visit we take the scan and plan the position. At the second we place the post under local anaesthetic, which takes about an hour, and you go home the same day. After the healing months we take a digital scan of your bite and fit the crown.",
+    "Most people go back to work the next day. Some swelling is normal for two or three days, and a cold pack helps. Smoking and untreated gum disease make healing slower, so we talk about both before we start."],
   rootcanal: ["A root canal treatment removes infected tissue from inside a tooth, cleans the canals and seals them. It saves a tooth that would otherwise have to come out.",
     "With modern anaesthetic the treatment feels much like a filling. Most root canals take one or two visits of about an hour each, and we fit a crown afterwards to protect the tooth.",
-    "Signs you may need one are lasting pain when you bite, sensitivity to hot drinks that stays after the drink is gone, or swelling of the gum near a tooth. Call us early: it is easier to treat."],
+    "Signs you may need one are lasting pain when you bite, sensitivity to hot drinks that stays after the drink is gone, or swelling of the gum near a tooth. Call us early: it is easier to treat.",
+    "At the first visit we numb the tooth, remove the infected tissue and place a temporary filling. At the second we check that the infection has gone, fill the canals and close the tooth. You can drive home after both visits and eat once the numbness wears off.",
+    "The tooth may feel tender for a few days, and ordinary pain relief is usually enough. Until the crown is fitted, chew on the other side. Call us if the pain gets worse instead of better, or if the swelling comes back."],
   blog: ["The price of a dental implant depends on how many teeth are missing, whether you need extra bone, and which crown you choose. A single implant with its crown is the most common case.",
     "An implant is paid in stages: the scan and planning, placing the post, and fitting the crown. Paying in parts spreads the cost over the three to four months the treatment takes.",
     "Compared with a bridge, an implant costs more at the start but does not wear down the teeth next to it, and it usually lasts much longer, so over twenty years it can cost less."],
@@ -88,9 +93,11 @@ const PAGES = {
     ${para("Your smile is our passion. We provide quality dental care with a gentle touch and the latest technology.",
       "Our experienced team offers check-ups, cleaning, fillings, root canal treatment, dental implants and teeth whitening for the whole family.",
       "We are the best dental clinic for your family, with modern equipment and a friendly team.")}
+    <img src="/img/clinic-front.jpg" alt="The front desk at Sunrise Dental">
     <h2>Our treatments</h2><ul><li><a href="/services/dental-implants">Dental implants</a></li><li><a href="/services/root-canal">Root canal treatment</a></li><li><a href="/services/teeth-whitening">Teeth whitening</a></li></ul>
     <h4>Why choose us</h4>${para("Gentle care, modern equipment and a team that listens.")}
-    ${long("home")}
+    <h2>Your first visit</h2>${para(OWN.home[0], OWN.home[1])}
+    <h2>After your treatment</h2>${para(...OWN.home.slice(2), ...SHARED)}
     <a href="/book">Book an appointment</a>`, { desc: "Sunrise Dental: quality dental care with a gentle touch." }),
   "/about": page("About us | Sunrise Dental", `<h1>About us</h1>${long("about")}${para("Our team has years of experience in all kinds of dental treatment.")}`),
   "/services": page("About us | Sunrise Dental", `<h1>Treatments</h1>${long("services")}
@@ -111,10 +118,12 @@ const PAGES = {
 };
 for (const [p, html] of Object.entries(PAGES)) PAGES[p] = html.replace(`${S}PATH`, `${S}${p}`);
 const REDIRECTS = { "/old-offers": "/offers-2023", "/offers-2023": "/services" };
-const RIVAL_PAGE = name => `<!doctype html><html lang="en"><head><title>${name} | Family dentist in Bhubaneswar</title><meta name="description" content="Family dentist in Bhubaneswar.">
+const RIVAL = { "Clinic A": { open: "Open Monday to Saturday, 9am to 8pm.", fee: "₹28,000", speed: 0.71, sunday: "No. We are open Monday to Saturday, 9am to 8pm." }, "Clinic B": { open: "Open Monday to Saturday, and on Sunday from 10am to 2pm.", fee: "₹30,000", speed: 0.63, sunday: "Yes, 10am to 2pm." } };
+const RIVAL_PAGE = name => `<!doctype html><html lang="en"><head><title>${name} | Family dentist in Bhubaneswar</title><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="${name} is a family dentist in Bhubaneswar for check-ups, fillings, implants and root canal treatment, with every fee listed.">
+<link rel="canonical" href="https://${Object.keys(RIVALS).find(h => RIVALS[h] === name)}/"><link rel="icon" href="/icon.png">${name === "Clinic B" ? "" : `<meta property="og:title" content="${name}, family dentist in Bhubaneswar"><meta property="og:image" content="https://clinic-a.example/front.jpg">`}
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Dentist","name":"${name}","address":{"@type":"PostalAddress","addressLocality":"Bhubaneswar"}}</script></head>
-<body><h1>Family dentist in Bhubaneswar</h1>${para("Family dentist in Bhubaneswar for check-ups, fillings, implants and root canal treatment. Open Monday to Saturday, and on Sunday from 10am to 2pm.", "We list every fee on our prices page and explain each treatment in plain words before we start.")}<h2>Questions patients ask</h2><h3>How much does a dental implant cost?</h3><p>From [price], depending on the tooth.</p>
-<h3>Are you open on Sunday?</h3><p>Yes, 10am to 2pm.</p><a href="https://maps.example/reviews">Read our reviews</a></body></html>`;
+<body><h1>Family dentist in Bhubaneswar</h1>${para(`Family dentist in Bhubaneswar for check-ups, fillings, implants and root canal treatment. ${RIVAL[name].open}`, "We list every fee on our prices page and explain each treatment in plain words before we start.")}<h2>Questions patients ask</h2><h3>How much does a dental implant cost?</h3><p>From ${RIVAL[name].fee}, depending on the tooth.</p>
+<h3>Are you open on Sunday?</h3><p>${RIVAL[name].sunday}</p><a href="https://maps.example/reviews">Read our reviews</a> <a href="tel:+910000000001">Call us</a> <a href="/contact">Contact</a> <a href="/privacy">Privacy policy</a>${name === "Clinic A" ? ' <a href="/book">Book an appointment</a>' : ""}</body></html>`;
 
 // ─── made-up AI answers ───────────────────────────────────────────────────────
 const Q = ["Who is the best family dentist in Bhubaneswar?", "Where can I get dental implants in Bhubaneswar?", "Which dentist in Bhubaneswar is open on Sunday?"];
@@ -142,9 +151,9 @@ const STAGE_FOCUS = {
   1: "Fix the broken Offers link and the double redirect, and add a DMARC record so your emails reach patients' inboxes.",
   2: "Say \"family dentist in Bhubaneswar\" in the homepage title and main heading, and give every page its own title and description.",
   3: "Add the clinic's address, opening hours and services as structured data, and link to your Google reviews.",
-  4: "Start with the question AI couldn't answer about you: whether you're open on Sunday, and what an implant costs.",
+  4: "Start with the two questions AI couldn't answer about you: whether you're open on Sunday, and what an implant costs.",
   5: "Ask each happy patient for a Google review, and get listed with the same details on the main dental directories.",
-  6: "Finish the security headers and email settings, then compare your AI answers with week 1.",
+  6: "Finish the security headers and form labels, then compare your AI answers with week 1.",
 };
 const ref = (path, text) => { const m = [...text.matchAll(/"ref":"(P\d+)","url":"([^"]+)"/g)].find(x => new URL(x[2]).pathname === path); return m?.[1] || "P1"; };
 // The same questions with web search on: the answer and the pages it read.
@@ -152,7 +161,7 @@ const WEB = {
   name: ["Sunrise Dental is a family dental clinic in Bhubaneswar. It offers check-ups, fillings, root canal treatment and dental implants. It is open Monday to Friday, 9am to 5pm. It does not offer teeth whitening. I couldn't find its prices or its address.",
     [[`${S}/`, "Sunrise Dental"]]],
   customer: ["Two names come up most. Clinic A lists its treatments, timings and fees clearly and is praised for children's care. Clinic B says on its website that it opens on Sunday from 10am to 2pm.",
-    [["https://clinic-a.example/", "Clinic A"], ["https://city-guide.example/best-family-dentists-bhubaneswar", "Best family dentists in Bhubaneswar"]]],
+    [["https://clinic-a.example/", "Clinic A"], ["https://city-guide.example/best-family-dentists-bhubaneswar", "Best family dentists in Bhubaneswar"], ["https://clinic-b.example/", "Clinic B"]]],
 };
 function webReply(text) {
   const [answer, pages] = WEB[/^What is Sunrise Dental/.test(text) ? "name" : "customer"];
@@ -163,13 +172,14 @@ function claudeReply(body) {
   const text = body.messages.map(m => typeof m.content === "string" ? m.content : m.content.map(c => c.text || "").join(" ")).join("\n");
   if (props.executive_summary) {
     const refs = [...text.matchAll(/"ref":"(F\d+)","fingerprint":"([^"]+)"/g)].map(m => ({ ref: m[1], fp: m[2] }));
-    const want = ["headline_clear", "schema", "location_shown", "reviews_linked", "faq"];
-    const top = want.map(w => refs.find(r => r.fp.startsWith(w))).filter(Boolean).slice(0, 3);
-    const why = { headline_clear: "The heading is the first thing AI and Google read; \"Welcome\" doesn't say you're a dentist in Bhubaneswar.",
+    const want = ["dmarc", "broken_links", "headline_clear", "schema", "location_shown"];
+    const top = want.map(w => refs.find(r => r.fp.startsWith(w))).filter(Boolean).slice(0, 4);
+    const why = { dmarc: "One DNS record starts to protect your patients from fake emails sent in your name.",
+      broken_links: "Your menu sends people to an Offers page that doesn't exist.",
+      headline_clear: "The heading is the first thing AI and Google read; \"Welcome\" doesn't say you're a dentist in Bhubaneswar.",
       schema: "AI assistants need your address, hours and services in a form they can read before they can recommend you for \"near me\" questions.",
-      location_shown: "Every question patients asked named the city, and the site never says where the clinic is.",
-      reviews_linked: "Assistants trust businesses whose reviews they can check.", faq: "Patients ask about cost and Sunday hours; the site doesn't answer either." };
-    return { executive_summary: "Sunrise Dental's website is secure and its treatment pages are detailed, but AI assistants rarely recommend it. Asked three questions patients really ask, ChatGPT named the clinic once and Claude not at all; both recommended Clinic A and Clinic B, whose websites say plainly that they are family dentists in Bhubaneswar, list their opening hours and answer cost questions. Sunrise Dental's homepage never names its city, its main heading is \"Welcome to Sunrise Dental\", and the clinic's address, hours and services aren't marked up for machines. These are quick fixes: most of this week's list takes under an hour with the text and code in this report.",
+      location_shown: "Every question patients asked named the city, and the site never says where the clinic is." };
+    return { executive_summary: "Sunrise Dental's website loads over a secure connection and its main treatment pages are detailed, but AI assistants rarely recommend it. Asked three questions patients really ask, ChatGPT named the clinic once and Claude not at all; both recommended Clinic A and Clinic B, whose websites say plainly that they are family dentists in Bhubaneswar, show their opening hours and answer cost questions. Sunrise Dental's homepage never names its city, its main heading is \"Welcome to Sunrise Dental\", and the clinic's address, hours and services aren't marked up for machines. Many of the fixes take under an hour with the text and code in this report.",
       top_priorities: top.map(r => ({ finding_ref: r.ref, why_first: why[want.find(w => r.fp.startsWith(w))] })),
       week_focus: Object.entries(STAGE_FOCUS).map(([week, focus]) => ({ week: +week, focus })) };
   }
@@ -188,15 +198,15 @@ function claudeReply(body) {
       article_ideas: [
         { title: "How much does a dental implant cost in Bhubaneswar?", target_query: "dental implant cost Bhubaneswar", outline: ["What decides the price", "What's included", "How many visits", "Paying in parts", "When an implant isn't the right choice"], why: "Patients ask AI this before they choose a clinic, and your site has no up-to-date answer." },
         { title: "Root canal treatment: what happens at each visit", target_query: "root canal treatment steps", outline: ["Why a root canal is needed", "Visit one", "Visit two", "Aftercare", "Cost"], why: "Explaining the steps answers the worry that stops people booking." },
-        { title: "Dentist open on Sunday in Bhubaneswar: our weekend hours", target_query: "dentist open Sunday Bhubaneswar", outline: ["Our weekend hours", "Emergencies", "How to book"], why: "AI recommended another clinic for this question because your hours aren't on your site." },
+        { title: "Dentist open on Sunday in Bhubaneswar: our weekend hours", target_query: "dentist open Sunday Bhubaneswar", outline: ["Our weekend hours", "Emergencies", "How to book"], why: "AI named another clinic for this question, and your site doesn't say whether you open on Sunday." },
         { title: "Teeth whitening: how long it lasts and what it costs", target_query: "teeth whitening cost Bhubaneswar", outline: ["How whitening works", "How long it lasts", "Cost", "Who it isn't for"], why: "Your whitening page has only two sentences." },
         { title: "Your child's first visit to the dentist", target_query: "child first dental visit", outline: ["When to start", "What we do", "How to prepare your child"], why: "Families are your main patients, and parents search for this." },
       ],
       internal_links: [{ from_ref: r("/blog/how-much-do-dental-implants-cost"), to_ref: r("/services/dental-implants"), anchor: "dental implants at Sunrise Dental", reason: "The cost article should lead readers to the treatment page." },
         { from_ref: r("/services/dental-implants"), to_ref: r("/book"), anchor: "book an implant consultation", reason: "Give readers the next step." }],
-      content_improvements: [{ page_ref: r("/services/teeth-whitening"), suggestion: "Add how whitening works, how long it lasts, the price range and who shouldn't have it. The page has 9 words today." },
+      content_improvements: [{ page_ref: r("/services/teeth-whitening"), suggestion: "Add how whitening works, how long it lasts, the price range and who shouldn't have it. The page has only two sentences of its own today." },
         { page_ref: r("/"), suggestion: "Add your opening hours, including whether you open on Sunday, and a short section answering what a first visit costs." },
-        { page_ref: r("/contact"), suggestion: "Add your full address, a map link and your opening hours as text, not only in a picture." }],
+        { page_ref: r("/contact"), suggestion: "Add your full address, a map link and whether you open on Sunday." }],
       words_to_add: [
         { phrase: "dentist in Bhubaneswar", page_ref: r("/"), question: "Who is the best family dentist in Bhubaneswar?", sentence: "Sunrise Dental is a family dentist in Bhubaneswar, at [your address]." },
         { phrase: "open on Sunday", page_ref: r("/contact"), question: "Which dentist in Bhubaneswar is open on Sunday?", sentence: "We are open on Sunday from [opening time] to [closing time]." },
@@ -221,12 +231,13 @@ function claudeReply(body) {
       { answer_ref: "A1", ai_said: "does not offer teeth whitening", page_ref: ref("/", text), site_says: "dental implants and teeth whitening for the whole family", fix: "Say it in a plain list of treatments." }],
     missing_facts: [{ fact: "What a check-up or an implant costs", why: "Patients ask about price before they book." }, { fact: "The clinic's address", why: "AI can't answer \"near me\" questions without it." }],
     facts_text: "Sunrise Dental: facts at a glance\n\nWhat we are\nSunrise Dental is a family dental clinic in Bhubaneswar.\n\nWhat we offer\nCheck-ups, cleaning, fillings, root canal treatment, dental implants and teeth whitening.\n\nOpening hours\nWe are open Monday to Saturday, 9am to 7pm. Sunday: [ADD: open or closed]\n\nPrices\nCheck-up: [ADD: price]\nSingle implant with crown: [ADD: price range]\nYou can pay by card, UPI or cash, and in parts for longer treatments.\n\nWhere to find us\n[ADD: full address, phone number and map link]",
-    rivals: [{ name: "Clinic A", reason: "Lists its treatments, timings and fees clearly, and is praised for children's care.", source_refs: ["S2", "S3"] }, { name: "Clinic B", reason: "Its website says it opens on Sunday from 10am to 2pm.", source_refs: ["S3"] }],
+    rivals: [{ name: "Clinic A", reason: "Lists its treatments, timings and fees clearly, and is praised for children's care.", source_refs: ["S2", "S3"] }, { name: "Clinic B", reason: "Its website says it opens on Sunday from 10am to 2pm.", source_refs: ["S4", "S3"] }],
     outreach: [{ source_ref: "S3", site_kind: "publication", why: "This guide lists family dentists in Bhubaneswar and doesn't mention Sunrise Dental.", subject: "Sunrise Dental for your Bhubaneswar dentist guide",
       message: "Hello,\n\nI'm [YOUR NAME] from Sunrise Dental, a family dental clinic in Bhubaneswar. I read your guide to family dentists in the city.\n\nWould you consider adding us at your next update? We offer check-ups, root canal treatment, dental implants and teeth whitening, and we are open Monday to Saturday, 9am to 7pm. We write down the cost of each option before treatment starts.\n\nOur website is sunrise-dental.example. I'm happy to answer any questions.\n\nThank you,\n[YOUR NAME]" }],
   };
   if (props.alerts) return { alerts: [] };
-  if (props.items) return { items: [...text.matchAll(/"ref":"(A\d+)"/g)].map(m => ({ ref: m[1], sentiment: "positive", reason: "Described as gentle care with modern equipment." })) };
+  if (props.items) return { items: [...text.matchAll(/"ref":"(A\d+)","text":"((?:[^"\\]|\\.)*)"/g)].map(([, r, t]) => ({ ref: r, ...(/gentle treatment/.test(t) ? { sentiment: "positive", reason: "Described as gentle treatment with modern equipment." }
+    : { sentiment: "neutral", reason: /reliable information/.test(t) ? "Says it has no reliable information." : "Lists treatments without an opinion." }) })) };
   return null;
 }
 
@@ -238,6 +249,8 @@ const dnsAnswer = (name, type) => {
   const rows = {
     [`${HOST}|A`]: [IP], [`${HOST}|NS`]: ["ns1.dns-host.example."], [`${HOST}|MX`]: ["10 mx.mail-host.example."],
     [`${HOST}|TXT`]: ["\"v=spf1 include:_spf.mail-host.example ~all\""],
+    "clinic-a.example|MX": ["10 mx.mail-host.example."], "clinic-a.example|TXT": ["\"v=spf1 include:_spf.mail-host.example ~all\""], "_dmarc.clinic-a.example|TXT": ["\"v=DMARC1; p=quarantine; rua=mailto:dmarc@clinic-a.example\""],
+    "clinic-b.example|MX": ["10 mx.mail-host.example."], "clinic-b.example|TXT": ["\"v=spf1 include:_spf.mail-host.example ~all\""],
     ["_spf.mail-host.example|TXT"]: ["\"v=spf1 ip4:192.0.2.0/24 ~all\""],
   };
   const data = rows[`${name.replace(/\.$/, "")}|${type}`] || [];
@@ -246,16 +259,16 @@ const dnsAnswer = (name, type) => {
 globalThis.fetch = async (url, init = {}) => {
   const u = new URL(String(url));
   if (u.hostname === "cloudflare-dns.com") return dnsAnswer(u.searchParams.get("name"), u.searchParams.get("type"));
-  if (u.hostname === "rdap.org") return Response.json({ events: [{ eventAction: "registration", eventDate: "2019-06-01T00:00:00Z" }, { eventAction: "expiration", eventDate: new Date(Date.now() + 300 * 864e5).toISOString() }], secureDNS: { delegationSigned: false }, entities: [{ roles: ["registrar"], vcardArray: ["vcard", [["fn", {}, "text", "Example Registrar"]]] }] });
+  if (u.hostname === "rdap.org") return Response.json({ events: [{ eventAction: "registration", eventDate: "2019-06-01T00:00:00Z" }, { eventAction: "expiration", eventDate: new Date(Date.now() + 300 * 864e5).toISOString() }], secureDNS: { delegationSigned: false }, nameservers: [{ ldhName: "ns1.dns-host.example" }, { ldhName: "ns2.dns-host.example" }], entities: [{ roles: ["registrar"], vcardArray: ["vcard", [["fn", {}, "text", "Example Registrar"]]] }] });
   if (u.hostname === "www.googleapis.com" && u.pathname.startsWith("/pagespeedonline/")) {
-    const mobile = u.searchParams.get("strategy") === "mobile";
-    return Response.json({ lighthouseResult: { lighthouseVersion: "12", categories: { performance: { score: mobile ? 0.54 : 0.88, auditRefs: [{ id: "unused-javascript" }, { id: "uses-optimized-images" }, { id: "render-blocking-resources" }] }, accessibility: { score: 0.83, auditRefs: [{ id: "color-contrast" }, { id: "image-alt" }] } },
-      audits: { "largest-contentful-paint": { numericValue: mobile ? 4300 : 1900 }, "cumulative-layout-shift": { numericValue: 0.04 }, "total-blocking-time": { numericValue: mobile ? 420 : 90 },
+    const mobile = u.searchParams.get("strategy") === "mobile", rival = RIVAL[RIVALS[new URL(u.searchParams.get("url")).hostname]];
+    return Response.json({ lighthouseResult: { lighthouseVersion: "12", categories: { "best-practices": { score: 0.92 }, seo: { score: 0.85 }, performance: { score: rival ? rival.speed : mobile ? 0.54 : 0.88, auditRefs: [{ id: "unused-javascript" }, { id: "uses-optimized-images" }, { id: "render-blocking-resources" }] }, accessibility: { score: 0.83, auditRefs: [{ id: "color-contrast" }, { id: "heading-order" }] } },
+      audits: { "first-contentful-paint": { numericValue: mobile ? 2300 : 900 }, "server-response-time": { numericValue: 340 }, "largest-contentful-paint": { numericValue: mobile ? 4300 : 1900 }, "cumulative-layout-shift": { numericValue: 0.04 }, "total-blocking-time": { numericValue: mobile ? 420 : 90 },
         "unused-javascript": { id: "unused-javascript", title: "Reduce unused JavaScript", score: 0.3, scoreDisplayMode: "metricSavings", details: { overallSavingsMs: 900 } },
         "uses-optimized-images": { id: "uses-optimized-images", title: "Efficiently encode images", score: 0.2, scoreDisplayMode: "metricSavings", details: { overallSavingsMs: 1200 } },
         "render-blocking-resources": { id: "render-blocking-resources", title: "Eliminate render-blocking resources", score: 0.4, scoreDisplayMode: "metricSavings", details: { overallSavingsMs: 600 } },
         "color-contrast": { id: "color-contrast", title: "Background and foreground colors do not have a sufficient contrast ratio", score: 0, scoreDisplayMode: "binary", details: { items: [{}, {}] } },
-        "image-alt": { id: "image-alt", title: "Image elements do not have [alt] attributes", score: 0, scoreDisplayMode: "binary", details: { items: [{}, {}] } } } } });
+        "heading-order": { id: "heading-order", title: "Heading elements are not in a sequentially-descending order", score: 0, scoreDisplayMode: "binary", details: { items: [{}] } } } } });
   }
   if (u.href === "https://api.anthropic.com/v1/messages") {
     const body = JSON.parse(init.body);
@@ -269,7 +282,7 @@ globalThis.fetch = async (url, init = {}) => {
     return Response.json({ model: body.model, choices: [{ message: { content: answerFor("openai", body.messages.map(m => m.content).join("\n")) } }] });
   }
   if (RIVALS[u.hostname]) {
-    if (u.pathname === "/") return html(RIVAL_PAGE(RIVALS[u.hostname]), 200, { "x-content-type-options": "nosniff" });
+    if (u.pathname === "/") return html(RIVAL_PAGE(RIVALS[u.hostname]), 200, { "x-content-type-options": "nosniff", "strict-transport-security": "max-age=31536000" });
     if (u.pathname === "/llms.txt") return new Response(`# ${RIVALS[u.hostname]}\n\n> Family dentist in Bhubaneswar.`);
     return html("nf", 404);
   }

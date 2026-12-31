@@ -21,7 +21,7 @@
 <script src="/assets/app.js"></script>
 <link rel="stylesheet" href="/assets/theme.css" media="screen">
 </head>
-<body>
+<body class="report-page">
 <header class="topbar">
   <div class="in">
     <a href="/" class="logo"><span class="logo-mark"><img src="/assets/logo-mark.svg" width="20" height="20" alt=""></span><span class="hide-sm">HeyRanks</span></a>
@@ -51,15 +51,21 @@
 </aside>
 
 <script>
-const { esc, fmt, date, ago, toast, lineChart, hbarChart, segmentBar, vitalsChart, downloadCsv } = HR;
+const { esc, fmt, date, ago, toast, lineChart, hbarChart, vitalsChart, downloadCsv } = HR;
 // /sample-report: the same page, showing a real audit of a made-up business from a file, with nothing to save.
 const SAMPLE = /^\/sample-report(\.html)?$/.test(location.pathname);
 const api = SAMPLE ? async () => { throw new Error("This is a sample report. Get your own to tick off fixes, re-check them and change settings."); } : HR.api;
 const q = new URLSearchParams(location.search);
 let me, R = null, auditId = q.get("audit"), siteId = q.get("site"), pollTimer = null, printPending = q.get("print") === "1";
 
-const SEV = { critical: ["badge sev-critical", "Critical"], high: ["badge bad", "High"], medium: ["badge warn", "Medium"], low: ["badge", "Low"], info: ["badge", "Info"] };
+const SEV = { critical: ["badge sev-critical", "Critical"], high: ["badge bad", "High"], medium: ["badge warn", "Medium"], low: ["badge", "Low"], info: ["badge", "Info"], opportunity: ["badge good", "Opportunity"] };
 const sevBadge = s => `<span class="${SEV[s]?.[0] || "badge"}">${SEV[s]?.[1] || esc(s)}</span>`;
+/** Every finding is exactly one of these, so the numbers on the page always add up to the list. */
+// Same words as lib/evidence.js.
+const GOALS = [["google", "Found on Google", "Search engines can read, understand and show your pages"], ["ai", "Named by AI", "Assistants like ChatGPT, Claude and Gemini can read and quote you"], ["visitors", "More enquiries", "Visitors understand you, trust you and get in touch"], ["safety", "Safe and trusted", "Your website and email are hard to misuse"]];
+const kindOf = f => (f.opportunity ? "opportunity" : f.severity);
+const count = (n, one, many = `${one}s`) => `${fmt(n)} ${n === 1 ? one : many}`;
+const SOURCES = { dns: "DNS records", crawl: "Your website's pages", "crawl (text only)": "Your website's text", headers: "Response headers", tls: "Certificate check", rdap: "Domain registry (RDAP)", "crawl + sitemap": "Your pages and sitemap" };
 const PROGRESS = { open: "", done: `<span class="badge good">Done</span>`, ignored: `<span class="badge">Ignored</span>` };
 const band = s => (s === null || s === undefined ? ["", "Not measured"] : s >= 75 ? ["good", "Good"] : s >= 45 ? ["warn", "Needs work"] : ["bad", "Poor"]);
 const safeUrl = u => (/^https?:\/\//i.test(String(u || "")) ? String(u) : null);
@@ -127,14 +133,6 @@ async function bootSample() {
   setState(""); render();
 }
 
-/** On the sample page: what it is, and the way to get one for your own site. */
-function sampleIntro() {
-  if (!SAMPLE) return "";
-  const vis = R.modules.ai_visibility?.data;
-  return `<div class="banner brand no-print sample-intro" role="note"><div><h1 style="font-size:1.35rem;margin:0 0 6px">Sample report: Sunrise Dental</h1>Sunrise Dental is a made-up business. We ran our real audit on a made-up website so you can see everything a 180-Day Pass report contains: ${R.summary.pages?.crawled ?? 0} pages read, ${R.findings.length} findings, each with steps and code to paste${vis ? `, and ${vis.sample_size} real-format AI answers` : ""}. Yours is built from your own website and live AI answers, and a new one arrives every Monday for 26 weeks.</div>
-    <div class="row"><a class="btn primary sm" href="/signup?plan=180day">Get my report</a><a class="btn sm" href="/#scan">Check my website free</a></div></div>`;
-}
-
 async function loadHistory() {
   if (SAMPLE) return;
   const sel = document.getElementById("history-select");
@@ -177,11 +175,11 @@ function bindStart() {
 
 // ─── report ───────────────────────────────────────────────────────────────────
 const SECTIONS = [
-  ["summary", "Executive summary"], ["health", "Website health"], ["critical", "Critical issues"],
-  ["technical", "Technical SEO"], ["onpage", "On-page SEO"], ["content", "Content"], ["keywords", "Keywords"],
-  ["competitors", "Competitors"], ["ai_visibility", "AI search visibility"], ["local", "Google profile"], ["performance", "Performance"],
-  ["backlinks", "Backlinks"], ["security", "Security & domain"], ["email", "Email security"], ["ux", "User experience"],
-  ["conversion", "Conversion"], ["ai", "AI readiness"], ["roadmap", "Your plan"], ["issues", "All issues"], ["evidence", "Audit evidence"],
+  ["summary", "Summary", "Overview"], ["health", "Website health"], ["critical", "Fix first"], ["roadmap", "Your plan"],
+  ["ai_visibility", "AI search visibility", "AI and rivals"], ["competitors", "Competitors"], ["keywords", "Keywords"], ["local", "Google profile"], ["backlinks", "Backlinks"],
+  ["technical", "Technical SEO", "Website checks"], ["onpage", "On-page SEO"], ["content", "Content"], ["performance", "Performance"],
+  ["ai", "AI readiness"], ["security", "Security & domain"], ["email", "Email security"], ["ux", "User experience"], ["conversion", "Conversion"],
+  ["issues", "All findings", "Reference"], ["evidence", "How we checked"],
 ];
 const openFindings = () => R.findings.filter(f => f.progress === "open");
 const catLabel = id => R.category_meta.find(c => c.id === id)?.label || id;
@@ -190,25 +188,25 @@ function render() {
   document.getElementById("pdf").classList.remove("hidden");
   const counts = id => {
     if (id === "critical") return R.findings.filter(f => (f.severity === "critical" || f.severity === "high") && f.progress === "open").length;
-    if (id === "issues") return openFindings().filter(f => f.severity !== "info").length;
+    if (id === "issues") return openFindings().length;
     return R.findings.filter(f => f.category === id && f.progress === "open" && f.severity !== "info").length || "";
   };
   const hidden = SAMPLE ? new Set([["keywords", "keywords"], ["backlinks", "backlinks"], ["local", "gbp"]].filter(([, m]) => R.modules[m]?.status !== "ok").map(([id]) => id)) : new Set();
-  document.getElementById("nav").innerHTML = SECTIONS.filter(([id]) => !hidden.has(id)).map(([id, label]) => `<a href="#${id}">${esc(label)}<span class="n">${counts(id) || ""}</span></a>`).join("");
+  document.getElementById("nav").innerHTML = SECTIONS.filter(([id]) => !hidden.has(id)).map(([id, label, group]) => `${group ? `<span class="rp-group">${group}</span>` : ""}<a href="#${id}">${esc(label)}<span class="n">${counts(id) || ""}</span></a>`).join("");
   document.getElementById("main").innerHTML = [
-    sampleIntro(), summarySection(), healthSection(), criticalSection(),
+    summarySection(), healthSection(), criticalSection(), roadmapSection(),
+    visibilitySection(), competitorsSection(), hidden.has("keywords") ? "" : keywordsSection(), hidden.has("local") ? "" : gbpSection(), hidden.has("backlinks") ? "" : backlinksSection(),
+    `<header class="rp-part"><h2>Website checks</h2><p>Nine areas we measured. Open one to see its problems and the evidence.</p></header>`,
     catSection("technical", "Crawlability, indexing, links, redirects, duplicates and site structure.", structureExtra()),
-    catSection("onpage", "Titles, descriptions, headings and images on every crawled page."),
+    catSection("onpage", "Titles, descriptions, headings and images on every page we read."),
     catSection("content", "Depth, duplication and overlap of your content, plus an expert-style review of your homepage and AI suggestions.", reviewCard() + contentExtra()),
-    hidden.has("keywords") ? "" : keywordsSection(), competitorsSection(), visibilitySection(), hidden.has("local") ? "" : gbpSection(),
     catSection("performance", "Google Lighthouse lab tests (mobile and desktop) and real-user Core Web Vitals where Google has them.", performanceExtra()),
-    hidden.has("backlinks") ? "" : backlinksSection(),
+    catSection("ai", "Whether AI crawlers may read your site and whether you describe your business in machine-readable form."),
     catSection("security", "HTTPS, certificate, security headers, mixed content, DNSSEC and domain registration. Configuration gaps, not confirmed vulnerabilities.", securityExtra()),
     catSection("email", "SPF, DMARC, DKIM and MX for your email domain.", emailExtra()),
     catSection("ux", "Mobile setup, language, accessibility (automated checks) and forms."),
     catSection("conversion", "Calls to action, contact details, trust signals, analytics and privacy. Read from text and links only."),
-    catSection("ai", "Whether AI crawlers may read your site and whether you describe your business in machine-readable form."),
-    roadmapSection(), issuesSection(), evidenceSection(), printAppendix(),
+    issuesSection(), evidenceSection(), printAppendix(),
   ].join("");
   if (R.history.length > 1) lineChart(document.getElementById("history-chart"), R.history.map(h => ({ x: date(h.finished_at, { day: "numeric", month: "short" }), tip: date(h.finished_at), y: h.score })),
     { yMax: 100, ticks: [0, 25, 50, 75, 100], height: 180, label: "Website Growth Health Score per audit" });
@@ -217,109 +215,143 @@ function render() {
   renderIssueList();
   const m = location.hash.match(/^#issue=(.+)$/);
   if (m) openIssue(decodeURIComponent(m[1]));
-  else if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  else if (location.hash.length > 1) showSection(location.hash.slice(1));
 }
 
 const section = (id, title, intro, body) => `<section class="rp-section" id="${id}"><header><h2>${esc(title)}</h2>${intro ? `<p>${intro}</p>` : ""}</header>${body}</section>`;
+/** Opens a folded section (or the one an element sits in) and brings it into view. */
+function showSection(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  for (let d = el.closest("details"); d; d = d.parentElement.closest("details")) d.open = true;
+  el.scrollIntoView();
+}
 const unavailable = m => `<div class="unavailable"><b>Not available for this audit.</b> ${esc(m?.message || "This data source wasn't configured.")}${m?.source ? `<div class="source">Data source: ${esc(m.source)}</div>` : ""}</div>`;
 
+const fold = (id, title, intro, body) => `<details class="rp-section rp-fold" id="${id}"><summary><span class="t"><h3>${esc(title)}</h3><span class="muted small">${intro}</span></span></summary><div class="in">${body}</div></details>`;
 function issueCard(f) {
-  const n = (f.items || []).length;
-  return `<button type="button" class="issue is-${f.progress}" data-fp="${esc(f.fingerprint)}">
-    <span class="head">${sevBadge(f.severity)}<b>${esc(f.title)}</b>${PROGRESS[f.progress] || ""}${f.opportunity ? `<span class="badge good">Opportunity</span>` : ""}</span>
-    <p>${esc(f.evidence?.detected || "")}${n ? ` <span class="muted">· ${n} affected</span>` : ""}</p>
-    <span class="muted small">${esc(f.category_label)}</span>
+  const kind = kindOf(f);
+  return `<button type="button" class="issue k-${kind} is-${f.progress}" data-fp="${esc(f.fingerprint)}">
+    <span class="head">${sevBadge(kind)}<b>${esc(f.title)}</b>${PROGRESS[f.progress] || ""}</span>
+    <span class="found">${esc(f.evidence?.detected || "")}</span>
+    <span class="meta"><span>${esc(f.category_label)}</span>${f.goal_label ? `<span>Helps: ${esc(f.goal_label)}</span>` : ""}${f.time ? `<span>${esc(f.time)}</span>` : ""}<span class="go">How to fix it</span></span>
   </button>`;
 }
 
+/** The score as a ring. The number and the word carry the meaning; the colour repeats it. */
+function ring(score, size = 148) {
+  const [cls, word] = band(score), c = 2 * Math.PI * 52;
+  return `<div class="rp-ring ${cls}" style="width:${size}px" role="img" aria-label="Score ${score ?? "not measured"}${score == null ? "" : " out of 100"}: ${word}"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/>${score ? `<circle class="val" cx="60" cy="60" r="52" stroke-dasharray="${(c * (score ?? 0) / 100).toFixed(1)} ${c.toFixed(1)}"/>` : ""}</svg><div><b>${score ?? "–"}</b><span>out of 100</span></div></div>`;
+}
+
+/** What was read, in words: a broken address isn't a page. */
+function pagesRead() {
+  const s = R.summary, P = R.pages, n = s.pages?.crawled;
+  if (n === undefined || n === null) return "";
+  const broken = P?.length === n ? P.filter(p => !p.status || p.status >= 400).length : 0;
+  return `${count(n - broken, "page")} read${broken ? ` and ${count(broken, "broken address", "broken addresses")} found` : ""}${s.pages.complete ? " (the whole site)" : ` (limit ${s.pages.limit})`}`;
+}
+
 function summarySection() {
-  const a = R.audit, s = R.summary, [cls, word] = band(a.score);
-  const c = s.counts || {};
-  const tiles = [["Critical", c.critical, "bad"], ["High", c.high, "bad"], ["Medium", c.medium, "warn"], ["Low", c.low, ""], ["Opportunities", s.opportunities, "good"]];
-  const alerts = (s.alerts || []).map(x => `<div class="banner warn" style="margin:0 0 10px"><span>${sevBadge(x.severity)} <b>${esc(x.title)}.</b> ${esc(x.detected)}</span></div>`).join("");
+  const a = R.audit, s = R.summary, [cls, word] = band(a.score), d = s.diff;
+  const alerts = (s.alerts || []).map(x => `<div class="banner warn"><span>${sevBadge(x.severity)} <b>${esc(x.title)}.</b> ${esc(x.detected)}</span></div>`).join("");
   const byFp = new Map(R.findings.map(f => [f.fingerprint, f]));
-  const prios = (s.top_priorities || []).map(p => byFp.get(p.fingerprint) ? `<li><a href="#issue=${encodeURIComponent(p.fingerprint)}" data-open="${esc(p.fingerprint)}">${esc(byFp.get(p.fingerprint).title)}</a>${p.why_first ? ` <span class="muted">— ${esc(p.why_first)}</span>` : ""}</li>` : "").join("");
-  const d = s.diff;
-  const blocked = s.blocked ? `<div class="banner warn" style="margin:0 0 10px"><span><b>We couldn't read your pages this time.</b> ${esc(s.blocked)} This report covers what we could check without them, so the score isn't comparable with a full audit.</span></div>` : "";
-  return section("summary", "Executive summary", `Audit of <b>${esc(a.hostname)}</b> finished ${date(a.finished_at)} · ${s.pages?.crawled ?? "?"} pages crawled${s.pages?.complete ? " (whole site)" : ` (limit ${s.pages?.limit})`}.`, `
+  const prios = (s.top_priorities || []).filter(p => byFp.has(p.fingerprint)).map((p, i) => { const f = byFp.get(p.fingerprint); return `<li><a href="#issue=${encodeURIComponent(p.fingerprint)}" data-open="${esc(p.fingerprint)}"><i aria-hidden="true">${i + 1}</i><span><b>${esc(f.title)}</b>${p.why_first ? `<span class="why">${esc(p.why_first)}</span>` : ""}${f.time ? `<span class="t">${esc(f.time)}</span>` : ""}</span></a></li>`; }).join("");
+  const blocked = s.blocked ? `<div class="banner warn"><span><b>We couldn't read your pages this time.</b> ${esc(s.blocked)} This report covers what we could check without them, so the score isn't comparable with a full audit.</span></div>` : "";
+  const vis = R.modules.ai_visibility, ok = vis && ["ok", "partial"].includes(vis.status);
+  const named = ok ? vis.data.providers.reduce((n, p) => n + p.mentioned, 0) : 0, asked = ok ? vis.data.providers.reduce((n, p) => n + p.answered, 0) : 0;
+  const issues = openFindings().filter(f => f.severity !== "info").length;
+  const facts = [
+    asked ? [`${named} of ${asked}`, "AI answers name you", "#ai_visibility"] : null,
+    [fmt(issues), issues === 1 ? "open issue to fix" : "open issues to fix", "#issues"],
+    d ? [`${d.resolved.length} fixed, ${d.new.length} new`, `since the last audit; ${d.persisting} still open`, "#issues"] : null,
+    [`${a.coverage}%`, `of our checks could be measured (${esc(s.confidence || "–")} confidence)`, "#evidence"],
+  ].filter(Boolean);
+  const name = SAMPLE ? "Sunrise Dental" : a.hostname;
+  return `<section class="rp-section" id="summary">
+    <div class="rp-hero">
+      <div class="rp-hero-text">
+        <p class="kicker">${SAMPLE ? "Sample report" : "Website and AI report"}</p>
+        <h1>${esc(name)}</h1>
+        <p class="when">${SAMPLE ? `${esc(a.hostname)} · ` : ""}${date(a.finished_at)} · ${pagesRead()}</p>
+        ${SAMPLE ? `<p class="lead">Sunrise Dental is a made-up clinic, and its website and the AI answers here are made up too. The checks, scores and fixes come from our real audit, so this is what a 180-Day Pass report looks like. Yours uses your own website and live AI answers, with a new one every Monday for 26 weeks.</p>
+        <div class="row no-print"><a class="btn primary" href="/signup?plan=180day">Get my report</a><a class="btn glassy" href="/#scan">Check my website free</a><button type="button" class="btn glassy" data-print>Download PDF</button></div>`
+        : `<div class="row no-print"><button class="btn primary" id="new-audit">Run a new audit</button><button type="button" class="btn glassy" data-print>Download PDF</button></div>`}
+      </div>
+      <div class="rp-hero-score">${ring(a.score)}<p><b>${word}</b>${s.capped ? `Capped from ${s.capped.from} because of critical issues.` : "Website health score"}</p></div>
+      <div class="rp-facts">${facts.map(([big, small, href]) => `<a href="${href}"><b>${big}</b><span>${small}</span></a>`).join("")}</div>
+    </div>
     ${blocked}${alerts}
-    <div class="grid cols-3">
-      <div class="card tile hero">
-        <div class="row between"><span class="label">Website Growth Health Score</span><span class="badge ${cls}">${word}</span></div>
-        <div class="value">${a.score}<small> /100</small></div>
-        <div class="meter" role="img" aria-label="Score ${a.score} out of 100"><div style="width:${a.score}%;background:var(--${cls || "line"})"></div></div>
-        <div class="delta">${s.capped ? `Capped from ${s.capped.from} because of critical issues.` : "Average of the measured categories."}</div>
-      </div>
-      <div class="card tile">
-        <div class="label">Audit coverage</div>
-        <div class="value">${a.coverage}<small>%</small></div>
-        <div class="delta">Confidence: <b>${esc(s.confidence || "–")}</b>. Share of checks we could measure; unmeasured checks don't affect the score.</div>
-      </div>
-      <div class="card tile">
-        <div class="label">Since the previous audit</div>
-        ${d ? `<div class="value"><span class="${d.resolved.length ? "up" : ""}">${d.resolved.length}</span><small> fixed · </small><span class="${d.new.length ? "down" : ""}">${d.new.length}</span><small> new</small></div><div class="delta">${d.persisting} still open.</div>`
-            : `<div class="value">–</div><div class="delta">${s.blocked ? "Changes show again once we can read your pages." : "This is the first audit. Changes show from the next one."}</div>`}
-      </div>
+    ${findingsPanel()}
+    <div class="rp-two">
+      <div class="card"><h3>Where you stand</h3>
+        <p class="rp-prose">${esc(s.executive_summary || "")}</p>
+        <p class="source">${SAMPLE ? "An example of the summary our AI analyst writes from an audit's findings." : `Written by ${esc(s.executive_summary_source || "HeyRanks")}, based only on this audit's measured findings.`}</p></div>
+      ${prios ? `<div class="card"><h3>Start with these</h3><ol class="rp-first">${prios}</ol></div>` : ""}
     </div>
-    ${aiAnswersStrip()}
-    <div class="grid cols-4" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr));margin-top:12px">
-      ${tiles.map(([l, v, k]) => `<div class="card tile"><div class="label">${l}</div><div class="value ${v && k === "good" ? "up" : v && k === "bad" ? "down" : ""}">${v ?? 0}</div></div>`).join("")}
-    </div>
-    <div class="grid cols-2" style="margin-top:12px;align-items:start">
-      <div class="card"><h3>Open issues by severity</h3><div id="ch-severity" style="margin-top:10px"></div></div>
-      <div class="card"><h3>Open issues by category</h3><div id="ch-category" style="margin-top:10px"></div></div>
-    </div>
-    <div class="card" style="margin-top:12px">
-      <h3>Summary</h3>
-      <p style="margin-top:6px;line-height:1.65">${esc(s.executive_summary || "")}</p>
-      <div class="source">Written by: ${esc(s.executive_summary_source || "HeyRanks")}. Based only on this audit's measured findings.</div>
-      ${prios ? `<h3 style="margin-top:16px">Fix these first</h3><ol class="steps-list" style="margin-top:6px">${prios}</ol>` : ""}
-      <div class="row no-print" style="margin-top:16px"><button class="btn primary sm" id="new-audit">Run a new audit</button><button class="btn ghost sm" data-print>Download PDF</button></div>
-    </div>`);
+    ${aiAnswersStrip()}</section>`;
+}
+
+const KINDS = [["critical", "Critical"], ["high", "High"], ["medium", "Medium"], ["low", "Low"], ["opportunity", "Opportunities"], ["info", "Info"]];
+/** Every open finding, counted once by kind and once by category. Both add up to the totals in the heading. */
+function findingsPanel() {
+  const open = openFindings(), n = k => open.filter(f => kindOf(f) === k).length;
+  const issues = open.filter(f => f.severity !== "info"), opp = n("opportunity"), info = n("info"), closed = R.findings.length - open.length;
+  const parts = [count(issues.length, "issue") + " to fix", opp && count(opp, "opportunity", "opportunities"), info && `${count(info, "info note")}`].filter(Boolean);
+  const cats = Object.entries(issues.reduce((m, f) => { (m[f.category] ||= []).push(f); return m; }, {})).sort((a, b) => b[1].length - a[1].length || catLabel(a[0]).localeCompare(catLabel(b[0])));
+  const max = Math.max(1, ...cats.map(([, l]) => l.length));
+  const goals = GOALS.map(([id, label, about]) => ({ id, label, about, n: open.filter(f => f.goal === id).length })).filter(g => g.n);
+  const bar = list => SEV_ORDER.map(([k, label]) => { const c = list.filter(f => f.severity === k).length; return c ? `<span class="seg ${k}" style="flex:${c}" title="${label}: ${c}"></span>` : ""; }).join("");
+  return `<div class="card rp-findings" id="findings-panel">
+    <h3>${count(open.length, "open finding")}</h3>
+    <p class="muted small">${parts.join(", ").replace(/, ([^,]*)$/, " and $1")}.${closed ? ` ${count(closed, "more is", "more are")} marked done or ignored.` : ""} Opportunities and info notes don't lower your score.</p>
+    <div class="rp-kinds">${KINDS.map(([k, label]) => `<button type="button" class="k-${k}" data-kind="${k}" ${n(k) ? "" : "disabled"}><b>${n(k)}</b><span>${label}</span></button>`).join("")}</div>
+    ${goals.length ? `<h4>What these ${count(open.length, "finding")} can improve</h4>
+    <ul class="rp-goals">${goals.map(g => `<li><button type="button" data-goal="${g.id}"><b>${g.n}</b><span><strong>${esc(g.label)}</strong>${esc(g.about)}</span></button></li>`).join("")}</ul>` : ""}
+    ${issues.length ? `<h4>The ${count(issues.length, "issue")} by category</h4>
+    <ul class="rp-cats">${cats.map(([c, list]) => `<li><a href="#${c}">${esc(catLabel(c))}</a><span class="track"><span class="fill" style="width:${(list.length / max * 100).toFixed(1)}%">${bar(list)}</span></span><b>${list.length}</b></li>`).join("")}</ul>
+    <ul class="seg-legend">${SEV_ORDER.filter(([k]) => n(k)).map(([k, label]) => `<li><i class="seg ${k}"></i>${label}</li>`).join("")}</ul>` : ""}</div>`;
 }
 
 /** Do AI assistants name this business? The answer from this audit, by assistant, and who they named instead. */
 function aiAnswersStrip() {
   const m = R.modules.ai_visibility;
   if (!m || !["ok", "partial"].includes(m.status)) return "";
-  const d = m.data, named = d.providers.reduce((s, p) => s + p.mentioned, 0), asked = d.providers.reduce((s, p) => s + p.answered, 0);
-  const cls = !asked ? "" : named / asked >= 0.5 ? "up" : named ? "" : "down";
-  const instead = (d.alternatives || []).slice(0, 3);
-  return `<a class="card ai-strip" href="#ai_visibility" style="margin-top:12px;display:block;color:inherit;text-decoration:none">
-    <div class="row between" style="align-items:flex-start;gap:16px;flex-wrap:wrap">
-      <div><div class="label">Do AI assistants recommend you?</div>
-        <div class="value ${cls}" style="font-size:1.9rem">${named}<small> of ${asked} answers mention you</small></div>
-        <div class="small muted" style="margin-top:4px">${d.providers.map(p => `${esc(p.label.replace(/ \(.*\)$/, ""))}: ${p.mentioned} of ${p.answered}`).join(" · ")}</div></div>
-      ${instead.length ? `<div style="min-width:200px"><div class="label">Mentioned instead of you</div><ol class="small" style="margin:6px 0 0 18px">${instead.map(x => `<li><b>${esc(x.name)}</b> <span class="muted">in ${x.answers} answer${x.answers === 1 ? "" : "s"}</span></li>`).join("")}</ol></div>` : ""}
-    </div><div class="small" style="margin-top:8px">See every question, answer and what to change →</div></a>`;
+  const d = m.data, asked = d.providers.reduce((s, p) => s + p.answered, 0);
+  if (!asked) return "";
+  const you = d.providers.reduce((s, p) => s + p.mentioned, 0);
+  const rows = [{ name: SAMPLE ? "Sunrise Dental (you)" : `${R.settings.brand || R.audit.hostname} (you)`, answers: you, you: true }, ...(d.alternatives || []).slice(0, 3)];
+  return `<div class="card ai-strip"><div class="row between"><h3>Who AI assistants name</h3><a class="small" href="#ai_visibility">See every question and answer</a></div>
+    <p class="muted small">We asked ${esc(d.providers.map(p => p.label.replace(/ \(.*\)$/, "")).join(" and "))} your customers' questions and got ${count(asked, "answer")}. Each bar is the number of answers that name the business.</p>
+    <div class="rp-dots">${rows.map(x => `<div class="${x.you ? "you" : ""}"><span>${esc(x.name)}</span><span class="dots" aria-hidden="true">${asked <= 24 ? Array.from({ length: asked }, (_, i) => `<i class="${i < x.answers ? "on" : ""}"></i>`).join("") : `<i class="on" style="flex:${x.answers}"></i><i style="flex:${asked - x.answers}"></i>`}</span><b>${x.answers} of ${asked}</b></div>`).join("")}</div></div>`;
 }
 
 function healthSection() {
-  const rows = R.category_meta.filter(c => c.weight).map(c => {
-    const v = R.categories[c.id] || {}, [cls, word] = band(v.score);
-    return `<div class="cat-row"><a href="#${c.id}">${esc(c.label)}</a>
-      <div class="meter" role="img" aria-label="${esc(c.label)}: ${v.score ?? "not measured"}"><div style="width:${v.score ?? 0}%;background:var(--${cls || "line"})"></div></div>
-      <span class="num">${v.score ?? "–"}</span>
-      <span class="muted small">${v.score === null || v.score === undefined ? "Not measured" : `${word} · ${v.passed}/${v.measured} checks pass · coverage ${v.coverage}%`} · weight ${c.weight}%</span></div>`;
+  const cards = R.category_meta.filter(c => c.weight).map(c => {
+    const v = R.categories[c.id] || {}, [cls, word] = band(v.score), none = v.score === null || v.score === undefined;
+    return `<a class="card rp-cat" href="#${c.id}"><span class="row between"><b>${esc(c.label)}</b><span class="badge ${cls}">${word}</span></span>
+      <span class="big">${v.score ?? "–"}<small>${none ? "" : " /100"}</small></span>
+      <span class="meter" aria-hidden="true"><span style="width:${v.score ?? 0}%;background:var(--${cls || "line"})"></span></span>
+      <span class="muted small">${none ? "Not measured" : `${v.passed} of ${v.measured} checks pass`} · counts for ${c.weight}%</span></a>`;
   }).join("");
-  return section("health", "Website health", "Each category's score is the share of its measured checks that pass. The overall score weights them as shown.", `
-    <div class="card">${rows}</div>
+  return section("health", "Website health", `Checks don't all count the same: bigger problems cost more points, and a check that is partly right earns part of its points. That's why a category can score high with a few checks failing. The overall score of ${R.audit.score} is the weighted average of these ${R.category_meta.filter(c => c.weight).length} scores${R.summary.capped ? `, capped because of critical issues` : ""}.`, `
+    <div class="rp-cards">${cards}</div>
     ${R.history.length > 1 ? `<div class="card" style="margin-top:12px"><h3>Score across audits</h3><div class="chart" id="history-chart" style="margin-top:8px"></div>
       <table class="print-only" style="margin-top:8px"><tbody>${R.history.map(h => `<tr><td>${date(h.finished_at)}</td><td class="num">${h.score}</td></tr>`).join("")}</tbody></table></div>` : ""}`);
 }
 
 function criticalSection() {
   const list = R.findings.filter(f => f.severity === "critical" || f.severity === "high");
-  return section("critical", "Critical and high-priority issues", "The problems most likely to cost you visitors, enquiries or email delivery.",
+  return section("critical", "Fix first: critical and high-priority issues", "The problems most likely to cost you visitors, enquiries or email delivery.",
     list.length ? list.map(issueCard).join("") : `<div class="card"><b class="up">No critical or high-priority issues.</b></div>`);
 }
 
 function catSection(id, intro, extra = "") {
-  const v = R.categories[id];
-  const own = R.findings.filter(f => f.category === id);
-  const [cls, word] = band(v?.score);
-  const head = v ? `<div class="row" style="margin-bottom:12px"><span class="badge ${cls}">${v.score ?? "–"}/100 · ${word}</span><span class="muted small">${v.passed} of ${v.measured} measured checks pass${v.measured < v.checks ? ` · ${v.checks - v.measured} not measured` : ""}</span></div>` : "";
-  return section(id, catLabel(id), intro, head + (own.length ? own.map(issueCard).join("") : `<div class="card"><b class="up">No issues found in this category.</b></div>`) + extra);
+  const v = R.categories[id], own = R.findings.filter(f => f.category === id), [cls, word] = band(v?.score);
+  const n = kind => own.filter(f => kindOf(f) === kind).length, ideas = n("opportunity"), info = n("info"), issues = own.length - ideas - info;
+  const says = [issues ? count(issues, "issue") : "No issues", ideas && count(ideas, "opportunity", "opportunities"), info && count(info, "info note"), v && v.measured < v.checks && `${count(v.checks - v.measured, "check")} not measured`].filter(Boolean).join(" · ");
+  return `<details class="rp-section rp-fold" id="${id}"><summary><span class="t"><h3>${esc(catLabel(id))}</h3><span class="muted small">${says}</span></span>${v ? `<span class="score ${cls}"><b>${v.score ?? "–"}</b><span>${word}</span></span>` : ""}</summary>
+    <div class="in"><p class="muted small">${intro}${v ? ` ${v.passed} of ${count(v.measured, "measured check")} pass.` : ""}</p>${own.length ? own.map(issueCard).join("") : `<div class="card"><b class="up">No issues found in this category.</b></div>`}${extra}</div></details>`;
 }
 
 /** The homepage read the way an expert would: each point with the owner's own words and new text to paste. */
@@ -365,14 +397,14 @@ function performanceExtra() {
   <div class="grid cols-2" style="margin-top:12px;align-items:start">
     <div class="card"><h3>Lighthouse scores (lab)</h3><div class="table-wrap"><table style="margin-top:8px"><thead><tr><th></th><th class="num">Mobile</th><th class="num">Desktop</th></tr></thead><tbody>
       ${[["Performance", "performance"], ["Accessibility", "accessibility"], ["Best practices", "best_practices"], ["SEO", "seo"]].map(([l, k]) => `<tr><td>${l}</td><td class="num">${sc(mobile, k)}</td><td class="num">${sc(desktop, k)}</td></tr>`).join("")}</tbody></table></div></div>
-    <div class="card"><h3>Core Web Vitals (mobile)</h3><div class="table-wrap"><table style="margin-top:8px"><thead><tr><th>Metric</th><th class="num">Lab</th><th class="num">Field p75</th><th class="num">Good</th></tr></thead><tbody>
+    ${mobile.field ? `<div class="card"><h3>Lab test and real visitors (mobile)</h3><div class="table-wrap"><table style="margin-top:8px"><thead><tr><th>Metric</th><th class="num">Lab</th><th class="num">Field p75</th><th class="num">Good</th></tr></thead><tbody>
       ${row("Largest Contentful Paint", ms(mobile.lab.lcp_ms), ms(mobile.field?.lcp_ms), "≤ 2.5 s")}
       ${row("Interaction to Next Paint", "<span class=muted>field only</span>", ms(mobile.field?.inp_ms), "≤ 200 ms")}
       ${row("Cumulative Layout Shift", mobile.lab.cls?.toFixed(2) ?? "–", mobile.field?.cls?.toFixed(2) ?? "–", "≤ 0.1")}
       ${row("Total Blocking Time", ms(mobile.lab.tbt_ms), "–", "≤ 200 ms")}
-      ${row("First Contentful Paint", ms(mobile.lab.fcp_ms), ms(mobile.field?.fcp_ms), "≤ 1.8 s")}</tbody></table></div><p class="source">${esc(fieldNote)}</p></div>
+      ${row("First Contentful Paint", ms(mobile.lab.fcp_ms), ms(mobile.field?.fcp_ms), "≤ 1.8 s")}</tbody></table></div><p class="source">${esc(fieldNote)}</p></div>` : ""}
+  ${mobile.opportunities.length ? `<div class="card"><h3>What Lighthouse suggests (mobile)</h3><ul class="steps-list small" style="margin-top:6px">${mobile.opportunities.map(o => `<li>${esc(o.title)}${o.display ? ` <span class="muted">· ${esc(o.display)}</span>` : ""}${o.savings_ms ? ` <span class="muted">· ~${ms(o.savings_ms)} potential saving</span>` : ""}</li>`).join("")}</ul></div>` : ""}
   </div>
-  ${mobile.opportunities.length ? `<div class="card" style="margin-top:12px"><h3>What Lighthouse suggests (mobile)</h3><ul class="steps-list small" style="margin-top:6px">${mobile.opportunities.map(o => `<li>${esc(o.title)}${o.display ? ` <span class="muted">· ${esc(o.display)}</span>` : ""}${o.savings_ms ? ` <span class="muted">· ~${ms(o.savings_ms)} potential saving</span>` : ""}</li>`).join("")}</ul></div>` : ""}
   <p class="source">Source: ${esc(m.source)}, Lighthouse ${esc(mobile.lighthouse_version || "")}. Lab tests run on a simulated mid-range phone and throttled network; real visitors may be faster or slower.</p>`;
 }
 
@@ -382,7 +414,7 @@ function securityExtra() {
   const h = f.headers || {};
   const t = f.tls, dm = f.domain;
   return `<div class="grid cols-2" style="margin-top:14px;align-items:start">
-    <div class="card"><h3>Response headers (homepage)</h3><dl class="kv-list" style="margin-top:8px">${Object.entries(h).filter(([k]) => k !== "x-robots-tag").map(([k, v]) => `<div><dt>${esc(k)}</dt><dd class="${v ? "" : "down"}">${v ? esc(v.length > 60 ? v.slice(0, 60) + "…" : v) : "missing"}</dd></div>`).join("")}</dl></div>
+    <div class="card"><h3>Response headers (homepage)</h3><dl class="kv-list" style="margin-top:8px">${Object.entries(h).filter(([k, v]) => k !== "x-robots-tag" && (v || k !== "content-security-policy-report-only")).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd class="${v ? "" : "down"}">${v ? esc(v.length > 60 ? v.slice(0, 60) + "…" : v) : "missing"}</dd></div>`).join("")}</dl></div>
     <div class="card"><h3>Certificate and domain</h3><dl class="kv-list" style="margin-top:8px">
       <div><dt>Certificate</dt><dd>${t ? `${t.authorized ? "trusted" : `<span class="down">not trusted</span>`} · ${esc(t.issuer || "")}` : "not inspected"}</dd></div>
       ${t?.valid_to ? `<div><dt>Valid until</dt><dd class="${t.days_left < 14 ? "down" : ""}">${date(t.valid_to)} (${t.days_left} d)</dd></div>` : ""}
@@ -398,12 +430,12 @@ function emailExtra() {
   return `<div class="card" style="margin-top:14px"><h3>DNS records for ${esc(e.domain)}</h3>
     <p class="small muted">Email records belong to your organizational domain (${esc(e.domain)})${e.host !== e.domain ? `, not to the web host ${esc(e.host)}` : ""}, so that's where we looked.</p>
     <dl class="kv-list" style="margin-top:10px">
-      <div><dt>SPF</dt><dd>${e.spf.length ? e.spf.map(esc).join("<br>") : `<span class="down">none on ${esc(e.domain)}</span>`}</dd></div>
+      <div><dt>SPF</dt><dd>${e.spf.length ? e.spf.map(esc).join("<br>") : `<span class="down">no SPF record published on ${esc(e.domain)}</span>`}</dd></div>
       ${e.spf_subdomains?.length ? `<div><dt>SPF on sending subdomains</dt><dd>${e.spf_subdomains.map(s => `${esc(s.name)}: ${esc(s.record)}`).join("<br>")}</dd></div>` : ""}
       ${e.dmarc_host_record ? `<div><dt>DMARC at _dmarc.${esc(e.dmarc_host_domain)}</dt><dd>${esc(e.dmarc_host_record)} <span class="muted">(covers @${esc(e.dmarc_host_domain)} only)</span></dd></div>` : ""}
       ${e.spf_lookups !== null && e.spf_lookups !== undefined ? `<div><dt>SPF DNS lookups</dt><dd class="${e.spf_lookups > 10 ? "down" : ""}">${e.spf_lookups} of 10</dd></div>` : ""}
-      <div><dt>DMARC</dt><dd>${e.dmarc.length ? `${e.dmarc.map(esc).join("<br>")} <span class="muted">(_dmarc.${esc(e.dmarc_domain)})</span>` : `<span class="down">none</span>`}</dd></div>
-      <div><dt>MX</dt><dd>${e.mx.length ? e.mx.map(esc).join("<br>") : "none"}</dd></div>
+      <div><dt>DMARC</dt><dd>${e.dmarc.length ? `${e.dmarc.map(esc).join("<br>")} <span class="muted">(_dmarc.${esc(e.dmarc_domain)})</span>` : `<span class="down">no record published at _dmarc.${esc(e.domain)}</span>`}</dd></div>
+      <div><dt>MX</dt><dd>${e.mx.length ? e.mx.map(esc).join("<br>") : "no MX records"}</dd></div>
       <div><dt>Mailbox provider</dt><dd>${e.provider ? `${esc(e.provider.name)} <span class="muted">(from ${e.provider.via === "mx" ? "MX" : "SPF"}: ${esc(e.provider.evidence)})</span>` : "couldn't be identified from DNS"}</dd></div>
       ${e.senders?.length ? `<div><dt>Other senders in SPF</dt><dd>${e.senders.map(esc).join(", ")}</dd></div>` : ""}
       <div><dt>DKIM</dt><dd>${e.dkim_found.length ? `key found at: ${e.dkim_found.map(esc).join(", ")}` : `not found at the ${e.dkim_probed.length} common selectors tested (not proof it's missing)`}</dd></div>
@@ -445,7 +477,7 @@ function competitorsSection() {
   const cell = v => (v === null || v === undefined ? "–" : v);
   const capped = v => (v === null || v === undefined ? "–" : v >= 500 ? "500+" : v); // sitemaps are read up to 500 URLs
   const gaps = R.findings.filter(f => f.category === "competitors");
-  return section("competitors", "Competitor analysis", `Homepage checks run by HeyRanks on ${date(m.fetched_at)}. Scores use the same method as yours.`, `
+  return section("competitors", "Competitor analysis", `Homepage checks run by HeyRanks on ${date(m.fetched_at)}. Scores use the same method as yours, but for homepages only, so yours here (${d.self.score ?? "–"}) differs from your whole-website score (${R.audit.score}).`, `
     <div class="grid cols-2" style="margin-top:12px;align-items:start">
       <div class="card"><h3>Homepage score</h3><div id="ch-comp-score" style="margin-top:10px"></div></div>
       <div class="card"><h3>Mobile speed (Lighthouse)</h3><div id="ch-comp-speed" style="margin-top:10px"></div></div>
@@ -477,26 +509,26 @@ function visibilitySection() {
   if (!m || !["ok", "partial"].includes(m.status)) return section("ai_visibility", "AI search visibility", "Whether AI assistants mention your business when asked your customers' questions.", unavailable(m) + wordsCard() + form);
   const d = m.data;
   const brandQ = d.results.filter(r => r.brand_question && !r.error);
-  const sentiments = d.results.filter(r => r.sentiment);
+  const sentiments = d.results.filter(r => r.sentiment && !r.brand_question);
   return section("ai_visibility", "AI search visibility", `Asked on ${date(m.fetched_at)}${m.reused ? " (reused from an earlier audit to keep costs down)" : ""} through each provider's API. Consumer apps with web search, memory or personalisation can answer differently, and answers change over time.`, `
     <div class="grid cols-3">
       <div class="card tile"><div class="label">Mentioned in answers</div><div class="value">${d.score ?? "–"}<small>${d.score !== null ? "%" : ""}</small></div><div class="delta">${d.providers.reduce((s, p) => s + p.mentioned, 0)} of ${d.sample_size} answers · confidence <b>${esc(d.confidence)}</b> (small sample)</div></div>
-      <div class="card tile"><div class="label">Assistants asked</div><div class="value">${d.providers.length}</div><div class="delta">${d.providers.map(p => esc(p.label)).join(", ")}</div></div>
-      <div class="card tile"><div class="label">Sentiment where mentioned</div><div class="value">${sentiments.length ? sentiments.filter(r => r.sentiment === "positive").length + "<small> positive</small>" : "–"}</div><div class="delta">${d.sentiment === "ok" ? `${sentiments.length} passage${sentiments.length === 1 ? "" : "s"} rated by Claude` : d.sentiment === "unavailable" ? "Not assessed in this report" : "Couldn't be assessed this time"}</div></div>
+      <div class="card tile"><div class="label">Assistants asked</div><div class="value">${d.providers.length}</div><div class="delta">${d.providers.map(p => esc(p.label.replace(/ \(.*\)$/, ""))).join(", ")}</div></div>
+      <div class="card tile"><div class="label">Sentiment where mentioned</div><div class="value">${sentiments.length ? sentiments.filter(r => r.sentiment === "positive").length + "<small> positive</small>" : "–"}</div><div class="delta">${d.sentiment === "ok" ? sentiments.length ? `of ${count(sentiments.length, "answer")} that ${sentiments.length === 1 ? "names" : "name"} you, rated by Claude` : "No answer names you yet" : d.sentiment === "unavailable" ? "Not assessed in this report" : "Couldn't be assessed this time"}</div></div>
     </div>
     ${wordsCard()}
     ${R.findings.filter(f => f.category === "ai_visibility").map(issueCard).join("")}
-    <div class="card" style="margin-top:12px"><h3>By assistant</h3><div class="table-wrap"><table style="margin-top:8px"><thead><tr><th>Assistant</th><th>Model</th><th class="num">Answers</th><th class="num">Mentioned you</th><th>Mode</th></tr></thead><tbody>
-      ${d.providers.map(p => `<tr><td>${esc(p.label)}</td><td>${esc(p.model || "–")}</td><td class="num">${p.answered}${p.errors ? ` <span class="muted">(${p.errors} failed)</span>` : ""}</td><td class="num">${p.mentioned}${p.rate !== null ? ` (${p.rate}%)` : ""}</td><td>${p.grounded ? "web search + citations" : "model knowledge"}</td></tr>`).join("")}</tbody></table></div></div>
+    <div class="card" style="margin-top:12px"><h3>By assistant</h3><div class="table-wrap"><table style="margin-top:8px"><thead><tr><th>Assistant</th><th>Model</th><th class="num">Answers</th><th class="num">Mentioned you</th><th>How it answered</th></tr></thead><tbody>
+      ${d.providers.map(p => `<tr><td>${esc(p.label)}</td><td>${esc(p.model || "–")}</td><td class="num">${p.answered}${p.errors ? ` <span class="muted">(${p.errors} failed)</span>` : ""}</td><td class="num">${p.mentioned}${p.rate !== null ? ` (${p.rate}%)` : ""}</td><td>${p.grounded ? "searched the web" : "from memory, no web search"}</td></tr>`).join("")}</tbody></table></div></div>
     ${(d.share_of_voice || []).some(r => r.answers) ? `<div class="card" style="margin-top:12px"><h3>Share of voice (you vs the competitors you track)</h3>
       <div id="ch-sov" style="margin-top:10px"></div>
       <p class="small muted" style="margin-top:10px">Each business counted once per answer. Based on ${d.sample_size} answer${d.sample_size === 1 ? "" : "s"} to your questions, not the whole market.${d.avg_position ? ` When you're mentioned, you're placed <b>#${d.avg_position}</b> on average among these businesses (1 = first).` : ""}</p>
       <div class="table-wrap"><table style="margin-top:8px"><thead><tr><th>Business</th><th class="num">Answers naming them</th><th class="num">Share</th></tr></thead><tbody>
       ${d.share_of_voice.map(r => `<tr><td>${r.you ? `<b>${esc(r.name)} (you)</b>` : esc(r.name)}</td><td class="num">${r.answers} of ${d.sample_size}</td><td class="num">${r.share ?? "–"}%</td></tr>`).join("")}</tbody></table></div></div>` : ""}
-    ${d.competitors.length ? `<div class="card" style="margin-top:12px"><h3>Competitors mentioned</h3><div class="table-wrap"><table style="margin-top:8px"><thead><tr><th>Competitor</th><th class="num">Answers mentioning them</th></tr></thead><tbody>${d.competitors.map(c => `<tr><td>${esc(c.domain)}</td><td class="num">${c.mentioned}${c.rate !== null ? ` (${c.rate}%)` : ""}</td></tr>`).join("")}</tbody></table></div></div>` : ""}
+    ${d.competitors.length && !(d.share_of_voice || []).some(r => r.answers) ? `<div class="card" style="margin-top:12px"><h3>Competitors mentioned</h3><div class="table-wrap"><table style="margin-top:8px"><thead><tr><th>Competitor</th><th class="num">Answers mentioning them</th></tr></thead><tbody>${d.competitors.map(c => `<tr><td>${esc(c.domain)}</td><td class="num">${c.mentioned}${c.rate !== null ? ` (${c.rate}%)` : ""}</td></tr>`).join("")}</tbody></table></div></div>` : ""}
     ${alternativesCard(d.alternatives || [])}
     ${wrongFactsCard(R.modules.wrong_facts)}
-    <div class="card" style="margin-top:12px"><h3>Every answer</h3>${d.results.map(r => `<details class="ans"><summary>${r.error ? `<span class="badge">Failed</span>` : r.brand_mentioned ? `<span class="badge good">Mentioned</span>` : `<span class="badge">Not mentioned</span>`} <b>${esc(r.provider_label)}</b> · ${esc(r.question)}</summary>
+    <div class="card" style="margin-top:12px"><h3>Every answer</h3>${d.results.map(r => `<details class="ans"><summary>${r.error ? `<span class="badge">Failed</span>` : r.brand_question ? `<span class="badge">Asked by name</span>` : r.brand_mentioned ? `<span class="badge good">Mentioned</span>` : `<span class="badge">Not mentioned</span>`} <b>${esc(r.provider_label)}</b> · ${esc(r.question)}</summary>
       ${r.error ? `<p class="small muted">${esc(r.error)}</p>` : `<p class="small muted">${esc(r.model || "")} · ${date(r.asked_at)}${r.sentiment ? ` · sentiment: <b>${esc(r.sentiment)}</b>${r.sentiment_reason ? ` (“${esc(r.sentiment_reason)}”)` : ""}` : ""}${r.competitors.length ? ` · competitors named: ${r.competitors.map(esc).join(", ")}` : ""}</p>
       <blockquote>${esc(r.answer)}</blockquote>${r.citations.length ? `<p class="small">Citations: ${r.citations.map(u => link(u)).join(" · ")}</p>` : ""}`}</details>`).join("")}</div>
     ${brandQ.length ? `<p class="source">The “What do you know about…” question checks whether assistants recognise your business; it isn't counted in the mention rate.</p>` : ""}
@@ -528,10 +560,11 @@ function alternativesCard(alts) {
     if (dirs.length) return dirs.map(esc).join(", ");
     return sm.slice(0, 3).map(s => link(s.url, host(s.url) || s.url)).join(" · ") || "–";
   };
+  const cited = alts.some(a => (a.source_map || []).length);
   const anyDir = alts.some(a => (a.source_map || []).some(s => s.directory));
-  return `<div class="card" style="margin-top:12px"><h3>Who the assistants mentioned instead</h3><div class="table-wrap"><table style="margin-top:8px"><thead><tr><th>Business</th><th class="num">Answers</th><th>Named by</th><th>Sources cited</th></tr></thead><tbody>
-    ${alts.slice(0, 10).map(a => `<tr><td>${a.website ? link(`https://${a.website}/`, a.name) : esc(a.name)}</td><td class="num">${a.answers}</td><td class="small wrap">${esc((a.named_by || []).join(", "))}</td><td class="small wrap">${sources(a)}</td></tr>`).join("")}</tbody></table></div>
-    <p class="source">Sources come only from assistants that search the web (such as Perplexity).${anyDir ? " A directory listed here is likely where the assistant found that business: a complete listing there helps you too." : ""}</p></div>`;
+  return `<div class="card" style="margin-top:12px"><h3>Who the assistants mentioned instead</h3><div class="table-wrap"><table style="margin-top:8px"><thead><tr><th>Business</th><th class="num">Answers</th><th>Named by</th>${cited ? "<th>Sources cited</th>" : ""}</tr></thead><tbody>
+    ${alts.slice(0, 10).map(a => `<tr><td>${a.website ? link(`https://${a.website}/`, a.name) : esc(a.name)}</td><td class="num">${a.answers}</td><td class="small wrap">${esc((a.named_by || []).join(", "))}</td>${cited ? `<td class="small wrap">${sources(a)}</td>` : ""}</tr>`).join("")}</tbody></table></div>
+    ${!cited ? "" : `<p class="source">Sources come only from assistants that search the web (such as Perplexity).${anyDir ? " A directory listed here is likely where the assistant found that business: a complete listing there helps you too." : ""}</p>`}</div>`;
 }
 
 /** Answers that contradict the name, phone or address in the homepage's JSON-LD (Claude compares them). */
@@ -598,20 +631,24 @@ function roadmapSection() {
   if (stages.length && !stages[0].stage) return section("roadmap", "Your 30-day growth roadmap", "Built only from this audit's findings, most important first. Tick tasks off as you go; ticks are kept for the next audit.", stages.map(w => `
     <div class="week"><h3>Week ${w.week}: ${esc(w.theme)}</h3>${w.focus ? `<p class="small muted" style="margin-top:2px">${esc(w.focus)}</p>` : ""}
       ${w.tasks.length ? w.tasks.map(taskHtml).join("") : `<p class="small muted" style="margin-top:6px">Nothing for this week from this audit.</p>`}
-      ${w.more ? `<p class="small muted" style="margin-top:6px">+ ${w.more} more in <a href="#issues">All issues</a>.</p>` : ""}</div>`).join(""));
+      ${w.more ? `<p class="small muted" style="margin-top:6px">+ ${w.more} more in <a href="#issues">All findings</a>.</p>` : ""}</div>`).join(""));
   const plan = R.summary.plan || { week: 1, weeks: 26 };
+  if (!stages.length) return section("roadmap", "Your plan", "", `<div class="card">There is nothing to plan from this audit.</div>`);
   const cur = stages.find(s => s.status === "current") || stages[0];
   // This week: what's still open from earlier stages first, then this stage's own tasks.
   const now = [...stages.filter(s => s.status === "past"), cur].flatMap(s => s.tasks).filter(t => t.kind !== "habit" && t.progress !== "done").slice(0, 5);
   const span = s => s.weeks[0] === s.weeks[1] ? `Week ${s.weeks[0]}` : `Weeks ${s.weeks[0]}–${s.weeks[1]}`;
   return section("roadmap", `Your ${plan.weeks}-week plan`, "Six steps towards being the business AI assistants name, built from this audit. Every weekly audit rebuilds it from what is still open, and ticks are kept.", `
-    <div class="card" style="border-color:var(--series)"><h3>This week (week ${plan.week} of ${plan.weeks}): ${esc(cur.theme)}</h3>
+    <div class="card rp-week"><p class="kicker">This week · week ${plan.week} of ${plan.weeks}</p><h3>${esc(cur.theme)}</h3>
       <p class="small muted" style="margin-top:2px">${esc(cur.focus || cur.why)}</p>
       ${now.length ? now.map(taskHtml).join("") : `<p class="small" style="margin-top:8px">Nothing open for this step. Look ahead to the next one below, or keep up the weekly habits.</p>`}</div>
-    ${stages.map(s => `<div class="week${s.status === "past" ? " is-past" : ""}"><h3>${span(s)}: ${esc(s.theme)}${s.status === "current" ? ` <span class="badge good">Now</span>` : ""}</h3>
-      <p class="small muted" style="margin-top:2px">${esc(s.focus || s.why)}</p>
-      ${s.tasks.length ? s.tasks.map(taskHtml).join("") : `<p class="small muted" style="margin-top:6px">${s.status === "past" ? "Done: nothing open from this step." : "Nothing found for this step in this audit."}</p>`}
-      ${s.more ? `<p class="small muted" style="margin-top:6px">+ ${s.more} more in <a href="#issues">All issues</a>.</p>` : ""}</div>`).join("")}`);
+    <ol class="rp-stages">${stages.map(s => {
+      // This week's tasks are in the card above, so the current step lists only what comes after them.
+      const tasks = s.status === "current" ? s.tasks.filter(t => !now.includes(t)) : s.tasks, total = tasks.length + (s.more || 0);
+      const head = `<span class="t"><b>${esc(s.theme)}</b><span class="muted small">${span(s)}${s.status === "current" ? " · now" : ""}</span></span><span class="n">${total ? `${total}${s.status === "current" ? " more" : ""} ${total === 1 ? "task" : "tasks"}` : s.status === "past" ? "Done" : s.status === "current" ? "In the list above" : "Nothing to do"}</span>`;
+      return `<li class="is-${s.status}">${total ? `<details><summary>${head}</summary><div class="in"><p class="small muted">${esc(s.focus || s.why)}</p>${tasks.map(taskHtml).join("")}
+        ${s.more ? `<p class="small muted" style="margin-top:6px">+ ${s.more} more in <a href="${s.stage === 4 ? "#content" : "#issues"}">${s.stage === 4 ? "Content" : "All findings"}</a>.</p>` : ""}</div></details>` : `<div class="row between">${head}</div>`}</li>`;
+    }).join("")}</ol>`);
 }
 
 /** One plan task. Fixes link to their issue and can be ticked; writing and habits are advice with no tick box. */
@@ -619,9 +656,9 @@ function taskHtml(t) {
   const fix = !!t.fingerprint;
   return `<div class="task ${t.progress === "done" ? "is-done" : ""}">
     ${fix ? `<input type="checkbox" data-task="${esc(t.fingerprint)}" ${t.progress === "done" ? "checked" : ""} aria-label="Mark done: ${esc(t.title)}">` : `<span aria-hidden="true" style="width:16px;flex:none;text-align:center">${t.kind === "habit" ? "↻" : "✎"}</span>`}
-    <div style="min-width:0"><div>${fix ? `${sevBadge(t.priority)} <a href="#issue=${encodeURIComponent(t.fingerprint)}" data-open="${esc(t.fingerprint)}" class="t-title"><b>${esc(t.title)}</b></a>` : `<b>${esc(t.title)}</b>`}</div>
+    <div style="min-width:0"><div>${fix ? `${sevBadge(kindOf(R.findings.find(f => f.fingerprint === t.fingerprint) || { severity: t.priority }))} <a href="#issue=${encodeURIComponent(t.fingerprint)}" data-open="${esc(t.fingerprint)}" class="t-title"><b>${esc(t.title)}</b></a>` : `<b>${esc(t.title)}</b>`}</div>
       <div class="small" style="margin-top:4px"><b>Do:</b> ${esc(t.action)}</div>
-      ${t.outcome || t.time ? `<div class="small muted" style="margin-top:2px">${t.outcome ? `<b>Outcome:</b> ${esc(t.outcome)} · ` : ""}<b>Time:</b> ${esc(t.time || "–")}${t.affected?.length ? ` · ${t.affected.length} page${t.affected.length === 1 ? "" : "s"}` : ""}</div>` : ""}
+      ${t.outcome || t.time ? `<div class="small muted" style="margin-top:2px">${t.outcome ? `<b>Outcome:</b> ${esc(t.outcome)} · ` : ""}<b>Time:</b> ${esc(t.time || "–")}${t.affected?.length ? ` · ${count(t.affected_count ?? t.affected.length, "page")}` : ""}</div>` : ""}
       ${t.verify ? `<div class="small muted" style="margin-top:2px"><b>Check it worked:</b> ${esc(t.verify)}</div>` : ""}</div></div>`;
 }
 
@@ -631,7 +668,7 @@ function structureExtra() {
   return `<div class="grid cols-2" style="margin-top:12px;align-items:start">
     <div class="card"><h3>Crawled pages by HTTP status</h3><div id="ch-status" style="margin-top:10px"></div></div>
     <div class="card"><h3>Pages by clicks from the homepage</h3><div id="ch-depth" style="margin-top:10px"></div><p class="source">Pages more than 3 clicks deep are harder for search engines and visitors to find.</p></div>
-    <div class="card"><h3>Words per page</h3><div id="ch-words" style="margin-top:10px"></div><p class="source">Thin pages (under 300 words) often struggle to rank for anything competitive.</p></div>
+    <div class="card"><h3>Words per page</h3><div id="ch-words" style="margin-top:10px"></div><p class="source">Pages under 300 words often struggle to rank for anything competitive. Contact and legal pages can be short, so they aren't counted as a problem.</p></div>
     <div class="card"><h3>Pages with the most issues</h3><div id="ch-page-issues" style="margin-top:10px"></div></div>
   </div>
   <div class="row no-print" style="justify-content:flex-end;margin-top:8px"><button type="button" class="btn ghost sm" data-csv="pages">Export crawled pages (CSV)</button></div>`;
@@ -640,28 +677,18 @@ function structureExtra() {
 const SEV_ORDER = [["critical", "Critical"], ["high", "High"], ["medium", "Medium"], ["low", "Low"]];
 const bucket = (values, edges) => edges.map(([label, lo, hi]) => ({ label, value: values.filter(v => v >= lo && v <= hi).length }));
 const pathOf = u => { try { const x = new URL(u); return (x.pathname + x.search) || "/"; } catch { return u; } };
-const STATUS_LABEL = { "2xx": "2xx OK", "3xx": "3xx Redirect", "4xx": "4xx Not found / blocked", "5xx": "5xx Server error" };
+const STATUS_LABEL = { "2xx": "2xx OK", "3xx": "3xx Redirect", "4xx": "4xx Not found or blocked", "5xx": "5xx Server error" };
 
 /** Every chart is drawn from data already in this report; anything not measured is left out, never estimated. */
 function drawCharts() {
   const box = id => document.getElementById(id);
-  const open = openFindings().filter(f => f.severity !== "info");
-  if (box("ch-severity")) segmentBar(box("ch-severity"), SEV_ORDER.map(([k, label]) => ({ label, cls: k, value: open.filter(f => f.severity === k).length })),
-    { label: "Open issues by severity", empty: "No open issues." });
-  if (box("ch-category")) {
-    const counts = {};
-    open.forEach(f => { counts[f.category] = (counts[f.category] || 0) + 1; });
-    hbarChart(box("ch-category"), Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 8)
-      .map(([c, n]) => ({ label: catLabel(c), value: n, tip: `${catLabel(c)}: ${n} open issue${n === 1 ? "" : "s"}` })),
-      { label: "Open issues by category", empty: "No open issues." });
-  }
   if (box("ch-status") && R.pages?.length) {
     const P = R.pages;
     const byStatus = P.reduce((m, p) => { const k = p.status ? `${String(p.status)[0]}xx` : "No response"; m[k] = (m[k] || 0) + 1; return m; }, {});
     hbarChart(box("ch-status"), Object.entries(byStatus).sort().map(([k, n]) => ({ label: STATUS_LABEL[k] || k, value: n, you: k === "2xx" })), { label: "Crawled pages by HTTP status" });
     const depths = P.map(p => p.depth).filter(d => d !== null && d !== undefined);
     hbarChart(box("ch-depth"), bucket(depths, [["Homepage", 0, 0], ["1 click", 1, 1], ["2 clicks", 2, 2], ["3 clicks", 3, 3], ["4+ clicks", 4, Infinity]]), { label: "Pages by click depth" });
-    const words = P.map(p => p.words).filter(w => w !== null && w !== undefined);
+    const words = P.filter(p => p.status === 200).map(p => p.words).filter(w => w !== null && w !== undefined);
     hbarChart(box("ch-words"), bucket(words, [["Under 300", 0, 299], ["300–599", 300, 599], ["600–1,199", 600, 1199], ["1,200+", 1200, Infinity]]), { label: "Words per page" });
     hbarChart(box("ch-page-issues"), P.filter(p => p.issues).sort((a, b) => b.issues - a.issues).slice(0, 8).map(p => ({ label: pathOf(p.url), value: p.issues, tip: p.url })),
       { label: "Pages with the most issues", empty: "No page-level issues found." });
@@ -674,7 +701,7 @@ function drawCharts() {
     const row = (name, [value, source], good, poor, unit, scaleMax) => ({ name, value, source, good, poor, unit, scaleMax });
     vitalsChart(box("ch-vitals"), [
       row("Largest Contentful Paint", pick(f.lcp_ms, m.lab.lcp_ms), 2500, 4000, "ms", 6000),
-      row("Interaction to Next Paint", pick(f.inp_ms, null), 200, 500, "ms", 800),
+      row("Interaction to Next Paint", has(f.inp_ms) ? pick(f.inp_ms, null) : [null, "needs data from real visitors"], 200, 500, "ms", 800),
       row("Cumulative Layout Shift", pick(f.cls, m.lab.cls), 0.1, 0.25, "", 0.4),
       row("First Contentful Paint", pick(f.fcp_ms, m.lab.fcp_ms), 1800, 3000, "ms", 4500),
       row("Total Blocking Time", pick(null, m.lab.tbt_ms), 200, 600, "ms", 1200),
@@ -687,7 +714,7 @@ function drawCharts() {
   const comp = R.modules.competitors;
   if (box("ch-comp-score") && comp?.status === "ok") {
     const d = comp.data, sites = d.sites.filter(x => !x.error);
-    const rows = key => [{ label: `${R.audit.hostname} (you)`, value: d.self[key] ?? null, you: true },
+    const rows = key => [{ label: `You (${R.audit.hostname})`, value: d.self[key] ?? null, you: true },
       ...sites.map(x => ({ label: x.host, value: x[key] ?? null }))];
     hbarChart(box("ch-comp-score"), rows("score"), { max: 100, label: "Homepage score, you vs competitors" });
     hbarChart(box("ch-comp-speed"), rows("speed"), { max: 100, label: "Mobile Lighthouse performance, you vs competitors" });
@@ -703,8 +730,8 @@ function drawCharts() {
 /** CSV downloads of what the report shows. */
 function exportCsv(kind) {
   const host = R.audit.hostname, day = String(R.audit.finished_at || "").slice(0, 10);
-  if (kind === "issues") downloadCsv(`${host}-issues-${day}.csv`, ["Severity", "Category", "Issue", "Status", "Evidence", "Pages affected", "Affected URLs", "Estimated time", "Who can fix it"],
-    R.findings.map(f => [f.severity, f.category_label, f.title, f.progress, f.evidence?.detected || "", (f.items || []).length, (f.items || []).map(i => i.url).filter(Boolean).slice(0, 50).join(" "), f.time || "", f.expertise || ""]));
+  if (kind === "issues") downloadCsv(`${host}-issues-${day}.csv`, ["Type", "Category", "Finding", "Status", "Evidence", "Pages affected", "Affected URLs", "Estimated time", "Who can fix it"],
+    R.findings.map(f => [SEV[kindOf(f)][1], f.category_label, f.title, f.progress, f.evidence?.detected || "", (f.items || []).length, (f.items || []).map(i => i.url).filter(Boolean).slice(0, 50).join(" "), f.time || "", f.expertise || ""]));
   if (kind === "pages" && R.pages) downloadCsv(`${host}-pages-${day}.csv`, ["URL", "HTTP status", "Clicks from homepage", "Redirects", "Title", "Words", "H1 count", "Description length", "Noindex", "Canonical", "Issues"],
     R.pages.map(p => [p.url, p.status, p.depth ?? "", p.redirects, p.title ?? "", p.words ?? "", p.h1 ?? "", p.description_length ?? "", p.noindex ? "yes" : "no", p.canonical ?? "", p.issues]));
   if (kind === "keywords" && R.modules.keywords?.status === "ok") downloadCsv(`${host}-keywords-${day}.csv`, ["Keyword", "Position", "Monthly volume", "Difficulty", "Intent", "Ranking URL"],
@@ -713,42 +740,44 @@ function exportCsv(kind) {
 
 function issuesSection() {
   const cats = [...new Set(R.findings.map(f => f.category))];
-  return section("issues", "All issues", "Every finding with its evidence. Click one for the fix, code and how to check it.", `
+  return section("issues", "All findings", "Everything we found, with its evidence. Open one for the steps, the code and how to check it.", `
     <div class="filters no-print">
-      <input class="input" id="f-q" type="search" placeholder="Search issues or URLs" aria-label="Search issues">
-      <select id="f-sev" aria-label="Severity"><option value="">All severities</option>${Object.entries(SEV).map(([k, v]) => `<option value="${k}">${v[1]}</option>`).join("")}</select>
+      <input class="input" id="f-q" type="search" placeholder="Search findings or pages" aria-label="Search findings">
+      <select id="f-sev" aria-label="Type"><option value="">All types</option>${KINDS.map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select>
+      <select id="f-goal" aria-label="What it helps"><option value="">Helps: anything</option>${GOALS.map(([id, label]) => `<option value="${id}">${label}</option>`).join("")}</select>
       <select id="f-cat" aria-label="Category"><option value="">All categories</option>${cats.map(c => `<option value="${esc(c)}">${esc(catLabel(c))}</option>`).join("")}</select>
       <select id="f-status" aria-label="Status"><option value="open">Open</option><option value="">All</option><option value="done">Done</option><option value="ignored">Ignored</option></select>
       <select id="f-sort" aria-label="Sort"><option value="severity">Most severe first</option><option value="affected">Most pages affected</option><option value="category">By category</option></select>
     </div>
-    <div class="row no-print" style="justify-content:flex-end;margin-bottom:8px"><button type="button" class="btn ghost sm" data-csv="issues">Export all issues (CSV)</button></div>
-    <div id="issue-list"></div>`);
+    <div class="row no-print" style="justify-content:flex-end;margin-bottom:8px"><button type="button" class="btn ghost sm" data-csv="issues">Export all findings (CSV)</button></div>
+    <p class="small muted" id="issue-count" role="status"></p><div id="issue-list"></div>`);
 }
 
 function renderIssueList() {
   const box = document.getElementById("issue-list");
   if (!box) return;
   const val = id => document.getElementById(id)?.value || "";
-  const text = val("f-q").toLowerCase(), sev = val("f-sev"), cat = val("f-cat"), status = val("f-status"), sort = val("f-sort");
-  const rank = { critical: 0, high: 1, medium: 2, low: 3, info: 4 };
-  let list = R.findings.filter(f => (!sev || f.severity === sev) && (!cat || f.category === cat) && (!status || f.progress === status)
+  const text = val("f-q").toLowerCase(), sev = val("f-sev"), cat = val("f-cat"), status = val("f-status"), goal = val("f-goal"), sort = val("f-sort");
+  const order = Object.fromEntries(KINDS.map(([k], i) => [k, i])), rank = f => order[kindOf(f)];
+  let list = R.findings.filter(f => (!sev || kindOf(f) === sev) && (!goal || f.goal === goal) && (!cat || f.category === cat) && (!status || f.progress === status)
     && (!text || [f.title, f.evidence?.detected, ...(f.items || []).map(i => `${i.url || ""} ${i.actual || ""}`)].join(" ").toLowerCase().includes(text)));
-  list = list.sort(sort === "affected" ? (a, b) => (b.items?.length || 0) - (a.items?.length || 0) : sort === "category" ? (a, b) => a.category_label.localeCompare(b.category_label) || rank[a.severity] - rank[b.severity] : (a, b) => rank[a.severity] - rank[b.severity]);
-  box.innerHTML = list.length ? list.map(issueCard).join("") : `<div class="card empty-state"><p>No issues match these filters.</p></div>`;
+  list = list.sort(sort === "affected" ? (a, b) => (b.items?.length || 0) - (a.items?.length || 0) : sort === "category" ? (a, b) => a.category_label.localeCompare(b.category_label) || rank(a) - rank(b) : (a, b) => rank(a) - rank(b));
+  document.getElementById("issue-count").textContent = `Showing ${list.length} of ${count(R.findings.length, "finding")}`;
+  box.innerHTML = list.length ? list.map(issueCard).join("") : `<div class="card empty-state"><p>No findings match these filters.</p></div>`;
 }
 
 function evidenceSection() {
   const p = R.pages, i = R.integrations, s = R.summary;
   const src = [
-    ["Crawler", `HeyRanksBot read ${s.pages?.crawled ?? "?"} pages${s.pages?.complete ? " (every page it found)" : ` (limit ${s.pages?.limit}; ${s.pages?.queued_left ?? 0} more discovered)`}, respecting robots.txt; ${s.pages?.links_checked ?? 0} extra links checked.`],
+    ["Crawler", `HeyRanksBot opened ${s.pages?.crawled ?? "?"} addresses${s.pages?.complete ? " (every one it found)" : ` (limit ${s.pages?.limit}; ${s.pages?.queued_left ?? 0} more discovered)`}, respecting robots.txt; ${count(s.pages?.links_checked ?? 0, "extra link")} checked.`],
     ["DNS, RDAP, TLS", "DNS over HTTPS (Cloudflare), rdap.org registration data, a TLS handshake from our server."],
     ["Google PageSpeed Insights", R.modules.performance?.status === "ok" ? "Lighthouse lab tests (mobile + desktop) and Chrome UX Report field data." : `Not available: ${R.modules.performance?.message || ""}`],
     ["Keyword & backlink data", R.modules.keywords?.status === "ok" || R.modules.backlinks?.status === "ok" ? "DataForSEO." : "Not included in this report.", !i.dataforseo.configured && i.dataforseo.needs ? `Admin: set ${i.dataforseo.needs}` : ""],
     ["AI visibility", ["ok", "partial"].includes(R.modules.ai_visibility?.status) ? R.modules.ai_visibility.data.providers.map(x => x.label).join(", ") : "Not included in this report."],
     ["AI analysts", i.analysts.configured ? `Claude (${i.analysts.model}): executive summary and content suggestions, from measured findings only.` : "Not included; summaries are written from the findings by HeyRanks."],
   ];
-  return section("evidence", "Audit evidence and methodology", "", `
-    ${p ? `<div class="card"><h3>Crawled pages (${p.length})</h3><div class="table-wrap"><table style="margin-top:8px"><thead><tr><th>URL</th><th class="num">Status</th><th class="num">Depth</th><th class="wrap">Title</th><th class="num">Words</th><th class="num">Issues</th></tr></thead><tbody>
+  return fold("evidence", "How we checked", "Pages read, data sources, how scores work and what we can't see", `
+    ${p ? `<div class="card"><h3>Addresses we opened (${p.length})</h3><div class="table-wrap"><table style="margin-top:8px"><thead><tr><th>URL</th><th class="num">Status</th><th class="num">Depth</th><th class="wrap">Title</th><th class="num">Words</th><th class="num">Issues</th></tr></thead><tbody>
       ${p.map(x => `<tr><td class="wrap">${link(x.url, new URL(x.url).pathname + new URL(x.url).search)}${x.noindex ? ` <span class="badge">noindex</span>` : ""}</td><td class="num">${x.status ?? "–"}</td><td class="num">${x.depth ?? "–"}</td><td class="wrap">${esc(x.title || "–")}</td><td class="num">${fmt(x.words)}</td><td class="num">${x.issues || ""}</td></tr>`).join("")}</tbody></table></div></div>`
       : `<div class="unavailable">Page-level evidence is kept for 45 days (always for your latest audit).</div>`}
     <div class="card" style="margin-top:12px"><h3>Data sources</h3><dl class="kv-list" style="margin-top:8px">${src.map(([k, v, admin]) => `<div><dt>${esc(k)}</dt><dd style="text-align:right;font-weight:500">${esc(v)}${admin ? `<span class="no-print small muted"> (${esc(admin)})</span>` : ""}</dd></div>`).join("")}</dl></div>
@@ -773,24 +802,25 @@ function detailHtml(f) {
   const items = f.items || [];
   const v = f.verified;
   return `
-    <div class="row" style="margin-bottom:14px">${sevBadge(f.severity)}<span class="badge">${esc(f.category_label)}</span>${f.opportunity ? `<span class="badge good">Opportunity</span>` : ""}</div>
+    <div class="row" style="margin-bottom:14px">${sevBadge(kindOf(f))}<span class="badge">${esc(f.category_label)}</span>${f.time ? `<span class="badge">${esc(f.time)}</span>` : ""}</div>
     <div class="row no-print" style="margin-bottom:16px" role="group" aria-label="Status">
       ${["open", "done", "ignored"].map(s => `<button type="button" class="btn sm ${f.progress === s ? "primary" : "ghost"}" data-status="${s}" aria-pressed="${f.progress === s}">${{ open: "Open", done: "Mark done", ignored: "Ignore" }[s]}</button>`).join("")}
       ${f.opportunity ? "" : `<button type="button" class="btn sm accent" data-recheck>Re-check now</button>`}
     </div>
     <div id="recheck-result">${v ? recheckHtml(v, f.verified_at) : ""}</div>
     <div class="dr-block"><h3>What we found</h3><dl class="evidence">
-      ${ev.detected ? `<dt>Detected</dt><dd>${esc(ev.detected)}</dd>` : ""}
-      ${ev.expected ? `<dt>Expected</dt><dd>${esc(ev.expected)}</dd>` : ""}
-      ${ev.actual ? `<dt>Actual</dt><dd>${esc(ev.actual)}</dd>` : ""}
+      ${ev.detected ? `<dt>What we saw</dt><dd>${esc(ev.detected)}</dd>` : ""}
+      ${ev.expected ? `<dt>What it should be</dt><dd>${esc(ev.expected)}</dd>` : ""}
+      ${ev.actual && !(items.length > 1) ? `<dt>What it is now</dt><dd>${esc(ev.actual)}</dd>` : ""}
       ${f.subject ? `<dt>Applies to</dt><dd>${esc(f.subject)}</dd>` : ""}
-      ${ev.source ? `<dt>Source</dt><dd>${esc(ev.source)}</dd>` : ""}</dl></div>
-    ${items.length ? `<div class="dr-block"><h3>Affected (${items.length}${items.length >= 50 ? "+" : ""})</h3><div class="table-wrap"><table><tbody>${items.map(i => `<tr><td class="wrap">${i.url ? link(i.url) : ""}${i.keyword && !i.url ? esc(i.keyword) : ""}<div class="small muted">${esc(i.actual || "")}${i.from?.length ? ` · linked from ${i.from.slice(0, 3).map(u => esc(new URL(u).pathname)).join(", ")}` : ""}${i.files?.length ? `<br>${i.files.map(esc).join("<br>")}` : ""}${i.examples?.length ? `<br>e.g. ${i.examples.map(esc).join(", ")}` : ""}</div></td></tr>`).join("")}</tbody></table></div></div>` : ""}
+      ${ev.source ? `<dt>Where we looked</dt><dd>${esc(SOURCES[ev.source] || ev.source)}</dd>` : ""}</dl></div>
+    ${items.length ? `<div class="dr-block"><h3>${items.some(i => i.url) ? "Where" : "Details"} (${items.length}${items.length >= 50 ? "+" : ""})</h3><div class="table-wrap"><table><tbody>${items.map(i => `<tr><td class="wrap">${i.url ? link(i.url) : ""}${i.keyword && !i.url ? esc(i.keyword) : ""}<div class="small muted">${esc(i.actual || "")}${i.from?.length ? ` · linked from ${i.from.slice(0, 3).map(u => esc(new URL(u).pathname)).join(", ")}` : ""}${i.files?.length ? `<br>${i.files.map(esc).join("<br>")}` : ""}${i.examples?.length ? `<br>e.g. ${i.examples.map(esc).join(", ")}` : ""}</div></td></tr>`).join("")}</tbody></table></div></div>` : ""}
     ${f.why ? `<div class="dr-block"><h3>Why it matters</h3><p>${esc(f.why)}</p></div>` : ""}
+    ${f.proof ? `<div class="dr-block rp-proof p-${f.proof.level}"><h3>Does this fix help?</h3><p><span class="badge">${esc(f.proof.label)}</span> <b>Helps: ${esc(f.goal_label)}.</b> ${esc(f.proof.text)}${f.proof.refs.length ? ` ${f.proof.refs.map(r => link(r.url, r.label)).join(", ")}.` : ""}</p></div>` : ""}
     ${f.impact ? `<div class="dr-block"><h3>Business impact</h3><p>${esc(f.impact)}</p></div>` : ""}
     ${metaHelp(f)}
     ${f.steps?.length ? `<div class="dr-block"><h3>How to fix it</h3><ol class="steps-list">${f.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol></div>` : ""}
-    ${f.code ? `<div class="dr-block"><h3>Code / DNS example</h3><div class="code"><button type="button" data-copy class="no-print">Copy</button><pre>${esc(f.code)}</pre></div></div>` : ""}
+    ${f.code ? `<div class="dr-block"><h3>${esc(f.code_label || (f.category === "email" ? "Record to add" : "Example to copy"))}</h3><div class="code"><button type="button" data-copy class="no-print">Copy</button><pre>${esc(f.code)}</pre></div></div>` : ""}
     <div class="dr-block"><dl class="kv-list"><div><dt>Estimated time</dt><dd>${esc(f.time || "–")}</dd></div><div><dt>Who can do it</dt><dd>${esc(f.expertise || "–")}</dd></div></dl></div>
     ${f.verify ? `<div class="dr-block"><h3>How to check it's fixed</h3><p>${esc(f.verify)}</p></div>` : ""}
     ${f.refs?.length ? `<div class="dr-block"><h3>References</h3><ul class="steps-list">${f.refs.map(r => `<li>${link(r.url, r.label)}</li>`).join("")}</ul></div>` : ""}`;
@@ -817,7 +847,7 @@ function openIssue(fp) {
   document.getElementById("dr-kicker").textContent = `${f.category_label} · ${R.audit.hostname}`;
   document.getElementById("dr-title").textContent = f.title;
   document.getElementById("dr-body").innerHTML = detailHtml(f);
-  document.getElementById("drawer").classList.add("open");
+  document.getElementById("drawer").classList.add("open"); document.getElementById("drawer").scrollTop = 0;
   document.getElementById("drawer-bg").classList.add("open");
   history.replaceState(null, "", `#issue=${encodeURIComponent(fp)}`);
   document.getElementById("dr-close").focus();
@@ -830,7 +860,14 @@ function closeDrawer() {
 }
 document.getElementById("dr-close").addEventListener("click", closeDrawer);
 document.getElementById("drawer-bg").addEventListener("click", closeDrawer);
-document.addEventListener("keydown", e => { if (e.key === "Escape" && current) closeDrawer(); });
+document.addEventListener("keydown", e => { 
+  if (!current) return;
+  if (e.key === "Escape") return closeDrawer();
+  if (e.key !== "Tab") return; // keep the keyboard inside the open panel
+  const f = [...document.getElementById("drawer").querySelectorAll("a[href], button")].filter(x => x.offsetParent), first = f[0], last = f.at(-1);
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+});
 
 async function setProgress(fp, status) {
   await api(`sites/${siteId}/findings`, { method: "PATCH", body: { fingerprint: fp, status } });
@@ -841,6 +878,7 @@ async function setProgress(fp, status) {
 }
 function refresh(fp) {
   const f = R.findings.find(x => x.fingerprint === fp);
+  const panel = document.getElementById("findings-panel"); if (panel) panel.outerHTML = findingsPanel();
   document.querySelectorAll(`.issue[data-fp="${CSS.escape(fp)}"]`).forEach(el => el.outerHTML = issueCard(f));
   document.querySelectorAll(`[data-task="${CSS.escape(fp)}"]`).forEach(el => { el.checked = f.progress === "done"; el.closest(".task").classList.toggle("is-done", f.progress === "done"); });
   if (current?.fingerprint === fp) document.getElementById("dr-body").innerHTML = detailHtml(f);
@@ -856,6 +894,11 @@ function bindReport() {
     const open = e.target.closest("[data-open]");
     if (open) { e.preventDefault(); return openIssue(open.dataset.open); }
     if (e.target.closest("[data-print]")) return downloadPdf();
+    const kind = e.target.closest("[data-kind], [data-goal]");
+    if (kind) {
+      document.getElementById("f-q").value = ""; document.getElementById("f-cat").value = ""; document.getElementById("f-status").value = "open";
+      document.getElementById("f-sev").value = kind.dataset.kind || ""; document.getElementById("f-goal").value = kind.dataset.goal || ""; renderIssueList(); return showSection("issues");
+    }
     if (e.target.id === "new-audit") {
       e.target.disabled = true;
       try { const r = await api(`sites/${siteId}/audits`, { method: "POST", body: {} }); auditId = r.audit.id; R = null; load(); }
@@ -870,7 +913,7 @@ function bindReport() {
   main.addEventListener("change", e => {
     const t = e.target.closest("[data-task]");
     if (t) setProgress(t.dataset.task, t.checked ? "done" : "open").catch(err => { toast(err.message); t.checked = !t.checked; });
-    if (["f-sev", "f-cat", "f-status", "f-sort"].includes(e.target.id)) renderIssueList();
+    if (["f-sev", "f-goal", "f-cat", "f-status", "f-sort"].includes(e.target.id)) renderIssueList();
   });
   main.addEventListener("input", e => { if (e.target.id === "f-q") renderIssueList(); });
   main.addEventListener("submit", async e => {
@@ -927,6 +970,13 @@ document.addEventListener("click", async e => {
   catch { toast("Select the code and copy it manually."); }
 });
 document.getElementById("pdf").addEventListener("click", downloadPdf);
+// A link to a folded section opens it first.
+document.addEventListener("click", e => {
+  const a = e.target.closest('a[href^="#"]'), id = a?.getAttribute("href").slice(1);
+  if (!id || a.dataset.open || !document.getElementById(id)) return;
+  e.preventDefault(); history.replaceState(null, "", `#${id}`); showSection(id);
+});
+window.addEventListener("beforeprint", () => document.querySelectorAll("#main details").forEach(d => { d.open = true; }));
 
 // Highlight the section in view.
 const io = new IntersectionObserver(entries => {
