@@ -315,7 +315,7 @@ test("while the launch offer runs, pages show dollars and what a buyer pays toda
   assert.equal(t.P180_DFY, "$59");
   assert.deepEqual([plan.price, plan.cashfree_price], [3000, 254900]);
   assert.deepEqual([inr.price_paise, usd.price_paise], [76470, 900]);
-  assert.deepEqual([inr.next_paise, usd.next_paise], [99900, 2900], "pages say what it costs when the offer ends");
+  assert.deepEqual([inr.next_paise, usd.next_paise], [99900, 3000], "pages say what it costs when the offer ends");
 });
 
 test("from 1 January the pass is a plain ₹999 ($12) with no offer", async () => {
@@ -326,21 +326,21 @@ test("from 1 January the pass is a plain ₹999 ($12) with no offer", async () =
   assert.equal(t.P180_DAY, "$0.07");
   assert.equal(t.P180_ALT, "charged in Indian rupees at checkout");
   assert.equal(t.P180_LD, '"price": "12", "priceCurrency": "USD"');
-  assert.deepEqual([plan.price, plan.cashfree_price, inr], [2900, 99900, null]);
+  assert.deepEqual([plan.price, plan.cashfree_price, inr], [3000, 99900, null]);
 });
 
-test("with dollar payments on, buyers outside India see $29 after the launch and India keeps ₹999 ($12)", async () => {
+test("with dollar payments on, buyers outside India see $30 after the launch and India keeps ₹999 ($12)", async () => {
   const dodo = { DODO_PAYMENTS_API_KEY: "k", DODO_PRODUCT_180DAY: "p" };
   const now = await defaultTokens("2026-12-25T00:00:00Z", dodo);
   assert.equal(now.t.P180_NOW, "$9");
-  assert.equal(now.t.P180_TERMS, "$9 until 31 Dec 2026, then $29 (in India ₹764.70, then ₹999)");
+  assert.equal(now.t.P180_TERMS, "$9 until 31 Dec 2026, then $30 (in India ₹764.70, then ₹999)");
   assert.equal(now.shownNext, 1200, "visitors in India are told $12, the rupee price in dollars");
   const later = await defaultTokens("2027-01-01T00:00:00Z", dodo);
-  assert.equal(later.t.P180_NOW, "$29");
-  assert.equal(later.t.P180_TERMS, "$29 (₹999 in India)");
+  assert.equal(later.t.P180_NOW, "$30");
+  assert.equal(later.t.P180_TERMS, "$30 (₹999 in India)");
   assert.equal(later.t.P180_ALT, "₹999 in India");
-  assert.equal(later.t.P180_LD, '"price": "29", "priceCurrency": "USD"');
-  assert.deepEqual([later.plan.price, later.plan.cashfree_price, later.shown], [2900, 99900, 1200]);
+  assert.equal(later.t.P180_LD, '"price": "30", "priceCurrency": "USD"');
+  assert.deepEqual([later.plan.price, later.plan.cashfree_price, later.shown], [3000, 99900, 1200]);
 });
 
 test("\"We do it for you\" is ₹4,999 after the work is agreed, includes the pass, and a refund takes it back", async (t) => {
