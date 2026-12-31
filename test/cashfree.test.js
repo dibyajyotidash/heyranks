@@ -18,6 +18,8 @@ const NOW_PAISE = todays(84900, "INR");
 
 const env = { ...process.env, DB: d1(process.env), CASHFREE_APP_ID: "TEST_APP", CASHFREE_SECRET_KEY: "TEST_SECRET",
   CASHFREE_ENV: "sandbox", CASHFREE_WEBHOOK_SECRET: "whsec_test", SITE_URL: "https://heyranks.test" };
+// Accounts are opened without the emailed code here; test/signup.test.js covers it.
+const signupEnv = route => (route === "auth/signup" ? { ...env, RESEND_API_KEY: "" } : env);
 const HOST = "heyranks.test";
 
 // ─── fake Cashfree ────────────────────────────────────────────────────────────
@@ -49,7 +51,7 @@ async function call(method, route, { body, cookie, headers = {} } = {}) {
   const req = new Request(`https://${HOST}/api/${route}`, {
     method, headers: h, body: body === undefined ? undefined : typeof body === "string" ? body : JSON.stringify(body),
   });
-  const res = await handleApi(req, env, { waitUntil: p => p.catch(() => {}) }, route.split("?")[0]);
+  const res = await handleApi(req, signupEnv(route), { waitUntil: p => p.catch(() => {}) }, route.split("?")[0]);
   const text = await res.text();
   return { status: res.status, data: text ? JSON.parse(text) : null, cookie: (res.headers.get("set-cookie") || "").split(";")[0] };
 }
@@ -65,7 +67,7 @@ const paidEvent = orderId => ({ type: "PAYMENT_SUCCESS_WEBHOOK", data: { order: 
 let priya, ravi;
 before(async () => {
   priya = (await call("POST", "auth/signup", { body: { name: "Priya", email: "priya@example.com", password: "priya password" } })).cookie;
-  ravi = (await call("POST", "auth/signup", { body: { email: "ravi@example.com", password: "ravi password" } })).cookie;
+  ravi = (await call("POST", "auth/signup", { body: { name: "Test User", email: "ravi@example.com", password: "ravi password" } })).cookie;
   await call("PATCH", "me", { cookie: priya, body: { name: "Priya", whatsapp: "+91 98765 43210" } });
 });
 
@@ -186,7 +188,7 @@ test("an existing Lifetime customer's full refund still returns the account to F
 
 test("the daily job settles a paid order whose webhook never arrived, once", async () => {
   const { runDaily } = await import("../lib/core.js");
-  const late = (await call("POST", "auth/signup", { body: { email: "late@example.com", password: "late password" } })).cookie;
+  const late = (await call("POST", "auth/signup", { body: { name: "Test User", email: "late@example.com", password: "late password" } })).cookie;
   const r = await call("POST", "checkout", { cookie: late, body: { plan: "180day" } });
   // The buyer pays and closes the tab: no return page, no webhook.
   orders.get(r.data.order_id).order_status = "PAID";
@@ -214,7 +216,7 @@ test("a coupon order charges the discounted price and the return page reports wh
   const { publicOffer } = await import("../lib/plans.js");
   const offer = publicOffer();
   if (!offer) return t.skip("no public offer is running");
-  const buyer = (await call("POST", "auth/signup", { body: { email: "offer@example.com", password: "offer password" } })).cookie;
+  const buyer = (await call("POST", "auth/signup", { body: { name: "Test User", email: "offer@example.com", password: "offer password" } })).cookie;
   const r = await call("POST", "checkout", { cookie: buyer, body: { plan: "180day", coupon_code: offer.code.toLowerCase() } });
   assert.equal(r.status, 200, JSON.stringify(r.data));
   assert.equal(orders.get(r.data.order_id).order_amount, offer.price_paise / 100, "₹254.70, not rounded");
@@ -227,7 +229,7 @@ test("a coupon order charges the discounted price and the return page reports wh
 
 test("visitors outside India are charged in dollars only once CASHFREE_USD=1", async () => {
   const us = { "x-vercel-ip-country": "US" };
-  const buyer = (await call("POST", "auth/signup", { body: { email: "usd@example.com", password: "usd password" } })).cookie;
+  const buyer = (await call("POST", "auth/signup", { body: { name: "Test User", email: "usd@example.com", password: "usd password" } })).cookie;
   // Off (default): rupees for everyone, as before.
   assert.deepEqual((await call("GET", "config", { headers: us })).data.price, { currency: "INR", amount: 84900 });
   // Shown in dollars everywhere, the launch price too; checkout turns to rupees in India.
@@ -344,7 +346,7 @@ test("\"We do it for you\" is ₹4,999 after the work is agreed, includes the pa
     ? (mails.push(JSON.parse(init.body)), Response.json({ id: "em_1" })) : before(url, init);
   env.RESEND_API_KEY = "re_test";
   t.after(() => { globalThis.fetch = before; delete env.RESEND_API_KEY; });
-  const cookie = (await call("POST", "auth/signup", { body: { email: "clinic@example.com", password: "clinic password" } })).cookie;
+  const cookie = (await call("POST", "auth/signup", { body: { name: "Test User", email: "clinic@example.com", password: "clinic password" } })).cookie;
   const buy = body => call("POST", "checkout", { cookie, body: { plan: "dfy", ...body }, headers: { "x-vercel-ip-country": "US" } });
   const me = async () => (await call("GET", "me", { cookie })).data.user;
 

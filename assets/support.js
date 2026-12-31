@@ -54,7 +54,7 @@
       t: "Getting started takes about a minute:\n1. Run the **free check** to see where you stand\n2. Click **Start for {{P180_NOW}}** and create your account\n3. Pay by card (or UPI and net banking in India)\n4. Your first report arrives on Monday",
       l: [L("Start for {{P180_NOW}}", "/signup?plan=180day"), L("Free check first", "/#scan")] }) },
     { k: /log ?in|password|forgot|reset|sign ?in/i, a: () => ({
-      t: "You can log in with your password, or ask for a one-time login link by email. Forgot your password? Reset it in a few seconds.",
+      t: "Log in with your email and password, or with Google. Forgot your password, or never set one? Ask for a reset link and choose a new one.",
       l: [L("Log in", "/login"), L("Reset password", "/reset")] }) },
     { k: /privacy|data|safe|secure|gdpr|store/i, a: () => ({
       t: "We only read your public website and DNS records. We never ask for your passwords, we don't store card details (payments are handled by {{P180_PROVIDER}}), and you can delete your account at any time.",

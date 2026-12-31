@@ -10,6 +10,8 @@ const { handleApi } = await import("../lib/api.js");
 const { d1 } = await import("../lib/db.js");
 const { freeReportInput, scanReportInput, reportPdf } = await import("../lib/finalreport.js");
 const env = { ...process.env, DB: d1(process.env), RESEND_API_KEY: "re_test", ADMIN_EMAILS: "boss@mail.example" }, db = env.DB;
+// Accounts are opened without the emailed code here; test/signup.test.js covers it.
+const signupEnv = route => (route === "auth/signup" ? { ...env, RESEND_API_KEY: "" } : env);
 const sent = [];
 globalThis.fetch = async (url, init) => { sent.push(JSON.parse(init.body)); return Response.json({ id: "em" }); };
 
@@ -20,14 +22,14 @@ const issues = found.map(f => ({ id: f.check_id, label: f.title, w: f.weight, fi
 const row = { hostname: "shop.example", created_at: new Date().toISOString(), score: 40, ai: null, report: JSON.stringify(found) };
 
 async function call(method, route, { body, cookie } = {}) {
-  const jobs = [], res = await handleApi(new Request(`https://heyranks.test/api/${route}`, { method, headers: { host: "heyranks.test", "user-agent": "Mozilla/5.0", "content-type": "application/json", ...(cookie ? { cookie } : {}) }, body: body && JSON.stringify(body) }), env, { waitUntil: p => jobs.push(p) }, route.split("?")[0]);
+  const jobs = [], res = await handleApi(new Request(`https://heyranks.test/api/${route}`, { method, headers: { host: "heyranks.test", "user-agent": "Mozilla/5.0", "content-type": "application/json", ...(cookie ? { cookie } : {}) }, body: body && JSON.stringify(body) }), signupEnv(route), { waitUntil: p => jobs.push(p) }, route.split("?")[0]);
   await Promise.all(jobs);
   return { status: res.status, type: res.headers.get("content-type"), buf: Buffer.from(await res.arrayBuffer()), cookie: (res.headers.get("set-cookie") || "").split(";")[0], get data() { return JSON.parse(this.buf); } };
 }
 const users = {};
 before(async () => {
   for (const name of ["boss", "free", "paid", "tester"]) {
-    const r = await call("POST", "auth/signup", { body: { email: `${name}@mail.example`, password: "a long password", website: `${name}.example` } });
+    const r = await call("POST", "auth/signup", { body: { name: "Test User", email: `${name}@mail.example`, password: "a long password", website: `${name}.example` } });
     const { id } = await db.prepare("SELECT id FROM users WHERE email = ?").bind(`${name}@mail.example`).first();
     const site = (await db.prepare("SELECT id FROM sites WHERE user_id = ?").bind(id).first()).id;
     users[name] = { cookie: r.cookie, site };

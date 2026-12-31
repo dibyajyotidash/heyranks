@@ -21,6 +21,8 @@ const { rebuildAllReports } = await import("../lib/reports.js");
 const SITE = "93.184.216.34";
 const env = { ...process.env, DB: d1(process.env), RESEND_API_KEY: "re_test", RAZORPAY_SECRET: "rzp_secret",
   CASHFREE_APP_ID: "TEST_APP", CASHFREE_SECRET_KEY: "TEST_SECRET", SITE_URL: "https://heyranks.test" };
+// Accounts are opened without the emailed code here; test/signup.test.js covers it.
+const signupEnv = route => (route === "auth/signup" ? { ...env, RESEND_API_KEY: "" } : env);
 await ensureSchema(env.DB, rebuildAllReports);
 const run = (sql, ...a) => env.DB.prepare(sql).bind(...a).run();
 const one = (sql, ...a) => env.DB.prepare(sql).bind(...a).first();
@@ -53,7 +55,7 @@ async function call(method, route, { body, cookie, headers = {} } = {}) {
   if (body !== undefined) h["content-type"] = "application/json";
   if (cookie) h.cookie = cookie;
   const req = new Request(`https://heyranks.test/api/${route}`, { method, headers: h, body: body === undefined ? undefined : typeof body === "string" ? body : JSON.stringify(body) });
-  const res = await handleApi(req, env, { waitUntil: p => p.catch(() => {}) }, route.split("?")[0]);
+  const res = await handleApi(req, signupEnv(route), { waitUntil: p => p.catch(() => {}) }, route.split("?")[0]);
   const text = await res.text();
   return { status: res.status, data: text ? JSON.parse(text) : null, cookie: (res.headers.get("set-cookie") || "").split(";")[0] };
 }
@@ -121,7 +123,7 @@ test("#2 a weekly report the email provider rejects isn't marked sent, and the r
 });
 
 test("WhatsApp summary: only numbers saved with the weekly box ticked get it, never a number saved before the box existed", async () => {
-  const cookie = (await call("POST", "auth/signup", { body: { email: "wa-optin@example.com", password: "wa optin pw" } })).cookie;
+  const cookie = (await call("POST", "auth/signup", { body: { name: "Test User", email: "wa-optin@example.com", password: "wa optin pw" } })).cookie;
   const save = body => call("PATCH", "me", { cookie, body });
   const consentAt = async () => (await one("SELECT whatsapp_weekly_at FROM users WHERE email = 'wa-optin@example.com'")).whatsapp_weekly_at;
   assert.equal((await save({ whatsapp: "98765 00003" })).data.user.whatsapp_weekly, false, "a number alone isn't consent");
@@ -196,7 +198,7 @@ test("#3 signed webhooks for the wrong plan, currency or amount grant nothing", 
 });
 
 test("Lifetime is no longer sold", async () => {
-  const cookie = (await call("POST", "auth/signup", { body: { email: "late-buyer@example.com", password: "late buyer pw" } })).cookie;
+  const cookie = (await call("POST", "auth/signup", { body: { name: "Test User", email: "late-buyer@example.com", password: "late buyer pw" } })).cookie;
   assert.equal((await call("GET", "config")).data.lifetime, undefined);
   const r = await call("POST", "checkout", { cookie, body: { plan: "lifetime" } });
   assert.equal(r.status, 400);

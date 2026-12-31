@@ -22,16 +22,38 @@
 <link rel="stylesheet" href="/assets/theme.css" media="screen">
 </head>
 <body>
-<main class="auth-main" style="min-height:100vh">
+<div class="auth">
+  <aside class="auth-side">
+    <a href="/" class="logo" aria-label="HeyRanks home"><span class="logo-mark"><img src="/assets/logo-mark.svg" width="20" height="20" alt=""></span>HeyRanks</a>
+    <div class="auth-say">
+      <h2>Know what to fix next.</h2>
+      <p>Your scores, your fixes and every past report, in one place.</p>
+    </div>
+    <!-- A close view of the sample report. The numbers are the sample's own (test/auth-pages.test.js checks them). -->
+    <figure class="peek">
+      <div class="peek-sheet">
+        <div class="peek-top"><div><b>Sunrise Dental</b><span>sunrise-dental.example</span></div><div class="peek-score"><b>67</b><span>out of 100</span></div></div>
+        <dl class="peek-nums"><div><dt>Google place for “dentist bhubaneswar”</dt><dd>14.2 <span>now</span> 10 <span>target</span></dd></div><div><dt>AI answers that name the business</dt><dd>1 <span>now</span> 4 <span>target, of 6</span></dd></div></dl>
+        <p class="peek-h">Fix these first</p>
+        <ol>
+          <li><b>Fake emails can be sent in your name</b><span>15 minutes</span></li>
+          <li><b>Your menu links to a page that doesn't exist</b><span>15–60 minutes</span></li>
+          <li><b>AI can't read your address and opening hours</b><span>20–30 minutes</span></li>
+        </ol>
+      </div>
+      <figcaption>From our <a href="/sample-report">sample report</a>. Sunrise Dental is a made-up business.</figcaption>
+    </figure>
+  </aside>
+<main class="auth-main">
   <div class="auth-box">
-    <a href="/" class="logo" style="color:var(--ink);margin-bottom:28px"><span class="logo-mark" style="background:var(--brand-dark)"><img src="/assets/logo-mark.svg" width="20" height="20" alt=""></span>HeyRanks</a>
+    <a href="/" class="logo auth-logo"><span class="logo-mark"><img src="/assets/logo-mark.svg" width="20" height="20" alt=""></span>HeyRanks</a>
 
     <section id="request">
       <h1>Forgot your password?</h1>
       <p class="sub">Enter your email and we'll send you a link to choose a new one.</p>
       <div id="msg1" role="alert"></div>
       <form id="request-form">
-        <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email" required></div>
+        <div class="field"><label for="email">Email</label><input id="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" required placeholder="you@business.com"></div>
         <button class="btn primary block">Send reset link</button>
       </form>
     </section>
@@ -43,19 +65,22 @@
       <form id="choose-form">
         <div class="field">
           <label for="password">New password</label>
-          <input id="password" type="password" autocomplete="new-password" minlength="8" required>
-          <div class="hint">At least 8 characters.</div>
+          <div class="pw-wrap"><input id="password" type="password" autocomplete="new-password" minlength="8" maxlength="200" required aria-describedby="pw-hint"><button type="button" data-toggle="password" aria-pressed="false">Show</button></div>
+          <div class="hint pw-line" id="pw-hint"><span>At least 8 characters.</span><span data-strength="password" aria-live="polite"></span></div>
         </div>
         <button class="btn primary block">Save and log in</button>
       </form>
     </section>
 
-    <p class="auth-foot"><a href="/login">Back to log in</a></p>
+    <p class="auth-foot"><a href="/login">Back to login</a></p>
   </div>
 </main>
+</div>
 <script>
 const { api, esc } = HR;
+HR.passwordBoxes();
 const token = new URLSearchParams(location.search).get("token");
+document.getElementById("email").value = new URLSearchParams(location.search).get("email") || "";
 const show = (id, text, kind = "error") => { document.getElementById(id).innerHTML = `<div class="alert ${kind}">${esc(text)}</div>`; };
 
 if (token) {
@@ -69,7 +94,7 @@ document.getElementById("request-form").addEventListener("submit", async e => {
   const email = document.getElementById("email").value.trim();
   try {
     await api("auth/forgot", { method: "POST", body: { email } });
-    show("msg1", `If ${email} has an account, a reset link is on its way. It expires in 1 hour.`, "ok");
+    show("msg1", `If ${email} has an account, a link to choose a new password is on its way. It works for 1 hour. Look in your spam folder too.`, "ok");
   } catch (err) { show("msg1", err.message); }
 });
 

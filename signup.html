@@ -34,18 +34,25 @@
 <body>
 <div class="auth">
   <aside class="auth-side">
-    <div>
-      <a href="/" class="logo" aria-label="HeyRanks home"><span class="logo-mark"><img src="/assets/logo-mark.svg" width="20" height="20" alt=""></span>HeyRanks</a>
-      <h2 id="side-title">Start free. Upgrade when you're ready.</h2>
-      <p id="side-sub">Your account starts on the Free plan: scan your site and see every issue, with fixes for the top 3. Upgrade for every fix and a full report every Monday.</p>
-      <ul>
-        <li>Your first scan in about a minute</li>
-        <li>Every issue in plain English, with copy-paste code for the top 3</li>
-        <li>Score history: weekly, monthly, quarterly, six-monthly and yearly</li>
-        <li>14-day money-back guarantee</li>
-      </ul>
+    <a href="/" class="logo" aria-label="HeyRanks home"><span class="logo-mark"><img src="/assets/logo-mark.svg" width="20" height="20" alt=""></span>HeyRanks</a>
+    <div class="auth-say">
+      <h2 id="side-title">See what to fix first.</h2>
+      <p id="side-sub">Your first scan takes about a minute. You get every issue in plain English, with fix code for the top 3.</p>
     </div>
-    <p class="small" style="color:var(--muted)">© 2026 HeyRanks · DexoSoft Solutions</p>
+    <!-- A close view of the sample report. The numbers are the sample's own (test/auth-pages.test.js checks them). -->
+    <figure class="peek">
+      <div class="peek-sheet">
+        <div class="peek-top"><div><b>Sunrise Dental</b><span>sunrise-dental.example</span></div><div class="peek-score"><b>67</b><span>out of 100</span></div></div>
+        <dl class="peek-nums"><div><dt>Google place for “dentist bhubaneswar”</dt><dd>14.2 <span>now</span> 10 <span>target</span></dd></div><div><dt>AI answers that name the business</dt><dd>1 <span>now</span> 4 <span>target, of 6</span></dd></div></dl>
+        <p class="peek-h">Fix these first</p>
+        <ol>
+          <li><b>Fake emails can be sent in your name</b><span>15 minutes</span></li>
+          <li><b>Your menu links to a page that doesn't exist</b><span>15–60 minutes</span></li>
+          <li><b>AI can't read your address and opening hours</b><span>20–30 minutes</span></li>
+        </ol>
+      </div>
+      <figcaption>From our <a href="/sample-report">sample report</a>. Sunrise Dental is a made-up business.</figcaption>
+    </figure>
   </aside>
 
   <main class="auth-main">
@@ -56,29 +63,28 @@
       <div class="order-sum hidden" id="order-sum" aria-label="Your order"></div>
       <div id="msg" role="alert"></div>
       <a class="btn block google hidden" id="google" href="/api/auth/google"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Continue with Google</a>
-      <p class="hint hidden" id="google-hint" style="text-align:center;margin-top:8px">Your Google email is already confirmed, so there's nothing to check in your inbox.</p>
+      <p class="hint auth-note hidden" id="google-hint">No password or code to type: Google confirms your email.</p>
       <div class="or hidden" id="google-or">or sign up with your email</div>
       <form id="form" novalidate>
-        <div class="field">
-          <label for="website">Your website</label>
-          <input id="website" autocomplete="url" inputmode="url" autocapitalize="none" spellcheck="false" placeholder="yourbusiness.com">
-          <div class="hint">We'll check it as soon as you're in. You can add it later too.</div>
-        </div>
-        <div class="field"><label for="company">Business name <span class="hint" style="display:inline">(optional)</span></label><input id="company" autocomplete="organization" maxlength="120" placeholder="Sunrise Dental Care"></div>
-        <div class="field"><label for="email">Email *</label><input id="email" type="email" autocomplete="email" required placeholder="you@business.com">
-          <div class="hint">No password needed. To log in later, we email you a link. You can set a password in your dashboard any time.</div></div>
-        <div class="field">
-          <details><summary style="cursor:pointer;font-weight:600">Add keywords your customers search for (optional)</summary>
-          <div class="grid cols-2" style="gap:8px">
-            <input class="input kw" id="kw1" aria-label="Keyword 1" placeholder="dentist near me">
-            <input class="input kw" id="kw2" aria-label="Second keyword (optional)" placeholder="teeth cleaning cost">
-          </div>
-          <div class="hint">We'll track how you show up for these. You can add them later too.</div></details>
-        </div>
-        <button class="btn primary block" id="submit">Create account →</button>
-        <p class="hint" style="text-align:center;margin-top:10px">By signing up you agree to our <a href="/terms">Terms &amp; Conditions</a>, <a href="/refund">Refunds &amp; Cancellations</a> and <a href="/privacy">Privacy policy</a>.</p>
+        <div class="field"><label for="name">Your name</label><input id="name" autocomplete="name" maxlength="80" required placeholder="Priya Sharma"></div>
+        <div class="field"><label for="email">Email</label><input id="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" required placeholder="you@business.com"></div>
+        <div class="field"><label for="password">Password</label>
+          <div class="pw-wrap"><input id="password" type="password" autocomplete="new-password" maxlength="200" required aria-describedby="pw-hint"><button type="button" data-toggle="password" aria-pressed="false">Show</button></div>
+          <div class="hint pw-line" id="pw-hint"><span>At least 8 characters.</span><span data-strength="password" aria-live="polite"></span></div></div>
+        <div class="field"><label for="phone">Phone <span class="hint" style="display:inline">(optional)</span></label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="98765 43210" aria-describedby="phone-hint">
+          <div class="hint" id="phone-hint">So we can help you faster. Outside India, start with + and your country code.</div></div>
+        <p class="hint hidden" id="site-note" style="margin:0 0 14px"></p>
+        <button class="btn primary block" id="submit">Create account</button>
+        <p class="hint auth-note">By signing up you agree to our <a href="/terms">Terms &amp; Conditions</a>, <a href="/refund">Refunds &amp; Cancellations</a> and <a href="/privacy">Privacy policy</a>.</p>
       </form>
-      <p class="auth-foot">Already have an account? <a href="/login" id="login-link">Log in</a></p>
+      <form id="code-form" class="hidden" novalidate>
+        <div class="field"><label for="code">6-digit code</label>
+          <input id="code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="20" required aria-describedby="code-hint">
+          <div class="hint" id="code-hint">It works for 15 minutes. Can't find it? Look in your spam folder.</div></div>
+        <button class="btn primary block" id="confirm">Confirm and continue</button>
+        <div class="row between" style="margin-top:10px"><button type="button" class="link-btn" id="resend">Send a new code</button><button type="button" class="link-btn" id="edit">Change my details</button></div>
+      </form>
+      <p class="auth-foot" id="signin-line">Already have an account? <a href="/login" id="login-link">Log in</a></p>
     </div>
   </main>
 </div>
@@ -87,6 +93,7 @@ const { api, esc } = HR;
 const params = new URLSearchParams(location.search);
 const PLAN_NAMES = { "180day": "180-Day Pass", dfy: "“We do it for you” service" };
 const plan = ["180day", "dfy"].find(p => p === params.get("plan")) || null;
+const website = (params.get("website") || "").trim(); // the website checked before signing up, if any
 const msg = document.getElementById("msg");
 const say = text => { msg.innerHTML = text ? `<div class="alert error">${esc(text)}</div>` : ""; };
 
@@ -95,7 +102,7 @@ if (plan) {
   document.getElementById("side-title").textContent = `You picked the ${PLAN_NAMES[plan]}`;
   document.getElementById("side-sub").textContent = plan === "dfy" ? "Create your account first. On the next screen you can review the order and pay securely."
     : "Create your account first. On the next screen you can enter a coupon code and pay securely.";
-  if (plan === "dfy") document.getElementById("login-link").href = `/login?next=${encodeURIComponent("/checkout?plan=dfy")}`;
+  document.getElementById("login-link").href = `/login?next=${encodeURIComponent(`/checkout?plan=${plan}`)}`;
   showOrder();
 }
 
@@ -144,7 +151,6 @@ async function showOrder() {
 // The website checked on the homepage comes along, so checkout says what's being paid for and the dashboard
 // doesn't ask for it again.
 function continueToPayment() {
-  const website = (document.getElementById("website").value || params.get("website") || "").trim();
   const w = website ? `&website=${encodeURIComponent(website)}` : "";
   if (plan) { location.replace(`/checkout?plan=${plan}${w}`); return; }
   location.replace(`/dashboard?welcome=1${w}`);
@@ -159,16 +165,14 @@ fetch("/api/me", { credentials: "same-origin" }).then(r => r.ok ? r.json() : nul
   continueToPayment();
 });
 if (params.get("email")) document.getElementById("email").value = params.get("email");
-if (params.get("website")) document.getElementById("website").value = params.get("website");
 
-// Continue with Google (only when switched on, and not inside an iPhone/iPad home-screen app). The website typed
-// in the form, if any, and the chosen plan go along, so the account comes back with the site added.
+// Continue with Google (only when switched on, and not inside an iPhone/iPad home-screen app). The website
+// checked before, if any, and the chosen plan go along, so the account comes back with the site added.
 api("config").then(c => {
   if (!c.google_login || navigator.standalone === true) return;
   for (const id of ["google", "google-hint", "google-or"]) document.getElementById(id).classList.remove("hidden");
 }).catch(() => {});
 document.getElementById("google").addEventListener("click", e => {
-  const website = document.getElementById("website").value.trim();
   const q = new URLSearchParams();
   if (plan) q.set("plan", plan);
   if (website) q.set("website", website);
@@ -181,27 +185,103 @@ if (params.get("joined") === "google") addEventListener("load", () => { // asset
   if (plan) hrEvent("begin_checkout", { plan });
 });
 
-document.getElementById("form").addEventListener("submit", async e => {
+HR.passwordBoxes();
+const $ = id => document.getElementById(id), FIELDS = ["name", "email", "password", "phone"];
+if (website) { $("site-note").textContent = `We'll add ${website} to your account.`; $("site-note").classList.remove("hidden"); }
+
+/** What is missing or wrong, under the field itself. The server checks the same again. */
+function problems() {
+  const v = Object.fromEntries(FIELDS.map(f => [f, $(f).value.trim()])), out = {};
+  if (v.name.length < 2) out.name = "Please enter your name.";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.email)) out.email = v.email ? "Please check this email address." : "Please enter your email.";
+  if ($("password").value.length < 8) out.password = $("password").value ? "Use at least 8 characters." : "Please choose a password.";
+  if (v.phone && v.phone.replace(/\D/g, "").length < 8) out.phone = "Please check this phone number.";
+  return out;
+}
+function fieldError(f, text) {
+  const input = $(f), old = $(`${f}-err`);
+  old?.remove();
+  text ? input.setAttribute("aria-invalid", "true") : input.removeAttribute("aria-invalid");
+  if (text) input.closest(".field").insertAdjacentHTML("beforeend", `<div class="field-err" id="${f}-err" role="alert">${esc(text)}</div>`);
+}
+FIELDS.forEach(f => $(f).addEventListener("input", () => fieldError(f, "")));
+
+const details = () => ({ name: $("name").value.trim(), email: $("email").value.trim(), password: $("password").value, phone: $("phone").value.trim(), ...(website ? { website } : {}) });
+function showError(err) {
+  say(err.message);
+  if (err.status === 409) msg.firstChild.insertAdjacentHTML("beforeend", ` <a href="${esc($("login-link").getAttribute("href"))}"><b>Log in</b></a> · <a href="/reset?email=${encodeURIComponent($("email").value.trim())}"><b>Forgot password?</b></a>`);
+}
+async function finished() {
+  if (window.hrEvent) { hrEvent("sign_up", { method: "email", plan: plan || "free" }); if (plan) hrEvent("begin_checkout", { plan }); }
+  await new Promise(r => setTimeout(r, 300)); // let the conversion tags send before leaving the page
+  continueToPayment();
+}
+
+let wait = null;
+function showCode(email) {
+  for (const id of ["form", "google", "google-hint", "google-or"]) { $(id).dataset.was = $(id).classList.contains("hidden") ? "1" : ""; $(id).classList.add("hidden"); }
+  document.querySelector(".auth-box h1").textContent = "Check your email";
+  $("plan-note").textContent = `We sent a 6-digit code to ${email}. Type it here to finish.`;
+  $("code-form").classList.remove("hidden"); $("signin-line").classList.add("hidden");
+  $("code").value = ""; $("code").focus({ preventScroll: true });
+  scrollTo(0, 0);
+}
+function showForm() {
+  for (const id of ["form", "google", "google-hint", "google-or"]) $(id).classList.toggle("hidden", $(id).dataset.was === "1");
+  $("code-form").classList.add("hidden"); $("signin-line").classList.remove("hidden");
+  document.querySelector(".auth-box h1").textContent = "Create your account";
+  $("plan-note").textContent = plan ? "Step 1 of 2: create your account. Next, review your order and pay." : "Takes 60 seconds. No card needed.";
+  say("");
+}
+/** A new code can be asked for every 30 seconds. */
+function coolDown() {
+  let left = 30; clearInterval(wait);
+  const tick = () => { $("resend").disabled = left > 0; $("resend").textContent = left > 0 ? `Send a new code (${left})` : "Send a new code"; if (left-- <= 0) clearInterval(wait); };
+  tick(); wait = setInterval(tick, 1000);
+}
+
+$("form").addEventListener("submit", async e => {
   e.preventDefault();
-  const body = {
-    company: document.getElementById("company").value.trim(),
-    email: document.getElementById("email").value.trim(),
-    website: document.getElementById("website").value.trim(),
-    keywords: [...document.querySelectorAll(".kw")].map(i => i.value.trim()).filter(Boolean),
-  };
-  if (!body.email) { document.getElementById("email").focus(); return say("Enter your email."); }
-  const btn = document.getElementById("submit");
-  btn.disabled = true; btn.textContent = "Creating your account…"; say("");
+  say("");
+  const wrong = problems();
+  FIELDS.forEach(f => fieldError(f, wrong[f]));
+  const first = FIELDS.find(f => wrong[f]);
+  if (first) return $(first).focus();
+  const btn = $("submit");
+  btn.disabled = true; btn.textContent = "One moment…";
   try {
-    await api("auth/signup", { method: "POST", body });
-    if (window.hrEvent) { hrEvent("sign_up", { method: "email", plan: plan || "free" }); if (plan) hrEvent("begin_checkout", { plan }); }
-    await new Promise(r => setTimeout(r, 300)); // let the conversion tags send before leaving the page
-    btn.textContent = plan ? "Taking you to payment…" : "Setting up your dashboard…";
-    continueToPayment();
-  } catch (err) {
-    say(err.message);
-    btn.disabled = false; btn.textContent = "Create account →";
+    const r = await api("auth/signup", { method: "POST", body: details() });
+    if (r.code_sent) { showCode(r.email); coolDown(); } else return await finished();
+  } catch (err) { showError(err); }
+  btn.disabled = false; btn.textContent = "Create account";
+});
+
+let sending = false;
+async function confirmCode() {
+  const code = $("code").value.replace(/\D/g, "");
+  if (sending) return;
+  if (code.length !== 6) { say("Type the 6 numbers from our email."); return $("code").focus(); }
+  sending = true; say("");
+  $("confirm").disabled = true; $("confirm").textContent = "Creating your account…";
+  try { await api("auth/signup", { method: "POST", body: { ...details(), code } }); return await finished(); }
+  catch (err) {
+    if (err.status === 409) showForm();
+    showError(err);
+    if (err.status !== 409) { $("code").value = ""; $("code").focus(); }
   }
+  sending = false; $("confirm").disabled = false; $("confirm").textContent = "Confirm and continue";
+}
+$("code-form").addEventListener("submit", e => { e.preventDefault(); confirmCode(); });
+$("code").addEventListener("input", () => {
+  const v = $("code").value.replace(/\D/g, "").slice(0, 6);
+  $("code").value = v;
+  if (v.length === 6) confirmCode(); // typed, pasted or filled in by the phone
+});
+$("edit").addEventListener("click", () => { showForm(); $("email").focus(); });
+$("resend").addEventListener("click", async () => {
+  $("resend").disabled = true;
+  try { await api("auth/signup", { method: "POST", body: details() }); msg.innerHTML = `<div class="alert ok">We sent a new code. The old one no longer works.</div>`; coolDown(); }
+  catch (err) { showError(err); $("resend").disabled = false; }
 });
 </script>
 <script src="/assets/track.js" defer></script><script src="/assets/support.js" defer></script>

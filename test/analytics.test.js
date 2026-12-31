@@ -42,8 +42,8 @@ test("user agents, bots and referrers", () => {
 
 let admin, alice;
 before(async () => {
-  alice = (await call("POST", "auth/signup", { body: { email: "alice@example.com", password: "alice password" } })).cookie;
-  admin = (await call("POST", "auth/signup", { body: { email: "boss@example.com", password: "boss password" } })).cookie;
+  alice = (await call("POST", "auth/signup", { body: { name: "Test User", email: "alice@example.com", password: "alice password" } })).cookie;
+  admin = (await call("POST", "auth/signup", { body: { name: "Test User", email: "boss@example.com", password: "boss password" } })).cookie;
   await env.DB.prepare("UPDATE users SET role = 'admin' WHERE email = 'boss@example.com'").run();
 });
 

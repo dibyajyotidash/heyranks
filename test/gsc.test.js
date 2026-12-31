@@ -41,7 +41,7 @@ test("refresh tokens are stored encrypted", async () => {
 
 let cookie, siteId;
 before(async () => {
-  cookie = (await call("POST", "auth/signup", { body: { email: "gsc@example.com", password: "gsc owner password" } })).cookie;
+  cookie = (await call("POST", "auth/signup", { body: { name: "Test User", email: "gsc@example.com", password: "gsc owner password" } })).cookie;
   siteId = (await call("POST", "sites", { cookie, body: { website: "www.shop.in" } })).data.site.id;
 });
 
@@ -100,7 +100,7 @@ test("connect → Google → callback → real Search Console numbers → discon
     assert.equal(seen.length, n, "cached: no call to Google on the next visit");
 
     // Another account can't read or connect this site.
-    const other = (await call("POST", "auth/signup", { body: { email: "other@example.com", password: "other password!" } })).cookie;
+    const other = (await call("POST", "auth/signup", { body: { name: "Test User", email: "other@example.com", password: "other password!" } })).cookie;
     assert.equal((await call("GET", `sites/${siteId}/gsc`, { cookie: other })).status, 404);
     assert.equal((await call("GET", `sites/${siteId}/gsc/connect`, { cookie: other })).status, 404);
 

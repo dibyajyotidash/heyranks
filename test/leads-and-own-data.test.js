@@ -13,6 +13,8 @@ const { d1 } = await import("../lib/db.js");
 const { cleanup } = await import("../lib/core.js");
 
 const env = { ...process.env, DB: d1(process.env), RESEND_API_KEY: "re_test", SITE_URL: "https://www.heyranks.com", ADMIN_EMAILS: "boss@example.com" };
+// Accounts are opened without the emailed code here; test/signup.test.js covers it.
+const signupEnv = route => (route === "auth/signup" ? { ...env, RESEND_API_KEY: "" } : env);
 const db = env.DB, now = () => new Date().toISOString(), today = now().slice(0, 10);
 const sent = [];
 let mailWorks = true;
@@ -24,7 +26,7 @@ globalThis.fetch = async (url, init = {}) => {
 };
 async function call(method, route, { body, cookie } = {}) {
   const jobs = [], headers = { host: "heyranks.test", "user-agent": "Mozilla/5.0", "content-type": "application/json", ...(cookie ? { cookie } : {}) };
-  const res = await handleApi(new Request(`https://heyranks.test/api/${route}`, { method, headers, body: body && JSON.stringify(body) }), env, { waitUntil: p => jobs.push(p) }, route.split("?")[0]);
+  const res = await handleApi(new Request(`https://heyranks.test/api/${route}`, { method, headers, body: body && JSON.stringify(body) }), signupEnv(route), { waitUntil: p => jobs.push(p) }, route.split("?")[0]);
   await Promise.all(jobs);
   const text = await res.text();
   return { status: res.status, data: text ? JSON.parse(text) : null, cookie: (res.headers.get("set-cookie") || "").split(";")[0] };
@@ -35,7 +37,7 @@ const userId = async email => (await db.prepare("SELECT id FROM users WHERE emai
 let admin;
 before(async () => {
   for (const [email, website] of [["boss@example.com"], ["client@clinic.example"], ["staff@dexosoftsolutions.com"], ["tester@mail.example"], ["curious@mail.example", "www.checkmyplot.com"]]) {
-    const r = await call("POST", "auth/signup", { body: { email, password: "a long password", website } });
+    const r = await call("POST", "auth/signup", { body: { name: "Test User", email, password: "a long password", website } });
     assert.ok(r.status < 300, JSON.stringify(r.data));
     await db.prepare("DELETE FROM rate_limits").run();
     if (email.startsWith("boss")) admin = r.cookie;

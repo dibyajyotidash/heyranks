@@ -52,7 +52,7 @@ async function call(method, route, { body, cookie, headers = {} } = {}) {
   const text = await res.text();
   return { status: res.status, data: text ? JSON.parse(text) : null, cookie: (res.headers.get("set-cookie") || "").split(";")[0] };
 }
-const signup = async email => (await call("POST", "auth/signup", { body: { email, password: "a long password" } })).cookie;
+const signup = async email => (await call("POST", "auth/signup", { body: { name: "Test User", email, password: "a long password" } })).cookie;
 const plan = async cookie => (await call("GET", "me", { cookie })).data.user.plan_active;
 const buy = (cookie, headers = US) => call("POST", "checkout", { cookie, body: { plan: "180day" }, headers });
 const sessionOf = orderId => [...sessions.values()].find(s => s.sent.metadata.order_id === orderId).id;

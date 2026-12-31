@@ -23,7 +23,7 @@ reset links are printed in the terminal instead.
 | File | Purpose |
 |---|---|
 | `index.html` | Landing page: free scan, live counters, pricing |
-| `signup.html`, `login.html`, `reset.html` | Accounts: password, email login link, password reset |
+| `signup.html`, `login.html`, `reset.html` | Accounts: sign-up (name, email, password, emailed 6-digit code), login, password reset |
 | `payment.html` | Return page after Cashfree checkout: confirms the payment and shows the plan |
 | `dashboard.html` | User dashboard: scores, category health, full-audit card, period reports, fixes, account settings |
 | `report.html` | Full-site audit report: 19 sections, issue drawer, filters, roadmap, settings; prints to PDF |
@@ -145,7 +145,7 @@ audit while one is running joins it.
 | Name | Required | Purpose |
 |---|---|---|
 | `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` | Vercel | Database (added by the Turso integration) |
-| `RESEND_API_KEY` | yes | Email (reports, login links, resets) |
+| `RESEND_API_KEY` | yes | Email (reports, sign-up codes, resets). Without it, sign-up stops on Vercel |
 | `ADMIN_EMAILS` | yes | Comma-separated. These users become admins once they confirm their email |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | optional | "Continue with Google" on login and signup (see *Sign in with Google*). The button only shows when both are set |
 | `SITE_URL` | yes | `https://heyranks.com`. Used for links in emails and payment return URLs. Without it, links use `https://heyranks.com` (never the request's Host header) |
@@ -222,7 +222,7 @@ most capable Opus model.
 2. Project → **Storage → Create Database → Turso Cloud** → connect. Tables are created on the first request.
 3. Add the environment variables above, then **Redeploy**.
 4. **Settings → Domains** → add `heyranks.com` and `www.heyranks.com`.
-5. Log in once with **“Email me a login link”** using an `ADMIN_EMAILS` address to unlock `/admin`.
+5. Sign up with an `ADMIN_EMAILS` address (the emailed code confirms it) to unlock `/admin`, then name the CEO in the **Team** tab.
 
 `vercel.json` runs `/api/cron` daily at 06:00 UTC. On the first run each week it sends the weekly
 reports. The other days it retries failures and emails monthly, quarterly, half-yearly and yearly
@@ -258,15 +258,23 @@ Vercel preview deployments use their own address, so Google sign-in only works t
 
 ## Admin access
 
-Admins see the business overview, the Visitors tab and user management at `/admin`. There are two ways in.
+- **CEO** (one person): everything an admin can do, plus the **Team** tab: add an admin (10 at most), send the link
+  again, log out, remove, and hand over the CEO role. The CEO picks from the registered accounts (free or paid) or
+  invites an email address. A new admin gets an emailed link to
+  choose their own password, so nobody ever shares one. The rules are in `lib/team.js`.
+- **Admins** see and do everything else at `/admin`, and can see the team and the activity log. They can't add or
+  remove admins, or change another admin's account.
+
+While there is no CEO, any admin can name one in the Team tab, once. The first admin gets in one of two ways.
 
 1. **With email working** (`RESEND_API_KEY` set): add the address to `ADMIN_EMAILS` in Vercel (for example
-   `ADMIN_EMAILS=you@example.com`) and redeploy. Sign up with that address, then log in once with
-   **“Email me a login link”**. The login link proves you own the address, which unlocks admin.
+   `ADMIN_EMAILS=you@example.com`) and redeploy. Sign up with that address. The emailed code proves you own it, which unlocks admin.
+   (An older account that never confirmed its email: use “Forgot password?” once.)
 2. **Without email:** sign up at `/signup`, then copy `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` from Vercel
    into `.env.local` (it's git-ignored). Run `node --env-file=.env.local scripts/make-admin.mjs you@example.com`.
 
-After that, an admin can promote others from Admin → Users → Manage.
+If the CEO can't get in any more, run the script in step 2 with `--ceo` after the address: that account becomes the CEO
+and the old one becomes an admin.
 
 ## Visitor analytics (Admin → Visitors)
 
@@ -408,9 +416,8 @@ icon, and starts on `/dashboard`. There's no separate codebase: every deploy upd
 - **Offline:** `sw.js` always loads pages from the network (never a stale score or price) and shows
   `offline.html` only when there's no connection. It never touches `/api` or other sites. Bump `CACHE` in
   `sw.js` when `offline.html` changes.
-- **iOS login:** a home-screen app on iOS has its own cookies, separate from Safari, so an email login link
-  logs people into Safari, not the app. Inside the iOS app, the login page hides "Email me a login link" and
-  asks for the password instead ("Forgot password?" sets one).
+- **iOS login:** a home-screen app on iOS has its own cookies, separate from Safari, so Google login (which opens
+  in Safari) is hidden there. People log in with their password ("Forgot password?" sets one).
 - **Icons** are drawn from the logo: `assets/icons/icon-192.png` and `icon-512.png` (rounded),
   `maskable-512.png` (full-bleed, for Android's icon shapes) and `apple-touch-icon.png` (180 px, for iOS).
 

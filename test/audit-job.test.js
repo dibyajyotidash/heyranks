@@ -117,9 +117,9 @@ async function call(method, route, { body, cookie } = {}) {
 
 let paid, free, other, siteId, auditId, report;
 before(async () => {
-  paid = (await call("POST", "auth/signup", { body: { email: "owner@example.com", password: "owner password", website: SITE } })).cookie;
-  free = (await call("POST", "auth/signup", { body: { email: "free@example.com", password: "free password", website: SITE } })).cookie;
-  other = (await call("POST", "auth/signup", { body: { email: "other@example.com", password: "other password" } })).cookie;
+  paid = (await call("POST", "auth/signup", { body: { name: "Test User", email: "owner@example.com", password: "owner password", website: SITE } })).cookie;
+  free = (await call("POST", "auth/signup", { body: { name: "Test User", email: "free@example.com", password: "free password", website: SITE } })).cookie;
+  other = (await call("POST", "auth/signup", { body: { name: "Test User", email: "other@example.com", password: "other password" } })).cookie;
   await env.DB.prepare("UPDATE users SET plan = '180day', plan_expires_at = ? WHERE email = 'owner@example.com'").bind(new Date(Date.now() + 90 * 864e5).toISOString()).run();
   siteId = (await call("GET", "sites", { cookie: paid })).data.sites[0].id;
   assert.equal((await call("PATCH", `sites/${siteId}`, { cookie: paid, body: { gbp_place_id: "https://maps.app.goo.gl/x" } })).status, 400, "a Maps link isn't a Place ID");

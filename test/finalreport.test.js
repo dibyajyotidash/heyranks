@@ -11,10 +11,12 @@ const { d1 } = await import("../lib/db.js");
 const { reportPdf, freeReportInput, auditReportInput, reportFindings, reportFilename } = await import("../lib/finalreport.js");
 
 const env = { ...process.env, DB: d1(process.env), RESEND_API_KEY: "re_test" }, HOST = "heyranks.test";
+// Accounts are opened without the emailed code here; test/signup.test.js covers it.
+const signupEnv = route => (route === "auth/signup" ? { ...env, RESEND_API_KEY: "" } : env);
 const sent = [];
 globalThis.fetch = async (url, init) => { assert.equal(String(url), "https://api.resend.com/emails"); sent.push(JSON.parse(init.body)); return Response.json({ id: "em_1" }); };
 const call = (method, route, body, cookie = "") => handleApi(new Request(`https://${HOST}/api/${route}`, { method,
-  headers: { host: HOST, origin: `https://${HOST}`, "content-type": "application/json", "x-forwarded-for": "203.0.113.7", cookie }, body: body && JSON.stringify(body) }), env, {}, route.split("?")[0]);
+  headers: { host: HOST, origin: `https://${HOST}`, "content-type": "application/json", "x-forwarded-for": "203.0.113.7", cookie }, body: body && JSON.stringify(body) }), signupEnv(route), {}, route.split("?")[0]);
 
 const F = [
   { check_id: "headers", category: "security", severity: "low", title: "Small thing", evidence: { detected: "x" } },
@@ -67,7 +69,7 @@ test("a free check's report downloads for two days and is attached to the email"
 
 test("a full audit's report leaves out finished fixes and is only for its owner", async () => {
   const now = new Date().toISOString();
-  const signup = async email => (await call("POST", "auth/signup", { email, password: "a long password", website: "" })).headers.get("set-cookie").split(";")[0];
+  const signup = async email => (await call("POST", "auth/signup", { name: "Test User", email, password: "a long password", website: "" })).headers.get("set-cookie").split(";")[0];
   const owner = await signup("o@vet.example"), other = await signup("p@else.example");
   const u = await env.DB.prepare("SELECT id FROM users WHERE email = 'o@vet.example'").first();
   await env.DB.prepare("INSERT INTO sites (id, user_id, hostname, created_at) VALUES ('s1', ?, 'vet.example', ?)").bind(u.id, now).run();

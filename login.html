@@ -24,24 +24,32 @@
 <body>
 <div class="auth">
   <aside class="auth-side">
-    <div>
-      <a href="/" class="logo" aria-label="HeyRanks home"><span class="logo-mark"><img src="/assets/logo-mark.svg" width="20" height="20" alt=""></span>HeyRanks</a>
-      <h2>Your website's SEO and AI readiness, checked every week</h2>
-      <p>Log in to see your score history, this week's fixes, and your monthly, quarterly and yearly reports.</p>
-      <ul>
-        <li>Weekly, monthly, quarterly, six-monthly and yearly reports</li>
-        <li>Copy-paste code for your fixes</li>
-        <li>Rescan any time and see the change</li>
-      </ul>
+    <a href="/" class="logo" aria-label="HeyRanks home"><span class="logo-mark"><img src="/assets/logo-mark.svg" width="20" height="20" alt=""></span>HeyRanks</a>
+    <div class="auth-say">
+      <h2>Know what to fix next.</h2>
+      <p>Your scores, your fixes and every past report, in one place.</p>
     </div>
-    <p class="small" style="color:var(--muted)">© 2026 HeyRanks · DexoSoft Solutions</p>
+    <!-- A close view of the sample report. The numbers are the sample's own (test/auth-pages.test.js checks them). -->
+    <figure class="peek">
+      <div class="peek-sheet">
+        <div class="peek-top"><div><b>Sunrise Dental</b><span>sunrise-dental.example</span></div><div class="peek-score"><b>67</b><span>out of 100</span></div></div>
+        <dl class="peek-nums"><div><dt>Google place for “dentist bhubaneswar”</dt><dd>14.2 <span>now</span> 10 <span>target</span></dd></div><div><dt>AI answers that name the business</dt><dd>1 <span>now</span> 4 <span>target, of 6</span></dd></div></dl>
+        <p class="peek-h">Fix these first</p>
+        <ol>
+          <li><b>Fake emails can be sent in your name</b><span>15 minutes</span></li>
+          <li><b>Your menu links to a page that doesn't exist</b><span>15–60 minutes</span></li>
+          <li><b>AI can't read your address and opening hours</b><span>20–30 minutes</span></li>
+        </ol>
+      </div>
+      <figcaption>From our <a href="/sample-report">sample report</a>. Sunrise Dental is a made-up business.</figcaption>
+    </figure>
   </aside>
 
   <main class="auth-main">
     <div class="auth-box">
       <a href="/" class="logo auth-logo"><span class="logo-mark"><img src="/assets/logo-mark.svg" width="20" height="20" alt=""></span>HeyRanks</a>
       <h1>Log in</h1>
-      <p class="sub">Welcome back.</p>
+      <p class="sub">See what changed since your last visit.</p>
       <div id="msg" role="alert"></div>
 
       <div id="magic-wait" class="alert info hidden"><span class="spinner"></span>&nbsp; Logging you in…</div>
@@ -52,23 +60,21 @@
       <form id="form" novalidate>
         <div class="field">
           <label for="email">Email</label>
-          <input id="email" type="email" autocomplete="email" required placeholder="you@business.com">
+          <input id="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="you@business.com">
         </div>
         <div class="field">
-          <div class="row between"><label for="password">Password</label><a href="/reset" class="small muted" style="margin-bottom:6px">Forgot password?</a></div>
+          <div class="row between"><label for="password">Password</label><a href="/reset" id="forgot">Forgot password?</a></div>
           <div class="pw-wrap">
             <input id="password" type="password" autocomplete="current-password" required>
-            <button type="button" data-toggle="password">Show</button>
+            <button type="button" data-toggle="password" aria-pressed="false">Show</button>
           </div>
         </div>
         <button class="btn primary block" id="submit">Log in</button>
       </form>
 
-      <div class="or" id="magic-or">or</div>
-      <button class="btn ghost block" id="magic">Email me a login link</button>
-      <p class="hint" id="magic-hint" style="text-align:center;margin-top:8px">No password needed. We'll email you a link that logs you in.</p>
+      <p class="hint auth-note">Never set a password? “Forgot password?” lets you choose one.</p>
 
-      <p class="auth-foot">New to HeyRanks? <a href="/signup">Create a free account</a></p>
+      <p class="auth-foot">New to HeyRanks? <a href="/signup" id="signup-link">Create an account</a></p>
     </div>
   </main>
 </div>
@@ -81,21 +87,19 @@ const next = /^\/(?!\/)[\w\-/?=&.%]*$/.test(params.get("next") || "") ? params.g
 const msg = document.getElementById("msg");
 const say = (text, kind = "error") => { msg.innerHTML = text ? `<div class="alert ${kind}">${esc(text)}</div>` : ""; };
 
-document.querySelectorAll("[data-toggle]").forEach(b => b.addEventListener("click", () => {
-  const i = document.getElementById(b.dataset.toggle);
-  i.type = i.type === "password" ? "text" : "password";
-  b.textContent = i.type === "password" ? "Show" : "Hide";
-}));
+HR.passwordBoxes();
+if (params.get("email")) document.getElementById("email").value = params.get("email");
+// Someone on the way to pay keeps their plan if they need an account first.
+const buying = next.match(/^\/checkout\?.*\bplan=(\w+)/)?.[1];
+if (buying) document.getElementById("signup-link").href = `/signup?plan=${buying}`;
+// The address typed here goes along to the reset page.
+document.getElementById("forgot").addEventListener("click", e => {
+  const email = document.getElementById("email").value.trim();
+  if (email) e.currentTarget.href = `/reset?email=${encodeURIComponent(email)}`;
+});
 
-// In an iPhone/iPad home-screen app, email links open in Safari, whose login the app can't see.
-if (navigator.standalone === true) {
-  document.getElementById("magic").classList.add("hidden");
-  document.getElementById("magic-or").classList.add("hidden");
-  document.getElementById("magic-hint").textContent = "In the app, log in with your password. Email login links open in Safari, not here. No password yet? Tap “Forgot password?” to set one.";
-}
-
-// Continue with Google: shown only when it's switched on. Not in an iPhone/iPad home-screen app, for the same
-// reason as login links: Google's page opens in Safari, whose login the app can't see.
+// Continue with Google: shown only when it's switched on. Not in an iPhone/iPad home-screen app, because
+// Google's page opens in Safari, whose login the app can't see.
 api("config").then(c => {
   if (!c.google_login || navigator.standalone === true) return;
   const g = document.getElementById("google");
@@ -124,7 +128,7 @@ if (params.get("error")) {
 // Already logged in? Go straight on.
 fetch("/api/me", { credentials: "same-origin" }).then(r => { if (r.ok && !params.get("magic")) location.replace(next); });
 
-// Arrived from a login link.
+// Arrived from a “confirm your email” link.
 const token = params.get("magic");
 if (token) {
   document.getElementById("magic-wait").classList.remove("hidden");
@@ -148,18 +152,6 @@ document.getElementById("form").addEventListener("submit", async e => {
     say(err.message);
     btn.disabled = false; btn.textContent = "Log in";
   }
-});
-
-document.getElementById("magic").addEventListener("click", async () => {
-  const email = document.getElementById("email").value.trim();
-  if (!email) { document.getElementById("email").focus(); return say("Enter your email above first."); }
-  const btn = document.getElementById("magic");
-  btn.disabled = true;
-  try {
-    await api("auth/magic", { method: "POST", body: { email } });
-    say(`If ${email} has an account, a login link is on its way. It expires in 15 minutes.`, "ok");
-  } catch (err) { say(err.message); }
-  btn.disabled = false;
 });
 </script>
 <script src="/assets/track.js" defer></script><script src="/assets/support.js" defer></script>
