@@ -128,8 +128,8 @@
       <div class="card" style="margin-top:16px">
         <div class="card-head"><div><h2>"Recently audited" on the homepage</h2><p>Sites shown in the homepage strip, with their own icon. Owners can ask after a free scan ("Feature my site"); only sites marked Shown appear. Add a site here only if its owner agreed.</p></div>
           <form class="row" id="f-add" style="gap:6px"><input class="input" name="website" placeholder="example.com" aria-label="Website to show" required style="width:180px"><button class="btn sm" type="submit">Add and show</button></form></div>
-        <div class="table-wrap"><table>
-          <thead><tr><th>Asked</th><th>Website</th><th class="num">Score</th><th>Status</th><th></th></tr></thead>
+        <div class="table-wrap" role="group" tabindex="0" aria-label="Table"><table>
+          <thead><tr><th>Asked</th><th>Website</th><th class="num">Score</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
           <tbody id="f-list"></tbody>
         </table></div>
       </div>
@@ -145,7 +145,7 @@
       </div>
       <div class="card" style="margin-top:16px">
         <div class="card-head"><div><h2>Who's interested</h2><p id="v-scans-sub">Websites scanned with the free check, newest first. Those who asked for the report come first: follow up with them.</p></div><button class="btn ghost sm" id="v-scans-export">Export CSV</button></div>
-        <div class="table-wrap"><table>
+        <div class="table-wrap" role="group" tabindex="0" aria-label="Table"><table>
           <thead><tr><th>When</th><th>Website</th><th class="num">Score</th><th class="num">Issues</th><th>AI named them?</th><th class="num">Scans</th><th>Account</th><th>Contact they left</th></tr></thead>
           <tbody id="v-scans"></tbody>
         </table></div>
@@ -180,7 +180,7 @@
           </div>
           <label class="check small muted"><input type="checkbox" id="v-act-bounce" checked> Hide bounces</label>
         </div>
-        <div class="table-wrap"><table>
+        <div class="table-wrap" role="group" tabindex="0" aria-label="Table"><table>
           <thead><tr><th>When</th><th>Interest</th><th>What they did</th><th class="num">Pages</th><th class="num">Time</th><th>From</th><th>Location</th><th>Device</th></tr></thead>
           <tbody id="v-sessions"></tbody>
         </table></div>
@@ -209,17 +209,17 @@
 
       <div class="grid cols-2" style="margin-top:16px;align-items:start">
         <div class="card"><div class="card-head"><h2>Top pages</h2></div>
-          <div class="table-wrap"><table><thead><tr><th>Page</th><th class="num">Visitors</th><th class="num">Views</th></tr></thead><tbody id="pages"></tbody></table></div>
+          <div class="table-wrap" role="group" tabindex="0" aria-label="Table"><table><thead><tr><th>Page</th><th class="num">Visitors</th><th class="num">Views</th></tr></thead><tbody id="pages"></tbody></table></div>
         </div>
         <div class="card"><div class="card-head"><div><h2>Customers by plan</h2><p>Plans active right now</p></div></div>
-          <div class="table-wrap"><table><thead><tr><th>Plan</th><th class="num">Users</th><th class="num">Share</th></tr></thead><tbody id="plans"></tbody></table></div>
+          <div class="table-wrap" role="group" tabindex="0" aria-label="Table"><table><thead><tr><th>Plan</th><th class="num">Users</th><th class="num">Share</th></tr></thead><tbody id="plans"></tbody></table></div>
           <div id="revenue-list" style="margin-top:14px"></div>
         </div>
       </div>
 
       <div class="card" style="margin-top:16px">
         <div class="card-head"><div><h2>External API costs</h2><p id="cost-sub">AI and keyword/backlink data, from recorded usage</p></div></div>
-        <div class="table-wrap"><table><thead><tr><th>Provider</th><th class="num">Calls</th><th class="num">Cost (USD)</th></tr></thead><tbody id="costs"></tbody></table></div>
+        <div class="table-wrap" role="group" tabindex="0" aria-label="Table"><table><thead><tr><th>Provider</th><th class="num">Calls</th><th class="num">Cost (USD)</th></tr></thead><tbody id="costs"></tbody></table></div>
         <div id="audit-problems"></div>
       </div>
     </div>
@@ -229,9 +229,9 @@
         <div><h2>Users</h2><p id="user-count"></p></div>
         <input class="input" id="search" aria-label="Search users" placeholder="Search name, email or business" style="max-width:300px">
       </div>
-      <div class="table-wrap">
+      <div class="table-wrap" role="group" tabindex="0" aria-label="Table">
         <table>
-          <thead><tr><th>User</th><th>Plan</th><th>Ends</th><th class="num">Sites</th><th class="num">Score</th><th class="num">Paid</th><th>Joined</th><th>Last login</th><th></th></tr></thead>
+          <thead><tr><th>User</th><th>Plan</th><th>Ends</th><th class="num">Sites</th><th class="num">Score</th><th class="num">Paid</th><th>Joined</th><th>Last login</th><th><span class="sr-only">Actions</span></th></tr></thead>
           <tbody id="users"></tbody>
         </table>
       </div>
@@ -322,7 +322,7 @@ async function loadOverview() {
   const ah = o.audits || { by_status: {}, stuck: 0 };
   const health = `Audits started: ${Object.entries(ah.by_status).map(([k, n]) => `${fmt(n)} ${k}`).join(", ") || "none"}${ah.stuck ? ` · ${fmt(ah.stuck)} waiting over an hour` : ""}${ah.continuation === false ? " · self-continuation off (set SITE_URL and CRON_SECRET)" : ""}.`;
   document.getElementById("cost-sub").textContent = `Last ${label}: ${usd(c.total_usd)} in total · ${fmt(c.audits)} audits completed · ${usd(c.avg_per_audit_usd)} average and ${usd(c.max_per_audit_usd)} highest per audit. Non-Anthropic AI answers are estimates. ${health}`;
-  document.getElementById("audit-problems").innerHTML = ah.problems?.length ? `<h3 style="margin-top:18px">Audits that failed or were blocked</h3><div class="table-wrap"><table>
+  document.getElementById("audit-problems").innerHTML = ah.problems?.length ? `<h3 style="margin-top:18px">Audits that failed or were blocked</h3><div class="table-wrap" role="group" tabindex="0" aria-label="Table"><table>
     <thead><tr><th>When</th><th>Website</th><th>Result</th><th>Why</th></tr></thead><tbody>${ah.problems.map(p => `<tr><td>${ago(p.created_at)}</td><td>${esc(p.hostname)}<br><span class="small muted">${esc(p.email)}</span></td>
       <td>${p.status === "failed" ? `<span class="badge bad">Failed</span> <span class="small muted">${esc(p.stage || "")}</span>` : `<span class="badge warn">Partial</span>`}</td>
       <td class="wrap small">${esc(p.reason || "")}${p.error_detail ? `<br><code>${esc(p.error_detail)}</code>` : ""}</td></tr>`).join("")}</tbody></table></div>` : "";
@@ -652,7 +652,7 @@ async function loadTeam() {
     <form id="t-ceo"><div class="field"><label for="t-ceo-email">CEO's email</label><input id="t-ceo-email" name="email" type="email" required></div>${pwField("Your password")}<button class="btn primary sm">Make this person the CEO</button></form></div>`;
   const about = ceo ? "You are the CEO. Admins see and do everything here, except change the team. Only you do that." : d.has_ceo ? "You are an admin: you see and do everything here. Only the CEO can add or remove admins." : "The people who can open this page.";
   box.innerHTML = `${choose}<div class="card"><div class="card-head"><div><h2>${ceo ? "Your team" : "Team"}</h2><p>${about}</p></div><span class="badge">${admins.length} of ${d.max} admins</span></div>
-    <div class="table-wrap"><table><thead><tr><th>Person</th><th>Role</th><th>Last login</th><th class="num">Devices</th>${ceo ? "<th></th>" : ""}</tr></thead><tbody>${d.members.map(m => memberRow(m, d.me)).join("")}</tbody></table></div></div>
+    <div class="table-wrap" role="group" tabindex="0" aria-label="Table"><table><thead><tr><th>Person</th><th>Role</th><th>Last login</th><th class="num">Devices</th>${ceo ? "<th><span class='sr-only'>Actions</span></th>" : ""}</tr></thead><tbody>${d.members.map(m => memberRow(m, d.me)).join("")}</tbody></table></div></div>
     ${ceo ? `<div class="grid cols-2" style="margin-top:16px;align-items:start">
       <div class="card"><h2>Add an admin</h2><p class="small" style="margin:6px 0 14px">Choose anyone who has registered, on a free or paid plan. Their plan doesn't change.</p>
         <div class="field"><label for="t-find">Search registered users</label><input id="t-find" type="search" autocomplete="off" placeholder="Name, email or business"></div>
@@ -663,7 +663,7 @@ async function loadTeam() {
         ${admins.length ? `<form id="t-ceo"><div class="field"><label for="t-ceo-email">New CEO</label><select id="t-ceo-email" name="email" required><option value="">Choose an admin</option>${admins.filter(m => m.status === "active" && !m.invited).map(m => `<option>${esc(m.email)}</option>`).join("")}</select></div>${pwField("Your password")}<button class="btn ghost sm">Hand over</button></form>` : `<p class="small muted">Add an admin first.</p>`}</div>
     </div>` : ""}
     <div class="card" style="margin-top:16px"><div class="card-head"><div><h2>Activity</h2><p>The last 100 changes to accounts and the team, newest first.</p></div></div>
-      <div class="table-wrap"><table><thead><tr><th>When</th><th>Who</th><th>What</th><th>Account</th></tr></thead><tbody>${d.log.map(l => `<tr><td>${esc(ago(l.at))}</td><td data-label="By">${esc(l.admin_email)}</td><td>${esc(l.action)}${l.detail ? `<br><span class="small muted">${esc(l.detail)}</span>` : ""}</td><td data-label="Account">${esc(l.target || "–")}</td></tr>`).join("") || `<tr><td colspan="4" class="muted">Nothing yet.</td></tr>`}</tbody></table></div></div>`;
+      <div class="table-wrap" role="group" tabindex="0" aria-label="Table"><table><thead><tr><th>When</th><th>Who</th><th>What</th><th>Account</th></tr></thead><tbody>${d.log.map(l => `<tr><td>${esc(ago(l.at))}</td><td data-label="By">${esc(l.admin_email)}</td><td>${esc(l.action)}${l.detail ? `<br><span class="small muted">${esc(l.detail)}</span>` : ""}</td><td data-label="Account">${esc(l.target || "–")}</td></tr>`).join("") || `<tr><td colspan="4" class="muted">Nothing yet.</td></tr>`}</tbody></table></div></div>`;
   if (ceo) findUsers("");
 }
 /** The registered users who can become an admin: the latest ones first, or those matching what's typed. */

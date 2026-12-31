@@ -190,7 +190,7 @@ footer.site-foot { margin: 0; padding: 44px 0 32px; border: 0; background: var(-
 .ft-social { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
 .ft-social a { display: inline-grid; place-items: center; width: 44px; height: 44px; border: 1px solid rgba(190, 205, 230, .3); border-radius: 50%; } .ft-social a:hover { border-color: #ffb27a; background: rgba(255, 255, 255, .08); }
 .ft-social svg { width: 19px; height: 19px; fill: #d5deea; stroke: none; } .ft-social a:hover svg { fill: #fff; }
-.site-foot .ft-note { padding: 14px 18px; border: 1px solid rgba(190, 205, 230, .2); border-radius: 12px; background: rgba(148, 163, 190, .1); font-size: .84rem; }
+.site-foot .ft-note { max-width: 820px; padding: 14px 18px; border: 1px solid rgba(190, 205, 230, .2); border-radius: 12px; background: rgba(148, 163, 190, .1); font-size: .84rem; }
 .ft-legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; margin-top: 22px; padding-top: 14px; border-top: 1px solid rgba(190, 205, 230, .18); }
 .ft-legal div { display: flex; flex-wrap: wrap; gap: 0 22px; } .ft-legal a { display: inline-flex; align-items: center; min-height: 36px; }
 .site-foot .ft-small { margin-top: 6px; font-size: .8rem; color: #a3b1c4; }
@@ -336,7 +336,7 @@ body > nav.top .nav-links { display: flex; align-items: center; gap: 20px; margi
 body > nav.top .nav-links .btn { display: inline-flex; align-items: center; min-height: 38px; padding: 0 16px; border: 1.5px solid var(--cta-line); border-radius: 999px; font-size: .9rem; font-weight: 600; }
 body > nav.top .nav-sample { display: inline-flex; align-items: center; gap: 7px; padding: 6px 14px 6px 12px; border: 1.5px solid; border-radius: 999px; } body > nav.top .dot { width: 7px; height: 7px; border-radius: 50%; }
 @media (max-width: 860px) { body > nav.top .nav-links a.nav-sample { display: none; } }
-@media (max-width: 760px) { body > nav.top .nav-links a:not(.btn):not(.nav-blog) { display: none; } }
+@media (max-width: 760px) { body > nav.top .nav-links a:not(.btn):not(.nav-blog):not(.nav-login) { display: none; } }
 /* website and keyword side by side, and the one-sentence answer above the table */
 .ask { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .ask .search { width: 100%; margin: 0; min-width: 0; } .ask input { min-width: 0; text-overflow: ellipsis; }
 @media (max-width: 700px) { .ask { grid-template-columns: 1fr; gap: 10px; } }
@@ -395,3 +395,17 @@ body:has(.site-foot) .preview .ai-box ol li { background: none; padding: 4px 0; 
 .more-links { margin-top: 24px; color: var(--ink2); }
 .more-links a { text-decoration: underline; }
 @media (max-width: 379px) { .nav-links [data-p] s { display: none; } } /* keeps the menu button on screen on narrow phones */
+
+/* ─── phones: fields that don't zoom the page, taps that are easy to hit, room for the menu links ─── */
+@media (max-width: 760px) {
+  input:not([type=checkbox]):not([type=radio]), select, textarea, .filters .input, .filters select { font-size: 16px !important; }
+  body > nav.top .nav-links { gap: 2px; } body > nav.top :is(.nav-blog, .nav-login) { display: inline-flex !important; align-items: center; min-height: 44px; padding: 0 8px; } body > nav.top .nav-links .btn { margin-left: 6px; min-height: 40px; padding: 0 14px; }
+  .logo { min-height: 44px; } .tabs button, .co-coupon-toggle { min-height: 40px; } header.topbar .link:not(.hidden) { display: inline-flex; align-items: center; min-height: 40px; }
+  .rp-nav a { min-height: 40px; align-items: center; } summary, .btn.sm { min-height: 40px; }
+  .toc a { display: inline-flex; align-items: center; min-height: 40px; }
+}
+@media (max-width: 350px) { body > nav.top .nav-blog { display: none !important; } }
+@media (max-width: 400px) { body > nav.top .logo-text { display: none; } .tier-btn { padding-inline: 10px !important; font-size: .95rem; } .go2 .btn { padding-inline: 8px !important; font-size: .88rem !important; white-space: nowrap; } .go2 .arr { display: none; } }
+.pricing-fine, .w > .fine { max-width: 68ch; font-size: .88rem; color: #b4c1d3; }
+@media (hover: none) { .ft:hover, .partner:hover, .sample-cta:hover, .search .btn:hover { transform: none; } } /* a tap must not leave a card lifted */
+@media (prefers-reduced-motion: no-preference) { .btn:active:not(:disabled) { transform: scale(.98); } }

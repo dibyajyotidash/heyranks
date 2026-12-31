@@ -71,8 +71,8 @@
 
   // ─── styles ───────────────────────────────────────────────────────────────
   const css = `
-.hrs-fab{position:fixed;right:16px;z-index:9999;width:52px;height:52px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 22px rgba(15,23,32,.28);transition:transform .2s}
-.hrs-fab:hover{transform:scale(1.08)}
+.hrs-fab{position:fixed;right:16px;z-index:9999;width:52px;height:52px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 0 0 1.5px rgba(255,255,255,.6),0 6px 22px rgba(15,23,32,.28);transition:transform .16s cubic-bezier(.23,1,.32,1)}
+@media(hover:hover){.hrs-fab:hover{transform:scale(1.05)}}.hrs-fab:active{transform:scale(.96)}
 .hrs-away .hrs-fab{visibility:hidden;opacity:0;pointer-events:none}
 .hrs-chat-btn{bottom:calc(16px + env(safe-area-inset-bottom, 0px));background:#0f1720;color:#fff}
 .hrs-wa-btn{bottom:calc(78px + env(safe-area-inset-bottom, 0px));background:#25d366;color:#0f1720;text-decoration:none;font:600 14px/1 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
