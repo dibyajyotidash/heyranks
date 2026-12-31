@@ -91,9 +91,9 @@
   <div class="wrap hero-card">
     <a class="sample-cta" href="/sample-report"><span class="sample-cta-ic" aria-hidden="true">📄</span><span><b>See a full paid report</b><small>Every fix with code to paste, the AI answers, and a 26-week plan. Sample of a made-up business.</small></span><span aria-hidden="true">→</span></a>
 
-    <!-- Websites whose owners asked to be listed, after an admin approved each one. Hidden until there is one. -->
-    <div class="mq featured" id="featured" hidden aria-label="Websites recently audited with HeyRanks">
-      <span class="mq-label">Recently audited with HeyRanks</span>
+    <!-- Named: only websites an admin approved, once each. Then real recent checks by kind of business, never whose they are. Hidden when empty. -->
+    <div class="mq featured" id="featured" hidden aria-label="Recently checked with HeyRanks">
+      <span class="mq-label">Recently checked with HeyRanks</span>
       <div class="mq-track"></div>
     </div>
 
@@ -367,15 +367,18 @@
 
 <script>
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-fetch('/api/featured').then(r=>r.ok?r.json():null).then(d=>{
-  const sites=((d&&d.sites)||[]).map(s=>typeof s==='string'?{host:s}:s);if(!sites.length)return;
-  // Each site with its own icon (from its homepage) and name. Repeated so a short list still fills the strip.
-  const item=s=>`<a class="mq-item" href="https://${esc(s.host)}" target="_blank" rel="noopener nofollow">${s.icon?`<img src="${esc(s.icon)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}${esc(s.host.replace(/^www\./,''))}</a>`;
-  let row=sites.map(item).join('');while(row.split('class="mq-item"').length-1<8)row+=sites.map(item).join('');
-  const box=document.getElementById('featured');
-  box.querySelector('.mq-track').innerHTML=`<div class="mq-group">${row}</div><div class="mq-group" aria-hidden="true" inert>${row}</div>`;
+const getJson=u=>fetch(u).then(r=>r.ok?r.json():null).catch(()=>null);
+Promise.all([getJson('/api/featured'),getJson('/api/recent')]).then(([f,c])=>{
+  const sites=((f&&f.sites)||[]).map(s=>typeof s==='string'?{host:s}:s),checks=(c&&c.checks)||[];
+  const items=sites.map(s=>`<a class="mq-item" href="https://${esc(s.host)}" target="_blank" rel="noopener nofollow">${s.icon?`<img src="${esc(s.icon)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}${esc(s.host.replace(/^www\./,''))}</a>`)
+    .concat(checks.map(x=>`<span class="mq-item">${esc(x.label)} · score ${Number(x.score)}</span>`));
+  if(!items.length)return;
+  // A short list stands still: moving it would mean showing the same names again and again.
+  const row=items.join(''),moves=items.length>=5,box=document.getElementById('featured'),track=box.querySelector('.mq-track');
+  track.innerHTML=`<div class="mq-group">${row}</div>`+(moves?`<div class="mq-group" aria-hidden="true" inert>${row}</div>`:'');
+  if(!moves)track.style.cssText='animation:none;width:auto;justify-content:center';
   box.hidden=false;
-}).catch(()=>{});
+});
 // ─── "What's holding you back?" (one tap, optional comment, never asked twice) ───
 (()=>{
   const box=document.getElementById('survey'); if(!box) return;
