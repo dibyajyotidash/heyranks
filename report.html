@@ -61,6 +61,8 @@ let me, R = null, auditId = q.get("audit"), siteId = q.get("site"), pollTimer = 
 const SEV = { critical: ["badge sev-critical", "Critical"], high: ["badge bad", "High"], medium: ["badge warn", "Medium"], low: ["badge", "Low"], info: ["badge", "Info"], opportunity: ["badge good", "Opportunity"] };
 const sevBadge = s => `<span class="${SEV[s]?.[0] || "badge"}">${SEV[s]?.[1] || esc(s)}</span>`;
 /** Every finding is exactly one of these, so the numbers on the page always add up to the list. */
+// Same words as lib/evidence.js.
+const GOALS = [["google", "Found on Google", "Search engines can read, understand and show your pages"], ["ai", "Named by AI", "Assistants like ChatGPT, Claude and Gemini can read and quote you"], ["visitors", "More enquiries", "Visitors understand you, trust you and get in touch"], ["safety", "Safe and trusted", "Your website and email are hard to misuse"]];
 const kindOf = f => (f.opportunity ? "opportunity" : f.severity);
 const count = (n, one, many = `${one}s`) => `${fmt(n)} ${n === 1 ? one : many}`;
 const SOURCES = { dns: "DNS records", crawl: "Your website's pages", "crawl (text only)": "Your website's text", headers: "Response headers", tls: "Certificate check", rdap: "Domain registry (RDAP)", "crawl + sitemap": "Your pages and sitemap" };
@@ -232,7 +234,7 @@ function issueCard(f) {
   return `<button type="button" class="issue k-${kind} is-${f.progress}" data-fp="${esc(f.fingerprint)}">
     <span class="head">${sevBadge(kind)}<b>${esc(f.title)}</b>${PROGRESS[f.progress] || ""}</span>
     <span class="found">${esc(f.evidence?.detected || "")}</span>
-    <span class="meta"><span>${esc(f.category_label)}</span>${f.time ? `<span>${esc(f.time)}</span>` : ""}<span class="go">How to fix it</span></span>
+    <span class="meta"><span>${esc(f.category_label)}</span>${f.goal_label ? `<span>Helps: ${esc(f.goal_label)}</span>` : ""}${f.time ? `<span>${esc(f.time)}</span>` : ""}<span class="go">How to fix it</span></span>
   </button>`;
 }
 
@@ -298,11 +300,14 @@ function findingsPanel() {
   const parts = [count(issues.length, "issue") + " to fix", opp && count(opp, "opportunity", "opportunities"), info && `${count(info, "info note")}`].filter(Boolean);
   const cats = Object.entries(issues.reduce((m, f) => { (m[f.category] ||= []).push(f); return m; }, {})).sort((a, b) => b[1].length - a[1].length || catLabel(a[0]).localeCompare(catLabel(b[0])));
   const max = Math.max(1, ...cats.map(([, l]) => l.length));
+  const goals = GOALS.map(([id, label, about]) => ({ id, label, about, n: open.filter(f => f.goal === id).length })).filter(g => g.n);
   const bar = list => SEV_ORDER.map(([k, label]) => { const c = list.filter(f => f.severity === k).length; return c ? `<span class="seg ${k}" style="flex:${c}" title="${label}: ${c}"></span>` : ""; }).join("");
   return `<div class="card rp-findings" id="findings-panel">
     <h3>${count(open.length, "open finding")}</h3>
     <p class="muted small">${parts.join(", ").replace(/, ([^,]*)$/, " and $1")}.${closed ? ` ${count(closed, "more is", "more are")} marked done or ignored.` : ""} Opportunities and info notes don't lower your score.</p>
     <div class="rp-kinds">${KINDS.map(([k, label]) => `<button type="button" class="k-${k}" data-kind="${k}" ${n(k) ? "" : "disabled"}><b>${n(k)}</b><span>${label}</span></button>`).join("")}</div>
+    ${goals.length ? `<h4>What these ${count(open.length, "finding")} can improve</h4>
+    <ul class="rp-goals">${goals.map(g => `<li><button type="button" data-goal="${g.id}"><b>${g.n}</b><span><strong>${esc(g.label)}</strong>${esc(g.about)}</span></button></li>`).join("")}</ul>` : ""}
     ${issues.length ? `<h4>The ${count(issues.length, "issue")} by category</h4>
     <ul class="rp-cats">${cats.map(([c, list]) => `<li><a href="#${c}">${esc(catLabel(c))}</a><span class="track"><span class="fill" style="width:${(list.length / max * 100).toFixed(1)}%">${bar(list)}</span></span><b>${list.length}</b></li>`).join("")}</ul>
     <ul class="seg-legend">${SEV_ORDER.filter(([k]) => n(k)).map(([k, label]) => `<li><i class="seg ${k}"></i>${label}</li>`).join("")}</ul>` : ""}</div>`;
@@ -739,6 +744,7 @@ function issuesSection() {
     <div class="filters no-print">
       <input class="input" id="f-q" type="search" placeholder="Search findings or pages" aria-label="Search findings">
       <select id="f-sev" aria-label="Type"><option value="">All types</option>${KINDS.map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select>
+      <select id="f-goal" aria-label="What it helps"><option value="">Helps: anything</option>${GOALS.map(([id, label]) => `<option value="${id}">${label}</option>`).join("")}</select>
       <select id="f-cat" aria-label="Category"><option value="">All categories</option>${cats.map(c => `<option value="${esc(c)}">${esc(catLabel(c))}</option>`).join("")}</select>
       <select id="f-status" aria-label="Status"><option value="open">Open</option><option value="">All</option><option value="done">Done</option><option value="ignored">Ignored</option></select>
       <select id="f-sort" aria-label="Sort"><option value="severity">Most severe first</option><option value="affected">Most pages affected</option><option value="category">By category</option></select>
@@ -751,9 +757,9 @@ function renderIssueList() {
   const box = document.getElementById("issue-list");
   if (!box) return;
   const val = id => document.getElementById(id)?.value || "";
-  const text = val("f-q").toLowerCase(), sev = val("f-sev"), cat = val("f-cat"), status = val("f-status"), sort = val("f-sort");
+  const text = val("f-q").toLowerCase(), sev = val("f-sev"), cat = val("f-cat"), status = val("f-status"), goal = val("f-goal"), sort = val("f-sort");
   const order = Object.fromEntries(KINDS.map(([k], i) => [k, i])), rank = f => order[kindOf(f)];
-  let list = R.findings.filter(f => (!sev || kindOf(f) === sev) && (!cat || f.category === cat) && (!status || f.progress === status)
+  let list = R.findings.filter(f => (!sev || kindOf(f) === sev) && (!goal || f.goal === goal) && (!cat || f.category === cat) && (!status || f.progress === status)
     && (!text || [f.title, f.evidence?.detected, ...(f.items || []).map(i => `${i.url || ""} ${i.actual || ""}`)].join(" ").toLowerCase().includes(text)));
   list = list.sort(sort === "affected" ? (a, b) => (b.items?.length || 0) - (a.items?.length || 0) : sort === "category" ? (a, b) => a.category_label.localeCompare(b.category_label) || rank(a) - rank(b) : (a, b) => rank(a) - rank(b));
   document.getElementById("issue-count").textContent = `Showing ${list.length} of ${count(R.findings.length, "finding")}`;
@@ -810,6 +816,7 @@ function detailHtml(f) {
       ${ev.source ? `<dt>Where we looked</dt><dd>${esc(SOURCES[ev.source] || ev.source)}</dd>` : ""}</dl></div>
     ${items.length ? `<div class="dr-block"><h3>${items.some(i => i.url) ? "Where" : "Details"} (${items.length}${items.length >= 50 ? "+" : ""})</h3><div class="table-wrap"><table><tbody>${items.map(i => `<tr><td class="wrap">${i.url ? link(i.url) : ""}${i.keyword && !i.url ? esc(i.keyword) : ""}<div class="small muted">${esc(i.actual || "")}${i.from?.length ? ` · linked from ${i.from.slice(0, 3).map(u => esc(new URL(u).pathname)).join(", ")}` : ""}${i.files?.length ? `<br>${i.files.map(esc).join("<br>")}` : ""}${i.examples?.length ? `<br>e.g. ${i.examples.map(esc).join(", ")}` : ""}</div></td></tr>`).join("")}</tbody></table></div></div>` : ""}
     ${f.why ? `<div class="dr-block"><h3>Why it matters</h3><p>${esc(f.why)}</p></div>` : ""}
+    ${f.proof ? `<div class="dr-block rp-proof p-${f.proof.level}"><h3>Does this fix help?</h3><p><span class="badge">${esc(f.proof.label)}</span> <b>Helps: ${esc(f.goal_label)}.</b> ${esc(f.proof.text)}${f.proof.refs.length ? ` ${f.proof.refs.map(r => link(r.url, r.label)).join(", ")}.` : ""}</p></div>` : ""}
     ${f.impact ? `<div class="dr-block"><h3>Business impact</h3><p>${esc(f.impact)}</p></div>` : ""}
     ${metaHelp(f)}
     ${f.steps?.length ? `<div class="dr-block"><h3>How to fix it</h3><ol class="steps-list">${f.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol></div>` : ""}
@@ -887,10 +894,10 @@ function bindReport() {
     const open = e.target.closest("[data-open]");
     if (open) { e.preventDefault(); return openIssue(open.dataset.open); }
     if (e.target.closest("[data-print]")) return downloadPdf();
-    const kind = e.target.closest("[data-kind]");
+    const kind = e.target.closest("[data-kind], [data-goal]");
     if (kind) {
       document.getElementById("f-q").value = ""; document.getElementById("f-cat").value = ""; document.getElementById("f-status").value = "open";
-      document.getElementById("f-sev").value = kind.dataset.kind; renderIssueList(); return showSection("issues");
+      document.getElementById("f-sev").value = kind.dataset.kind || ""; document.getElementById("f-goal").value = kind.dataset.goal || ""; renderIssueList(); return showSection("issues");
     }
     if (e.target.id === "new-audit") {
       e.target.disabled = true;
@@ -906,7 +913,7 @@ function bindReport() {
   main.addEventListener("change", e => {
     const t = e.target.closest("[data-task]");
     if (t) setProgress(t.dataset.task, t.checked ? "done" : "open").catch(err => { toast(err.message); t.checked = !t.checked; });
-    if (["f-sev", "f-cat", "f-status", "f-sort"].includes(e.target.id)) renderIssueList();
+    if (["f-sev", "f-goal", "f-cat", "f-status", "f-sort"].includes(e.target.id)) renderIssueList();
   });
   main.addEventListener("input", e => { if (e.target.id === "f-q") renderIssueList(); });
   main.addEventListener("submit", async e => {
