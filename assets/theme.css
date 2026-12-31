@@ -202,8 +202,8 @@ footer.site-foot { margin: 0; padding: 44px 0 32px; border: 0; background: var(-
 /* ─── buttons ─── */
 .btn { background: linear-gradient(180deg, #fff, #f3f5f9); border-color: #cfd7e2; color: var(--ink); box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(15, 23, 32, .08); }
 .btn:hover, .btn:not(.primary):hover, .btn.ghost:hover { background: #fff; border-color: #94a3b8; color: var(--ink); }
-.btn.primary, .btn.accent, .search .btn, .sample-bar .btn, .sample-intro .btn.primary { background: var(--cta); border-color: var(--cta-line); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 8px 18px -10px rgba(194, 63, 12, .7); }
-.btn.primary:hover, .btn.accent:hover, .search .btn:hover, .sample-bar .btn:hover, .sample-intro .btn.primary:hover { background: #a83408; border-color: #a83408; color: #fff; filter: none; }
+.btn.primary, .btn.accent, .search .btn, .sample-bar .btn { background: var(--cta); border-color: var(--cta-line); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 8px 18px -10px rgba(194, 63, 12, .7); }
+.btn.primary:hover, .btn.accent:hover, .search .btn:hover, .sample-bar .btn:hover { background: #a83408; border-color: #a83408; color: #fff; filter: none; }
 .btn.danger { border-color: #f1b5b5; color: var(--bad, #b91c1c); }
 .btn.danger:hover { background: #fef2f2; border-color: #b91c1c; color: #b91c1c; }
 
@@ -211,6 +211,8 @@ footer.site-foot { margin: 0; padding: 44px 0 32px; border: 0; background: var(-
 .card, .signal, .step, .ft, .plan, .partner, .maker-card, .report, .bn, .post, .survey, .cmp-wrap, .sample-cta, .steps li,
 section.alt .card, form.req, .done-box, .issue, .fix { background: var(--gloss); border-color: var(--line); box-shadow: var(--gloss-shadow); }
 .ft:hover, .partner:hover, .post:hover, .issue:hover, .sample-cta:hover { border-color: #b9c4d2; }
+.issue { border-left-color: var(--k, var(--line)); } .issue:hover { border-color: var(--k, #b9c4d2); }
+.rp-week { border: 2px solid #de5019; }
 .sample-cta { border-width: 1px; }
 .plan.feat { border: 2px solid #de5019; box-shadow: inset 0 1px 0 #fff, 0 28px 56px -30px rgba(194, 63, 12, .45); }
 .ai, .mq-item, .who span, .ind span, .ind a { background: linear-gradient(180deg, #fff, #f6f8fb); border: 1px solid var(--line); box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(15, 23, 32, .05); }
