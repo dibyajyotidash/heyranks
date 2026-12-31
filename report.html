@@ -340,7 +340,7 @@ function positionsSection() {
     score === null || score === undefined ? "" : goalBar("Website health score", score, next, 100, "of 100"),
   ].join("");
   const google = g ? `<div class="card rp-pos"><h3>Your position in each Google search</h3>
-    <p class="muted small">${g.average ? `Average position from ${SAMPLE ? "Google Search Console (made up for this sample)" : "your own Google Search Console"}, ${day(g.start)} to ${day(g.end)}. People can see a different place, depending on where they are.` : `Measured by ${esc(g.source)} on ${day(g.at)}.`} Position 1 is the top of Google.</p>
+    <p class="muted small">${g.average ? `Average position from ${SAMPLE ? "Google Search Console (made up for this sample; yours appears once you connect your free Search Console account)" : "your own Google Search Console"}, ${day(g.start)} to ${day(g.end)}. People can see a different place, depending on where they are.` : `Measured by ${esc(g.source)} on ${day(g.at)}.`} Position 1 is the top of Google.</p>
     <ul class="rp-pos-key"><li><i class="now"></i>Your position now</li><li><i class="next"></i>Next target</li></ul>
     <div class="rp-pos-head" aria-hidden="true"><span></span><span class="zones">${g.zones.map(z => `<span>${esc(z)}</span>`).join("")}</span><span>Now</span><span>Target</span></div>
     <ul class="rp-pos-rows">${g.rows.map(r => `<li><span class="q">${esc(r.query)}${r.main ? ` <span class="badge">Your keyword</span>` : ""}${r.size ? `<span class="muted small">${g.average ? `shown ${fmt(r.size)} times` : `${fmt(r.size)} searches a month`}</span>` : ""}</span>
