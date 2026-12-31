@@ -36,6 +36,7 @@ HeyRanks is a product of DexoSoft Solutions, based in Bhubaneswar, Odisha, India
 - [For agencies: white-label reports](https://www.heyranks.com/white-label)
 - [For businesses with many websites or branches](https://www.heyranks.com/business)
 - [Blog: all guides and research on AI search](https://www.heyranks.com/blog)
+- [AEO, before and after: how to write answers AI can use](https://www.heyranks.com/aeo-before-and-after)
 - [How to get your business recommended by ChatGPT, Gemini and other AI assistants](https://www.heyranks.com/get-recommended-by-chatgpt)
 - [Study: AI search basics on 468 Indian business websites, December 2026](https://www.heyranks.com/india-ai-search-study)
 - [AI search (GEO) guide in Hindi: AI search क्या है, ChatGPT पर बिज़नेस कैसे लाएं](https://www.heyranks.com/ai-search-kya-hai)
