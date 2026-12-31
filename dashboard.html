@@ -73,7 +73,7 @@
       <div class="jr-tabs-row">
         <div class="tabs" role="tablist" id="view-tabs" aria-label="Dashboard views">
           <button role="tab" id="tabbtn-plan" aria-controls="tab-plan" data-tab="plan" type="button">This month</button>
-          <button role="tab" id="tabbtn-report" aria-controls="tab-report" data-tab="report" type="button">Report</button>
+          <button role="tab" id="tabbtn-report" aria-controls="tab-report" data-tab="report" type="button">Reports</button>
           <button role="tab" id="tabbtn-days" aria-controls="tab-days" data-tab="days" type="button">180 days</button>
           <button role="tab" id="tabbtn-progress" aria-controls="tab-progress" data-tab="progress" type="button">Progress</button>
         </div>
@@ -780,6 +780,7 @@ async function loadJourney(pre) {
   journey = { ...j, site_id: siteId };
   renderJourney();
   loadGsc(siteId);
+  loadAuditRuns(siteId);
   if (j.audit.current) jPoll = setTimeout(loadJourney, 8000);
   else if (wasRunning) { toast("Your full audit is ready."); detail = await api(`sites/${siteId}`); if (siteId === current) renderSite(); }
   // A paid plan without any full audit yet: start the first one now instead of waiting for tomorrow's run.
@@ -907,7 +908,7 @@ function renderAiBox() {
     ${ai.questions.map(q => `<div class="ai-q"><q>${esc(q.question)}</q>
       <div class="small muted" style="margin-top:4px">${q.mentions ? `<b class="up">Mentioned you in ${q.mentions} of ${plural(q.answered, "answer")}</b>` : `<b class="down">Not mentioned</b> in ${plural(q.answered, "answer")}`}${q.competitors.length ? ` · mentioned instead: ${q.competitors.slice(0, 4).map(esc).join(", ")}` : ""}</div></div>`).join("")}`;
 }
-document.getElementById("ai-box").addEventListener("click", e => {
+for (const id of ["ai-box", "tab-report"]) document.getElementById(id).addEventListener("click", e => {
   const b = e.target.closest("[data-goto]");
   if (b) { setTab(b.dataset.goto); document.getElementById("view-tabs").scrollIntoView({ block: "start", behavior: "smooth" }); }
 });
@@ -986,11 +987,40 @@ function adviceHtml(a) {
   </section>`;
 }
 
+let auditRuns = { site: null, list: null };
+async function loadAuditRuns(siteId) {
+  const r = await api(`sites/${siteId}/audits`).catch(() => null);
+  if (siteId !== current || !r) return;
+  auditRuns = { site: siteId, list: r.audits };
+  const card = document.getElementById("weekly-card");
+  if (card) card.innerHTML = weeklyHtml();
+}
+/** Every finished full report of this website, newest first, and when the next automatic one is due. */
+function weeklyHtml() {
+  const w = journey.weekly || {}, loaded = auditRuns.site === current && auditRuns.list;
+  const done = loaded ? auditRuns.list.filter(a => a.status === "complete") : [];
+  const note = {
+    on: `Next automatic report: <b>${w.next ? shortDate(w.next) : ""}</b>. We also email it to you.`,
+    paused: `Weekly reports are paused for this website. <a href="#account">Turn them on in Account</a>.`,
+    ending: `Your pass ends before the next weekly report. <a href="#account">Renew it in Account</a>.`,
+    admin_no_plan: `Automatic weekly reports are off, because this admin account has no plan. <a href="/admin">Open Admin</a>, find your own email in the users list, click Manage and choose Lifetime.`,
+    free: `A new full report every week comes with the 180-Day Pass. <a href="#account">See plans</a>.`,
+  }[w.state] || "";
+  const rows = done.map((a, i) => { const before = done[i + 1], diff = before && a.score != null && before.score != null ? a.score - before.score : null, url = encodeURIComponent(a.id);
+    return `<tr><td>${esc(date(a.finished_at))}<br><span class="small muted">${a.kind === "weekly" ? "Weekly" : "Full audit"}</span></td><td><a href="/report?audit=${url}">Open</a> · <a href="/api/audits/${url}/pdf">PDF</a></td><td class="num"><b>${a.score ?? "–"}</b></td>
+      <td class="num ${diff > 0 ? "up" : diff < 0 ? "down" : ""}">${diff == null ? "–" : signed(diff)}</td>
+      </tr>`; }).join("");
+  return `<h2>Your weekly reports</h2><p class="small" style="margin-top:4px">${note}</p>
+    ${rows ? `<div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>Date</th><th>Report</th><th class="num">Score</th><th class="num">Change</th></tr></thead><tbody>${rows}</tbody></table></div>`
+      : `<p class="small muted" style="margin-top:10px">${!loaded ? "Loading your reports…" : w.state === "free" ? "No full reports yet." : "No full reports yet. The first one appears here as soon as it is ready."}</p>`}
+    <p class="small muted" style="margin-top:12px">Homepage scores by week, month and year are in <button type="button" style="background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer" data-goto="progress">Progress</button>.</p>`;
+}
+
 function renderReport() {
   const j = journey, ai = j.ai, box = document.getElementById("tab-report");
   const summary = j.audit.summary;
   const hasAi = ai?.matrix;
-  box.innerHTML = `<div class="jr-grid">
+  box.innerHTML = `<section class="card" id="weekly-card" style="margin-bottom:16px">${weeklyHtml()}</section><div class="jr-grid">
     <div class="stack">
       <section class="card"><h2 class="eyebrow">Where you stand</h2>
         ${summary ? `<p class="jr-lead">${esc(summary)}</p><p class="small muted" style="margin-top:10px">${esc(j.audit.summary_source || "From your full audit")}${j.audit.latest ? ` · ${esc(date(j.audit.latest.finished_at))} · <a href="/report?audit=${encodeURIComponent(j.audit.latest.id)}">Full technical report</a>` : ""}</p>`
