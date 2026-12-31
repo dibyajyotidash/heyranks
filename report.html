@@ -24,7 +24,7 @@
 <body class="report-page">
 <header class="topbar">
   <div class="in">
-    <a href="/" class="logo"><span class="logo-mark"><img src="/assets/logo-mark.svg" width="20" height="20" alt=""></span><span class="hide-sm">HeyRanks</span></a>
+    <a href="/" class="logo" aria-label="HeyRanks home"><span class="logo-mark"><img src="/assets/logo-mark.svg" width="20" height="20" alt=""></span><span class="hide-sm">HeyRanks</span></a>
     <span class="hide-sm" id="tb-host" style="color:var(--muted);font-size:.9rem"></span>
     <span class="spacer"></span>
     <select id="history-select" aria-label="Choose an audit" class="hidden"></select>
@@ -841,7 +841,7 @@ function detailHtml(f) {
       ${["open", "done", "ignored"].map(s => `<button type="button" class="btn sm ${f.progress === s ? "primary" : "ghost"}" data-status="${s}" aria-pressed="${f.progress === s}">${{ open: "Open", done: "Mark done", ignored: "Ignore" }[s]}</button>`).join("")}
       ${f.opportunity ? "" : `<button type="button" class="btn sm accent" data-recheck>Re-check now</button>`}
     </div>
-    <div id="recheck-result">${v ? recheckHtml(v, f.verified_at) : ""}</div>
+    <div class="recheck-result">${v ? recheckHtml(v, f.verified_at) : ""}</div>
     <div class="dr-block"><h3>What we found</h3><dl class="evidence">
       ${ev.detected ? `<dt>What we saw</dt><dd>${esc(ev.detected)}</dd>` : ""}
       ${ev.expected ? `<dt>What it should be</dt><dd>${esc(ev.expected)}</dd>` : ""}
