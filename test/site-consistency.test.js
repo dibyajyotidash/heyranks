@@ -27,3 +27,28 @@ test("Google Analytics and the Meta Pixel aren't loaded where cookies need conse
   for (const c of ["DE", "FR", "GB", "CH", "NO"]) { const a = await tags(c); assert.equal(a.ga4, null, c); assert.equal(a.meta_pixel, null, c); }
   for (const c of ["IN", "US", null]) { const a = await tags(c); assert.match(a.ga4, /^G-/, String(c)); assert.equal(a.meta_pixel, "123"); }
 });
+
+test("FAQ data for search engines asks only questions the visitor can see on the page", () => {
+  const plain = h => h.replace(/<(script|style)\b[\s\S]*?<\/\1>/g, "").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&#39;|&rsquo;/g, "'").replace(/\W+/g, "");
+  for (const [f, s] of pages) for (const m of s.matchAll(/"@type":\s*"Question",\s*"name":\s*("(?:[^"\\]|\\.)*")/g))
+    assert.ok(plain(s).includes(plain(JSON.parse(m[1]))), `${f}: ${m[1]}`);
+});
+
+test("public pages have one main area and a named home link", () => {
+  for (const [f, s] of pages) {
+    if (/noindex/.test(s)) continue;
+    assert.equal((s.match(/<main\b/g) || []).length, 1, f);
+    for (const m of s.matchAll(/<a href="\/" class="logo"[^>]*>/g)) assert.match(m[0], /aria-label=/, f);
+  }
+});
+
+test("links to a place on a page point at one that exists", () => {
+  const byPath = new Map(pages.map(([f, s]) => [f === "index.html" ? "/" : `/${f.slice(0, -5)}`, s]));
+  for (const [f, s] of pages) {
+    if (/noindex/.test(s)) continue; // app pages build their sections with scripts
+    for (const [, path, id] of s.matchAll(/<a\b[^>]*href="(\/[\w-]*)?#([\w-]+)"/g)) {
+      const target = path ? byPath.get(path) : s;
+      if (target && !/noindex/.test(target)) assert.ok(target.includes(`id="${id}"`), `${f}: ${path || ""}#${id}`);
+    }
+  }
+});
