@@ -184,3 +184,11 @@ table.data th.n{white-space:normal}
 .bars li:hover .track i{filter:brightness(1.12)}
 .chart-cap{font-weight:600;color:var(--ink)!important;margin-top:22px!important}
 @media(max-width:560px){.prose .bars li{grid-template-columns:1fr 3rem;gap:4px 12px}.bars .track{grid-column:1/-1;grid-row:2}}
+
+/* Our team (/about) */
+.prose ul.team { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 22px 0; padding: 0; list-style: none; }
+.prose .team li { display: flex; flex-direction: column; align-items: center; margin: 0; padding: 24px 14px 22px; border: 1px solid rgba(148, 163, 190, .3); border-radius: 16px; background: rgba(148, 163, 190, .1); text-align: center; }
+.team img { width: 112px; height: 112px; border-radius: 50%; object-fit: cover; }
+.team b { margin-top: 14px; font-size: 1.05rem; line-height: 1.3; }
+.team span { margin-top: 5px; font-size: .9rem; line-height: 1.45; }
+@media (max-width: 600px) { .prose ul.team { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .prose .team li { padding: 18px 8px 16px; } .team img { width: 92px; height: 92px; } }
