@@ -337,3 +337,15 @@ test("journey for a Free account: homepage-scan tasks, no plan checkpoints", asy
   assert.equal(j.rings.knows, null);
   assert.deepEqual(j.feed.map(f => f.title), ["First homepage scan"]);
 });
+
+test("the next weekly report: Monday's run for a real plan, and never promised to an account without one", () => {
+  const thu = Date.parse("2026-12-31T08:40:00Z"), site = { status: "active", last_weekly_at: "2026-12-28T06:03:00.000Z" };
+  const life = { plan: "lifetime" }, pass = end => ({ plan: "180day", plan_expires_at: end });
+  assert.deepEqual(J.weeklyStatus(life, site, thu), { state: "on", next: "2027-01-04T06:00:00.000Z" });
+  // This week's report hasn't gone out yet: the next daily run sends it.
+  assert.equal(J.weeklyStatus(life, { ...site, last_weekly_at: "2026-12-21T06:03:00.000Z" }, thu).next, "2027-01-01T06:00:00.000Z");
+  assert.equal(J.weeklyStatus(pass("2027-03-01T00:00:00.000Z"), site, thu).state, "on");
+  assert.deepEqual(J.weeklyStatus(pass("2027-01-02T00:00:00.000Z"), site, thu), { state: "ending", next: null });
+  assert.equal(J.weeklyStatus(life, { ...site, status: "paused" }, thu).state, "paused");
+  assert.equal(J.weeklyStatus({ plan: "free", role: "admin" }, site, thu).state, "free");
+});
