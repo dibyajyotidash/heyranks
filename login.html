@@ -24,24 +24,32 @@
 <body>
 <div class="auth">
   <aside class="auth-side">
-    <div>
-      <a href="/" class="logo" aria-label="HeyRanks home"><span class="logo-mark"><img src="/assets/logo-mark.svg" width="20" height="20" alt=""></span>HeyRanks</a>
-      <h2>Your website's SEO and AI readiness, checked every week</h2>
-      <p>Log in to see your score history, this week's fixes, and your monthly, quarterly and yearly reports.</p>
-      <ul>
-        <li>Weekly, monthly, quarterly, six-monthly and yearly reports</li>
-        <li>Copy-paste code for your fixes</li>
-        <li>Rescan any time and see the change</li>
-      </ul>
+    <a href="/" class="logo" aria-label="HeyRanks home"><span class="logo-mark"><img src="/assets/logo-mark.svg" width="20" height="20" alt=""></span>HeyRanks</a>
+    <div class="auth-say">
+      <h2>Know what to fix next.</h2>
+      <p>Your scores, your fixes and every past report, in one place.</p>
     </div>
-    <p class="small" style="color:var(--muted)">© 2026 HeyRanks · DexoSoft Solutions</p>
+    <!-- A close view of the sample report. The numbers are the sample's own (test/auth-pages.test.js checks them). -->
+    <figure class="peek">
+      <div class="peek-sheet">
+        <div class="peek-top"><div><b>Sunrise Dental</b><span>sunrise-dental.example</span></div><div class="peek-score"><b>67</b><span>out of 100</span></div></div>
+        <dl class="peek-nums"><div><dt>Google place for “dentist bhubaneswar”</dt><dd>14.2 <span>now</span> 10 <span>target</span></dd></div><div><dt>AI answers that name the business</dt><dd>1 <span>now</span> 4 <span>target, of 6</span></dd></div></dl>
+        <p class="peek-h">Fix these first</p>
+        <ol>
+          <li><b>Fake emails can be sent in your name</b><span>15 minutes</span></li>
+          <li><b>Your menu links to a page that doesn't exist</b><span>15–60 minutes</span></li>
+          <li><b>AI can't read your address and opening hours</b><span>20–30 minutes</span></li>
+        </ol>
+      </div>
+      <figcaption>From our <a href="/sample-report">sample report</a>. Sunrise Dental is a made-up business.</figcaption>
+    </figure>
   </aside>
 
   <main class="auth-main">
     <div class="auth-box">
       <a href="/" class="logo auth-logo"><span class="logo-mark"><img src="/assets/logo-mark.svg" width="20" height="20" alt=""></span>HeyRanks</a>
       <h1>Log in</h1>
-      <p class="sub">Welcome back.</p>
+      <p class="sub">See what changed since your last visit.</p>
       <div id="msg" role="alert"></div>
 
       <div id="magic-wait" class="alert info hidden"><span class="spinner"></span>&nbsp; Logging you in…</div>
@@ -52,10 +60,10 @@
       <form id="form" novalidate>
         <div class="field">
           <label for="email">Email</label>
-          <input id="email" type="email" autocomplete="email" required placeholder="you@business.com">
+          <input id="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="you@business.com">
         </div>
         <div class="field">
-          <div class="row between"><label for="password">Password</label><a href="/reset" id="forgot" class="small" style="margin-bottom:6px">Forgot password?</a></div>
+          <div class="row between"><label for="password">Password</label><a href="/reset" id="forgot">Forgot password?</a></div>
           <div class="pw-wrap">
             <input id="password" type="password" autocomplete="current-password" required>
             <button type="button" data-toggle="password" aria-pressed="false">Show</button>
@@ -64,9 +72,9 @@
         <button class="btn primary block" id="submit">Log in</button>
       </form>
 
-      <p class="hint" style="text-align:center;margin-top:12px">No password yet? Use “Forgot password?” to choose one.</p>
+      <p class="hint auth-note">Never set a password? “Forgot password?” lets you choose one.</p>
 
-      <p class="auth-foot">New to HeyRanks? <a href="/signup" id="signup-link">Create a free account</a></p>
+      <p class="auth-foot">New to HeyRanks? <a href="/signup" id="signup-link">Create an account</a></p>
     </div>
   </main>
 </div>

@@ -259,10 +259,11 @@ Vercel preview deployments use their own address, so Google sign-in only works t
 ## Admin access
 
 - **CEO** (one person): everything an admin can do, plus the **Team** tab: add an admin (10 at most), send the link
-  again, log out, remove, hand over the CEO role, and read the activity log. A new admin gets an emailed link to
+  again, log out, remove, and hand over the CEO role. The CEO picks from the registered accounts (free or paid) or
+  invites an email address. A new admin gets an emailed link to
   choose their own password, so nobody ever shares one. The rules are in `lib/team.js`.
-- **Admins** see the business overview, the Visitors tab and user management at `/admin`. They can't add or remove
-  admins, or change another admin's account.
+- **Admins** see and do everything else at `/admin`, and can see the team and the activity log. They can't add or
+  remove admins, or change another admin's account.
 
 While there is no CEO, any admin can name one in the Team tab, once. The first admin gets in one of two ways.
 

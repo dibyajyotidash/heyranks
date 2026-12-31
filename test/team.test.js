@@ -19,7 +19,7 @@ globalThis.fetch = async (url, init) => {
 };
 const PW = "blue kettle 42", who = {};
 const call = async (method, route, { as, cookie = as ? who[as].cookie : "", body, signup } = {}) => {
-  const r = await handleApi(new Request(`https://heyranks.test/api/${route}`, { method, headers: { host: "heyranks.test", "content-type": "application/json", cookie }, body: body && JSON.stringify(body) }), signup ? { ...env, RESEND_API_KEY: "" } : env, { waitUntil: p => p.catch(() => {}) }, route);
+  const r = await handleApi(new Request(`https://heyranks.test/api/${route}`, { method, headers: { host: "heyranks.test", "content-type": "application/json", cookie }, body: body && JSON.stringify(body) }), signup ? { ...env, RESEND_API_KEY: "" } : env, { waitUntil: p => p.catch(() => {}) }, route.split("?")[0]);
   return { status: r.status, data: await r.json().catch(() => null), cookie: (r.headers.get("set-cookie") || "").split(";")[0] };
 };
 const row = email => db.prepare("SELECT * FROM users WHERE email = ?").bind(email).first();
@@ -55,7 +55,9 @@ test("an admin names the first CEO once, with their own password", async () => {
 
 test("only the CEO sees and changes the team", async () => {
   const seen = (await call("GET", "admin/team", { as: "helper" })).data;
-  assert.deepEqual(Object.keys(seen).sort(), ["has_ceo", "me"]);
+  assert.equal(seen.me.is_ceo, false);
+  assert.equal(seen.members.length, 3, "an admin sees the team, and can't change it");
+  assert.equal((await call("GET", "admin/team/users", { as: "helper" })).status, 403);
   assert.equal((await call("GET", "admin/team", { as: "plain" })).status, 403);
   assert.equal((await call("GET", "admin/team")).status, 401);
   for (const as of ["helper", "settings", "plain"]) {
@@ -67,7 +69,7 @@ test("only the CEO sees and changes the team", async () => {
   assert.equal((await call("PATCH", `admin/users/${who.plain.id}`, { as: "helper", body: { role: "admin" } })).status, 400, "the old way of making admins is gone");
   assert.equal((await row("plain@example.com")).role, "user");
   const d = await team();
-  assert.deepEqual(d.members.map(m => [m.email, m.role, m.from_settings]), [["chief@example.com", "ceo", false], ["settings@example.com", "admin", true], ["helper@example.com", "admin", false]]);
+  assert.deepEqual(d.members.map(m => [m.email, m.role]), [["chief@example.com", "ceo"], ["settings@example.com", "admin"], ["helper@example.com", "admin"]]);
   assert.ok(!JSON.stringify(d).includes("pbkdf2"));
 });
 
@@ -102,8 +104,30 @@ test("a confirmed account keeps its password; removing it ends its admin rights 
   const again = await call("POST", "auth/login", { body: { email: "plain@example.com", password: PW } });
   assert.equal(again.status, 200, "their own account is kept");
   assert.equal((await call("GET", "admin/overview", { cookie: again.cookie })).status, 403);
-  assert.equal((await call("POST", `admin/team/${who.settings.id}`, { as: "chief", body: { action: "remove" } })).status, 400, "set in Vercel");
   assert.equal((await call("POST", `admin/team/${who.chief.id}`, { as: "chief", body: { action: "remove" } })).status, 400);
+});
+
+test("the CEO finds registered users, free or paid, and can make any of them an admin", async () => {
+  await db.prepare("UPDATE users SET plan = '180day', plan_expires_at = ? WHERE email = 'plain@example.com'").bind(new Date(Date.now() + 864e5).toISOString()).run();
+  await join1("gratis");
+  await db.prepare("UPDATE users SET name = '100% Tea' WHERE email = 'gratis@example.com'").run();
+  const find = async q => (await call("GET", `admin/team/users?q=${encodeURIComponent(q)}`, { as: "chief" })).data.users;
+  const all = await find("");
+  assert.deepEqual(all.map(u => [u.email, u.plan]).sort(), [["gratis@example.com", "free"], ["plain@example.com", "180day"]], "nobody who is already on the team");
+  assert.deepEqual((await find("PLAIN")).map(u => u.email), ["plain@example.com"]);
+  assert.deepEqual((await find("100%")).map(u => u.email), ["gratis@example.com"]);
+  assert.deepEqual(await find("%"), await find("100%"), "a percent sign is only a percent sign");
+  assert.equal((await call("POST", "admin/team", { as: "chief", body: { email: "plain@example.com" } })).status, 200);
+  assert.equal((await row("plain@example.com")).plan, "180day");
+  await call("POST", `admin/team/${who.plain.id}`, { as: "chief", body: { action: "remove" } });
+});
+
+test("removing an admin counts even when the address is in ADMIN_EMAILS, and they can be added again", async () => {
+  const back = async () => { const r = await call("POST", "auth/login", { body: { email: "settings@example.com", password: PW } }); return (await call("GET", "admin/overview", { cookie: r.cookie })).status; };
+  assert.equal((await call("POST", `admin/team/${who.settings.id}`, { as: "chief", body: { action: "remove" } })).status, 200);
+  assert.equal(await back(), 403);
+  assert.equal((await call("POST", "admin/team", { as: "chief", body: { email: "settings@example.com" } })).status, 200);
+  assert.equal(await back(), 200);
 });
 
 test("at most 10 admins", async () => {

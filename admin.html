@@ -36,8 +36,12 @@
     #team-body td[data-label]::before { content: attr(data-label) ": "; color: var(--muted); }
     #team-body td .row { flex-wrap: wrap; margin-top: 8px; }
   }
+  .t-users { list-style: none; margin: 0 0 14px; padding: 0; }
+  .t-users li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+  .t-users .user-cell { min-width: 0; overflow-wrap: anywhere; } .t-users .user-cell > span { display: block; } .t-users .user-cell div { margin-top: 4px; } .t-users .btn { flex: none; }
+  .t-invite summary { cursor: pointer; font-size: .9rem; font-weight: 600; padding: 8px 0; } .t-invite form { padding-top: 8px; }
   .user-cell b { display: block; font-weight: 600; }
-  .user-cell span { color: var(--muted); font-size: .8rem; }
+  .user-cell span:not(.badge) { color: var(--muted); font-size: .8rem; }
   /* ranked lists: label, number, and a thin bar showing its share of the top item */
   .rank { padding: 6px 0; }
   .rank-row { display: flex; justify-content: space-between; gap: 12px; font-size: .88rem; }
@@ -96,7 +100,7 @@
         <button role="tab" data-view="business">Business</button>
         <button role="tab" data-view="visitors">Visitors</button>
         <button role="tab" data-view="partners">Partners</button>
-        <button role="tab" data-view="team" id="team-tab" class="hidden">Team</button>
+        <button role="tab" data-view="team" id="team-tab">Team</button>
       </div>
     </div>
 
@@ -634,32 +638,50 @@ function loadView() {
 // ─── Team view ────────────────────────────────────────────────────────────────
 let teamMe = null;
 const pwField = label => teamMe.has_password ? `<div class="field"><label for="t-pw">${label}</label><input id="t-pw" name="password" type="password" autocomplete="current-password" required></div>` : "";
+const teamPlan = p => `<span class="badge ${p === "free" ? "" : "good"}">${esc(PLAN_LABEL[p] || p)}</span>`;
+const memberRow = (m, me) => `<tr data-member="${esc(m.id)}" data-email="${esc(m.email)}">
+  <td class="user-cell"><b>${esc(m.name || m.email)}</b>${m.name ? `<span>${esc(m.email)}</span>` : ""}</td>
+  <td><span class="badge ${m.role === "ceo" ? "good" : ""}">${m.role === "ceo" ? "CEO" : "Admin"}</span>${m.email === me.email ? ` <span class="badge">You</span>` : ""}${m.status !== "active" ? ` <span class="badge bad">Disabled</span>` : m.invited ? ` <span class="badge warn">Invited</span>` : ""}</td>
+  <td data-label="Last login">${m.last_login_at ? esc(ago(m.last_login_at)) : "Never"}</td><td class="num" data-label="Devices">${m.devices}</td>
+  ${me.is_ceo ? `<td>${m.role === "ceo" ? "" : `<div class="row" style="gap:6px;flex-wrap:nowrap">${m.invited ? `<button class="btn ghost sm" type="button" data-team="invite">Send link again</button>` : ""}${m.devices ? `<button class="btn ghost sm" type="button" data-team="logout">Log out</button>` : ""}<button class="btn ghost sm" type="button" data-team="remove">Remove</button></div>`}</td>` : ""}</tr>`;
 async function loadTeam() {
-  const d = await api("admin/team"), box = document.getElementById("team-body");
+  const d = await api("admin/team"), box = document.getElementById("team-body"), ceo = d.me.is_ceo;
   teamMe = d.me;
-  document.getElementById("team-tab").classList.toggle("hidden", !d.me.is_ceo && d.has_ceo);
-  if (!d.me.is_ceo) {
-    box.innerHTML = d.has_ceo ? `<div class="card"><p>Only the CEO can see and change the team.</p></div>`
-      : `<div class="card" style="max-width:560px"><h2>Choose the CEO</h2><p class="small" style="margin:6px 0 14px">HeyRanks has no CEO yet. The CEO is the only person who can add and remove admins. This can be set once from here; after that, only the CEO can hand it over. The person must already have a HeyRanks account.</p>
-        <form id="t-ceo"><div class="field"><label for="t-ceo-email">CEO's email</label><input id="t-ceo-email" name="email" type="email" required></div>${pwField("Your password")}<button class="btn primary sm">Make this person the CEO</button></form></div>`;
-    return;
-  }
   const admins = d.members.filter(m => m.role === "admin");
-  box.innerHTML = `<div class="card"><div class="card-head"><div><h2>Your team</h2><p>You are the CEO. Admins can manage customers, plans and requests. Only you can add or remove admins.</p></div><span class="badge">${admins.length} of ${d.max} admins</span></div>
-    <div class="table-wrap"><table><thead><tr><th>Person</th><th>Role</th><th>Last login</th><th class="num">Devices</th><th></th></tr></thead><tbody>${d.members.map(m => `<tr data-member="${esc(m.id)}" data-email="${esc(m.email)}">
-      <td class="user-cell"><b>${esc(m.name || m.email)}</b>${m.name ? `<span>${esc(m.email)}</span>` : ""}</td>
-      <td><span class="badge ${m.role === "ceo" ? "good" : ""}">${m.role === "ceo" ? "CEO" : "Admin"}</span>${m.email === d.me.email ? ` <span class="badge">You</span>` : ""}${m.status !== "active" ? ` <span class="badge bad">Disabled</span>` : m.invited ? ` <span class="badge warn">Invited</span>` : ""}</td>
-      <td data-label="Last login">${m.last_login_at ? esc(ago(m.last_login_at)) : "Never"}</td><td class="num" data-label="Devices">${m.devices}</td>
-      <td>${m.role === "ceo" ? "" : `<div class="row" style="gap:6px;flex-wrap:nowrap">${m.invited ? `<button class="btn ghost sm" type="button" data-team="invite">Send link again</button>` : ""}${m.devices ? `<button class="btn ghost sm" type="button" data-team="logout">Log out</button>` : ""}${m.from_settings ? `<span class="small muted">Set in Vercel</span>` : `<button class="btn ghost sm" type="button" data-team="remove">Remove</button>`}</div>`}</td></tr>`).join("")}</tbody></table></div></div>
-    <div class="grid cols-2" style="margin-top:16px;align-items:start">
-      <div class="card"><h2>Add an admin</h2><p class="small" style="margin:6px 0 14px">They choose their own password from a link we email them. If they already have an account, they keep it.</p>
-        <form id="t-add"><div class="field"><label for="t-name">Name</label><input id="t-name" name="name" maxlength="80"></div><div class="field"><label for="t-email">Email</label><input id="t-email" name="email" type="email" required></div><button class="btn primary sm">Add admin</button></form></div>
+  const choose = d.has_ceo ? "" : `<div class="card" style="max-width:560px;margin-bottom:16px"><h2>Choose the CEO</h2><p class="small" style="margin:6px 0 14px">HeyRanks has no CEO yet. The CEO is the only person who can add and remove admins. This can be set once from here; after that, only the CEO can hand it over. The person must already have a HeyRanks account.</p>
+    <form id="t-ceo"><div class="field"><label for="t-ceo-email">CEO's email</label><input id="t-ceo-email" name="email" type="email" required></div>${pwField("Your password")}<button class="btn primary sm">Make this person the CEO</button></form></div>`;
+  const about = ceo ? "You are the CEO. Admins see and do everything here, except change the team. Only you do that." : d.has_ceo ? "You are an admin: you see and do everything here. Only the CEO can add or remove admins." : "The people who can open this page.";
+  box.innerHTML = `${choose}<div class="card"><div class="card-head"><div><h2>${ceo ? "Your team" : "Team"}</h2><p>${about}</p></div><span class="badge">${admins.length} of ${d.max} admins</span></div>
+    <div class="table-wrap"><table><thead><tr><th>Person</th><th>Role</th><th>Last login</th><th class="num">Devices</th>${ceo ? "<th></th>" : ""}</tr></thead><tbody>${d.members.map(m => memberRow(m, d.me)).join("")}</tbody></table></div></div>
+    ${ceo ? `<div class="grid cols-2" style="margin-top:16px;align-items:start">
+      <div class="card"><h2>Add an admin</h2><p class="small" style="margin:6px 0 14px">Choose anyone who has registered, on a free or paid plan. Their plan doesn't change.</p>
+        <div class="field"><label for="t-find">Search registered users</label><input id="t-find" type="search" autocomplete="off" placeholder="Name, email or business"></div>
+        <ul class="t-users" id="t-users" aria-live="polite"></ul>
+        <details class="t-invite"><summary>Not registered yet? Invite by email</summary>
+          <form id="t-add"><div class="field"><label for="t-name">Name</label><input id="t-name" name="name" maxlength="80"></div><div class="field"><label for="t-email">Email</label><input id="t-email" name="email" type="email" required></div><p class="hint" style="margin:0 0 12px">We email them a link to choose their own password.</p><button class="btn primary sm">Invite as admin</button></form></details></div>
       <div class="card"><h2>Hand over the CEO role</h2><p class="small" style="margin:6px 0 14px">Only if someone else will run HeyRanks. They become the CEO and you become an admin.</p>
         ${admins.length ? `<form id="t-ceo"><div class="field"><label for="t-ceo-email">New CEO</label><select id="t-ceo-email" name="email" required><option value="">Choose an admin</option>${admins.filter(m => m.status === "active" && !m.invited).map(m => `<option>${esc(m.email)}</option>`).join("")}</select></div>${pwField("Your password")}<button class="btn ghost sm">Hand over</button></form>` : `<p class="small muted">Add an admin first.</p>`}</div>
-    </div>
+    </div>` : ""}
     <div class="card" style="margin-top:16px"><div class="card-head"><div><h2>Activity</h2><p>The last 100 changes to accounts and the team, newest first.</p></div></div>
       <div class="table-wrap"><table><thead><tr><th>When</th><th>Who</th><th>What</th><th>Account</th></tr></thead><tbody>${d.log.map(l => `<tr><td>${esc(ago(l.at))}</td><td data-label="By">${esc(l.admin_email)}</td><td>${esc(l.action)}${l.detail ? `<br><span class="small muted">${esc(l.detail)}</span>` : ""}</td><td data-label="Account">${esc(l.target || "–")}</td></tr>`).join("") || `<tr><td colspan="4" class="muted">Nothing yet.</td></tr>`}</tbody></table></div></div>`;
+  if (ceo) findUsers("");
 }
+/** The registered users who can become an admin: the latest ones first, or those matching what's typed. */
+let findTurn = 0, findWait = null;
+async function findUsers(q) {
+  const turn = ++findTurn, list = document.getElementById("t-users");
+  try {
+    const { users } = await api(`admin/team/users?q=${encodeURIComponent(q)}`);
+    if (turn !== findTurn) return; // an older answer arriving late
+    list.innerHTML = users.map(u => `<li><div class="user-cell"><b>${esc(u.name || u.email)}</b><span>${u.name ? esc(u.email) : esc(u.company || "")}</span><div>${teamPlan(u.plan)}${u.confirmed ? "" : ` <span class="badge warn">Email not confirmed</span>`}</div></div><button class="btn sm" type="button" data-make="${esc(u.email)}"${u.confirmed ? "" : " data-unconfirmed"} aria-label="Make ${esc(u.email)} an admin">Make admin</button></li>`).join("")
+      || `<li class="muted small">${q ? "No registered user matches. Check the spelling, or invite them by email below." : "Nobody else has registered yet. You can invite someone by email below."}</li>`;
+  } catch (err) { if (turn === findTurn) list.innerHTML = `<li class="small" style="color:var(--bad)">${esc(err.message)}</li>`; }
+}
+document.getElementById("team-body").addEventListener("input", e => {
+  if (e.target.id !== "t-find") return;
+  clearTimeout(findWait);
+  findWait = setTimeout(() => findUsers(e.target.value.trim()), 200);
+});
 async function teamDo(path, body, btn) {
   const msg = document.getElementById("team-msg");
   btn.disabled = true;
@@ -678,6 +700,12 @@ document.getElementById("team-body").addEventListener("submit", e => {
   teamDo(e.target.id === "t-ceo" ? "admin/team/ceo" : "admin/team", body, btn);
 });
 document.getElementById("team-body").addEventListener("click", e => {
+  const make = e.target.closest("[data-make]");
+  if (make) {
+    const who = make.dataset.make;
+    if (confirm(`Make ${who} an admin? They will see all customers, payments and reports.${"unconfirmed" in make.dataset ? " Their email isn't confirmed, so they'll get a link to choose a new password first." : ""}`)) teamDo("admin/team", { email: who }, make);
+    return;
+  }
   const b = e.target.closest("[data-team]"), row = b?.closest("[data-member]");
   if (!b || (b.dataset.team === "remove" && !confirm(`Remove ${row.dataset.email} from the team? Their own account is kept.`))) return;
   teamDo(`admin/team/${row.dataset.member}`, { action: b.dataset.team }, b);
@@ -774,8 +802,6 @@ document.getElementById("logout").addEventListener("click", async () => {
     const users = loadUsers().catch(() => {}); // in parallel with the first view; a 403 surfaces via loadView
     await loadView();
     document.getElementById("app").classList.remove("hidden");
-    // The Team tab is for the CEO, or for any admin while there is no CEO yet.
-    if (view !== "team") api("admin/team").then(d => document.getElementById("team-tab").classList.toggle("hidden", !d.me.is_ceo && d.has_ceo)).catch(() => {});
     await users;
   } catch (err) {
     if (err.status === 403) document.getElementById("denied").classList.remove("hidden");

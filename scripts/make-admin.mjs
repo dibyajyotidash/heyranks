@@ -33,6 +33,6 @@ const now = new Date().toISOString();
 if (user.role === "ceo" && !ceo) { console.error(`${email} is the CEO. Name another CEO first.`); process.exit(1); }
 await db.batch([
   db.prepare("UPDATE users SET role = 'admin', updated_at = ? WHERE role = 'ceo' AND id <> ? AND ? = 1").bind(now, user.id, ceo ? 1 : 0),
-  db.prepare("UPDATE users SET role = ?, email_verified_at = COALESCE(email_verified_at, ?), updated_at = ? WHERE id = ?").bind(role, now, now, user.id),
+  db.prepare("UPDATE users SET role = ?, admin_off = 0, email_verified_at = COALESCE(email_verified_at, ?), updated_at = ? WHERE id = ?").bind(role, now, now, user.id),
 ]);
 console.log(`${email} is now ${ceo ? "the CEO" : "an admin"}${user.role === role ? " (already was)" : ""}. Log in and open /admin.`);

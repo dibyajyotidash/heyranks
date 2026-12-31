@@ -230,8 +230,9 @@ section.alt { background: #fff; }
 .answer p, .answer li { color: #334155 !important; }
 .promise .small { color: var(--muted); }
 .promise a, .answer a { color: #c2410c; }
-.auth-side, div.cta:not(.hero .cta) { background: var(--glow), linear-gradient(180deg, #0a1224, #0e1a30); color: #fff; }
-.auth-side p, .auth-side li { color: #e3edf5 !important; }
+div.cta:not(.hero .cta) { background: var(--glow), linear-gradient(180deg, #0a1224, #0e1a30); color: #fff; }
+.auth-side { background: linear-gradient(180deg, #0a1224, #13213c); }
+body:has(> .auth)::before { display: none; } /* no watermark behind a form */
 .live { border-width: 1px 0; box-shadow: none; color: #334155; }
 .live .dot { color: #15803d; } .live .dot::before { background: #22c55e; }
 .sample-bar { border-width: 1px 0 0; }
@@ -250,14 +251,11 @@ section.alt { background: #fff; }
 
 /* ─── leftovers of the lime and cream palette, and small layout fixes ─── */
 .jt-n { color: #fff; background: var(--navy); }
-.auth-side li::before { color: #86efac; }
 .cmp .us { background: #fff6f1; }
 .tool-out textarea { background: #f8fafc; }
 .cp.current small { color: #cbd5e1; }
 .badge:empty { display: none; }
 .ai-box .btn.primary { text-align: center; }
-.auth-box .auth-logo { display: none; color: var(--ink); }
-@media (max-width: 860px) { .auth-box .auth-logo { display: inline-flex; margin-bottom: 28px; } }
 
 /* ─── simple text pages (pricing, contact, terms, privacy, refund) ─── */
 body > .w nav { padding-bottom: 14px; border-bottom: 1px solid var(--line); }
