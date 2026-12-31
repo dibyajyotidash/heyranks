@@ -57,29 +57,27 @@ test("signup creates a free, unverified account with the site", async () => {
 });
 
 test("duplicate signup and bad input are rejected", async () => {
-  assert.equal((await call("POST", "auth/signup", { body: { email: "alice@example.com", password: "another pw" } })).status, 409);
-  assert.equal((await call("POST", "auth/signup", { body: { email: "not-an-email", password: "another pw" } })).status, 400);
-  assert.equal((await call("POST", "auth/signup", { body: { email: "short@example.com", password: "short" } })).status, 400);
+  assert.equal((await call("POST", "auth/signup", { body: { name: "Test User", email: "alice@example.com", password: "another pw" } })).status, 409);
+  assert.equal((await call("POST", "auth/signup", { body: { name: "Test User", email: "not-an-email", password: "another pw" } })).status, 400);
+  assert.equal((await call("POST", "auth/signup", { body: { name: "Test User", email: "short@example.com", password: "short" } })).status, 400);
 });
 
-test("signup without a password: website, business name and email are enough", async () => {
-  const r = await call("POST", "auth/signup", { body: { email: "nopw@example.com", company: "  Sunrise Dental Care  ", website: "sunrise-dental.example" } });
+test("sign-up needs a name, an email and a password; the phone number is optional", async () => {
+  const ok = { name: "Asha", email: "asha@example.com", password: "blue kettle 42" };
+  const signup = extra => call("POST", "auth/signup", { body: { ...ok, ...extra } });
+  for (const bad of [{ name: "" }, { name: undefined }, { name: "7" }, { email: "" }, { password: "" }, { password: undefined }, { password: "short" }, { password: "password" }, { password: "1234567890" }, { password: "aaaaaaaaaa" }, { password: "asha@example" }, { phone: "12" }]) {
+    const r = await signup(bad);
+    assert.equal(r.status, 400, JSON.stringify(bad));
+    assert.ok(!r.cookie, "nobody is logged in");
+  }
+  assert.equal(await env.DB.prepare("SELECT id FROM users WHERE email = 'asha@example.com'").first(), null);
+  const r = await signup({ phone: "98765 43210" });
   assert.equal(r.status, 200, JSON.stringify(r.data));
-  assert.match(r.cookie, /^hr_session=.{20,}/, "signed in straight away");
-  const me = await call("GET", "me", { cookie: r.cookie });
-  assert.equal(me.data.user.has_password, false);
-  assert.equal(me.data.user.company, "Sunrise Dental Care");
-  assert.equal(me.data.user.name, null);
-  assert.equal(me.data.user.email_verified, false);
-  assert.equal(me.data.user.is_admin, false);
-  const sites = await call("GET", "sites", { cookie: r.cookie });
-  assert.equal(sites.data.sites[0].hostname, "sunrise-dental.example", "a bare domain is accepted");
-  // No password was set, so password login points to the emailed link instead of failing silently.
-  const login = await call("POST", "auth/login", { body: { email: "nopw@example.com", password: "any password" } });
-  assert.equal(login.status, 400);
-  assert.match(login.data.error, /login link/);
-  // A password, when one is sent, still has to meet the rules.
-  assert.equal((await call("POST", "auth/signup", { body: { email: "shortpw@example.com", password: "short" } })).status, 400);
+  const me = (await call("GET", "me", { cookie: r.cookie })).data.user;
+  assert.equal(me.has_password, true);
+  assert.equal(me.name, "Asha");
+  assert.equal(me.is_admin, false);
+  assert.equal((await env.DB.prepare("SELECT whatsapp FROM users WHERE email = 'asha@example.com'").first()).whatsapp.replace(/\D/g, ""), "919876543210");
 });
 
 test("login, wrong password, logout", async () => {
@@ -137,7 +135,7 @@ test("scans roll up into all five period reports", async () => {
 });
 
 test("users can't read each other's data", async () => {
-  const bob = (await call("POST", "auth/signup", { body: { email: "bob@example.com", password: "bob password" } })).cookie;
+  const bob = (await call("POST", "auth/signup", { body: { name: "Test User", email: "bob@example.com", password: "bob password" } })).cookie;
   const { data } = await call("GET", "sites", { cookie: alice });
   const siteId = data.sites[0].id;
   assert.equal((await call("GET", `sites/${siteId}`, { cookie: bob })).status, 404);
@@ -175,7 +173,7 @@ test("payment before verification is applied when the email is confirmed", async
 });
 
 test("ADMIN_EMAILS grants admin only after the email is verified", async () => {
-  const owner = (await call("POST", "auth/signup", { body: { email: "owner@example.com", password: "owner password" } })).cookie;
+  const owner = (await call("POST", "auth/signup", { body: { name: "Test User", email: "owner@example.com", password: "owner password" } })).cookie;
   assert.equal((await call("GET", "admin/overview", { cookie: owner })).status, 403, "password signup alone isn't enough");
   const { user } = (await call("GET", "me", { cookie: owner })).data;
   const token = await createAuthToken(env.DB, user.id, "magic", 15);

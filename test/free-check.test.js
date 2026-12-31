@@ -176,7 +176,7 @@ test("a saved result is completed by asking only the assistants that failed, and
     assert.doesNotMatch(JSON.stringify(r.data), /quota|engine_health/, "the provider's reason isn't shown to visitors");
   });
 
-  const admin = (await call("POST", "auth/signup", { email: "boss@example.com", password: "boss password" })).cookie;
+  const admin = (await call("POST", "auth/signup", { name: "Test User", email: "boss@example.com", password: "boss password" })).cookie;
   await DB.prepare("UPDATE users SET role = 'admin' WHERE email = 'boss@example.com'").run();
   const engine = async () => (await call("GET", "admin/overview?days=30", null, { env, cookie: admin })).data.ai_check.engines.find(e => e.id === "openai");
   const failing = await engine();

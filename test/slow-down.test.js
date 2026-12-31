@@ -123,7 +123,7 @@ async function call(method, route, { body, cookie } = {}) {
 
 let owner, siteId;
 before(async () => {
-  owner = (await call("POST", "auth/signup", { body: { email: "busy@example.com", password: "busy password", website: SITE } })).cookie;
+  owner = (await call("POST", "auth/signup", { body: { name: "Test User", email: "busy@example.com", password: "busy password", website: SITE } })).cookie;
   await env.DB.prepare("UPDATE users SET plan = '180day', plan_expires_at = ? WHERE email = 'busy@example.com'").bind(new Date(Date.now() + 90 * 864e5).toISOString()).run();
   siteId = (await call("GET", "sites", { cookie: owner })).data.sites[0].id;
 });

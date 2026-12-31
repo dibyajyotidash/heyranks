@@ -43,8 +43,8 @@
       <form id="choose-form">
         <div class="field">
           <label for="password">New password</label>
-          <input id="password" type="password" autocomplete="new-password" minlength="8" required>
-          <div class="hint">At least 8 characters.</div>
+          <div class="pw-wrap"><input id="password" type="password" autocomplete="new-password" minlength="8" maxlength="200" required aria-describedby="pw-hint"><button type="button" data-toggle="password" aria-pressed="false">Show</button></div>
+          <div class="hint pw-line" id="pw-hint"><span>At least 8 characters.</span><span data-strength="password" aria-live="polite"></span></div>
         </div>
         <button class="btn primary block">Save and log in</button>
       </form>
@@ -55,7 +55,9 @@
 </main>
 <script>
 const { api, esc } = HR;
+HR.passwordBoxes();
 const token = new URLSearchParams(location.search).get("token");
+document.getElementById("email").value = new URLSearchParams(location.search).get("email") || "";
 const show = (id, text, kind = "error") => { document.getElementById(id).innerHTML = `<div class="alert ${kind}">${esc(text)}</div>`; };
 
 if (token) {
@@ -69,7 +71,7 @@ document.getElementById("request-form").addEventListener("submit", async e => {
   const email = document.getElementById("email").value.trim();
   try {
     await api("auth/forgot", { method: "POST", body: { email } });
-    show("msg1", `If ${email} has an account, a reset link is on its way. It expires in 1 hour.`, "ok");
+    show("msg1", `If ${email} has an account, a link to choose a new password is on its way. It works for 1 hour. Look in your spam folder too.`, "ok");
   } catch (err) { show("msg1", err.message); }
 });
 

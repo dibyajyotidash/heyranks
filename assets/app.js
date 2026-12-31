@@ -365,5 +365,23 @@
     return `Step ${step + 1} of ${AUDIT_STEPS.length}: ${label}${key === "crawl" ? ` (${a.pages_crawled || 0} of up to ${a.page_limit} pages)` : ""}`;
   }
 
-  window.HR = { api, esc, fmt, compact, money, date, ago, toast, checkout, initials, scoreClass, scoreWord, signed, lineChart, barChart, hbarChart, segmentBar, vitalsChart, downloadCsv, auditProgress, auditLine, AUDIT_STEPS };
+  /** Show/Hide buttons, and (for a new password) a rough strength meter: <span data-strength="input id">. */
+  function passwordBoxes() {
+    document.querySelectorAll("[data-toggle]").forEach(b => b.addEventListener("click", () => {
+      const i = document.getElementById(b.dataset.toggle), show = i.type === "password";
+      i.type = show ? "text" : "password";
+      b.textContent = show ? "Hide" : "Show";
+      b.setAttribute("aria-pressed", show);
+    }));
+    document.querySelectorAll("[data-strength]").forEach(el => {
+      const input = document.getElementById(el.dataset.strength);
+      input.addEventListener("input", () => {
+        const p = input.value, kinds = [/[a-z]/, /[A-Z]/, /\d/, /[^A-Za-z0-9]/].filter(r => r.test(p)).length;
+        const s = p.length < 8 || new Set(p).size < 4 || /^\d+$/.test(p) ? 0 : p.length >= 16 || (p.length >= 12 && kinds >= 3) ? 2 : kinds >= 2 || p.length >= 12 ? 1 : 0;
+        el.innerHTML = p ? `<span class="pw-bars s${s}" aria-hidden="true"><i></i><i></i><i></i></span>${["Too weak", "OK", "Strong"][s]}` : "";
+      });
+    });
+  }
+
+  window.HR = { passwordBoxes, api, esc, fmt, compact, money, date, ago, toast, checkout, initials, scoreClass, scoreWord, signed, lineChart, barChart, hbarChart, segmentBar, vitalsChart, downloadCsv, auditProgress, auditLine, AUDIT_STEPS };
 })();

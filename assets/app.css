@@ -243,6 +243,15 @@ tbody tr.clickable:hover, tbody tr[aria-selected="true"] { background: var(--sur
 .or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 .auth-foot { margin-top: 20px; font-size: .88rem; color: var(--muted); text-align: center; }
 .auth-foot a { color: var(--ink); font-weight: 600; }
+.pw-line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
+.pw-line [data-strength] { display: inline-flex; align-items: center; gap: 8px; }
+.pw-bars { display: inline-flex; gap: 3px; } .pw-bars i { width: 26px; height: 5px; border-radius: 9px; background: var(--line); }
+.pw-bars.s0 i:first-child { background: #dc2626; } .pw-bars.s1 i:nth-child(-n+2) { background: #d97706; } .pw-bars.s2 i { background: #16a34a; }
+.field-err { font-size: .8rem; font-weight: 600; color: #b91c1c; margin-top: 5px; }
+.field input[aria-invalid="true"] { border-color: #b91c1c; }
+.field input.code { font: 600 1.7rem/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .4em; text-align: center; padding-left: .4em; }
+.link-btn { background: none; border: 0; padding: 8px 0; font: inherit; font-size: .9rem; font-weight: 600; color: var(--ink); text-decoration: underline; cursor: pointer; }
+.link-btn:disabled { color: var(--muted); text-decoration: none; cursor: default; }
 @media (max-width: 860px) { .auth { grid-template-columns: 1fr; } .auth-side { display: none; } }
 .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -2px; }
 /* audit progress (HR.auditProgress) */

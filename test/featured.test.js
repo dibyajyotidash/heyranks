@@ -26,8 +26,8 @@ const scan = async (id, host, { score = 80, ageMs = 0 } = {}) => env.DB.prepare(
 
 let admin, user;
 before(async () => {
-  user = (await call("POST", "auth/signup", { body: { email: "u@example.com", password: "user password" } })).cookie;
-  admin = (await call("POST", "auth/signup", { body: { email: "a@example.com", password: "admin password" } })).cookie;
+  user = (await call("POST", "auth/signup", { body: { name: "Test User", email: "u@example.com", password: "user password" } })).cookie;
+  admin = (await call("POST", "auth/signup", { body: { name: "Test User", email: "a@example.com", password: "admin password" } })).cookie;
   await env.DB.prepare("UPDATE users SET role = 'admin' WHERE email = 'a@example.com'").run();
   await scan("s-owner", "www.owner.example");
   await scan("s-old", "old.example", { ageMs: 2 * 86400_000 });
@@ -113,7 +113,7 @@ test("admins test without limits: many sites, paid features, 'Admin (no limits)'
 });
 
 test("a paying customer can change website twice in 30 days, switch back any time, and keeps history", async () => {
-  const c = (await call("POST", "auth/signup", { body: { email: "payer@example.com", password: "payer password" } })).cookie;
+  const c = (await call("POST", "auth/signup", { body: { name: "Test User", email: "payer@example.com", password: "payer password" } })).cookie;
   await env.DB.prepare("UPDATE users SET plan = '180day', plan_expires_at = ? WHERE email = 'payer@example.com'")
     .bind(new Date(Date.now() + 100 * 86400_000).toISOString()).run();
   const first = await call("POST", "sites", { cookie: c, body: { website: "first.example.org" } });

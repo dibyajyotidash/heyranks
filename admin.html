@@ -27,6 +27,15 @@
   .manage td { white-space: normal; }
   .manage .row > * { flex: none; }
   .manage select, .manage input { padding: 7px 10px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--surface); }
+  /* On a phone the team is a list: name, email, then role and buttons, with nothing to scroll sideways for. */
+  @media (max-width: 640px) {
+    #team-body thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    #team-body table, #team-body tbody, #team-body tr, #team-body td { display: block; min-width: 0; }
+    #team-body tr { padding: 12px 0; border-bottom: 1px solid var(--line); }
+    #team-body td { padding: 2px 0; border: 0; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+    #team-body td[data-label]::before { content: attr(data-label) ": "; color: var(--muted); }
+    #team-body td .row { flex-wrap: wrap; margin-top: 8px; }
+  }
   .user-cell b { display: block; font-weight: 600; }
   .user-cell span { color: var(--muted); font-size: .8rem; }
   /* ranked lists: label, number, and a thin bar showing its share of the top item */
@@ -76,7 +85,7 @@
 </header>
 
 <main class="page">
-  <div id="denied" class="card empty-state hidden"><h2>Admins only</h2><p>Your account doesn't have admin access. Admins are set with ADMIN_EMAILS (after confirming the email) or by another admin.</p><a class="btn" href="/dashboard">Go to my dashboard</a></div>
+  <div id="denied" class="card empty-state hidden"><h2>Admins only</h2><p>Your account doesn't have admin access. The CEO of HeyRanks can add you as an admin.</p><a class="btn" href="/dashboard">Go to my dashboard</a></div>
 
   <div id="app" class="hidden">
     <div id="setup-warn"></div>
@@ -87,6 +96,7 @@
         <button role="tab" data-view="business">Business</button>
         <button role="tab" data-view="visitors">Visitors</button>
         <button role="tab" data-view="partners">Partners</button>
+        <button role="tab" data-view="team" id="team-tab" class="hidden">Team</button>
       </div>
     </div>
 
@@ -100,6 +110,9 @@
       <label class="check" id="demo-wrap"><input type="checkbox" id="demo"> Include demo data</label>
       <label class="check" id="own-wrap" title="Admins, accounts marked as test, our own email addresses and our own websites"><input type="checkbox" id="own"> Include my own/test data</label>
     </div>
+
+    <!-- ─── Team: the CEO and the admins ─── -->
+    <section id="view-team" class="hidden"><div id="team-msg" role="status"></div><div id="team-body"></div></section>
 
     <!-- ─── Partners: white-label and business requests ─── -->
     <section id="view-partners" class="hidden">
@@ -331,7 +344,7 @@ function renderUsers() {
   document.getElementById("user-count").textContent = `${fmt(total)} user${total === 1 ? "" : "s"}${query ? ` matching “${query}”` : ""}`;
   document.getElementById("users").innerHTML = users.map(u => `
     <tr>
-      <td class="user-cell"><b>${esc(u.name || "—")}${u.role === "admin" ? ` <span class="badge">admin</span>` : ""}${u.is_own ? ` <span class="badge">own/test</span>` : ""}${u.status === "disabled" ? ` <span class="badge bad">disabled</span>` : ""}</b><span>${esc(u.email)}${u.email_verified ? "" : " · unconfirmed"}</span></td>
+      <td class="user-cell"><b>${esc(u.name || "—")}${["admin", "ceo"].includes(u.role) ? ` <span class="badge">${u.role === "ceo" ? "CEO" : "admin"}</span>` : ""}${u.is_own ? ` <span class="badge">own/test</span>` : ""}${u.status === "disabled" ? ` <span class="badge bad">disabled</span>` : ""}</b><span>${esc(u.email)}${u.email_verified ? "" : " · unconfirmed"}</span></td>
       <td>${planBadge(u)}</td>
       <td>${u.plan === "180day" ? date(u.plan_expires_at) : u.plan === "lifetime" ? "never" : "—"}</td>
       <td class="num">${u.sites}</td>
@@ -354,8 +367,6 @@ function manageRow(u) {
         <div class="row" style="gap:6px"><input name="amount" type="number" min="0" step="0.01" placeholder="849" style="width:100px"><input name="currency" value="INR" maxlength="3" style="width:64px"></div></div>
       <div><div class="small muted">Account</div>
         <select name="status"><option value="">${u.status === "active" ? "Active" : "Disabled"}</option>${u.status === "active" ? `<option value="disabled">Disable (logs out)</option>` : `<option value="active">Re-enable</option>`}</select></div>
-      <div><div class="small muted">Role</div>
-        <select name="role"><option value="">${u.role}</option>${u.role !== "admin" ? `<option value="admin">Make admin</option>` : `<option value="user">Remove admin</option>`}</select></div>
       <label class="check"><input type="checkbox" name="is_test" ${u.is_test ? "checked" : ""}> Test account (left out of the numbers)</label>
       <button class="btn primary sm">Save</button>
       <button type="button" class="btn ghost sm" data-cancel>Cancel</button>
@@ -373,7 +384,6 @@ document.getElementById("users").addEventListener("submit", async e => {
   const f = new FormData(e.target), id = e.target.dataset.form, body = {};
   if (f.get("plan")) body.plan = f.get("plan");
   if (f.get("status")) body.status = f.get("status");
-  if (f.get("role")) body.role = f.get("role");
   if (!!f.get("is_test") !== !!users.find(u => u.id === id)?.is_test) body.is_test = !!f.get("is_test");
   if (Number(f.get("amount")) > 0) {
     if (!body.plan) return toast("Pick the plan this payment is for.");
@@ -399,7 +409,7 @@ document.querySelectorAll("#range button").forEach(b => b.addEventListener("clic
 }));
 
 // ─── Visitors view ────────────────────────────────────────────────────────────
-let view = ["#visitors", "#partners"].includes(location.hash) ? location.hash.slice(1) : "business";
+let view = ["#visitors", "#partners", "#team"].includes(location.hash) ? location.hash.slice(1) : "business";
 let lastVisitors = null;
 const countryName = (() => {
   let names;
@@ -613,12 +623,65 @@ function loadView() {
   document.getElementById("view-business").classList.toggle("hidden", view !== "business");
   document.getElementById("view-visitors").classList.toggle("hidden", view !== "visitors");
   document.getElementById("view-partners").classList.toggle("hidden", view !== "partners");
+  document.getElementById("view-team").classList.toggle("hidden", view !== "team");
   document.getElementById("demo-wrap").classList.toggle("hidden", view !== "business");
-  document.getElementById("own-wrap").classList.toggle("hidden", view === "partners");
-  document.querySelector(".filters #range").classList.toggle("hidden", view === "partners");
-  document.getElementById("view-title").textContent = { visitors: "Visitor analytics", partners: "Partner requests" }[view] || "Business overview";
-  return view === "visitors" ? loadVisitors() : view === "partners" ? Promise.all([loadPartners(), loadFeatured()]) : loadOverview();
+  document.getElementById("own-wrap").classList.toggle("hidden", ["partners", "team"].includes(view));
+  document.querySelector(".filters #range").classList.toggle("hidden", ["partners", "team"].includes(view));
+  document.getElementById("view-title").textContent = { visitors: "Visitor analytics", partners: "Partner requests", team: "Team" }[view] || "Business overview";
+  return view === "team" ? loadTeam() : view === "visitors" ? loadVisitors() : view === "partners" ? Promise.all([loadPartners(), loadFeatured()]) : loadOverview();
 }
+
+// ─── Team view ────────────────────────────────────────────────────────────────
+let teamMe = null;
+const pwField = label => teamMe.has_password ? `<div class="field"><label for="t-pw">${label}</label><input id="t-pw" name="password" type="password" autocomplete="current-password" required></div>` : "";
+async function loadTeam() {
+  const d = await api("admin/team"), box = document.getElementById("team-body");
+  teamMe = d.me;
+  document.getElementById("team-tab").classList.toggle("hidden", !d.me.is_ceo && d.has_ceo);
+  if (!d.me.is_ceo) {
+    box.innerHTML = d.has_ceo ? `<div class="card"><p>Only the CEO can see and change the team.</p></div>`
+      : `<div class="card" style="max-width:560px"><h2>Choose the CEO</h2><p class="small" style="margin:6px 0 14px">HeyRanks has no CEO yet. The CEO is the only person who can add and remove admins. This can be set once from here; after that, only the CEO can hand it over. The person must already have a HeyRanks account.</p>
+        <form id="t-ceo"><div class="field"><label for="t-ceo-email">CEO's email</label><input id="t-ceo-email" name="email" type="email" required></div>${pwField("Your password")}<button class="btn primary sm">Make this person the CEO</button></form></div>`;
+    return;
+  }
+  const admins = d.members.filter(m => m.role === "admin");
+  box.innerHTML = `<div class="card"><div class="card-head"><div><h2>Your team</h2><p>You are the CEO. Admins can manage customers, plans and requests. Only you can add or remove admins.</p></div><span class="badge">${admins.length} of ${d.max} admins</span></div>
+    <div class="table-wrap"><table><thead><tr><th>Person</th><th>Role</th><th>Last login</th><th class="num">Devices</th><th></th></tr></thead><tbody>${d.members.map(m => `<tr data-member="${esc(m.id)}" data-email="${esc(m.email)}">
+      <td class="user-cell"><b>${esc(m.name || m.email)}</b>${m.name ? `<span>${esc(m.email)}</span>` : ""}</td>
+      <td><span class="badge ${m.role === "ceo" ? "good" : ""}">${m.role === "ceo" ? "CEO" : "Admin"}</span>${m.email === d.me.email ? ` <span class="badge">You</span>` : ""}${m.status !== "active" ? ` <span class="badge bad">Disabled</span>` : m.invited ? ` <span class="badge warn">Invited</span>` : ""}</td>
+      <td data-label="Last login">${m.last_login_at ? esc(ago(m.last_login_at)) : "Never"}</td><td class="num" data-label="Devices">${m.devices}</td>
+      <td>${m.role === "ceo" ? "" : `<div class="row" style="gap:6px;flex-wrap:nowrap">${m.invited ? `<button class="btn ghost sm" type="button" data-team="invite">Send link again</button>` : ""}${m.devices ? `<button class="btn ghost sm" type="button" data-team="logout">Log out</button>` : ""}${m.from_settings ? `<span class="small muted">Set in Vercel</span>` : `<button class="btn ghost sm" type="button" data-team="remove">Remove</button>`}</div>`}</td></tr>`).join("")}</tbody></table></div></div>
+    <div class="grid cols-2" style="margin-top:16px;align-items:start">
+      <div class="card"><h2>Add an admin</h2><p class="small" style="margin:6px 0 14px">They choose their own password from a link we email them. If they already have an account, they keep it.</p>
+        <form id="t-add"><div class="field"><label for="t-name">Name</label><input id="t-name" name="name" maxlength="80"></div><div class="field"><label for="t-email">Email</label><input id="t-email" name="email" type="email" required></div><button class="btn primary sm">Add admin</button></form></div>
+      <div class="card"><h2>Hand over the CEO role</h2><p class="small" style="margin:6px 0 14px">Only if someone else will run HeyRanks. They become the CEO and you become an admin.</p>
+        ${admins.length ? `<form id="t-ceo"><div class="field"><label for="t-ceo-email">New CEO</label><select id="t-ceo-email" name="email" required><option value="">Choose an admin</option>${admins.filter(m => m.status === "active" && !m.invited).map(m => `<option>${esc(m.email)}</option>`).join("")}</select></div>${pwField("Your password")}<button class="btn ghost sm">Hand over</button></form>` : `<p class="small muted">Add an admin first.</p>`}</div>
+    </div>
+    <div class="card" style="margin-top:16px"><div class="card-head"><div><h2>Activity</h2><p>The last 100 changes to accounts and the team, newest first.</p></div></div>
+      <div class="table-wrap"><table><thead><tr><th>When</th><th>Who</th><th>What</th><th>Account</th></tr></thead><tbody>${d.log.map(l => `<tr><td>${esc(ago(l.at))}</td><td data-label="By">${esc(l.admin_email)}</td><td>${esc(l.action)}${l.detail ? `<br><span class="small muted">${esc(l.detail)}</span>` : ""}</td><td data-label="Account">${esc(l.target || "–")}</td></tr>`).join("") || `<tr><td colspan="4" class="muted">Nothing yet.</td></tr>`}</tbody></table></div></div>`;
+}
+async function teamDo(path, body, btn) {
+  const msg = document.getElementById("team-msg");
+  btn.disabled = true;
+  try {
+    const r = await api(path, { method: "POST", body });
+    await loadTeam();
+    msg.innerHTML = `<div class="alert ok">${esc(r.message)}</div>`;
+    loadUsers().catch(() => {});
+  } catch (err) { msg.innerHTML = `<div class="alert error">${esc(err.message)}</div>`; btn.disabled = false; }
+  msg.scrollIntoView({ block: "center" });
+}
+document.getElementById("team-body").addEventListener("submit", e => {
+  e.preventDefault();
+  const body = Object.fromEntries(new FormData(e.target)), btn = e.target.querySelector("button");
+  if (e.target.id === "t-ceo" && !confirm(`Make ${body.email} the CEO?`)) return;
+  teamDo(e.target.id === "t-ceo" ? "admin/team/ceo" : "admin/team", body, btn);
+});
+document.getElementById("team-body").addEventListener("click", e => {
+  const b = e.target.closest("[data-team]"), row = b?.closest("[data-member]");
+  if (!b || (b.dataset.team === "remove" && !confirm(`Remove ${row.dataset.email} from the team? Their own account is kept.`))) return;
+  teamDo(`admin/team/${row.dataset.member}`, { action: b.dataset.team }, b);
+});
 
 // ─── Partners view ────────────────────────────────────────────────────────────
 let pStatus = "";
@@ -711,6 +774,8 @@ document.getElementById("logout").addEventListener("click", async () => {
     const users = loadUsers().catch(() => {}); // in parallel with the first view; a 403 surfaces via loadView
     await loadView();
     document.getElementById("app").classList.remove("hidden");
+    // The Team tab is for the CEO, or for any admin while there is no CEO yet.
+    if (view !== "team") api("admin/team").then(d => document.getElementById("team-tab").classList.toggle("hidden", !d.me.is_ceo && d.has_ceo)).catch(() => {});
     await users;
   } catch (err) {
     if (err.status === 403) document.getElementById("denied").classList.remove("hidden");

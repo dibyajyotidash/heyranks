@@ -104,7 +104,7 @@ test("signing up for the paid plan goes on to payment", async () => {
 
 test("an unconfirmed account with the same email is taken over safely", async () => {
   // Someone signs up with the owner's address and a password, but never confirms the email.
-  const squatter = await call("POST", "auth/signup", { body: { email: "owner@shop.example", password: "squatter password" } });
+  const squatter = await call("POST", "auth/signup", { body: { name: "Test User", email: "owner@shop.example", password: "squatter password" } });
   assert.equal(squatter.status, 200);
   const r = await googleLogin({ sub: "g-333", email: "owner@shop.example", email_verified: true }, "?next=/dashboard");
   assert.equal(r.location, "/dashboard");
@@ -115,7 +115,7 @@ test("an unconfirmed account with the same email is taken over safely", async ()
 });
 
 test("a confirmed account is linked and keeps its password", async () => {
-  const u = await call("POST", "auth/signup", { body: { email: "linked@example.com", password: "linked password" } });
+  const u = await call("POST", "auth/signup", { body: { name: "Test User", email: "linked@example.com", password: "linked password" } });
   await DB.prepare("UPDATE users SET email_verified_at = ? WHERE email = 'linked@example.com'").bind(new Date().toISOString()).run();
   const r = await googleLogin({ sub: "g-444", email: "linked@example.com", email_verified: true });
   assert.equal(r.location, "/dashboard");
