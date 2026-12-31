@@ -89,8 +89,10 @@ test("an admin can add a site directly, and remove it", async () => {
 
 test("the strip of audited sites is labelled honestly and lists no other scanned sites", () => {
   const html = readFileSync("how-it-works.html", "utf8");
-  assert.match(html, /Recently audited with HeyRanks/);
+  assert.match(html, /Recently checked with HeyRanks/);
   assert.match(html, /\/api\/featured/);
+  assert.match(html, /\/api\/recent/, "real checks by kind of business fill the strip");
+  assert.ok(!html.includes("while(row.split"), "a short list is never repeated to look longer");
   for (const brand of ["kiit.ac.in", "google.com", "instagram.com", "bookmyshow"]) assert.ok(!html.includes(brand), brand);
   assert.match(html, /<div class="mq featured" id="featured" hidden/, "hidden until an approved site exists");
 });
