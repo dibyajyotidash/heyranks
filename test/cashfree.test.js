@@ -274,14 +274,17 @@ test("prices come from one place and every page token is known", async () => {
 
 test("PRICE_DISPLAY=INR shows rupees on the pages again", async () => {
   const { execFileSync } = await import("node:child_process");
-  const out = execFileSync(process.execPath, ["--input-type=module", "-e",
-    `const m = await import(${JSON.stringify(new URL("../lib/plans.js", import.meta.url).href)}); console.log(JSON.stringify(m.PRICE_TOKENS))`],
-    { env: { ...process.env, PRICE_DISPLAY: "INR", PRICE_180DAY_USD: "5", PRICE_180DAY_INR: "475" } }).toString();
-  const t = JSON.parse(out);
+  const tokens = at => JSON.parse(execFileSync(process.execPath, ["--input-type=module", "-e",
+    `Date.now = () => ${Date.parse(at)};
+     const D = Date; globalThis.Date = class extends D { constructor(...a) { a.length ? super(...a) : super(D.now()); } };
+     const m = await import(${JSON.stringify(new URL("../lib/plans.js", import.meta.url).href)}); console.log(JSON.stringify(m.PRICE_TOKENS))`],
+    { env: { ...process.env, PRICE_DISPLAY: "INR", PRICE_180DAY_USD: "5", PRICE_180DAY_INR: "475" } }).toString());
+  const t = tokens("2026-12-30T00:00:00Z");
   assert.equal(t.P180, "₹475");
   assert.equal(t.P180_CUR, "INR");
   assert.equal(t.P180_NUM, "475");
   assert.equal(t.P180_ALT, "about $1.50 outside India", "the launch price while the offer lasts");
+  assert.equal(tokens("2027-01-02T00:00:00Z").P180_ALT, "about $5 outside India", "the full price once it has ended");
   assert.equal(t.P180_FREE, "₹0");
   assert.equal(t.P180_PAISE, "47500", "what Cashfree charges in India");
 });
