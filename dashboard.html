@@ -208,6 +208,17 @@
             <button class="btn primary sm">Save profile</button>
           </form>
         </div>
+        <div class="card hidden" id="brand-card">
+          <div class="card-head"><div><h2>Your branding</h2><p>Your PDF reports carry this name and logo instead of ours.</p></div></div>
+          <div id="brand-msg"></div>
+          <form id="brand-form">
+            <div class="field"><label for="b-name">Agency name</label><input id="b-name" required minlength="2" maxlength="60"></div>
+            <div class="field"><label for="b-logo">Logo</label><input id="b-logo" type="file" accept="image/png,image/jpeg,image/webp"><div class="hint">PNG, JPG or WebP. Shown on white. A wide logo works best.</div>
+              <div id="b-preview" class="row hidden" style="margin-top:10px"><img alt="Your logo" style="max-width:220px;max-height:70px;background:#fff;border-radius:6px;padding:6px"><button type="button" class="btn ghost sm" id="b-remove">Remove logo</button></div></div>
+            <button class="btn primary sm">Save branding</button>
+          </form>
+          <p class="hint" style="margin-top:10px">Emails and the online report still show HeyRanks. Send your clients the PDF.</p>
+        </div>
         <div class="card">
           <div class="card-head"><h2 id="pw-title">Password</h2></div>
           <div id="pw-msg"></div>
@@ -1208,7 +1219,36 @@ function renderAccount() {
   document.getElementById("pw-title").textContent = me.has_password ? "Change password" : "Set a password";
   renderPlan();
   renderSites();
+  renderBrand();
 }
+
+// White-label partners: the name and logo on their PDF reports.
+let brandLogo = null;
+const showLogo = () => { const p = document.getElementById("b-preview"); p.classList.toggle("hidden", !brandLogo); if (brandLogo) p.querySelector("img").src = brandLogo; };
+async function renderBrand() {
+  const b = await api("me/brand").catch(() => null);
+  document.getElementById("brand-card").classList.toggle("hidden", !b?.enabled);
+  if (!b?.enabled) return;
+  document.getElementById("b-name").value = b.name; brandLogo = b.logo; showLogo();
+}
+/** Any picture as a small JPEG on white, which is all a report needs. */
+async function logoJpeg(file) {
+  const img = await createImageBitmap(file), k = Math.min(1, 800 / img.width, 300 / img.height), c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+  const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", 0.9);
+}
+document.getElementById("b-logo").addEventListener("change", async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try { brandLogo = await logoJpeg(file); showLogo(); } catch { formMsg("brand-msg", "We couldn't open that picture. Please use a PNG, JPG or WebP file.", "error"); }
+});
+document.getElementById("b-remove").addEventListener("click", () => { brandLogo = null; document.getElementById("b-logo").value = ""; showLogo(); });
+document.getElementById("brand-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  try { await api("me/brand", { method: "PUT", body: { name: document.getElementById("b-name").value, logo: brandLogo } }); formMsg("brand-msg", "Saved. Your next PDF carries it.", "ok"); }
+  catch (err) { formMsg("brand-msg", err.message, "error"); }
+});
 
 async function renderPlan() {
   config ??= await api("config").catch(() => ({ payment_links: {}, plans: {} }));

@@ -2,6 +2,11 @@
 
 ## Unreleased (1 January 2027)
 
+### Added
+- **White-label:** an agency's PDF reports carry its own name and logo instead of ours. An admin switches it on (Admin, Manage);
+  the agency then adds its logo under Account, Your branding. Emails and the online report still show HeyRanks.
+- **White-label page:** a sample PDF with a made-up agency's brand, clearer buttons and a shorter form.
+
 ### Changed
 - **Price outside India:** $30 instead of $29 once the launch offer ends. India stays at ₹999, shown as $12.
 

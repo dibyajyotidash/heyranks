@@ -124,3 +124,40 @@ test("a homepage-only report says that it isn't the full one", () => {
   assert.equal(freeReportInput(row).full, false);
   assert.equal(freeReportInput(row, true).full, true);
 });
+
+test("a white-label partner's PDF carries its name and logo, never ours", async () => {
+  const { default: PDFDocument } = await import("pdfkit");
+  const login = async email => (await call("POST", "auth/login", { email, password: "a long password" })).headers.get("set-cookie").split(";")[0];
+  const owner = await login("o@vet.example"), other = await login("p@else.example");
+  const logo = `data:image/jpeg;base64,${readFileSync("scripts/sample-agency-logo.jpg").toString("base64")}`, brand = { name: "BrightPixel Digital", logo };
+  assert.deepEqual(await (await call("GET", "me/brand", undefined, owner)).json(), { enabled: false, name: "", logo: null });
+  assert.equal((await call("PUT", "me/brand", brand, owner)).status, 403, "only after an admin switches it on");
+
+  const id = (await env.DB.prepare("SELECT id FROM users WHERE email = 'o@vet.example'").first()).id;
+  assert.equal((await call("PATCH", `admin/users/${id}`, { agency: true }, owner)).status, 403, "customers can't switch it on");
+  await env.DB.prepare("UPDATE users SET role = 'admin' WHERE email = 'p@else.example'").run();
+  assert.equal((await call("PATCH", `admin/users/${id}`, { agency: true }, other)).status, 200);
+  assert.equal((await auditReportInput(env.DB, "m2")).brand, null, "no name yet: the report stays ours");
+  for (const bad of [{ name: "A" }, { ...brand, logo: "https://evil.example/x.jpg" }, { ...brand, logo: "data:image/svg+xml;base64,AAAA" }, { ...brand, logo: logo + "A".repeat(200_000) }])
+    assert.ok([400, 413].includes((await call("PUT", "me/brand", bad, owner)).status));
+  assert.equal((await call("PUT", "me/brand", brand, owner)).status, 200);
+
+  const drawn = async input => {
+    const text = PDFDocument.prototype.text, words = [];
+    PDFDocument.prototype.text = function (s, ...rest) { words.push(String(s)); return text.call(this, s, ...rest); };
+    try { return { pdf: await reportPdf(input), words: words.join("\n") }; } finally { PDFDocument.prototype.text = text; }
+  };
+  const input = await auditReportInput(env.DB, "m2"), branded = await drawn(input), plain = await drawn({ ...input, brand: null });
+  assert.match(plain.words, /HeyRanks/);
+  assert.doesNotMatch(branded.words, /heyranks|dashboard/i);
+  assert.doesNotMatch(branded.pdf.toString("latin1"), /heyranks/i, "not in its links or file details either");
+  assert.match(branded.words, /BrightPixel Digital/);
+  assert.match(branded.pdf.toString("latin1"), /DCTDecode/, "the logo is in the file");
+  const broken = await drawn({ ...input, brand: { name: "BrightPixel Digital", logo: "data:image/jpeg;base64,/9j/AAAA" } });
+  assert.equal(broken.pdf.subarray(0, 5).toString(), "%PDF-", "a broken logo falls back to the name");
+  const r = await call("GET", "audits/m2/pdf", undefined, owner);
+  assert.match(r.headers.get("content-disposition"), /filename="report-vet\.example\.pdf"/);
+
+  assert.equal((await call("PATCH", `admin/users/${id}`, { agency: false }, other)).status, 200);
+  assert.equal((await auditReportInput(env.DB, "m2")).brand, null);
+});

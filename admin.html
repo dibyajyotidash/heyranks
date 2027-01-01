@@ -372,6 +372,7 @@ function manageRow(u) {
       <div><div class="small muted">Account</div>
         <select name="status"><option value="">${u.status === "active" ? "Active" : "Disabled"}</option>${u.status === "active" ? `<option value="disabled">Disable (logs out)</option>` : `<option value="active">Re-enable</option>`}</select></div>
       <label class="check"><input type="checkbox" name="is_test" ${u.is_test ? "checked" : ""}> Test account (left out of the numbers)</label>
+      <label class="check"><input type="checkbox" name="agency" ${u.agency ? "checked" : ""}> White-label: own name and logo on PDF reports</label>
       <button class="btn primary sm">Save</button>
       <button type="button" class="btn ghost sm" data-cancel>Cancel</button>
     </form>
@@ -389,6 +390,10 @@ document.getElementById("users").addEventListener("submit", async e => {
   if (f.get("plan")) body.plan = f.get("plan");
   if (f.get("status")) body.status = f.get("status");
   if (!!f.get("is_test") !== !!users.find(u => u.id === id)?.is_test) body.is_test = !!f.get("is_test");
+  if (!!f.get("agency") !== !!users.find(u => u.id === id)?.agency) {
+    body.agency = !!f.get("agency");
+    if (!body.agency && !confirm("Switch white-label off? This deletes the agency's name and logo from their account.")) return;
+  }
   if (Number(f.get("amount")) > 0) {
     if (!body.plan) return toast("Pick the plan this payment is for.");
     body.payment = { amount: Number(f.get("amount")), currency: f.get("currency") };

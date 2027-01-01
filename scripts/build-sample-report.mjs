@@ -7,7 +7,7 @@
 //
 // Only data sources every paid audit has are faked (crawl, PageSpeed, Claude and ChatGPT). Keyword,
 // backlink and Google profile data need extra paid keys, so they stay out of the sample.
-import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createRequire, syncBuiltinESMExports } from "node:module";
 import { EventEmitter } from "node:events";
@@ -349,6 +349,10 @@ try {
   writeFileSync("assets/sample-report.json", JSON.stringify(rep));
   const { auditReportInput, reportPdf } = await import("../lib/finalreport.js");
   writeFileSync("assets/sample-report.pdf", await reportPdf(await auditReportInput(env.DB, start.data.audit.id)));
+  // The same report with a made-up agency's name and logo, for /white-label.
+  await env.DB.prepare("INSERT INTO agency_brands (user_id, name, logo, updated_at) SELECT user_id, 'BrightPixel Digital', ?, created_at FROM sites WHERE id = ?")
+    .bind(`data:image/jpeg;base64,${readFileSync("scripts/sample-agency-logo.jpg").toString("base64")}`, siteId).run();
+  writeFileSync("assets/sample-white-label-report.pdf", await reportPdf(await auditReportInput(env.DB, start.data.audit.id)));
   log(`assets/sample-report.json: score ${rep.audit.score}, ${rep.findings.length} findings, ${rep.pages?.length} pages, ${(JSON.stringify(rep).length / 1024).toFixed(0)} KB`);
 } finally {
   try { rmSync(dir, { recursive: true, force: true }); } catch { /* locked on Windows: cleared on the next run */ }
