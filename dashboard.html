@@ -1275,7 +1275,7 @@ async function renderPlan() {
       <li>${me.limits.scansPerMonth ? `${me.limits.scansPerMonth} checks a month` : `${me.limits.rescansPerDay} rescans a day`}</li>
       ${me.limits.weekly ? "<li>Weekly report by email every Monday</li><li>Monthly, quarterly, six-monthly and yearly summaries</li>" : ""}
     </ul>
-    ${p !== "lifetime" ? `<div class="row">
+    ${p !== "lifetime" && p !== "free" && me.limits.sites > 1 && !me.is_admin ? `<p class="hint">Your plan covers ${me.limits.sites} websites. To renew or add more, email <a href="mailto:info@heyranks.com">info@heyranks.com</a>.</p>` : p !== "lifetime" ? `<div class="row">
       <a class="btn primary sm" data-buy="180day" href="${link("180day")}">${p === "180day" ? "Add 180 days" : "180-Day Pass"} · ${HR.money(shown.amount, shown.currency)}</a>
     </div>
     <p class="hint" style="margin-top:8px">${config.pay_with === "dodo"

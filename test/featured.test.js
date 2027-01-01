@@ -144,3 +144,37 @@ test("a paying customer can change website twice in 30 days, switch back any tim
   assert.equal((await call("POST", "sites", { cookie: c, body: { website: "fifth.example.org" } })).status, 403);
   assert.equal((await call("POST", "sites", { cookie: c, body: { website: "second.example.org" } })).status, 201, "an earlier one is fine");
 });
+
+test("an agency gets the websites it paid for, an AI budget for each, and can't renew them all with one pass", async () => {
+  const { monthlyBudgetLeft } = await import("../lib/plans.js");
+  const c = (await call("POST", "auth/signup", { body: { name: "Agency", email: "agency@example.com", password: "agency password" } })).cookie;
+  const id = (await env.DB.prepare("SELECT id FROM users WHERE email = 'agency@example.com'").first()).id;
+  const set = body => call("PATCH", `admin/users/${id}`, { cookie: admin, body });
+  for (const bad of [0, 2.5, 201, "3", null]) assert.equal((await set({ site_limit: bad })).status, 400, String(bad));
+  assert.equal((await call("PATCH", `admin/users/${id}`, { cookie: c, body: { site_limit: 5 } })).status, 403);
+  assert.equal((await set({ site_limit: 3 })).status, 200);
+  assert.equal((await call("GET", "me", { cookie: c })).data.user.limits.sites, 1, "nothing extra until the plan is active");
+
+  assert.equal((await set({ plan: "180day" })).status, 200);
+  const me = (await call("GET", "me", { cookie: c })).data.user;
+  assert.deepEqual([me.limits.sites, me.limits.rescansPerDay], [3, 30]);
+  const ids = [];
+  for (const n of [1, 2, 3]) { const r = await call("POST", "sites", { cookie: c, body: { website: `client${n}.example.org` } }); assert.equal(r.status, 201); ids.push(r.data.site.id); }
+  assert.equal((await call("POST", "sites", { cookie: c, body: { website: "client4.example.org" } })).status, 403);
+  assert.equal((await set({ site_limit: 2 })).status, 400, "never below the websites it has");
+
+  const spend = (site, usd) => env.DB.prepare("INSERT INTO usage_events (id, user_id, site_id, provider, operation, cost_usd, created_at) VALUES (?, ?, ?, 'anthropic', 'x', ?, ?)")
+    .bind(crypto.randomUUID(), id, site, usd, new Date().toISOString()).run();
+  const left = async i => Number((await monthlyBudgetLeft(env.DB, { id: ids[i], user_id: id }, 1)).toFixed(2));
+  await spend(ids[0], 1.2);
+  assert.deepEqual([await left(0), await left(1)], [0, 1], "one website's costs don't stop another's");
+  await spend("removed-site", 1.5);
+  assert.equal(await left(1), 0.3, "the account as a whole stays within one budget per website");
+
+  const pay = await handleApi(new Request(`https://${HOST}/api/checkout`, { method: "POST", headers: { host: HOST, "content-type": "application/json", cookie: c }, body: JSON.stringify({ plan: "180day" }) }),
+    { ...env, CASHFREE_APP_ID: "x", CASHFREE_SECRET_KEY: "x" }, {}, "checkout");
+  assert.equal(pay.status, 400);
+  assert.match((await pay.json()).error, /covers 3 websites/);
+  await env.DB.prepare("UPDATE users SET site_limit = NULL WHERE id = ?").bind(id).run();
+  assert.equal(await left(1), 0, "without a number set, the whole account shares one budget");
+});

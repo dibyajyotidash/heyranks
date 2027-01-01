@@ -5,6 +5,9 @@
 ### Added
 - **White-label:** an agency's PDF reports carry its own name and logo instead of ours. An admin switches it on (Admin, Manage);
   the agency then adds its logo under Account, Your branding. Emails and the online report still show HeyRanks.
+- **Agencies with several websites:** Admin, Manage sets how many websites an account covers, on any paid plan. The monthly limit on
+  AI costs then applies to each website, and rescans, audits and re-checks grow with the number. These accounts renew by email, not
+  with the single-website pass.
 - **White-label page:** a sample PDF with a made-up agency's brand, clearer buttons and a shorter form.
 
 ### Changed

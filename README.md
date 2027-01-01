@@ -182,7 +182,7 @@ audit while one is running joins it.
 | `PERPLEXITY_API_KEY` (+ optional `PERPLEXITY_MODEL`, default perplexity/sonar) | optional | Perplexity (Agent API with web search and sources) as an AI-visibility provider, also asked once in the free AI check |
 | `AI_VISIBILITY_MAX_QUESTIONS` | optional | Questions per audit (default and maximum 5, plus one "what do you know about us" question) |
 | `AUDIT_COST_CAP_USD` | optional | Hard cap on paid calls per audit (default 1.50) |
-| `USER_MONTHLY_COST_CAP_USD` | optional | Hard cap on paid calls per customer per 30 days (default 1.00). Past it, audits still run but skip paid modules |
+| `USER_MONTHLY_COST_CAP_USD` | optional | Hard cap on paid calls per customer per 30 days (default 1.00). For an agency (Admin, Manage, Websites), per website. Past it, audits still run but skip paid modules |
 | `ANALYTICS_SALT` | optional | Any random string, mixed into the daily anonymous visitor ID |
 | `PSI_KEY` | recommended | Google PageSpeed Insights API key. Without it Google's shared quota usually refuses, so scans have no speed score (`speed: null`) |
 | `GOOGLE_PLACES_API_KEY` | optional | Google Business Profile audit (`lib/gbp.js`), read through Places API (New). Enable "Places API (New)" on the key's Google Cloud project. `GOOGLE_API_KEY` also works. Up to 3 requests per audit, reused for 27 days on weekly audits. `GBP_CALL_USD` sets the cost recorded per request (default 0.035) |

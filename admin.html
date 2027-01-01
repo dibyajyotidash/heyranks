@@ -371,6 +371,8 @@ function manageRow(u) {
         <div class="row" style="gap:6px"><input name="amount" type="number" min="0" step="0.01" placeholder="849" style="width:100px"><input name="currency" value="INR" maxlength="3" style="width:64px"></div></div>
       <div><div class="small muted">Account</div>
         <select name="status"><option value="">${u.status === "active" ? "Active" : "Disabled"}</option>${u.status === "active" ? `<option value="disabled">Disable (logs out)</option>` : `<option value="active">Re-enable</option>`}</select></div>
+      <div><div class="small muted">Websites (agencies)</div>
+        <input name="site_limit" type="number" min="1" max="200" step="1" value="${u.site_limit || ""}" placeholder="Plan's own" style="width:110px"></div>
       <label class="check"><input type="checkbox" name="is_test" ${u.is_test ? "checked" : ""}> Test account (left out of the numbers)</label>
       <label class="check"><input type="checkbox" name="agency" ${u.agency ? "checked" : ""}> White-label: own name and logo on PDF reports</label>
       <button class="btn primary sm">Save</button>
@@ -394,6 +396,8 @@ document.getElementById("users").addEventListener("submit", async e => {
     body.agency = !!f.get("agency");
     if (!body.agency && !confirm("Switch white-label off? This deletes the agency's name and logo from their account.")) return;
   }
+  const was = users.find(u => u.id === id)?.site_limit || 0, allowed = Number(f.get("site_limit")) || 0;
+  if (allowed !== was) body.site_limit = allowed || 1;
   if (Number(f.get("amount")) > 0) {
     if (!body.plan) return toast("Pick the plan this payment is for.");
     body.payment = { amount: Number(f.get("amount")), currency: f.get("currency") };
