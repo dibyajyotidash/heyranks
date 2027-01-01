@@ -11,6 +11,9 @@
 - **Blog:** a directory of open-source SEO, AEO and GEO agent skills (`/open-source-seo-skills`), with every repository and licence checked.
 - **White-label page:** a sample PDF with a made-up agency's brand, clearer buttons and a shorter form.
 
+- **Meta Pixel:** on for the HeyRanks dataset (`META_PIXEL_ID` overrides it), with a Meta entry in the privacy policy. Emails, sign-in and
+  reset links and the website someone typed are taken off the page address first, and it never loads on the log-in and password pages.
+
 ### Changed
 - **Price outside India:** $30 instead of $29 once the launch offer ends. India stays at ₹999, shown as $12.
 

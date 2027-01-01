@@ -104,7 +104,8 @@
 <script>
 const { api, esc } = HR;
 const params = new URLSearchParams(location.search);
-const signIn = () => location.replace(DFY ? "/signup?plan=dfy" : "/login?next=" + encodeURIComponent(location.pathname + location.search));
+const asked = location.pathname + location.search; // read now: assets/track.js may take the website off the address later
+const signIn = () => location.replace(DFY ? "/signup?plan=dfy" : "/login?next=" + encodeURIComponent(asked));
 // "dfy" is "We do it for you": a page we send to a client once the list of work is agreed.
 const DFY = params.get("plan") === "dfy";
 const plan = DFY ? "dfy" : "180day";
@@ -230,7 +231,7 @@ payBtn.addEventListener("click", async () => {
 });
 
 // The website this pass is for (from the free check), shown on the order and kept for the dashboard after payment.
-const forSite = (new URLSearchParams(location.search).get("website") || "").trim().slice(0, 120);
+const forSite = (params.get("website") || "").trim().slice(0, 120);
 if (forSite) {
   const el = document.getElementById("for-site");
   el.textContent = `For ${forSite.replace(/^https?:\/\//i, "").replace(/\/.*$/, "")}`;

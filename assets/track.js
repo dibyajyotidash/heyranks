@@ -130,9 +130,9 @@
     if (window.gtag && adsFreeCheck && (name === "scan_completed" || name === "ai_check")) window.gtag("event", "conversion", { send_to: adsFreeCheck });
     if (window.fbq) META_EVENTS[name] ? window.fbq("track", META_EVENTS[name], p) : window.fbq("trackCustom", name, p);
   };
-  // Page addresses for Google without query strings (one can carry the website someone typed, e.g. /signup?website=…),
+  // Page addresses for Google and Meta without query strings (one can carry the website someone typed, e.g. /signup?website=…),
   // except the campaign and ad-click tags attribution needs.
-  const KEEP_PARAMS = /^(utm_[a-z]+|gclid|gbraid|wbraid|_gl|plan)$/;
+  const KEEP_PARAMS = /^(utm_[a-z]+|gclid|gbraid|wbraid|_gl|fbclid|plan)$/;
   const cleanUrl = u => {
     try {
       const x = new URL(u);
@@ -140,6 +140,15 @@
       x.hash = "";
       return x.href;
     } catch { return null; }
+  };
+  // The same for Meta, keeping the #place on the page and, on the payment page, the order number a refresh needs.
+  const metaUrl = u => {
+    const c = cleanUrl(u);
+    if (!c) return null;
+    const from = new URL(u), to = new URL(c), order = from.searchParams.get("order_id");
+    if (order && from.origin === location.origin && from.pathname === "/payment") to.searchParams.set("order_id", order);
+    if (from.origin === location.origin) to.hash = from.hash;
+    return to.href;
   };
   window.hrEvent = (name, params) => {
     try {
@@ -191,9 +200,15 @@
         ga4Only = { send_to: a.ga4 };
       }
     }
-    if (a.meta_pixel && /^\d+$/.test(a.meta_pixel)) {
+    // Meta's script always sends the address in the address bar, so what KEEP_PARAMS leaves out is taken off it first (the pages
+    // have read it by now). Never on the log-in and password pages: their addresses can hold a sign-in or reset link.
+    if (a.meta_pixel && /^\d+$/.test(a.meta_pixel) && !/^\/(login|reset)/.test(location.pathname)) {
+      const here = metaUrl(location.href);
+      if (here && here !== location.href) history.replaceState(history.state, "", here);
+      const from = document.referrer && metaUrl(document.referrer);
+      if (from !== document.referrer) Object.defineProperty(document, "referrer", { value: from || "", configurable: true });
       const f = window.fbq = function () { f.callMethod ? f.callMethod.apply(f, arguments) : f.queue.push(arguments); };
-      f.push = f; f.loaded = true; f.version = "2.0"; f.queue = [];
+      f.push = f; f.loaded = true; f.version = "2.0"; f.queue = []; f.disablePushState = true;
       load("https://connect.facebook.net/en_US/fbevents.js");
       window.fbq("init", a.meta_pixel);
       window.fbq("track", "PageView");
