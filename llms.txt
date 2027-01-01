@@ -46,6 +46,7 @@ HeyRanks is a product of DexoSoft Solutions, based in Bhubaneswar, Odisha, India
 - [For online stores and D2C brands](https://www.heyranks.com/for-online-stores)
 - [For builders and real estate agents](https://www.heyranks.com/for-real-estate)
 - [AI skills for SEO and digital marketing: where to get them and how to use them](https://www.heyranks.com/ai-seo-skills)
+- [Open-source SEO, AEO and GEO agent skills: the 2027 directory](https://www.heyranks.com/open-source-seo-skills)
 - [Sample report for a made-up business](https://www.heyranks.com/sample-report)
 - [llms.txt guide: what it is, how to add it, whether it helps](https://www.heyranks.com/llms-txt)
 - [Free llms.txt generator](https://www.heyranks.com/llms-txt-generator)

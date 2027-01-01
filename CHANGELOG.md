@@ -8,6 +8,7 @@
 - **Agencies with several websites:** Admin, Manage sets how many websites an account covers, on any paid plan. The monthly limit on
   AI costs then applies to each website, and rescans, audits and re-checks grow with the number. These accounts renew by email, not
   with the single-website pass.
+- **Blog:** a directory of open-source SEO, AEO and GEO agent skills (`/open-source-seo-skills`), with every repository and licence checked.
 - **White-label page:** a sample PDF with a made-up agency's brand, clearer buttons and a shorter form.
 
 ### Changed
