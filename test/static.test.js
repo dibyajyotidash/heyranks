@@ -102,7 +102,7 @@ test("every public footer shows the social icons, and only for pages that exist"
   const { SOCIAL, fillSocial } = await import("../lib/social.js");
   for (const f of pages.filter(f => read(f).includes('class="site-foot"'))) assert.match(read(f), /<div class="ft-social">\{\{SOCIAL\}\}<\/div>/, f);
   const html = fillSocial("{{SOCIAL}}");
-  for (const s of SOCIAL) assert.equal(html.includes(`aria-label="${s.label || `HeyRanks on ${s.name}`}"`), !!s.url, s.name);
+  for (const s of SOCIAL) assert.equal(html.includes(`aria-label="HeyRanks on ${s.name}"`), !!s.url, s.name);
   assert.doesNotMatch(html, /href=""/);
 });
 

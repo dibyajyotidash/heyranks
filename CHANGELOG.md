@@ -19,7 +19,7 @@
 
 ### Fixed
 - **Phones:** every public page has a menu button.
-- **Instagram icon:** its label names DexoSoft Solutions, whose account it opens.
+- **Instagram icon:** removed from the footer until HeyRanks has its own account (it opened DexoSoft Solutions').
 - **Menu on public pages:** someone who is logged in now sees their account there, linking to the dashboard, instead of "Log in".
 - **Buying while logged in:** buy buttons go straight to the payment page, not through sign-up.
 - **Pay button:** works again after going back from the payment page (it stayed on "Opening payment…"), and says so when
