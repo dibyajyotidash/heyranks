@@ -336,7 +336,14 @@ body > nav.top .nav-links { display: flex; align-items: center; gap: 20px; margi
 body > nav.top .nav-links .btn { display: inline-flex; align-items: center; min-height: 38px; padding: 0 16px; border: 1.5px solid var(--cta-line); border-radius: 999px; font-size: .9rem; font-weight: 600; }
 body > nav.top .nav-sample { display: inline-flex; align-items: center; gap: 7px; padding: 6px 14px 6px 12px; border: 1.5px solid; border-radius: 999px; } body > nav.top .dot { width: 7px; height: 7px; border-radius: 50%; }
 @media (max-width: 860px) { body > nav.top .nav-links a.nav-sample { display: none; } }
-@media (max-width: 760px) { body > nav.top .nav-links a:not(.btn):not(.nav-blog):not(.nav-login) { display: none; } }
+@media (max-width: 760px) { body > nav.top .nav-links a:not(.btn):not(.nav-login) { display: none; } }
+/* the phone menu of these pages (lib/menu.js); the home page and How it works have theirs in home.css */
+body > nav.top .menu-btn { display: none; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 1.5px solid rgba(255, 255, 255, .45); border-radius: 12px; cursor: pointer; } body > nav.top .menu-btn svg { width: 20px; height: 20px; }
+body > nav.top .menu { max-height: calc(100vh - 64px); overflow-y: auto; border-top: 1px solid rgba(255, 255, 255, .16); } body > nav.top .menu[hidden] { display: none; }
+body > nav.top .menu-in { display: flex; flex-direction: column; max-width: 1120px; margin: 0 auto; padding: 6px 20px 10px; }
+body > nav.top .menu a { display: flex; align-items: center; flex: none; min-height: 46px; border-bottom: 1px dashed rgba(255, 255, 255, .2); text-decoration: none; } body > nav.top .menu a:last-child { border-bottom: 0; }
+body > nav.top .menu a.menu-hl { gap: 9px; margin: 6px 0; padding: 0 14px; border: 1.5px solid rgba(255, 196, 168, .7); border-radius: 12px; } body > nav.top .menu .dot { background: #fb923c; }
+@media (max-width: 860px) { body > nav.top .menu-btn { display: inline-grid; } } @media (min-width: 861px) { body > nav.top .menu { display: none; } }
 /* website and keyword side by side, and the one-sentence answer above the table */
 .ask { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .ask .search { width: 100%; margin: 0; min-width: 0; } .ask input { min-width: 0; text-overflow: ellipsis; }
 @media (max-width: 700px) { .ask { grid-template-columns: 1fr; gap: 10px; } }
@@ -375,7 +382,8 @@ body:has(.site-foot) .preview .ai-box ol li { background: none; padding: 4px 0; 
 .glass-foot #compare-go, .glass-foot #full-go, .sim #sim-go { background: rgba(255, 255, 255, .08); border-color: rgba(214, 224, 240, .6); color: #fff; }
 .glass-foot #compare-go:hover, .glass-foot #full-go:hover, .sim #sim-go:hover { background: rgba(255, 255, 255, .16); }
 .pick small { display: block; margin-top: 2px; color: #aebccd; font-size: .8rem; font-weight: 400; line-height: 1.35; }
-@media (max-width: 640px) { .pick :is(small, .long) { display: none; } }
+@media (max-width: 640px) { .pick small { display: none; } }
+.pick .short { display: none; } @media (max-width: 400px) { .pick .long { display: none; } .pick .short { display: inline; } } /* whole words, so screen readers read them right */
 @media (max-width: 359px) { .picks:not(.engines-pick) { grid-template-columns: minmax(0, 1fr); } .picks legend { grid-column: 1; } .pick-all { justify-self: start; margin-top: 0; } }
 .top-fixes { margin: 0 0 16px; padding: 14px 16px; border: 1px solid rgba(190, 205, 230, .3); border-radius: 12px; }
 .top-fixes[hidden] { display: none; }
@@ -404,12 +412,12 @@ body:has(.site-foot) .preview .ai-box ol li { background: none; padding: 4px 0; 
 /* ─── phones: fields that don't zoom the page, taps that are easy to hit, room for the menu links ─── */
 @media (max-width: 760px) {
   input:not([type=checkbox]):not([type=radio]), select, textarea, .filters .input, .filters select { font-size: 16px !important; }
-  body > nav.top .nav-links { gap: 2px; } body > nav.top :is(.nav-blog, .nav-login) { display: inline-flex !important; align-items: center; min-height: 44px; padding: 0 8px; } body > nav.top .nav-links .btn { margin-left: 6px; min-height: 40px; padding: 0 14px; }
+  body > nav.top .nav-links { gap: 2px; } body > nav.top .nav-login { display: inline-flex !important; align-items: center; min-height: 44px; padding: 0 8px; } body > nav.top .nav-links .btn { margin-left: 6px; min-height: 40px; padding: 0 14px; }
   .logo { min-height: 44px; } .tabs button, .co-coupon-toggle { min-height: 40px; } header.topbar .link:not(.hidden) { display: inline-flex; align-items: center; min-height: 40px; }
   .rp-nav a { min-height: 40px; align-items: center; } summary, .btn.sm { min-height: 40px; }
   .toc a { display: inline-flex; align-items: center; min-height: 40px; }
 }
-@media (max-width: 350px) { body > nav.top .nav-blog { display: none !important; } }
+@media (max-width: 350px) { body > nav.top .nav-links a.nav-login { display: none !important; } } /* also in the menu */
 @media (max-width: 400px) { body > nav.top .logo-text { display: none; } .tier-btn { padding-inline: 10px !important; font-size: .95rem; } .go2 .btn { padding-inline: 8px !important; font-size: .88rem !important; white-space: nowrap; } .go2 .arr { display: none; } }
 .pricing-fine, .w > .fine { max-width: 68ch; font-size: .88rem; color: #b4c1d3; }
 @media (hover: none) { .ft:hover, .partner:hover, .sample-cta:hover, .search .btn:hover { transform: none; } } /* a tap must not leave a card lifted */

@@ -439,6 +439,7 @@ body::before{content:"";position:absolute;top:110px;right:0;width:430px;height:4
 .ai-names{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:900px;margin:16px auto 14px;list-style:none}
 .ai-names li{display:flex;align-items:center;gap:9px;padding:9px 16px;border:1px solid rgba(190,205,230,.28);border-radius:14px;background:rgba(255,255,255,.07);color:#fff;font-weight:700}
 .ai-names svg{width:20px;height:20px;color:var(--c)}
+.ai-note{margin:0 auto 18px;font-size:.88rem;color:#b4c1d3;text-align:center}
 .st-lead{max-width:860px;margin:0 auto 18px;font-size:1.06rem;text-wrap:balance}
 /* not laid out until someone scrolls near it, so it does not slow the first screen */
 .st-box{content-visibility:auto;contain-intrinsic-size:auto 400px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:26px;align-items:center;max-width:1000px;margin:0 auto;text-align:left}

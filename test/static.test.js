@@ -102,7 +102,7 @@ test("every public footer shows the social icons, and only for pages that exist"
   const { SOCIAL, fillSocial } = await import("../lib/social.js");
   for (const f of pages.filter(f => read(f).includes('class="site-foot"'))) assert.match(read(f), /<div class="ft-social">\{\{SOCIAL\}\}<\/div>/, f);
   const html = fillSocial("{{SOCIAL}}");
-  for (const s of SOCIAL) assert.equal(html.includes(`HeyRanks on ${s.name}"`), !!s.url, s.name);
+  for (const s of SOCIAL) assert.equal(html.includes(`aria-label="${s.label || `HeyRanks on ${s.name}`}"`), !!s.url, s.name);
   assert.doesNotMatch(html, /href=""/);
 });
 
@@ -120,4 +120,16 @@ test("the sample report's findings are in the page itself, for readers that don'
   // A finding's own text can't add markup to the page.
   const odd = { ...report, findings: [{ ...report.findings[0], title: "<img src=x>" }] };
   assert.ok(!samplePage(read("report.html"), odd).includes("<img src=x>"));
+});
+
+test("every page with the shared menu has a phone menu button, and its links exist", async () => {
+  const { fillMenu } = await import("../lib/menu.js");
+  const withMenu = pages.filter(f => read(f).includes('<nav class="top"'));
+  assert.ok(withMenu.length >= 25);
+  for (const f of withMenu) {
+    const nav = read(f).match(/<nav class="top"[\s\S]*?<\/nav>/)[0];
+    assert.match(nav, /\{\{MENU_BTN\}\}[\s\S]*\{\{MENU\}\}/, f);
+    assert.doesNotMatch(fillMenu(read(f)), /\{\{MENU/, f);
+  }
+  for (const [, h] of fillMenu("{{MENU}}").matchAll(/href="\/([\w-]+)/g)) if (h !== "sample-report") assert.ok(pages.includes(`${h}.html`), h);
 });

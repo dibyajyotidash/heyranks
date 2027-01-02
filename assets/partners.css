@@ -111,7 +111,7 @@ fieldset { border: 0; }
 }
 @media (max-width: 600px) {
   .nav-links a:not(.btn) { display: none; }
-  .nav-links a:is(.nav-blog, .nav-login) { display: inline; } /* these two stay on phones */
+  .nav-links a.nav-login { display: inline; } /* stays on phones; the rest is in the menu button */
   .hero { padding: 40px 0 40px; }
   .grid3, .steps, .two, .checks { grid-template-columns: 1fr; }
   .mock-stats { grid-template-columns: 1fr 1fr; }
