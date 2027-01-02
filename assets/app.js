@@ -63,6 +63,7 @@
     const body = { plan };
     if (agreed) body.agreed = true;
     if (couponCode) body.coupon_code = couponCode;
+    try { const r = JSON.parse(localStorage.getItem("hr_ref") || "null"); if (r?.until > Date.now()) body.ref = r.code; } catch {}
     const order = await api("checkout", { method: "POST", body });
     if (order.checkout_url) { location.href = order.checkout_url; return; }
     if (!window.Cashfree) {

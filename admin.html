@@ -126,6 +126,14 @@
         <div id="p-list"></div>
       </div>
       <div class="card" style="margin-top:16px">
+        <div class="card-head"><div><h2>Referral partners</h2><p>Each partner shares their own link. They earn a share of every 180-Day Pass bought within 60 days of opening it, due once the 14-day refund period is over. You pay them yourself, then mark it here.</p></div></div>
+        <form class="row" id="r-add" style="gap:6px;flex-wrap:wrap;margin-bottom:12px"><input class="input" name="name" placeholder="Partner's name" aria-label="Partner's name" required maxlength="100" style="width:170px"><input class="input" name="email" type="email" placeholder="Email" aria-label="Partner's email" required style="width:200px"><input class="input" name="code" placeholder="Code, like ASHA" aria-label="Code for the link" required minlength="3" maxlength="40" pattern="[A-Za-z0-9_\-]+" title="Letters, digits, - and _" style="width:190px"><button class="btn sm" type="submit">Add partner</button></form>
+        <div class="table-wrap" role="group" tabindex="0" aria-label="Table"><table>
+          <thead><tr><th>Partner</th><th>Link</th><th class="num">Share</th><th class="num">Sales</th><th class="num">In refund period</th><th class="num">Due now</th><th class="num">Paid out</th><th><span class="sr-only">Actions</span></th></tr></thead>
+          <tbody id="r-list"></tbody>
+        </table></div>
+      </div>
+      <div class="card" style="margin-top:16px">
         <div class="card-head"><div><h2>"Recently audited" on the homepage</h2><p>Sites shown in the homepage strip, with their own icon. Owners can ask after a free scan ("Feature my site"); only sites marked Shown appear. Add a site here only if its owner agreed.</p></div>
           <form class="row" id="f-add" style="gap:6px"><input class="input" name="website" placeholder="example.com" aria-label="Website to show" required style="width:180px"><button class="btn sm" type="submit">Add and show</button></form></div>
         <div class="table-wrap" role="group" tabindex="0" aria-label="Table"><table>
@@ -641,7 +649,7 @@ function loadView() {
   document.getElementById("own-wrap").classList.toggle("hidden", ["partners", "team"].includes(view));
   document.querySelector(".filters #range").classList.toggle("hidden", ["partners", "team"].includes(view));
   document.getElementById("view-title").textContent = { visitors: "Visitor analytics", partners: "Partner requests", team: "Team" }[view] || "Business overview";
-  return view === "team" ? loadTeam() : view === "visitors" ? loadVisitors() : view === "partners" ? Promise.all([loadPartners(), loadFeatured()]) : loadOverview();
+  return view === "team" ? loadTeam() : view === "visitors" ? loadVisitors() : view === "partners" ? Promise.all([loadPartners(), loadFeatured(), loadReferrals()]) : loadOverview();
 }
 
 // ─── Team view ────────────────────────────────────────────────────────────────
@@ -744,6 +752,37 @@ async function loadPartners() {
       </div></div>`;
   }).join("") : `<p class="muted small">No requests${pStatus ? " with this status" : " yet"}.</p>`;
 }
+const rMoney = (r, k) => Object.entries(r.earned).filter(([, v]) => v[k]).map(([cur, v]) => esc(new Intl.NumberFormat("en-IN", { style: "currency", currency: cur }).format(v[k] / 100))).join("<br>") || "–";
+async function loadReferrals() {
+  const d = await api("admin/referrals");
+  document.getElementById("r-list").innerHTML = d.partners.length ? d.partners.map(r => `<tr data-code="${esc(r.code)}">
+    <td class="user-cell"><b>${esc(r.name)}</b><span>${esc(r.email)}</span></td>
+    <td><code>www.heyranks.com/?ref=${esc(r.code)}</code>${r.active ? "" : ` <span class="badge">Off</span>`}</td>
+    <td class="num">${Number(r.pct)}%</td><td class="num">${Number(r.sales)}</td>
+    <td class="num">${rMoney(r, "waiting")}</td><td class="num">${rMoney(r, "due")}</td><td class="num">${rMoney(r, "paid")}</td>
+    <td>${rMoney(r, "due") !== "–" ? `<button class="btn sm" data-r="paid" type="button">Mark as paid</button>` : ""}
+      <button class="btn ghost sm" data-r="${r.active ? "off" : "on"}" type="button">${r.active ? "Switch off" : "Switch on"}</button></td></tr>`).join("")
+    : `<tr><td colspan="8" class="muted small">No referral partners yet.</td></tr>`;
+}
+document.getElementById("r-add").addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = e.target, b = f.querySelector("button");
+  b.disabled = true;
+  try {
+    const r = await api("admin/referrals", { method: "POST", body: { name: f.name.value, email: f.email.value, code: f.code.value } });
+    f.reset(); toast(`Added. Their link is www.heyranks.com/?ref=${r.code}`); await loadReferrals();
+  } catch (err) { toast(err.message); }
+  b.disabled = false;
+});
+document.getElementById("r-list").addEventListener("click", async e => {
+  const b = e.target.closest("[data-r]"); if (!b) return;
+  if (b.dataset.r === "paid" && !confirm("Have you paid this partner everything under Due now?")) return;
+  b.disabled = true;
+  try {
+    await api(`admin/referrals/${encodeURIComponent(b.closest("[data-code]").dataset.code)}`, { method: "PATCH", body: b.dataset.r === "paid" ? { paid: true } : { active: b.dataset.r === "on" } });
+    toast("Saved."); await loadReferrals();
+  } catch (err) { toast(err.message); b.disabled = false; }
+});
 const F_STATUS = { pending: ["warn", "Waiting"], approved: ["good", "Shown"], rejected: ["", "Not shown"] };
 async function loadFeatured() {
   const d = await api("admin/featured");
