@@ -57,3 +57,8 @@ test("every page that opens the payment page resets its button when the buyer co
   for (const f of ["checkout.html", "dashboard.html", "payment.html"]) assert.match(read(f), /HR\.onReturn\(/, f);
   assert.match(read("assets/app.js"), /await window\.Cashfree\([^]*?r\?\.error\) throw/, "a Cashfree error reaches the buyer");
 });
+
+test("no page names a script version by hand: the build adds one, so a new page never runs an old cached script", () => {
+  const root = new URL("..", import.meta.url);
+  for (const f of readdirSync(root).filter(f => f.endsWith(".html"))) assert.doesNotMatch(readFileSync(new URL(f, root), "utf8"), /\/assets\/[\w./-]+\.(js|css)\?v=/, f);
+});
