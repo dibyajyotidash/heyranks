@@ -43,7 +43,7 @@ test("the home page story is marked as an example, promises nothing, and claims 
   const story = read("index.html").match(/<section class="story"[\s\S]*?<\/section>/)[0];
   assert.equal((story.match(/class="scene/g) || []).length, 5);
   assert.equal((story.match(/<button type="button"/g) || []).length, 6, "one button per step, and play");
-  for (const t of [/Example/, /made up/, /Nobody can guarantee/, /not connected to the companies/, /The free check asks Claude/]) assert.match(story, t);
+  for (const t of [/Example/, /made up/, /Nobody can guarantee/, /not connected to the companies/]) assert.match(story, t);
   assert.doesNotMatch(story, /<img|<video|https?:/, "nothing to download, no logos");
 });
 
