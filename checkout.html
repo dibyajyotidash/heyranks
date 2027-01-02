@@ -211,6 +211,7 @@ function showOffer(o) {
 }
 
 // Pay button
+HR.onReturn(() => { payBtn.disabled = false; say(""); updatePriceDisplay(); });
 payBtn.addEventListener("click", async () => {
   const agree = document.getElementById("agree"), agreed = agree.checked;
   if (DFY && !agree.reportValidity()) return; // the browser points at the box, so it's seen on a phone too

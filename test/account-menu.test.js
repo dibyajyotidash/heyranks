@@ -51,3 +51,9 @@ test("for someone logged in, sign-up links lead to payment or the dashboard; vis
 test("checkout logs out with a POST, the only way the server allows", () => {
   assert.doesNotMatch(readFileSync(new URL("../checkout.html", import.meta.url), "utf8"), /href="\/api\/auth\/logout"/);
 });
+
+test("every page that opens the payment page resets its button when the buyer comes back", () => {
+  const read = f => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
+  for (const f of ["checkout.html", "dashboard.html", "payment.html"]) assert.match(read(f), /HR\.onReturn\(/, f);
+  assert.match(read("assets/app.js"), /await window\.Cashfree\([^]*?r\?\.error\) throw/, "a Cashfree error reaches the buyer");
+});

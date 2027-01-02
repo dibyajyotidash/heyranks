@@ -1324,6 +1324,8 @@ document.getElementById("plan-card").addEventListener("click", async e => {
   catch (err) { toast(err.message); renderPlan(); }
 });
 
+HR.onReturn(() => { if (me && config) renderPlan(); });
+
 function renderSites() {
   const ch = siteMeta.change || {};
   document.getElementById("sites-limit").textContent = `${sites.length} of ${me.limits.sites} on your plan` +

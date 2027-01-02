@@ -81,6 +81,7 @@ async function poll(tries = 0) {
   }
 }
 
+HR.onReturn(() => document.querySelectorAll("[data-retry]").forEach(b => { b.disabled = false; }));
 $("actions").addEventListener("click", async e => {
   const b = e.target.closest("[data-retry]");
   if (!b) return;

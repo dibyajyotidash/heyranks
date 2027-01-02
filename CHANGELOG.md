@@ -5,6 +5,8 @@
 ### Fixed
 - **Menu on public pages:** someone who is logged in now sees their account there, linking to the dashboard, instead of "Log in".
 - **Buying while logged in:** buy buttons go straight to the payment page, not through sign-up.
+- **Pay button:** works again after going back from the payment page (it stayed on "Opening payment…"), and says so when
+  Cashfree can't open.
 - **Checkout:** "Log out" works (it showed an error), and the page says which account is paying.
 
 ## Unreleased (1 January 2027)

@@ -74,8 +74,13 @@
         document.head.append(s);
       });
     }
-    window.Cashfree({ mode: order.mode }).checkout({ paymentSessionId: order.payment_session_id, redirectTarget: "_self" });
+    // Cashfree doesn't throw when it can't open: it answers with an error, which the buyer should see.
+    const r = await window.Cashfree({ mode: order.mode }).checkout({ paymentSessionId: order.payment_session_id, redirectTarget: "_self" });
+    if (r?.error) throw new Error(`${r.error.message || "The payment page didn't open."} Please try again, or email info@heyranks.com.`);
   }
+
+  /** Back from the payment page: the browser shows our page exactly as it was left, with its button still waiting. */
+  const onReturn = reset => addEventListener("pageshow", e => { if (e.persisted) reset(); });
 
   function initials(user) {
     const src = (user.name || user.email || "?").replace(/\(.*\)/, "").trim();
@@ -383,5 +388,5 @@
     });
   }
 
-  window.HR = { passwordBoxes, api, esc, fmt, compact, money, date, ago, toast, checkout, initials, scoreClass, scoreWord, signed, lineChart, barChart, hbarChart, segmentBar, vitalsChart, downloadCsv, auditProgress, auditLine, AUDIT_STEPS };
+  window.HR = { passwordBoxes, api, esc, fmt, compact, money, date, ago, toast, checkout, onReturn, initials, scoreClass, scoreWord, signed, lineChart, barChart, hbarChart, segmentBar, vitalsChart, downloadCsv, auditProgress, auditLine, AUDIT_STEPS };
 })();
