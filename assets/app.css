@@ -509,6 +509,8 @@ span.eyebrow { display: block; font-size: .86rem; color: var(--muted); }
 .jr-actions .row { justify-content: flex-end; }
 .jr-actions .small a { color: var(--muted); }
 .jr-rings { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.since { margin-top: 14px; padding: 16px 18px; } .since h2 { font-size: 1.05rem; margin-bottom: 8px; } .since p { margin-top: 10px; overflow-wrap: anywhere; }
+.since table { width: 100%; border-collapse: collapse; font-size: .92rem; } .since :is(th, td) { padding: 8px 8px 8px 0; text-align: left; border-bottom: 1px solid var(--line); font-weight: 400; } .since tbody th { font-weight: 600; font-size: inherit; color: var(--ink); text-transform: none; letter-spacing: 0; white-space: normal; }
 .ring-card { display: flex; align-items: center; gap: 14px; padding: 16px 18px; }
 .ring-card h2 { font: 650 .98rem/1.35 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; letter-spacing: 0; }
 .ring-card p { font-size: .82rem; color: var(--muted); margin-top: 2px; }

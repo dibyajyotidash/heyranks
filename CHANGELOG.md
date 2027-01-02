@@ -3,6 +3,9 @@
 ## Unreleased (1 January 2027)
 
 ### Added
+- **Free check:** "Check it yourself" shows the exact question we asked, opens ChatGPT with it filled in, and copies it for Gemini and Claude.
+- **Dashboard:** "Since you started" puts the plan's first full report next to the latest: score, AI answers naming the business and fixes
+  confirmed on the website. Only like with like is compared, and a drop is shown as a drop.
 - **White-label:** an agency's PDF reports carry its own name and logo instead of ours. An admin switches it on (Admin, Manage);
   the agency then adds its logo under Account, Your branding. Emails and the online report still show HeyRanks.
 - **Agencies with several websites:** Admin, Manage sets how many websites an account covers, on any paid plan. The monthly limit on

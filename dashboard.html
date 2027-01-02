@@ -69,6 +69,7 @@
 
       <div id="jr-banner"></div>
       <div class="jr-rings" id="rings"></div>
+      <section class="card since hidden" id="since" aria-labelledby="since-h"></section>
       <nav class="jr-timeline hidden" id="timeline" aria-label="Your plan, month by month"></nav>
 
       <div class="jr-tabs-row">
@@ -825,6 +826,7 @@ function renderJourney() {
   });
 
   renderRings();
+  renderSince();
   renderTimeline();
   renderTasks();
   renderAiBox();
@@ -859,6 +861,33 @@ function renderRings() {
   cards.push(p ? card(ring(p.done, p.done, p.total, "var(--series)", `${p.done} of ${p.total}`), p.kind === "fixes" ? "Fixes done" : "Checks passing", `${p.done} of ${p.total} ${p.kind === "fixes" ? "done" : "passing"}`)
     : card(ring("–", 0, 1, "", "Not measured yet", true), "Fixes done", "After your first check"));
   document.getElementById("rings").innerHTML = cards.join("");
+}
+
+/** Is it working? The plan's first full audit next to the latest one. Says so when nothing changed or it got worse. */
+function renderSince() {
+  const s = journey.since, box = document.getElementById("since");
+  box.classList.toggle("hidden", !s);
+  if (!s) return;
+  const day = t => date(t, { day: "numeric", month: "short" }), report = (id, t) => `<a href="/report?audit=${encodeURIComponent(id)}">${esc(t)}</a>`;
+  if (s.waiting) {
+    box.innerHTML = `<h2 id="since-h">Since you started</h2><p>Your starting point is saved: ${report(s.first_audit_id, `score ${s.score.before}/100 on ${day(s.from)}`)}. After your next weekly report you'll see here what changed.</p>`;
+    return;
+  }
+  const change = (b, a) => `<b class="${a > b ? "up" : a < b ? "down" : ""}">${a > b ? "Up" : a < b ? "Down" : "No change"}${a === b ? "" : ` ${Math.abs(a - b)}`}</b>`;
+  const row = (name, b, a, c) => `<tr><th scope="row">${name}</th><td>${b}</td><td>${a}</td><td>${c}</td></tr>`;
+  const rows = [], notes = [];
+  if (s.score) rows.push(row("Website score", s.score.before, s.score.after, change(s.score.before, s.score.after)));
+  else notes.push("We changed how we score since your first report, so the two scores can't be compared.");
+  if (s.ai) {
+    rows.push(row("AI answers naming you", `${s.ai.before} of ${s.ai.answers}`, `${s.ai.after} of ${s.ai.answers}`, change(s.ai.before, s.ai.after)));
+    notes.push(`AI answers: the same questions to ${esc(s.ai.assistants.join(", "))} on ${day(s.ai.from)} and ${day(s.ai.to)}. They change from day to day, so a small difference may be chance.`);
+  } else if (s.ai_waiting) notes.push("We ask AI about you again every month. That comparison appears after the next time.");
+  rows.push(row("Fixes confirmed on your website", 0, s.confirmed, s.confirmed ? `<b class="up">${plural(s.confirmed, "fix", "fixes")}</b>` : "None yet"));
+  const q = s.ai?.questions[0];
+  box.innerHTML = `<h2 id="since-h">Since you started</h2>
+    <table><thead><tr><th scope="col"><span class="sr-only">What we measured</span></th><th scope="col">${report(s.first_audit_id, day(s.from))}</th><th scope="col">${report(s.last_audit_id, day(s.to))}</th><th scope="col">Change</th></tr></thead><tbody>${rows.join("")}</tbody></table>
+    <p class="small muted">${notes.join(" ")}</p>
+    ${q ? `<p class="small">Check it yourself: <a href="https://chatgpt.com/?q=${encodeURIComponent(q)}" target="_blank" rel="noopener noreferrer">ask ChatGPT “${esc(q)}” ↗</a></p>` : ""}`;
 }
 
 function renderTimeline() {
