@@ -3,7 +3,7 @@
      now    the price today
      day    the same price per day          alt    a note about the other currency or the offer
      free   zero in the right currency      dfy    "we do it for you"
-     dfyalt, dfyin the rupee price beside a dollar one
+     dfyalt, dfyin the rupee charge beside a dollar price: unlike the pass, "we do it for you" is always charged in rupees
      until  "$9 until …, then $30"          topbar " Until …, then $30."         offer  the offer line under the price
    If the request fails, the price the page was built with stays. Checkout always states the exact charge.
    window.hrPrice.ready resolves to the config (or null), for scripts that need it. */
@@ -31,7 +31,7 @@
     P.dfy = fmt(c.dfy_display.amount, cur);
     const alt = [o && "launch price", inRupees && "charged in Indian rupees at checkout"].filter(Boolean).join(", ");
     const fill = { now: P.html, day: P.day, dfy: P.dfy, free: cur === "USD" ? "$0" : "₹0", alt: alt || "no auto-renewal",
-      dfyalt: cur === "USD" ? " ({{P180_DFY_INR}} in India)" : "", dfyin: cur === "USD" ? "{{P180_DFY_INR}} in India · " : "",
+      dfyalt: cur === "USD" ? " (charged as {{P180_DFY_INR}} in Indian rupees)" : "", dfyin: cur === "USD" ? "Charged as {{P180_DFY_INR}} in Indian rupees. " : "",
       until: o ? `launch price until ${ends}, then ${fmt(o.next_paise, cur)}` : "one payment", topbar: o ? ` Launch price until ${ends}, then ${fmt(o.next_paise, cur)}.` : "",
       offer: o ? `<span><b>Launch offer:</b> ${P.text} until ${ends}, then ${fmt(o.next_paise, cur)}. Applied automatically at checkout (code <b>${esc(o.code)}</b>).</span>` : "" };
     root.querySelectorAll("[data-p]").forEach(el => {

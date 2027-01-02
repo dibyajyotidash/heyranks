@@ -6,7 +6,16 @@
 - **Which AI we ask:** pages, free check, dashboard, reports, PDFs and the API now say "AI assistant", without a company or model name,
   also for results saved earlier. Admin and the privacy policy still name them.
 
+- **AI wording:** the home page title no longer names ChatGPT and Gemini, and the assistant logos say that the free check doesn't ask
+  all of them. Pricing and About describe the free check like the FAQ: 3 answers from memory and one with a web search.
+- **Guides:** each one names its author, the HeyRanks team, and links to About.
+- **Agencies:** pages promise the agency's name and logo on PDF reports only, and say that reports are in English.
+- **"We do it for you" price:** outside India the page says that it's charged in rupees.
+- **Lifetime Founder:** the 30 days' notice moved from the refund page to the terms.
+
 ### Fixed
+- **Phones:** every public page has a menu button.
+- **Instagram icon:** its label names DexoSoft Solutions, whose account it opens.
 - **Menu on public pages:** someone who is logged in now sees their account there, linking to the dashboard, instead of "Log in".
 - **Buying while logged in:** buy buttons go straight to the payment page, not through sign-up.
 - **Pay button:** works again after going back from the payment page (it stayed on "Opening payment…"), and says so when

@@ -13,17 +13,17 @@
 <script src="/assets/pwa.js" defer></script>
 <script src="/assets/account.js" defer></script>
 <title>White-label AI visibility reports for agencies | HeyRanks</title>
-<meta name="description" content="Resell weekly website audits and AI-answer checks under your agency's name. Tell us about your clients and get a proposal within a business day.">
+<meta name="description" content="Resell weekly website audits and AI-answer checks, with your agency's name and logo on the PDF reports. Tell us about your clients and get a proposal within a business day.">
 <link rel="canonical" href="https://www.heyranks.com/white-label">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="HeyRanks for agencies: AI visibility reports under your brand">
-<meta name="twitter:description" content="Weekly full audits, AI-answer checks and fixes for every client website, set up under your agency's name.">
+<meta name="twitter:title" content="HeyRanks for agencies: AI visibility reports with your logo">
+<meta name="twitter:description" content="Weekly full audits, AI-answer checks and fixes for every client website, with your agency's name and logo on the PDF reports.">
 <meta name="twitter:image" content="https://www.heyranks.com/og.png">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Service", "name": "White-label AI visibility reports for agencies", "serviceType": "White-label SEO and AI visibility reporting", "provider": {"@type": "Organization", "name": "HeyRanks", "url": "https://www.heyranks.com/"}, "url": "https://www.heyranks.com/white-label"}</script>
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.heyranks.com/white-label">
-<meta property="og:title" content="HeyRanks for agencies: AI visibility reports under your brand">
-<meta property="og:description" content="Weekly full audits, AI-answer checks and fixes for every client website, set up under your agency's name.">
+<meta property="og:title" content="HeyRanks for agencies: AI visibility reports with your logo">
+<meta property="og:description" content="Weekly full audits, AI-answer checks and fixes for every client website, with your agency's name and logo on the PDF reports.">
 <meta property="og:image" content="https://www.heyranks.com/og.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/fraunces-600.woff2" as="font" type="font/woff2" crossorigin>
@@ -45,8 +45,10 @@
       <a href="/blog" class="nav-blog">Blog</a>
       <a href="/login" class="nav-login">Log in</a>
       <a href="#request" class="btn primary sm">Request a proposal</a>
+      {{MENU_BTN}}
     </div>
   </div>
+  {{MENU}}
 </nav>
 
 <main id="main">
@@ -54,7 +56,7 @@
   <div class="wrap">
     <div>
       <span class="eyebrow">For agencies &amp; freelancers · White-label</span>
-      <h1>AI visibility reports, <em>under your brand.</em></h1>
+      <h1>AI visibility reports, <em>with your logo.</em></h1>
       <p class="lead">Show clients whether AI recommends them, who it names instead, and what to fix on their website. Each PDF report carries your agency's name and logo, and you decide what your clients pay.</p>
       <div class="cta">
         <a href="#request" class="btn primary">Get a price for my agency</a>
@@ -85,7 +87,7 @@
     <p class="sub">Each client website runs on the same engine as our 180-Day Pass. Nothing here is a mock-up or a promise.</p>
     <div class="grid3">
       <div class="card"><h3>A full audit every week</h3><p>Up to 50 pages crawled each week: technical SEO, content, speed, security, email setup and AI-crawler access, each issue with evidence.</p></div>
-      <div class="card"><h3>What AI assistants say, word for word</h3><p>We ask AI assistants your client's customer questions and ask about the business by name. Reports show the question, the model, the date and the full answer.</p></div>
+      <div class="card"><h3>What AI assistants say, word for word</h3><p>We ask AI your client's customer questions and ask about the business by name. Reports show the question, the date and the full answer.</p></div>
       <div class="card"><h3>Who AI recommends instead</h3><p>The businesses the assistants named instead of your client, read from their answers. A name that isn't in an answer never appears.</p></div>
       <div class="card"><h3>Fixes with text to copy</h3><p>The next fixes, most useful first, each with steps and ready-to-paste code. "I've done this" re-checks the live site before the fix is ticked off.</p></div>
       <div class="card"><h3>A daily check of the site</h3><p>Is it up, can AI crawlers get in, is llms.txt still there, are the business details still on the homepage? An email the same day if something breaks.</p></div>
@@ -151,7 +153,7 @@
         </div>
         <fieldset><legend>What would you like? <small>(tick any)</small></legend>
           <div class="checks">
-            <label><input type="checkbox" name="needs" value="branded_reports"> Our name and logo on client reports</label>
+            <label><input type="checkbox" name="needs" value="branded_reports"> Our name and logo on PDF reports</label>
             <label><input type="checkbox" name="needs" value="one_login"> One login for all client websites</label>
             <label><input type="checkbox" name="needs" value="own_email"> Reports emailed from our address</label>
             <label><input type="checkbox" name="needs" value="custom_questions"> Our own AI questions per client</label>
@@ -179,10 +181,11 @@
     <div class="faq">
       <details><summary>Will my clients see the HeyRanks name?</summary><p>Not as the brand on your PDF reports: those carry your agency's name and logo. The online report and our emails still show HeyRanks, and they go to your account, so send your clients the PDF. If a website's firewall blocks our crawler, the report may name it, HeyRanksBot, so it can be allowed.</p></details>
       <details><summary>How much does it cost?</summary><p>It depends on how many client websites you bring and what you need set up. Your proposal gives a price per client website for 180 days, and you decide what your clients pay. For a single website, our own 180-Day Pass is <span data-p="now">{{P180_NOW}}</span>.</p></details>
-      <details><summary>Which AI assistants do you check?</summary><p>We ask AI assistants through their official APIs. Every report names the assistants and models asked, the date, and the full answer, so you and your clients can check it yourselves.</p></details>
+      <details><summary>How do you ask AI?</summary><p>We ask AI through official APIs. Every report shows each question, the date and the full answer, so you and your clients can check it yourselves.</p></details>
+      <details><summary>Which language are the reports in?</summary><p>English only, for now. That covers the PDF, the online report and our emails.</p></details>
       <details><summary>Can I try it on a client's website first?</summary><p>Yes. Run the <a href="/#scan">free check</a> on any website. It shows the score, the top issues and whether an AI assistant recommends the business.</p></details>
       <details><summary>Is there a guarantee?</summary><p>Websites on the 180-Day Pass have our <a href="/refund">14-day money-back guarantee</a>. For partner plans, the guarantee is written into your proposal.</p></details>
-      <details><summary>What happens to my clients' data?</summary><p>We check public web pages and ask AI assistants public questions. We don't sell data or show it to other customers. See our <a href="/privacy">privacy policy</a>.</p></details>
+      <details><summary>What happens to my clients' data?</summary><p>We check public web pages and ask AI public questions. We don't sell data or show it to other customers. See our <a href="/privacy">privacy policy</a>.</p></details>
     </div>
     <p class="cross">Not an agency, but a business with several websites or branches? See <a href="/business">HeyRanks for businesses</a>.</p>
   </div>
