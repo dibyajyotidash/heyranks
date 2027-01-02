@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased (2 January 2027)
+
+### Fixed
+- **Menu on public pages:** someone who is logged in now sees their account there, linking to the dashboard, instead of "Log in".
+
 ## Unreleased (1 January 2027)
 
 ### Added
