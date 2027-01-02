@@ -118,7 +118,7 @@ async function showOrder() {
   const cfg = await api("config").catch(() => null);
   if (cfg?.pay_with) document.getElementById("side-sub").textContent =
     `Create your account first. On the next screen you can enter a coupon code and pay securely with ${cfg.pay_with === "dodo" ? "a debit or credit card" : "UPI, card or net banking"}.`;
-  // Shown in the display currency (dollars, unless PRICE_DISPLAY=INR); checkout shows the exact charge.
+  // Shown in the display currency (rupees in India, dollars elsewhere); checkout shows the exact charge.
   const show = cfg?.display?.amount ? cfg.display : cfg?.price;
   const BASE = show?.amount || Math.round({{P180_NUM}} * 100), CUR = show?.currency || "{{P180_CUR}}";
   const inr = p => new Intl.NumberFormat(CUR === "USD" ? "en-US" : "en-IN", { style: "currency", currency: CUR, minimumFractionDigits: p % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(p / 100);

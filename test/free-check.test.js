@@ -353,3 +353,31 @@ test("each assistant asked reports your position in its own list", async () => {
   assert.deepEqual([b.mentioned, b.rank], [false, null]);
   assert.deepEqual([c.mentioned, c.rank], [true, null], "named, but in no list");
 });
+
+test("the result says plainly that AI didn't name you, and leads to one button with the price", () => {
+  const html = readFileSync("index.html", "utf8").replace(/\r/g, "");
+  const at = id => html.indexOf(`id="${id}"`);
+  assert.ok(at("rank-line") < at("named") && at("named") < at("next-step") && at("next-step") < at("top-fixes"), "verdict, competitors, button, fixes");
+  const code = html.match(/const avgRank=[\s\S]*?\nconst pct=/)[0].replace(/\nconst pct=$/, "");
+  const box = { hidden: true, innerHTML: "" };
+  const { rankLine, nextStep } = new Function("esc", "AI_NAME", "document", "priceHtml", `${code}return {rankLine,nextStep}`)(
+    String, { anthropic: "Claude", claude_web: "Claude + web search" }, { getElementById: () => box }, () => "₹999");
+  const site = (host, rank, score) => ({ host, ranks: { anthropic: rank }, facts: score === null ? null : { score } });
+  const result = (rank, score, more = {}) => {
+    const me = site("my.example", rank, score), rival = { ...site("a.example", 1, 50), name: "Clinic A" };
+    return { want: ["ai", "gap"], read: true, engines: ["anthropic"], keyword: "dentist", me, rivals: [rival], pool: [me, rival], ...more };
+  };
+  const missing = result(0, 88);
+  assert.match(rankLine(missing), /AI did not name you<\/em> for “dentist”.*We asked Claude\. 1 other business was named instead, first Clinic A\./);
+  nextStep(missing);
+  assert.equal(box.hidden, false);
+  assert.match(box.innerHTML, /help AI name you/); assert.match(box.innerHTML, /scores 88\/100, but AI still didn't name you/);
+  assert.equal(box.innerHTML.match(/class="btn primary"/g).length, 1); assert.match(box.innerHTML, /Get my fixes for ₹999/);
+  assert.match(box.innerHTML, /No one can guarantee/);
+  nextStep(result(2, 88));
+  assert.doesNotMatch(box.innerHTML, /didn't name you/, "never said to a business AI did name");
+  nextStep(result(null, null));
+  assert.equal(box.hidden, true, "no answer and no score: nothing to sell");
+  nextStep(result(0, 88, { read: false, me: { ...site("my.example", 0, null) } }));
+  assert.equal(box.hidden, true, "nothing while it is still checking");
+});

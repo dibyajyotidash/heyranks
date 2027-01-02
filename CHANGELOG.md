@@ -15,6 +15,9 @@
   reset links and the website someone typed are taken off the page address first, and it never loads on the log-in and password pages.
 
 ### Changed
+- **Prices:** visitors in India see rupees on every page (₹999, ₹4,999), not only at checkout. Everyone else sees dollars.
+- **Free check result:** opens with "AI did not name you" when it didn't, then who it named, then one main button to get the fixes with
+  its price. A good homepage score no longer hides a missing AI mention.
 - **Price outside India:** $30 instead of $29 once the launch offer ends. India stays at ₹999, shown as $12.
 
 ## Unreleased (30 December 2026, second change)
