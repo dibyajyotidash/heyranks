@@ -2,6 +2,10 @@
 
 ## Unreleased (2 January 2027)
 
+### Added
+- **Partner referrals:** partners share a link (`?ref=CODE`) and earn a share of each 180-Day Pass (`REFERRAL_PCT` in `lib/plans.js`).
+  Admin, Partners adds partners and shows their sales, what is due after the refund period, and what was paid. Terms in section 2b.
+
 ### Changed
 - **Which AI we ask:** pages, free check, dashboard, reports, PDFs and the API now say "AI assistant", without a company or model name,
   also for results saved earlier. Admin and the privacy policy still name them.

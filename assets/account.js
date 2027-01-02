@@ -3,6 +3,11 @@
    If the request fails, "Log in" stays, and /login takes someone who is already logged in to the dashboard.
    Buy buttons are built to open /signup; for someone logged in they go straight to the payment page. */
 (() => {
+  // A partner's referral link (?ref=CODE): remembered for 60 days, for the order (HR.checkout in app.js). The last link wins.
+  try {
+    const ref = new URLSearchParams(location.search).get("ref");
+    if (ref && /^[\w-]{3,40}$/.test(ref)) localStorage.setItem("hr_ref", JSON.stringify({ code: ref, until: Date.now() + 60 * 864e5 }));
+  } catch {}
   const links = [...document.querySelectorAll('a[href="/login"]')].map(a => ({ a, was: a.cloneNode(true) }));
   let account = null;
 
