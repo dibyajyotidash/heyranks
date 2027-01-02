@@ -48,7 +48,6 @@
 .co-agree{display:flex;gap:10px;align-items:flex-start;margin-top:18px;font-size:.92rem;line-height:1.45;cursor:pointer}
 .co-agree input{width:20px;height:20px;flex:none;margin:1px 0 0}
 .co-login{text-align:center;margin-top:20px;font-size:.88rem;color:var(--muted)}
-.co-login a{color:var(--ink);font-weight:600}
 </style>
 </head>
 <body>
@@ -98,7 +97,7 @@
     <div class="co-secure" id="co-secure">🔒 Secure payment via Cashfree · UPI, card, net banking</div>
   </div>
 
-  <div class="co-login">Wrong account? <a href="/api/auth/logout">Log out</a></div>
+  <div class="co-login"><span id="who">Wrong account?</span> <button type="button" class="link-btn" id="logout">Log out</button></div>
 </main>
 
 <script>
@@ -239,9 +238,15 @@ if (forSite) {
   try { sessionStorage.setItem("hr_site", forSite); } catch {}
 }
 
+document.getElementById("logout").addEventListener("click", async () => {
+  try { await api("auth/logout", { method: "POST", body: {} }); } catch (err) { return say(err.message); }
+  signIn();
+});
+
 // Require login — redirect to /login if not signed in
 api("me").then(d => {
   if (!d?.user) { signIn(); return; }
+  document.getElementById("who").textContent = `Logged in as ${d.user.email}. Wrong account?`;
   // A code the visitor already applied on the homepage or at signup comes with them.
   let stored = null;
   if (!DFY) try { stored = sessionStorage.getItem("hr_coupon"); sessionStorage.removeItem("hr_coupon"); } catch {}
