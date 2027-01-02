@@ -373,6 +373,8 @@ The main view ("Your plan") is built by `GET /api/sites/:id/journey` (`lib/journ
 - **Rings:** website health (latest full audit, else the homepage scan); *AI knows you* (assistants whose answer
   to "What do you know about …?" isn't a "don't know"); *AI recommends you* (assistants that named the business
   for at least one customer question); fixes done (fixed since the plan started, or marked done).
+- **Since you started** (`sinceStart`): the plan's first full audit next to the latest. Scores only from the same scoring method, AI
+  answers only for the same question to the same assistant, and fixes only when we saw them working on the live site.
 - **Monthly checkpoints:** one per 30 days of the plan, each linking to the last full audit inside it.
 - **Your next fixes:** the 3 most useful open fixes (the analyst's priorities, then the 26-week plan, then
   severity), each with time, where to do it, why, a step-by-step guide and text to copy. "I've done this"

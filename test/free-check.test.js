@@ -381,3 +381,18 @@ test("the result says plainly that AI didn't name you, and leads to one button w
   nextStep(result(0, 88, { read: false, me: { ...site("my.example", 0, null) } }));
   assert.equal(box.hidden, true, "nothing while it is still checking");
 });
+
+test("check it yourself: the exact question we asked, prefilled for ChatGPT, and nothing when there was no answer", () => {
+  const html = readFileSync("index.html", "utf8").replace(/\r/g, "");
+  const code = html.match(/const avgRank=[\s\S]*?\nconst pct=/)[0].replace(/\nconst pct=$/, "");
+  const box = { hidden: true, innerHTML: "", querySelectorAll: () => [] };
+  const escape = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  const selfCheck = new Function("esc", "AI_NAME", "document", "inQuotes", `${code}return selfCheck`)(escape, {}, { getElementById: () => box }, String);
+  const c = (rank, more = {}) => ({ want: ["ai"], read: true, engines: ["anthropic"], question: "Best A&B dentist in Pune?", me: { ranks: { anthropic: rank } }, ...more });
+  selfCheck(c(null)); assert.equal(box.hidden, true, "AI didn't answer");
+  selfCheck(c(0, { read: false })); assert.equal(box.hidden, true, "still checking");
+  selfCheck(c(0));
+  assert.equal(box.hidden, false);
+  assert.ok(box.innerHTML.includes("https://chatgpt.com/?q=Best%20A%26B%20dentist%20in%20Pune%3F"));
+  assert.match(box.innerHTML, /Best A&amp;B dentist/); assert.match(box.innerHTML, /may not match ours/);
+});

@@ -349,3 +349,24 @@ test("the next weekly report: Monday's run for a real plan, and never promised t
   assert.equal(J.weeklyStatus(life, { ...site, status: "paused" }, thu).state, "paused");
   assert.equal(J.weeklyStatus({ plan: "free", role: "admin" }, site, thu).state, "free");
 });
+
+test("since you started: like with like only, worse shown as worse, marked fixes not counted", () => {
+  const audit = (id, score, day, v = 4) => ({ id, score, finished_at: iso(NOW + day * DAY), score_version: v });
+  const ans = (provider, question, brand_mentioned, more = {}) => ({ provider, provider_label: provider, question, brand_mentioned, ...more });
+  const ai = (day, results) => ({ fetched_at: iso(NOW + day * DAY), data: { results } });
+  assert.equal(J.sinceStart({ audits: [] }), null);
+
+  const one = J.sinceStart({ audits: [audit("a", 60, 0)], firstAi: ai(0, []) });
+  assert.equal(one.waiting, true); assert.deepEqual(one.score, { before: 60, after: null }); assert.equal(one.ai, null);
+
+  const first = ai(0, [ans("Claude", "q1", true), ans("Claude", "q2", false), ans("Gemini", "q1", false), ans("Claude", "about you", true, { brand_question: true })]);
+  const last = ai(30, [ans("Claude", "q1", false), ans("Claude", "new question", true), ans("Gemini", "q1", false, { error: "No answer this time." }), ans("ChatGPT", "q1", true)]);
+  const r = J.sinceStart({ audits: [audit("a", 60, 0), audit("b", 55, 30)], firstAi: first, lastAi: last, done: [{ how: "audit" }, { how: "verified" }, { how: "marked" }] });
+  assert.deepEqual(r.score, { before: 60, after: 55 });
+  assert.deepEqual([r.ai.answers, r.ai.before, r.ai.after], [1, 1, 0], "only Claude's q1 was asked and answered both times");
+  assert.equal(r.confirmed, 2);
+
+  const reused = J.sinceStart({ audits: [audit("a", 60, 0, 3), audit("b", 90, 7)], firstAi: first, lastAi: first });
+  assert.equal(reused.ai, null, "the same answers aren't a second measurement"); assert.equal(reused.ai_waiting, true);
+  assert.equal(reused.score, null, "another scoring method isn't comparable");
+});

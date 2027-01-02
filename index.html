@@ -132,6 +132,7 @@
       <div class="top-fixes" id="change" role="status" hidden></div>
       <div class="top-fixes named" id="named" hidden></div>
       <div class="top-fixes next-step" id="next-step" hidden></div>
+      <div class="top-fixes self-check" id="self-check" hidden></div>
       <div class="top-fixes" id="top-fixes" hidden></div>
       <div class="top-fixes" id="lead-box" hidden></div>
       <div class="you-box" id="you-box"></div>
@@ -478,6 +479,22 @@ function nextStep(c){
     <a class="btn primary" href="/signup?plan=180day&website=${encodeURIComponent(c.me.host)}" onclick="window.hrEvent&&hrEvent('begin_checkout',{source:'result'})">Get my fixes for ${priceHtml()} →</a>
     <p class="fine">One payment, 14-day money-back guarantee. No one can guarantee what AI says.</p>`;
 }
+/** Don't take our word for it: the exact question we asked, to put to an assistant yourself. Only ChatGPT opens with the question filled in; for the others it's copied. */
+function selfCheck(c){
+  const box=document.getElementById('self-check'),q=c.question;
+  if(!c.read||!q||!c.want.includes('ai')||!shown(c).length){box.hidden=true;return}
+  if(!box.hidden) return; // drawn already: a redraw would wipe "Copied"
+  box.hidden=false;
+  box.innerHTML=`<h3>Check it yourself</h3><p>Ask AI the same question and see who it names: <b>“${esc(inQuotes(q))}”</b></p>
+    <div class="ask"><a class="btn" data-ai="ChatGPT" target="_blank" rel="noopener noreferrer" href="https://chatgpt.com/?q=${encodeURIComponent(q)}">Ask ChatGPT ↗</a><a class="btn" data-ai="Gemini" data-copy target="_blank" rel="noopener noreferrer" href="https://gemini.google.com/app">Copy and open Gemini ↗</a><a class="btn" data-ai="Claude" data-copy target="_blank" rel="noopener noreferrer" href="https://claude.ai/new">Copy and open Claude ↗</a></div>
+    <p class="fine" role="status">AI answers change each time and differ between apps, so the names may not match ours exactly.</p>`;
+  box.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{
+    window.hrEvent&&hrEvent('self_check',{ai:a.dataset.ai});
+    if(!a.hasAttribute('data-copy')) return;
+    const say=t=>{box.querySelector('.fine').textContent=t};
+    (navigator.clipboard?navigator.clipboard.writeText(q):Promise.reject()).then(()=>say(`Question copied. Paste it into ${a.dataset.ai}.`),()=>say(`We couldn't copy it. Select the question above and paste it into ${a.dataset.ai}.`));
+  }));
+}
 const pct=v=>v==null?NA:`<b class="${v>=80?'hi':v>=60?'mid':'lo'}">${v}%</b>`;
 /** The Compare report: your website inside the table, at its real place, with every score as a number. */
 function drawAll(c){
@@ -498,7 +515,7 @@ function drawAll(c){
 const shut=(x,c)=>c.done&&!x.facts&&x!==c.me?1:0;
 const rowNote=x=>x.state==='closed'?`<small>${x.name&&x.host?esc(x.host)+': ':''}we couldn't open this site</small>`:x.state==='nosite'?'<small>AI gave no website</small>':x.state==='failed'?'<small>not checked this time</small>':x.name&&x.host?`<small>${esc(x.host)}</small>`:'';
 function drawCmp(c){
-  document.getElementById('rank-line').innerHTML=rankLine(c);nextStep(c);
+  document.getElementById('rank-line').innerHTML=rankLine(c);nextStep(c);selfCheck(c);
   if(c.all) return drawAll(c);
   const scanned=c.want.some(k=>k!=='ai');
   const cols=[...(c.want.includes('ai')?shown(c).map(e=>['e:'+e,AI_NAME[e]]):[]),...CMP_COLS.filter(([k])=>k!=='ai'&&c.want.includes(k)),...(scanned?[['ready','Homepage readiness']]:[])];
@@ -551,7 +568,7 @@ async function compare(scanId,host,want,engines,typed,aiP,healthP,all=false,keyw
   const go=document.getElementById('full-go');
   Promise.allSettled([aiP,healthP]).then(([,h])=>{if(live()){readyReport(scanId,host,h.value);go.disabled=false}});
   note.textContent=want.includes('ai')||gap?'Asking AI the question your customers ask…':'Checking your homepage…';draw();
-  for(const id of ['change','named','next-step','top-fixes','lead-box']){const b=document.getElementById(id);b.hidden=true;b.innerHTML=''}
+  for(const id of ['change','named','next-step','self-check','top-fixes','lead-box']){const b=document.getElementById(id);b.hidden=true;b.innerHTML=''}
   healthP.then(d=>{if(live())topFixes(d);c.me.facts=d?.compare||null;c.me.state=d?.blocked?'closed':'done';draw()});
   // One competitor, checked once. The ones typed in don't have to wait for the AI answer.
   let done=0,say=()=>{};
