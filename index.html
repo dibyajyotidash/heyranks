@@ -131,6 +131,7 @@
       <p class="rank-line" id="rank-line" role="status"></p>
       <div class="top-fixes" id="change" role="status" hidden></div>
       <div class="top-fixes named" id="named" hidden></div>
+      <div class="top-fixes next-step" id="next-step" hidden></div>
       <div class="top-fixes" id="top-fixes" hidden></div>
       <div class="top-fixes" id="lead-box" hidden></div>
       <div class="you-box" id="you-box"></div>
@@ -140,7 +141,7 @@
       <section class="sim" id="sim" aria-labelledby="sim-h" hidden><div class="sim-top"><div><h3 id="sim-h">Rank Simulator</h3>
         <p>See if better homepage text would move you up, before you change your website. AI ranks your page against these competitors, we rewrite your text, and AI ranks it again.</p></div>
         <button type="button" class="btn" id="sim-go">Simulate my new rank</button></div><div id="sim-out" role="status"></div></section>
-      <div class="glass-foot"><button type="button" class="again">← Change keyword or website</button><button type="button" class="btn primary" id="full-go" disabled>Make my final report →</button></div>
+      <div class="glass-foot"><button type="button" class="again">← Change keyword or website</button><button type="button" class="btn" id="full-go" disabled>Make my final report →</button></div>
     </section>
   </div></div>
   <div class="wrap hero-card">
@@ -463,7 +464,19 @@ function rankLine(c){
   if(mine) return `<b>You rank <em class="${mine<=3?'hi':'mid'}">#${mine}</em> ${q}</b> <span>${on.length>1?`Your average place across ${list}`:`Your place in ${list}'s answers`}, out of ${r.named} business${r.named>1?'es':''} named.</span>`;
   if(on.some(e=>c.me.ranks[e]==='named')) return `<b><em class="mid">No exact rank</em> ${q}</b> <span>AI mentions you, but not in a ranked list.</span>`;
   const top=c.pool.filter(x=>x!==c.me&&r.place(x)===1)[0];
-  return `<b><em class="lo">No rank</em> ${q}</b> <span>${list} didn't mention you. ${r.named?`${r.named} other business${r.named>1?'es were':' was'} named${top?`, first ${esc(top.name||top.host)}`:''}.`:'No other business was named either.'}</span>`;
+  const asked=on.includes('anthropic')&&on.includes('claude_web')?[...on.filter(e=>!/^(anthropic|claude_web)$/.test(e)).map(e=>AI_NAME[e]),'Claude, with and without a web search'].join(', '):list;
+  return `<b><em class="lo">AI did not name you</em> ${c.keyword?q:"when we asked your customers' question"}</b> <span>We asked ${asked}. ${r.named?`${r.named} other business${r.named>1?'es were':' was'} named instead${top?`, first ${esc(top.name||top.host)}`:''}.`:'No other business was named either.'}</span>`;
+}
+/** The one main button of the result: what to do about it, and what it costs. Nothing until there is a result to act on. */
+function nextStep(c){
+  const box=document.getElementById('next-step'),score=scoreOf(c.me),on=c.read&&c.want.includes('ai')?shown(c):[];
+  box.hidden=!on.length&&score===null;if(box.hidden) return;
+  const missing=on.length&&on.every(e=>c.me.ranks[e]===0);
+  box.innerHTML=`<h3>${missing?'Get the fixes that help AI name you':on.length?'Help AI name you more often':'Get every fix for your website'}</h3>
+    ${missing&&score>=75?`<p><b>Your homepage scores ${score}/100, but AI still didn't name you.</b> A good website alone isn't enough.</p>`:''}
+    <p>Up to 5 fixes every Monday for 180 days, with the text and code to paste. Every month we ask AI again, so you can see what changed.</p>
+    <a class="btn primary" href="/signup?plan=180day&website=${encodeURIComponent(c.me.host)}" onclick="window.hrEvent&&hrEvent('begin_checkout',{source:'result'})">Get my fixes for ${priceHtml()} →</a>
+    <p class="fine">One payment, 14-day money-back guarantee. No one can guarantee what AI says.</p>`;
 }
 const pct=v=>v==null?NA:`<b class="${v>=80?'hi':v>=60?'mid':'lo'}">${v}%</b>`;
 /** The Compare report: your website inside the table, at its real place, with every score as a number. */
@@ -485,7 +498,7 @@ function drawAll(c){
 const shut=(x,c)=>c.done&&!x.facts&&x!==c.me?1:0;
 const rowNote=x=>x.state==='closed'?`<small>${x.name&&x.host?esc(x.host)+': ':''}we couldn't open this site</small>`:x.state==='nosite'?'<small>AI gave no website</small>':x.state==='failed'?'<small>not checked this time</small>':x.name&&x.host?`<small>${esc(x.host)}</small>`:'';
 function drawCmp(c){
-  document.getElementById('rank-line').innerHTML=rankLine(c);
+  document.getElementById('rank-line').innerHTML=rankLine(c);nextStep(c);
   if(c.all) return drawAll(c);
   const scanned=c.want.some(k=>k!=='ai');
   const cols=[...(c.want.includes('ai')?shown(c).map(e=>['e:'+e,AI_NAME[e]]):[]),...CMP_COLS.filter(([k])=>k!=='ai'&&c.want.includes(k)),...(scanned?[['ready','Homepage readiness']]:[])];
@@ -538,7 +551,7 @@ async function compare(scanId,host,want,engines,typed,aiP,healthP,all=false,keyw
   const go=document.getElementById('full-go');
   Promise.allSettled([aiP,healthP]).then(([,h])=>{if(live()){readyReport(scanId,host,h.value);go.disabled=false}});
   note.textContent=want.includes('ai')||gap?'Asking AI the question your customers ask…':'Checking your homepage…';draw();
-  for(const id of ['change','named','top-fixes','lead-box']){const b=document.getElementById(id);b.hidden=true;b.innerHTML=''}
+  for(const id of ['change','named','next-step','top-fixes','lead-box']){const b=document.getElementById(id);b.hidden=true;b.innerHTML=''}
   healthP.then(d=>{if(live())topFixes(d);c.me.facts=d?.compare||null;c.me.state=d?.blocked?'closed':'done';draw()});
   // One competitor, checked once. The ones typed in don't have to wait for the AI answer.
   let done=0,say=()=>{};
@@ -708,7 +721,7 @@ function showChange(was,d){
   if(!was||!d||d.blocked||d.score==null) return;
   const n=d.top_issues.length+d.more_issues,box=document.getElementById('change'),on=new Date(was.at).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
   box.innerHTML=`<h3>${d.score===was.score?`Your score is still ${Number(d.score)}, the same as on ${on}`:`Score changed from ${Number(was.score)} to ${Number(d.score)} since ${on}`}</h3>
-    ${n?`<p>${n} issue${n>1?'s':''} still open. Get all the fixes and weekly tracking with the 180-Day Pass.</p><a class="btn primary" style="margin-top:10px" href="/signup?plan=180day&website=${encodeURIComponent(d.site)}" onclick="window.hrEvent&&hrEvent('repeat_check_offer')">Get the 180-Day Pass for ${priceHtml()} →</a>`:'<p>No open issues found on your homepage.</p>'}`;
+    ${n?`<p>${n} issue${n>1?'s':''} still open. Get all the fixes and weekly tracking with the 180-Day Pass.</p>`:'<p>No open issues found on your homepage.</p>'}`;
   box.hidden=false;
 }
 document.getElementById('scan').addEventListener('submit',async e=>{

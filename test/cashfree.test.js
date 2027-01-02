@@ -232,10 +232,13 @@ test("visitors outside India are charged in dollars only once CASHFREE_USD=1", a
   const buyer = (await call("POST", "auth/signup", { body: { name: "Test User", email: "usd@example.com", password: "usd password" } })).cookie;
   // Off (default): rupees for everyone, as before.
   assert.deepEqual((await call("GET", "config", { headers: us })).data.price, { currency: "INR", amount: 84900 });
-  // Shown in dollars everywhere, the launch price too; checkout turns to rupees in India.
+  // Shown in rupees in India and in dollars elsewhere, the launch price too.
   const shownIn = async country => { const c = (await call("GET", "config", country ? { headers: { "x-vercel-ip-country": country } } : {})).data; return [c.display.currency, c.offer_display?.currency ?? c.display.currency]; };
   assert.deepEqual(await shownIn("US"), ["USD", "USD"]);
-  assert.deepEqual(await shownIn("IN"), ["USD", "USD"]);
+  assert.deepEqual(await shownIn("IN"), ["INR", "INR"]);
+  const home = (await call("GET", "config", { headers: { "x-vercel-ip-country": "IN" } })).data;
+  assert.deepEqual(home.display, home.price, "India sees exactly what it is charged");
+  assert.deepEqual(home.dfy_display, home.dfy_price);
   assert.equal((await call("GET", "config", { headers: { "x-vercel-ip-country": "IN" } })).data.price.currency, "INR", "India still pays in rupees");
   assert.deepEqual(await shownIn(null), ["USD", "USD"], "country unknown: dollars");
   env.CASHFREE_USD = "1";
