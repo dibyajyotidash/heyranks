@@ -94,7 +94,7 @@ test("the monthly proof compares AI's answers with the check before, once, and o
   await env.DB.prepare("INSERT INTO finding_status (site_id, fingerprint, status, updated_at) VALUES ('s1', 'ai_outreach|guide.example', 'done', '2027-02-10T00:00:00.000Z')").run();
   const input = await auditReportInput(env.DB, "m2");
   assert.deepEqual(input.aiChange, { since: m1, named: [0, 2], asked: [4, 4], wrong: [3, 1], sent: ["guide.example"] });
-  assert.deepEqual(input.ai.by, ["Claude"], "an assistant that never answered isn't listed as asked");
+  assert.deepEqual(input.ai.assistants, 1, "an assistant that never answered isn't counted as asked");
   assert.equal((await reportPdf(input)).subarray(0, 5).toString(), "%PDF-");
   assert.equal((await auditReportInput(env.DB, "m2b", { since: m2 })).aiChange, null, "the weekly report doesn't repeat it");
   assert.equal((await auditReportInput(env.DB, "m3")).aiChange, null, "different questions aren't compared");

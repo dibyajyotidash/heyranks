@@ -407,7 +407,7 @@ function reviewCard() {
 
 function contentExtra() {
   const c = R.summary.content, a = R.summary.analysts?.content;
-  if (!c) return `<div style="margin-top:14px">${unavailable({ message: a?.message || "AI content suggestions weren't generated for this audit.", source: "Claude (Anthropic)" })}</div>`;
+  if (!c) return `<div style="margin-top:14px">${unavailable({ message: a?.message || "AI content suggestions weren't generated for this audit.", source: "AI" })}</div>`;
   return `<div class="card" style="margin-top:14px">
     <h3>AI content suggestions</h3><p class="small muted">Drafts to adapt, based on your own pages. Check facts before publishing; no ranking change is guaranteed.</p>
     ${c.meta_suggestions.length ? `<div class="table-wrap" style="margin-top:10px" role="group" tabindex="0" aria-label="Table"><table><thead><tr><th>Page</th><th class="wrap">Suggested title</th><th class="wrap">Suggested description</th></tr></thead><tbody>
@@ -544,16 +544,16 @@ function visibilitySection() {
   const d = m.data;
   const brandQ = d.results.filter(r => r.brand_question && !r.error);
   const sentiments = d.results.filter(r => r.sentiment && !r.brand_question);
-  return section("ai_visibility", "AI search visibility", `Asked on ${date(m.fetched_at)}${m.reused ? " (reused from an earlier audit to keep costs down)" : ""} through each provider's API. Consumer apps with web search, memory or personalisation can answer differently, and answers change over time.`, `
+  return section("ai_visibility", "AI search visibility", `Asked on ${date(m.fetched_at)}${m.reused ? " (reused from an earlier audit to keep costs down)" : ""}. AI apps with web search, memory or personalisation can answer differently, and answers change over time.`, `
     <div class="grid cols-3">
       <div class="card tile"><div class="label">Mentioned in answers</div><div class="value">${d.score ?? "–"}<small>${d.score !== null ? "%" : ""}</small></div><div class="delta">${d.providers.reduce((s, p) => s + p.mentioned, 0)} of ${d.sample_size} answers · confidence <b>${esc(d.confidence)}</b> (small sample)</div></div>
       <div class="card tile"><div class="label">Assistants asked</div><div class="value">${d.providers.length}</div><div class="delta">${d.providers.map(p => esc(p.label.replace(/ \(.*\)$/, ""))).join(", ")}</div></div>
-      <div class="card tile"><div class="label">Sentiment where mentioned</div><div class="value">${sentiments.length ? sentiments.filter(r => r.sentiment === "positive").length + "<small> positive</small>" : "–"}</div><div class="delta">${d.sentiment === "ok" ? sentiments.length ? `of ${count(sentiments.length, "answer")} that ${sentiments.length === 1 ? "names" : "name"} you, rated by Claude` : "No answer names you yet" : d.sentiment === "unavailable" ? "Not assessed in this report" : "Couldn't be assessed this time"}</div></div>
+      <div class="card tile"><div class="label">Sentiment where mentioned</div><div class="value">${sentiments.length ? sentiments.filter(r => r.sentiment === "positive").length + "<small> positive</small>" : "–"}</div><div class="delta">${d.sentiment === "ok" ? sentiments.length ? `of ${count(sentiments.length, "answer")} that ${sentiments.length === 1 ? "names" : "name"} you, rated by AI` : "No answer names you yet" : d.sentiment === "unavailable" ? "Not assessed in this report" : "Couldn't be assessed this time"}</div></div>
     </div>
     ${wordsCard()}
     ${R.findings.filter(f => f.category === "ai_visibility").map(issueCard).join("")}
-    <div class="card" style="margin-top:12px"><h3>By assistant</h3><div class="table-wrap" role="group" tabindex="0" aria-label="Table"><table style="margin-top:8px"><thead><tr><th>Assistant</th><th>Model</th><th class="num">Answers</th><th class="num">Mentioned you</th><th>How it answered</th></tr></thead><tbody>
-      ${d.providers.map(p => `<tr><td>${esc(p.label)}</td><td>${esc(p.model || "–")}</td><td class="num">${p.answered}${p.errors ? ` <span class="muted">(${p.errors} failed)</span>` : ""}</td><td class="num">${p.mentioned}${p.rate !== null ? ` (${p.rate}%)` : ""}</td><td>${p.grounded ? "searched the web" : "from memory, no web search"}</td></tr>`).join("")}</tbody></table></div></div>
+    <div class="card" style="margin-top:12px"><h3>By assistant</h3><div class="table-wrap" role="group" tabindex="0" aria-label="Table"><table style="margin-top:8px"><thead><tr><th>Assistant</th><th class="num">Answers</th><th class="num">Mentioned you</th><th>How it answered</th></tr></thead><tbody>
+      ${d.providers.map(p => `<tr><td>${esc(p.label)}</td><td class="num">${p.answered}${p.errors ? ` <span class="muted">(${p.errors} failed)</span>` : ""}</td><td class="num">${p.mentioned}${p.rate !== null ? ` (${p.rate}%)` : ""}</td><td>${p.grounded ? "searched the web" : "from memory, no web search"}</td></tr>`).join("")}</tbody></table></div></div>
     ${(d.share_of_voice || []).some(r => r.answers) ? `<div class="card" style="margin-top:12px"><h3>Share of voice (you vs the competitors you track)</h3>
       <div id="ch-sov" style="margin-top:10px"></div>
       <p class="small muted" style="margin-top:10px">Each business counted once per answer. Based on ${d.sample_size} answer${d.sample_size === 1 ? "" : "s"} to your questions, not the whole market.${d.avg_position ? ` When you're mentioned, you're placed <b>#${d.avg_position}</b> on average among these businesses (1 = first).` : ""}</p>
@@ -563,7 +563,7 @@ function visibilitySection() {
     ${alternativesCard(d.alternatives || [])}
     ${wrongFactsCard(R.modules.wrong_facts)}
     <div class="card" style="margin-top:12px"><h3>Every answer</h3>${d.results.map(r => `<details class="ans"><summary>${r.error ? `<span class="badge">Failed</span>` : r.brand_question ? `<span class="badge">Asked by name</span>` : r.brand_mentioned ? `<span class="badge good">Mentioned</span>` : `<span class="badge">Not mentioned</span>`} <b>${esc(r.provider_label)}</b> · ${esc(r.question)}</summary>
-      ${r.error ? `<p class="small muted">${esc(r.error)}</p>` : `<p class="small muted">${esc(r.model || "")} · ${date(r.asked_at)}${r.sentiment ? ` · sentiment: <b>${esc(r.sentiment)}</b>${r.sentiment_reason ? ` (“${esc(r.sentiment_reason)}”)` : ""}` : ""}${r.competitors.length ? ` · competitors named: ${r.competitors.map(esc).join(", ")}` : ""}</p>
+      ${r.error ? `<p class="small muted">${esc(r.error)}</p>` : `<p class="small muted">${date(r.asked_at)}${r.sentiment ? ` · sentiment: <b>${esc(r.sentiment)}</b>${r.sentiment_reason ? ` (“${esc(r.sentiment_reason)}”)` : ""}` : ""}${r.competitors.length ? ` · competitors named: ${r.competitors.map(esc).join(", ")}` : ""}</p>
       <blockquote>${esc(r.answer)}</blockquote>${r.citations.length ? `<p class="small">Citations: ${r.citations.map(u => link(u)).join(" · ")}</p>` : ""}`}</details>`).join("")}</div>
     ${brandQ.length ? `<p class="source">The “What do you know about…” question checks whether assistants recognise your business; it isn't counted in the mention rate.</p>` : ""}
     ${form}`);
@@ -598,10 +598,10 @@ function alternativesCard(alts) {
   const anyDir = alts.some(a => (a.source_map || []).some(s => s.directory));
   return `<div class="card" style="margin-top:12px"><h3>Who the assistants mentioned instead</h3><div class="table-wrap" role="group" tabindex="0" aria-label="Table"><table style="margin-top:8px"><thead><tr><th>Business</th><th class="num">Answers</th><th>Named by</th>${cited ? "<th>Sources cited</th>" : ""}</tr></thead><tbody>
     ${alts.slice(0, 10).map(a => `<tr><td>${a.website ? link(`https://${a.website}/`, a.name) : esc(a.name)}</td><td class="num">${a.answers}</td><td class="small wrap">${esc((a.named_by || []).join(", "))}</td>${cited ? `<td class="small wrap">${sources(a)}</td>` : ""}</tr>`).join("")}</tbody></table></div>
-    ${!cited ? "" : `<p class="source">Sources come only from assistants that search the web (such as Perplexity).${anyDir ? " A directory listed here is likely where the assistant found that business: a complete listing there helps you too." : ""}</p>`}</div>`;
+    ${!cited ? "" : `<p class="source">Sources come only from assistants that search the web.${anyDir ? " A directory listed here is likely where the assistant found that business: a complete listing there helps you too." : ""}</p>`}</div>`;
 }
 
-/** Answers that contradict the name, phone or address in the homepage's JSON-LD (Claude compares them). */
+/** Answers that contradict the name, phone or address in the homepage's JSON-LD. */
 function wrongFactsCard(m) {
   if (!m || m.status !== "ok") return "";
   const alerts = m.alerts || [];
@@ -610,7 +610,7 @@ function wrongFactsCard(m) {
     ? `<div class="table-wrap" role="group" tabindex="0" aria-label="Table"><table style="margin-top:8px"><thead><tr><th>Fact</th><th>An assistant said</th><th>Your website says</th><th>What to do</th></tr></thead><tbody>
       ${alerts.map(x => `<tr><td>${esc(LABEL[x.fact_type] || x.fact_type)}${x.severity === "high" ? ` <span class="badge bad">High</span>` : ""}</td><td class="wrap">${esc(x.claimed_in_answer)}</td><td class="wrap">${esc(x.expected)}</td><td class="small wrap">${esc(x.fix)}</td></tr>`).join("")}</tbody></table></div>`
     : `<p class="small muted" style="margin-top:6px">No answer contradicted the name, phone number or address in your homepage's structured data.</p>`}
-    <p class="source">Claude compared the answers above with the facts in your homepage's JSON-LD${m.model ? ` (${esc(m.model)})` : ""}.</p></div>`;
+    <p class="source">AI compared the answers above with the facts in your homepage's JSON-LD.</p></div>`;
 }
 
 function gbpSection() {
@@ -809,7 +809,7 @@ function evidenceSection() {
     ["Google Search Console", R.modules.google_searches?.status === "ok" ? "Your searches and average positions, last 28 days, read-only." : "Not included in this report."],
     ["Keyword & backlink data", R.modules.keywords?.status === "ok" || R.modules.backlinks?.status === "ok" ? "DataForSEO." : "Not included in this report.", !i.dataforseo.configured && i.dataforseo.needs ? `Admin: set ${i.dataforseo.needs}` : ""],
     ["AI visibility", ["ok", "partial"].includes(R.modules.ai_visibility?.status) ? R.modules.ai_visibility.data.providers.map(x => x.label).join(", ") : "Not included in this report."],
-    ["AI analysts", i.analysts.configured ? `Claude (${i.analysts.model}): executive summary and content suggestions, from measured findings only.` : "Not included; summaries are written from the findings by HeyRanks."],
+    ["AI analysts", i.analysts.configured ? `AI writes the executive summary and content suggestions, from measured findings only.` : "Not included; summaries are written from the findings by HeyRanks."],
   ];
   return fold("evidence", "How we checked", "Pages read, data sources, how scores work and what we can't see", `
     ${p ? `<div class="card"><h3>Addresses we opened (${p.length})</h3><div class="table-wrap" role="group" tabindex="0" aria-label="Table"><table style="margin-top:8px"><thead><tr><th>URL</th><th class="num">Status</th><th class="num">Depth</th><th class="wrap">Title</th><th class="num">Words</th><th class="num">Issues</th></tr></thead><tbody>
@@ -822,14 +822,14 @@ function evidenceSection() {
     </div>`);
 }
 
-/** For title and description issues: the wording Claude suggested for the same pages, ready to paste. */
+/** For title and description issues: the wording AI suggested for the same pages, ready to paste. */
 function metaHelp(f) {
   if (f.check_id !== "title" && f.check_id !== "desc") return "";
   const urls = new Set((f.items || []).map(i => i.url));
   const sug = (R.summary.content?.meta_suggestions || []).filter(m => urls.has(m.url));
   if (!sug.length) return "";
   const key = f.check_id === "title" ? "title" : "description";
-  return `<div class="dr-block"><h3>Suggested ${f.check_id === "title" ? "titles" : "descriptions"} for these pages</h3><ul class="steps-list">${sug.map(m => `<li><span class="url">${esc(pathOf(m.url))}</span>: ${esc(m[key])} <span class="muted small">(${m[key].length} characters)</span></li>`).join("")}</ul><p class="source">Written by Claude from each page's own text. Check they are accurate before you use them.</p></div>`;
+  return `<div class="dr-block"><h3>Suggested ${f.check_id === "title" ? "titles" : "descriptions"} for these pages</h3><ul class="steps-list">${sug.map(m => `<li><span class="url">${esc(pathOf(m.url))}</span>: ${esc(m[key])} <span class="muted small">(${m[key].length} characters)</span></li>`).join("")}</ul><p class="source">Written by AI from each page's own text. Check they are accurate before you use them.</p></div>`;
 }
 
 function detailHtml(f) {

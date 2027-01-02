@@ -201,7 +201,7 @@ test("scores, coverage, summary, roadmap and modules", () => {
   assert.equal(report.categories.performance.score !== null, true);
   assert.equal(report.categories.email.score, null, "an IP address has no email domain: not measured, not failed");
   assert.match(report.summary.executive_summary, /Broken links/);
-  assert.match(report.summary.executive_summary_source, /Claude/);
+  assert.match(report.summary.executive_summary_source, /^AI$/);
   assert.equal(report.summary.roadmap.length, 6, "the 26-week plan has six steps");
   assert.equal(report.summary.plan.weeks, 26);
   assert.ok(report.summary.plan.week >= 1 && report.summary.plan.week <= 26, "the week of the customer's pass");
@@ -230,7 +230,7 @@ test("scores, coverage, summary, roadmap and modules", () => {
   assert.ok(g.steps.length && g.category === "local");
   const vis = report.modules.ai_visibility.data;
   assert.equal(vis.sample_size, 2, "1 question × (Claude + OpenAI)");
-  assert.equal(vis.providers.find(p => p.provider === "anthropic").mentioned, 1);
+  assert.equal(vis.providers.find(p => p.provider === "ai1").mentioned, 1);
   assert.equal(vis.competitors[0].mentioned, 1);
   assert.deepEqual(vis.share_of_voice.map(r => [r.you, r.answers, r.share]), [[true, 1, 50], [false, 1, 50]], "each named once: 50/50");
   assert.equal(vis.avg_position, 1);
@@ -330,11 +330,11 @@ test("dashboard journey: plan day, rings, next fixes, checkpoints and the work l
   assert.equal(j.audit.latest.id, latest.id);
   // Claude's fake answers name the brand; the fake OpenAI answers don't.
   assert.deepEqual([j.rings.recommends.yes, j.rings.recommends.of], [1, 2]);
-  assert.deepEqual(j.rings.knows.providers.map(p => [p.label, p.knows]), [["Claude", true], ["ChatGPT", false]]);
+  assert.deepEqual(j.rings.knows.providers.map(p => [p.label, p.knows]), [["AI assistant", true], ["AI assistant 2", false]]);
   // Who AI recommends instead: only names that really appear in the answers.
-  assert.deepEqual(j.ai.alternatives.map(a => [a.name, a.named_by]), [[COMP, ["ChatGPT"]]]);
+  assert.deepEqual(j.ai.alternatives.map(a => [a.name, a.named_by]), [[COMP, ["AI assistant 2"]]]);
   assert.deepEqual(j.ai.matrix.map(r => [r.label, r.without.state, r.with.state]),
-    [["Claude", "recommended", "knows"], ["ChatGPT", "not_recommended", "unknown"], ["Gemini", "not_checked", "not_checked"], ["Perplexity", "not_checked", "not_checked"]]);
+    [["AI assistant", "recommended", "knows"], ["AI assistant 2", "not_recommended", "unknown"], ["AI assistant 3", "not_checked", "not_checked"], ["AI assistant 4", "not_checked", "not_checked"]]);
   assert.ok(j.ai.matrix[0].with.answer && j.ai.matrix[0].with.question, "each verdict shows what was asked and answered");
   assert.ok(j.calendar.audits.includes(j.journey.day), "today's audits are on the calendar");
   assert.equal(j.uptime.days, 1);

@@ -172,7 +172,7 @@ test("a saved result is completed by asking only the assistants that failed, and
     assert.equal(r.status, 200, JSON.stringify(r.data));
     assert.equal(r.data.version, CHECK_VERSION);
     assert.equal(calls.find(c => c.kind === "openai").headers.authorization, "Bearer sk-live", "the label and quotes are removed");
-    assert.equal(r.data.providers.find(p => p.id === "openai").error, "failed");
+    assert.equal(r.data.providers.find(p => p.id === "ai2").error, "failed");
     assert.doesNotMatch(JSON.stringify(r.data), /quota|engine_health/, "the provider's reason isn't shown to visitors");
   });
 
@@ -187,7 +187,7 @@ test("a saved result is completed by asking only the assistants that failed, and
   const good = { openai: () => chat("1. Dexo Soft (dexosoftsolutions.com)") };
   await addScan("a2", "dexosoftsolutions.com");
   await mocked(good, async calls => {
-    assert.equal((await call("POST", "scan/ai", { scan_id: "a2" }, { env })).data.providers.find(p => p.id === "openai").error, "failed");
+    assert.equal((await call("POST", "scan/ai", { scan_id: "a2" }, { env })).data.providers.find(p => p.id === "ai2").error, "failed");
     assert.equal(calls.length, 0);
   });
   // Later: only ChatGPT is asked, Claude's part is kept, and the completed result is what gets saved.
@@ -198,7 +198,7 @@ test("a saved result is completed by asking only the assistants that failed, and
   await mocked(good, async calls => {
     const r = await call("POST", "scan/ai", { scan_id: "a3" }, { env });
     assert.deepEqual(calls.map(c => c.kind), ["openai"]);
-    assert.deepEqual(r.data.providers.map(p => [p.id, p.mentioned, p.error ?? null]), [["anthropic", false, null], ["claude_web", true, null], ["openai", true, null]]);
+    assert.deepEqual(r.data.providers.map(p => [p.id, p.mentioned, p.error ?? null]), [["ai1", false, null], ["web", true, null], ["ai2", true, null]]);
     assert.deepEqual(r.data.recommendations.map(x => x.name), ["Big Soft"]);
   });
   assert.equal((await engine()).failing, false, "a later success clears the warning");
@@ -231,11 +231,11 @@ test("the CSV export has every visit, not just the latest 100, and only admins c
 
 test("assistants that aren't switched on for the free check are never asked, offered or mentioned", async () => {
   const env = { ...base, OPENAI_API_KEY: "o", GEMINI_API_KEY: "g", PERPLEXITY_API_KEY: "p", FREE_AI_ENGINES: "" };
-  assert.deepEqual((await call("GET", "config", null, { env })).data.ai_check, ["anthropic"]);
+  assert.deepEqual((await call("GET", "config", null, { env })).data.ai_check, ["ai1"]);
   await addScan("quiet", "quiet.example");
   await mocked({ reco: reco(["Big Soft", "Pune"]) }, async calls => {
     const r = await call("POST", "scan/ai", { scan_id: "quiet" }, { env, ip: "7.7.7.9" });
-    assert.deepEqual(r.data.providers.map(p => p.id), ["anthropic", "claude_web"]);
+    assert.deepEqual(r.data.providers.map(p => p.id), ["ai1", "web"]);
     assert.ok(calls.every(c => ["profile", "reco", "web"].includes(c.kind)));
   });
   const html = readFileSync("index.html", "utf8");
@@ -247,7 +247,7 @@ test("the page is told which assistants the free check can ask, never the keys",
   const { handleApi } = await import("../lib/api.js");
   const get = async env => (await handleApi(new Request("https://heyranks.test/api/config"), env, { waitUntil() {} }, "config")).json();
   const c = await get({ ANTHROPIC_API_KEY: "sk-secret-a", GEMINI_API_KEY: "secret-g", FREE_AI_ENGINES: "openai, Gemini" });
-  assert.deepEqual(c.ai_check, ["anthropic", "gemini"]);
+  assert.deepEqual(c.ai_check, ["ai1", "ai3"]);
   assert.doesNotMatch(JSON.stringify(c), /secret-/);
   assert.deepEqual((await get({})).ai_check, []);
 });
@@ -298,7 +298,7 @@ test("the rank is for the keyword asked: every assistant gets it, and one keywor
     const a = (await ask("kw-1", "payroll software in Pune")).data;
     assert.equal(a.question, "Which businesses do you recommend for “payroll software in Pune”?");
     for (const kind of ["reco", "openai"]) assert.match(JSON.stringify(calls.find(c => c.kind === kind).body.messages), /payroll software in Pune/, kind);
-    assert.deepEqual(a.providers.map(p => [p.id, p.rank]), [["anthropic", 2], ["claude_web", 3], ["openai", 1]]);
+    assert.deepEqual(a.providers.map(p => [p.id, p.rank]), [["ai1", 2], ["web", 3], ["ai2", 1]]);
     assert.equal(asked(), 1);
     const plain = (await ask("kw-2", "")).data;
     assert.equal(plain.question, PROFILE.customer_question, "no keyword: the homepage decides the question");
@@ -361,14 +361,14 @@ test("the result says plainly that AI didn't name you, and leads to one button w
   const code = html.match(/const avgRank=[\s\S]*?\nconst pct=/)[0].replace(/\nconst pct=$/, "");
   const box = { hidden: true, innerHTML: "" };
   const { rankLine, nextStep } = new Function("esc", "AI_NAME", "document", "priceHtml", `${code}return {rankLine,nextStep}`)(
-    String, { anthropic: "Claude", claude_web: "Claude + web search" }, { getElementById: () => box }, () => "₹999");
-  const site = (host, rank, score) => ({ host, ranks: { anthropic: rank }, facts: score === null ? null : { score } });
+    String, { ai1: "AI assistant", web: "AI + web search" }, { getElementById: () => box }, () => "₹999");
+  const site = (host, rank, score) => ({ host, ranks: { ai1: rank }, facts: score === null ? null : { score } });
   const result = (rank, score, more = {}) => {
     const me = site("my.example", rank, score), rival = { ...site("a.example", 1, 50), name: "Clinic A" };
-    return { want: ["ai", "gap"], read: true, engines: ["anthropic"], keyword: "dentist", me, rivals: [rival], pool: [me, rival], ...more };
+    return { want: ["ai", "gap"], read: true, engines: ["ai1"], keyword: "dentist", me, rivals: [rival], pool: [me, rival], ...more };
   };
   const missing = result(0, 88);
-  assert.match(rankLine(missing), /AI did not name you<\/em> for “dentist”.*We asked Claude\. 1 other business was named instead, first Clinic A\./);
+  assert.match(rankLine(missing), /AI did not name you<\/em> for “dentist”.*We asked an AI assistant\. 1 other business was named instead, first Clinic A\./);
   nextStep(missing);
   assert.equal(box.hidden, false);
   assert.match(box.innerHTML, /help AI name you/); assert.match(box.innerHTML, /scores 88\/100, but AI still didn't name you/);
@@ -388,7 +388,7 @@ test("check it yourself: the exact question we asked, prefilled for ChatGPT, and
   const box = { hidden: true, innerHTML: "", querySelectorAll: () => [] };
   const escape = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
   const selfCheck = new Function("esc", "AI_NAME", "document", "inQuotes", `${code}return selfCheck`)(escape, {}, { getElementById: () => box }, String);
-  const c = (rank, more = {}) => ({ want: ["ai"], read: true, engines: ["anthropic"], question: "Best A&B dentist in Pune?", me: { ranks: { anthropic: rank } }, ...more });
+  const c = (rank, more = {}) => ({ want: ["ai"], read: true, engines: ["ai1"], question: "Best A&B dentist in Pune?", me: { ranks: { ai1: rank } }, ...more });
   selfCheck(c(null)); assert.equal(box.hidden, true, "AI didn't answer");
   selfCheck(c(0, { read: false })); assert.equal(box.hidden, true, "still checking");
   selfCheck(c(0));

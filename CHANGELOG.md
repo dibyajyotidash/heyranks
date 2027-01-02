@@ -2,6 +2,10 @@
 
 ## Unreleased (2 January 2027)
 
+### Changed
+- **Which AI we ask:** pages, free check, dashboard, reports, PDFs and the API now say "AI assistant", without a company or model name,
+  also for results saved earlier. Admin and the privacy policy still name them.
+
 ### Fixed
 - **Menu on public pages:** someone who is logged in now sees their account there, linking to the dashboard, instead of "Log in".
 - **Buying while logged in:** buy buttons go straight to the payment page, not through sign-up.

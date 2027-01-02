@@ -1003,11 +1003,11 @@ function measuredHtml(ai) {
   const asked = askedRows(ai);
   const items = [
     ai.source === "free_check"
-      ? `This is your free check: Claude was asked one customer question ${plural(ai.sample_size || 0, "time")}${ai.checked_at ? ` on ${date(ai.checked_at)}` : ""}. The full audit also asks by name and checks more assistants.`
+      ? `This is your free check: an AI assistant was asked one customer question ${plural(ai.sample_size || 0, "time")}${ai.checked_at ? ` on ${date(ai.checked_at)}` : ""}. The full audit also asks by name and checks more assistants.`
       : `${plural(ai.sample_size || 0, "answer")} to customer questions, plus one question per assistant that mentions you${ai.checked_at ? `, asked on ${date(ai.checked_at)}` : ""}. Weekly audits reuse these answers for up to 4 weeks, then ask again.`,
-    asked.length ? `Asked: ${asked.map(r => `${esc(r.label)}${r.model ? ` (${esc(r.model)})` : ""}`).join(", ")}.` : "No assistant has been asked yet.",
+    asked.length ? `Asked: ${asked.map(r => esc(r.label)).join(", ")}.` : "No assistant has been asked yet.",
     "“Mentioned you” means your business name or website appears in the answer. “Knows you” means the answer to the by-name question describes you instead of saying it has no information.",
-    "We ask through each assistant's API. The ChatGPT, Claude or Gemini apps (with web search, memory and location) can answer differently, and answers change over time. The sample is small, so treat one round as a snapshot, not a verdict.",
+    "We ask directly, not through an app. AI apps (with web search, memory and location) can answer differently, and answers change over time. The sample is small, so treat one round as a snapshot, not a verdict.",
   ];
   return `<ul class="jr-list">${items.map(i => `<li>${i}</li>`).join("")}</ul>`;
 }
@@ -1073,7 +1073,7 @@ function renderReport() {
       ${adviceHtml(j.advice)}
       ${hasAi ? `<section class="card"><h2>What the AI assistants said</h2>
         <p class="small muted" style="margin:4px 0 14px">Two kinds of question. <b>Without your name:</b> what a customer would ask. <b>With your name:</b> “What do you know about ${esc(j.journey.brand || j.journey.hostname)}?”. Open any verdict to read the exact answer we counted.</p>
-        <div class="am">${askedRows(ai).map(r => `<div class="am-row"><div class="am-who"><b>${esc(r.label)}</b>${r.model ? `<small>${esc(r.model)}</small>` : ""}</div>
+        <div class="am">${askedRows(ai).map(r => `<div class="am-row"><div class="am-who"><b>${esc(r.label)}</b></div>
           <div class="am-cell"><span class="am-k">Without your name</span>${verdict(r.without)}${answerBox(r.without)}</div>
           <div class="am-cell"><span class="am-k">With your name</span>${verdict(r.with)}${answerBox(r.with)}</div></div>`).join("")}</div>
       </section>

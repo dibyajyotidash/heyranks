@@ -138,7 +138,7 @@ test("AI rings from an audit, and from the free check", () => {
   } };
   const ai = J.aiFromAudit(mod);
   assert.deepEqual([ai.knows.yes, ai.knows.of], [1, 2]);
-  assert.deepEqual(ai.knows.providers.map(p => p.label), ["Claude", "ChatGPT"]);
+  assert.deepEqual(ai.knows.providers.map(p => p.label), ["AI assistant", "AI assistant 2"]);
   assert.deepEqual([ai.recommends.yes, ai.recommends.of, ai.recommends.named_in, ai.recommends.answers], [1, 2, 1, 8]);
   assert.equal(ai.questions.length, 1, "the brand question isn't a recommendation question");
   assert.equal(J.aiFromAudit({ status: "unavailable", message: "Not switched on." }).knows, null);
@@ -171,7 +171,7 @@ test("work log: what's next first, then real work newest first", () => {
   assert.equal(text["Daily site check"], "9 days checked. Latest: your site is up (answered in 0.4 s). It was down on 1 day.");
   assert.equal(text["Weekly homepage scan"], "Homepage score 70/100 (+8).");
   assert.equal(text["Weekly full audit"], "Score 64/100. 12 pages checked, 6 problems open. 2 fixed and 1 new since the previous audit.");
-  assert.equal(text["AI answers check"], "Asked Claude, ChatGPT what they'd recommend: you were named in 1 of 8 answers.");
+  assert.equal(text["AI answers check"], "Asked 2 AI assistants your customers' questions: you were named in 1 of 8 answers.");
   assert.equal(feed.find(f => f.title === "Weekly full audit").href, "/report?audit=a1");
 
   const same = J.buildFeed({ win, now: NOW, audits: [{ id: "a2", kind: "premium", score: 64, created_at: iso(NOW), finished_at: iso(NOW), pages: 1, counts: "{}", resolved: 0, new_count: 0 }] });
@@ -200,20 +200,20 @@ test("assistant grid: each verdict carries its question, answer and model; skipp
     alternatives: [{ name: "Rival Clinic", website: "", reason: "Named first.", answers: 1, named_by: ["Claude"] }],
   } };
   const ai = J.aiFromAudit(mod);
-  const claude = ai.matrix.find(r => r.label === "Claude");
-  assert.deepEqual([claude.model, claude.without.state, claude.without.named_in, claude.without.answers], ["claude-x", "recommended", 1, 2]);
+  const claude = ai.matrix.find(r => r.label === "AI assistant");
+  assert.deepEqual(["model" in claude, claude.without.state, claude.without.named_in, claude.without.answers], [false, "recommended", 1, 2]);
   assert.equal(claude.without.question, "Implants?", "the sample shown is an answer that named you");
   assert.equal(claude.with.state, "knows");
   assert.match(claude.with.answer, /family clinic/);
-  const gpt = ai.matrix.find(r => r.label === "ChatGPT");
+  const gpt = ai.matrix.find(r => r.label === "AI assistant 2");
   assert.deepEqual([gpt.without.state, gpt.without.why], ["not_checked", "Not switched on in HeyRanks yet."]);
-  assert.deepEqual(ai.matrix.map(r => r.label), ["Claude", "ChatGPT", "Gemini", "Perplexity"]);
+  assert.deepEqual(ai.matrix.map(r => r.label), ["AI assistant", "AI assistant 2", "AI assistant 3", "AI assistant 4"]);
   assert.equal(ai.alternatives[0].name, "Rival Clinic");
   assert.equal(J.aiFromAudit({ status: "ok", data: { providers: [], results: [] } }).alternatives, null, "an older AI check: no list yet, not an empty one");
 
   const free = J.aiFromFreeCheck({ created_at: "2026-11-29T00:00:00Z", ai: JSON.stringify({ status: "ok", samples: 3, mentioned_in: 1, question: "Best cinema app?", model: "claude-y",
     recommendations: [{ name: "Rival", website: "https://www.rival.in/", count: 3 }, { name: "Us", is_you: true, count: 1 }], answers: [[{ name: "Rival" }, { name: "Us" }]] }) });
-  assert.deepEqual(free.alternatives, [{ name: "Rival", website: "rival.in", reason: "", answers: 3, named_by: ["Claude"] }]);
+  assert.deepEqual(free.alternatives, [{ name: "Rival", website: "rival.in", reason: "", answers: 3, named_by: ["AI assistant"] }]);
   assert.equal(free.matrix[0].without.answer, "First answer, in order: Rival, Us.");
   assert.equal(free.matrix[0].with.state, "not_checked");
 });

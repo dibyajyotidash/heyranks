@@ -110,16 +110,16 @@
         <label class="pick"><input type="checkbox" name="check" value="technical" checked> <span>Technical SEO Basics<small>Titles, headings, sitemap</small></span></label>
       </fieldset>
       <fieldset class="picks engines-pick" id="engines" hidden>
-        <legend>Choose the AI to check your rank in</legend>
-        <label class="pick"><input type="checkbox" name="engine" value="openai" checked> <i style="--c:#10a37f" aria-hidden="true"></i><span>ChatGPT</span></label>
-        <label class="pick"><input type="checkbox" name="engine" value="gemini" checked> <i style="--c:#4285f4" aria-hidden="true"></i><span>Gemini</span></label>
-        <label class="pick"><input type="checkbox" name="engine" value="anthropic" checked> <i style="--c:#d97757" aria-hidden="true"></i><span>Claude</span></label>
-        <label class="pick"><input type="checkbox" name="engine" value="perplexity" checked> <i style="--c:#20b8cd" aria-hidden="true"></i><span>Perplexity</span></label>
+        <legend>Choose the AI assistants to check your rank in</legend>
+        <label class="pick"><input type="checkbox" name="engine" value="ai1" checked> <span>AI assistant</span></label>
+        <label class="pick"><input type="checkbox" name="engine" value="ai2" checked> <span>AI assistant 2</span></label>
+        <label class="pick"><input type="checkbox" name="engine" value="ai3" checked> <span>AI assistant 3</span></label>
+        <label class="pick"><input type="checkbox" name="engine" value="ai4" checked> <span>AI assistant 4</span></label>
       </fieldset>
       <details class="rivals" id="rivals"><summary>Add competitors to compare <span>(optional: we add the ones AI names, up to 10)</span></summary>
         <input id="rival-list" type="text" autocapitalize="none" spellcheck="false" autocomplete="off" aria-label="Competitor websites, separated by commas" placeholder="competitor-one.com, competitor-two.com">
       </details>
-      <div class="glass-foot"><span id="pick-note" role="status">Free · No signup · We ask Claude · About a minute</span>
+      <div class="glass-foot"><span id="pick-note" role="status">Free · No signup · About a minute</span>
         <div class="go2"><button class="btn" type="button" id="compare-go" title="Runs every check on your website and up to 10 competitors, and shows where you rank">Show my rank</button>
         <button class="btn primary" type="submit" id="scan-go">Start free analysis <span class="arr" aria-hidden="true">→</span></button></div></div>
     </form>
@@ -195,7 +195,7 @@
       </ol>
     </div>
     <div class="st-foot"><button type="button" class="btn st-play" id="st-play">▶ Play</button><a class="btn primary" href="#scan" id="st-go">Check your website free →</a></div>
-    <p class="st-small">The clinics and the score are made up. The free check asks Claude. HeyRanks is not connected to the companies behind these AI assistants; their names belong to them.</p>
+    <p class="st-small">The clinics and the score are made up. HeyRanks is not connected to the companies behind these AI assistants; their names belong to them.</p>
   </div></section>
   <!-- Real free checks by kind of business and city, never a name. Hidden until there are at least 5. -->
   <section class="mq recent" id="recent" hidden aria-label="Recently checked with HeyRanks">
@@ -416,7 +416,7 @@ function showPicks(){
   const eb=document.getElementById('engines'); if(eb) eb.hidden=!eb.dataset.ready||!picks.find(x=>x.value==='ai').checked;
   if(n){const gap=picks.find(x=>x.value==='gap').checked;
     document.getElementById('rivals').hidden=!gap;
-    note.textContent=`Free · No signup · ${enginesOn()?'':'We ask Claude · '}About a minute`;note.classList.remove('bad')}
+    note.textContent='Free · No signup · About a minute';note.classList.remove('bad')}
 }
 pickAll.addEventListener('change',()=>{picks.forEach(x=>{x.checked=pickAll.checked});showPicks()});
 picks.forEach(x=>x.addEventListener('change',showPicks));
@@ -461,13 +461,13 @@ function rankLine(c){
   if(c.bad) return `<b class="lo">No rank yet.</b> <span>${esc(c.bad)}</span>`;
   if(c.off) return `<b class="mid">Rank not available.</b> <span>The AI check isn't switched on for this copy of the site, so there is no rank and no list of competitors ${q}.</span>`;
   if(!on.length) return `<b class="mid">Rank not available.</b> <span>AI didn't answer this time, so we have no rank and no list of competitors ${q}. Please try again in a few minutes.</span>`;
-  // Found by searching is not the same as being known: don't turn it into a rank Claude never gave from memory.
-  if(mine&&c.me.ranks.claude_web&&on.every(e=>e==='claude_web'||c.me.ranks[e]===0)) return `<b><em class="mid">Found by web search only</em> ${q}</b> <span>Claude lists you #${c.me.ranks.claude_web} when it searches the web, but doesn't mention you from memory.</span>`;
-  if(mine) return `<b>You rank <em class="${mine<=3?'hi':'mid'}">#${mine}</em> ${q}</b> <span>${on.length>1?`Your average place across ${list}`:`Your place in ${list}'s answers`}, out of ${r.named} business${r.named>1?'es':''} named.</span>`;
+  // Found by searching is not the same as being known: don't turn it into a rank the AI never gave from memory.
+  if(mine&&c.me.ranks.web&&on.every(e=>e==='web'||c.me.ranks[e]===0)) return `<b><em class="mid">Found by web search only</em> ${q}</b> <span>AI lists you #${c.me.ranks.web} when it searches the web, but doesn't mention you from memory.</span>`;
+  if(mine) return `<b>You rank <em class="${mine<=3?'hi':'mid'}">#${mine}</em> ${q}</b> <span>${on.length>1?`Your average place across ${names.join()==='AI assistant,AI + web search'?'its answers with and without a web search':list}`:`Your place in the AI's answers`}, out of ${r.named} business${r.named>1?'es':''} named.</span>`;
   if(on.some(e=>c.me.ranks[e]==='named')) return `<b><em class="mid">No exact rank</em> ${q}</b> <span>AI mentions you, but not in a ranked list.</span>`;
   const top=c.pool.filter(x=>x!==c.me&&r.place(x)===1)[0];
-  const asked=on.includes('anthropic')&&on.includes('claude_web')?[...on.filter(e=>!/^(anthropic|claude_web)$/.test(e)).map(e=>AI_NAME[e]),'Claude, with and without a web search'].join(', '):list;
-  return `<b><em class="lo">AI did not name you</em> ${c.keyword?q:"when we asked your customers' question"}</b> <span>We asked ${asked}. ${r.named?`${r.named} other business${r.named>1?'es were':' was'} named instead${top?`, first ${esc(top.name||top.host)}`:''}.`:'No other business was named either.'}</span>`;
+  const asked=on.includes('ai1')&&on.includes('web')?[...on.filter(e=>!/^(ai1|web)$/.test(e)).map(e=>AI_NAME[e]),'AI, with and without a web search'].join(', '):list;
+  return `<b><em class="lo">AI did not name you</em> ${c.keyword?q:"when we asked your customers' question"}</b> <span>We asked ${asked==='AI assistant'?'an AI assistant':asked}. ${r.named?`${r.named} other business${r.named>1?'es were':' was'} named instead${top?`, first ${esc(top.name||top.host)}`:''}.`:'No other business was named either.'}</span>`;
 }
 /** The one main button of the result: what to do about it, and what it costs. Nothing until there is a result to act on. */
 function nextStep(c){
@@ -510,7 +510,7 @@ function drawAll(c){
   document.getElementById('you-box').innerHTML=`<div class="you-name"><b>${esc(c.me.host)}</b> <i>YOU</i>${c.me.state==='closed'?'<small>your site blocks our reader</small>':''}</div><dl class="big">${[['Your website rank',webBig],['Your website score',myBig]].map(([t,v])=>`<div><dt>${t}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
   document.getElementById('cmp-scroll').hidden=c.read&&!c.rivals.length; // your own row alone compares nothing
   document.getElementById('cmp-t').innerHTML=`<thead><tr><th scope="col">AI rank</th><th scope="col">Website</th>${cols.map(([t])=>`<th scope="col">${esc(t)}</th>`).join('')}</tr></thead><tbody>${rows.map(x=>`<tr${x===c.me?' class="you"':''}><td class="rk">${!c.read?WAIT:r.place(x)?`#${r.place(x)}`:'–'}</td><th scope="row">${esc(x.name||x.host)}${x===c.me?' <i>YOU</i>':''}${rowNote(x)}</th>${cols.map(([,f])=>`<td>${f(x)}</td>`).join('')}</tr>`).join('')}</tbody>`;
-  document.getElementById('cmp-key').textContent=`AI rank: the average position across the assistants shown, when we asked them ${c.question?`“${inQuotes(c.question)}”`:"your customers' question"}. An assistant that left a business out counts as 11th place; “–” means none of them gave it a position. If a number is missing from the list, AI named a business there that didn't fit in the table. Claude is asked 3 times from memory and its answers are combined; every other column is one answer. Answers change from day to day, so treat a rank as a snapshot. Website score: the same 60+ homepage checks for every website, out of 100, with its place next to it. It doesn't decide the AI rank. Percentages: how much of that area's checks passed. Competitor Gap: basics they have and you don't. n/a: we couldn't measure it this time; we never fill in a guess.`;
+  document.getElementById('cmp-key').textContent=`AI rank: the average position across the assistants shown, when we asked them ${c.question?`“${inQuotes(c.question)}”`:"your customers' question"}. An assistant that left a business out counts as 11th place; “–” means none of them gave it a position. If a number is missing from the list, AI named a business there that didn't fit in the table. The “AI assistant” column combines 3 answers from memory; every other AI column is one answer. Answers change from day to day, so treat a rank as a snapshot. Website score: the same 60+ homepage checks for every website, out of 100, with its place next to it. It doesn't decide the AI rank. Percentages: how much of that area's checks passed. Competitor Gap: basics they have and you don't. n/a: we couldn't measure it this time; we never fill in a guess.`;
 }
 // Once everything is checked, competitors we couldn't open go last: a row of n/a at the top hides the useful ones.
 const shut=(x,c)=>c.done&&!x.facts&&x!==c.me?1:0;
@@ -525,15 +525,15 @@ function drawCmp(c){
   const rivals=[...c.rivals].sort((a,b)=>(scanned?shut(a,c)-shut(b,c):0)||avgRank(a,c)-avgRank(b,c)||(b.facts?.readiness??-1)-(a.facts?.readiness??-1));
   const r=compareRanks(c),row=x=>`<tr><td class="rk">${!c.read?WAIT:r.place(x)?`#${r.place(x)}`:'–'}</td><th scope="row">${esc(x.name||x.host)}${rowNote(x)}</th>${cols.map(([k])=>`<td>${cmpCell(k,x,c)}</td>`).join('')}</tr>`;
   document.getElementById('cmp-t').innerHTML=`<thead><tr><th scope="col">#</th><th scope="col">Competitor</th>${cols.map(([,t])=>`<th scope="col">${esc(t)}</th>`).join('')}</tr></thead><tbody>${rivals.map(row).join('')}</tbody>`;
-  document.getElementById('cmp-key').textContent=`${c.want.includes('ai')?`#: overall place among every business named, you included; “–” means not named. AI columns: the position in that assistant's list when we asked it ${c.question?`“${inQuotes(c.question)}”`:"your customers' question"}. Claude is asked 3 times from memory and its answers are combined; every other column is one answer. Answers change from day to day, so treat a rank as a snapshot. n/a: we couldn't ask or check it this time. `:''}${c.want.includes('gap')?`Competitor Gap: basics they have and you don't. `:''}${scanned?`✓: at least ${AREA_OK}% of that area's checks passed. A percentage: how much of that area passed. Homepage readiness: how well AI tools can read the homepage, not whether they mention you.`:''}`;
+  document.getElementById('cmp-key').textContent=`${c.want.includes('ai')?`#: overall place among every business named, you included; “–” means not named. AI columns: the position in that assistant's list when we asked it ${c.question?`“${inQuotes(c.question)}”`:"your customers' question"}. The “AI assistant” column combines 3 answers from memory; every other AI column is one answer. Answers change from day to day, so treat a rank as a snapshot. n/a: we couldn't ask or check it this time. `:''}${c.want.includes('gap')?`Competitor Gap: basics they have and you don't. `:''}${scanned?`✓: at least ${AREA_OK}% of that area's checks passed. A percentage: how much of that area passed. Homepage readiness: how well AI tools can read the homepage, not whether they mention you.`:''}`;
 }
 let cmpRun=0;
-/** Who Claude named for this question and in how many of its answers, with your own website in the same list. */
+/** Who AI named for this question and in how many of its answers, with your own website in the same list. */
 function namedList(a,host){
   const n=a.samples||1,list=(a.recommendations||[]).slice(0,10),you=list.some(x=>x.is_you)?'':a.mentioned_in??(a.mentioned?1:0);
   if(!list.length) return '';
   const row=(name,count,me)=>`<li${me?' class="you"':''}><b>${esc(name)}</b>${me?' <i>YOU</i>':''} <span>named in ${count} of ${n}</span></li>`;
-  return `<h3>Who AI recommends${list.every(x=>x.is_you)?'':you===0?' instead of you':''}</h3><ul>${list.map(x=>row(x.name,x.count||1,x.is_you)).join('')}${you===''?'':row(host,you,true)}</ul><p>From ${n>1?`${n} separate answers`:'one answer'} by Claude to the question above.</p>`;
+  return `<h3>Who AI recommends${list.every(x=>x.is_you)?'':you===0?' instead of you':''}</h3><ul>${list.map(x=>row(x.name,x.count||1,x.is_you)).join('')}${you===''?'':row(host,you,true)}</ul><p>From ${n>1?`${n} separate answers`:'one answer'} by AI to the question above.</p>`;
 }
 /** The three most important homepage fixes, right under the rank: what to do about it. */
 function topFixes(d){
@@ -585,13 +585,13 @@ async function compare(scanId,host,want,engines,typed,aiP,healthP,all=false,keyw
   const res=want.includes('ai')||gap?await aiP:null,a=res?.question?res:null; if(!live()) return;
   c.bad=res?.bad||'';c.off=!!res?.off;
   if(a){const b=document.getElementById('named');b.innerHTML=namedList(a,host);b.hidden=!b.innerHTML}
-  // Each assistant's list, in its own order. Claude's stands in when none of the chosen ones answered.
+  // Each assistant's list, in its own order. The main one's stands in when none of the chosen ones answered.
   const provider=e=>(a?.providers||[]).find(p=>p.id===e&&!p.error);
-  if(a&&!c.engines.some(provider)&&!c.engines.includes('anthropic')) c.engines.push('anthropic');
-  // Claude's answer from a web search is a column of its own, next to its answers from memory.
-  if(provider('claude_web')&&c.engines.includes('anthropic')) c.engines.splice(c.engines.indexOf('anthropic')+1,0,'claude_web');
+  if(a&&!c.engines.some(provider)&&!c.engines.includes('ai1')) c.engines.push('ai1');
+  // The answer from a web search is a column of its own, next to its answers from memory.
+  if(provider('web')&&c.engines.includes('ai1')) c.engines.splice(c.engines.indexOf('ai1')+1,0,'web');
   c.question=a?.question;c.keyword=a?.keyword||keyword;
-  const listOf=e=>e==='anthropic'?a?.recommendations||[]:provider(e)?.names||[];
+  const listOf=e=>e==='ai1'?a?.recommendations||[]:provider(e)?.names||[];
   for(const e of c.engines){
     const p=a&&provider(e),list=p?listOf(e):[],mine=list.findIndex(x=>x.is_you)+1;
     c.sizes[e]=mine?list.length:0;
@@ -675,7 +675,7 @@ async function simulate(scanId,live,question,keyword=''){
       <p>${up?'<b>The new text moved you up in this test.</b>':same?'<b>The new text made no difference in this test.</b> Facts AI can check, like the ones below, are likely to matter more than wording.':'<b>The new text did worse in this test, so keep what you have.</b>'} Average place among ${Number(d.of)} websites, over ${Number(d.tests)} tests each.</p></div>
       ${up?`<dl class="sim-text">${[['Page title',d.title],['Meta description',d.description],['Opening paragraph',d.opening]].map(([k,v])=>`<div><dt>${k} <button type="button" class="copy">Copy</button></dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`:''}
       ${(d.missing||[]).length?`<p class="sim-miss"><b>Add these if they're true:</b> ${d.missing.map(esc).join(' · ')}</p>`:''}
-      <p class="sim-fine">A simulation, not a promise. Claude compared homepage text only, ${keyword?`for the keyword “${esc(keyword)}”`:`for the question “${esc(question)}”`}. Real assistants also use what they already know and what other websites say about you. Check the text is right before you publish it.</p>`;
+      <p class="sim-fine">A simulation, not a promise. AI compared homepage text only, ${keyword?`for the keyword “${esc(keyword)}”`:`for the question “${esc(question)}”`}. Real assistants also use what they already know and what other websites say about you. Check the text is right before you publish it.</p>`;
     out.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(b.closest('div').querySelector('dd').textContent);b.textContent='Copied ✓'}catch{b.textContent='Select the text to copy'}}));
     btn.hidden=true;window.hrEvent&&hrEvent('rank_simulated',{moved:up?'up':same?'same':'down'});
   }catch(err){if(!live()) return;btn.disabled=false;btn.textContent='Try again';out.innerHTML=`<p class="sim-wait bad" role="alert">${esc(err.name==='TimeoutError'||err instanceof TypeError?"The simulation didn't finish this time. Please try again.":err.message)}</p>`}finally{clearInterval(timer)}
@@ -708,9 +708,10 @@ document.getElementById('full-go').addEventListener('click',()=>{
 });
 
 // Which assistants the visitor cares about: the AI score and answers cover only these.
-const AI_NAME={anthropic:'Claude',claude_web:'Claude + web search',openai:'ChatGPT',gemini:'Gemini',perplexity:'Perplexity'};
+// We don't say which company's AI we ask: the server sends these ids, never a name or a model.
+const AI_NAME={ai1:'AI assistant',web:'AI + web search',ai2:'AI assistant 2',ai3:'AI assistant 3',ai4:'AI assistant 4'};
 const engineBoxes=()=>[...document.querySelectorAll('#scan [name=engine]')];
-// Offered only once the server says it can ask more than one assistant; until then, only Claude is asked about.
+// Offered only once the server says it can ask more than one assistant; until then, there is nothing to choose.
 const enginesOn=()=>!!document.getElementById('engines')?.dataset.ready;
 const pickedEngines=()=>engineBoxes().filter(x=>x.checked).map(x=>x.value);
 document.getElementById('engines').addEventListener('change',showPicks);
@@ -750,7 +751,7 @@ document.getElementById('scan').addEventListener('submit',async e=>{
   const raw=document.getElementById('url').value.trim().replace(/^https?:\/\//i,'');
   const v=raw.replace(/[\/?#].*$/,'').toLowerCase();
   if(!v){document.getElementById('scanres').innerHTML=`<div class="scan-sub" role="alert" style="color:#ffb4a2">Please enter your website address, like www.example.com.</div>`;document.getElementById('preview').classList.add('show');document.getElementById('url').focus({preventScroll:true});document.getElementById('scanres').scrollIntoView({block:'nearest'});return}
-  const engines=enginesOn()?pickedEngines():null; // null: only Claude can be asked
+  const engines=enginesOn()?pickedEngines():null; // null: there is nothing to choose
   if(want.includes('ai')&&engines&&!engines.length){const n=document.getElementById('pick-note');n.textContent='Tick at least one AI assistant.';n.classList.add('bad');n.scrollIntoView({block:'nearest'});return}
   const typed=want.includes('gap')?[...new Set(document.getElementById('rival-list').value.split(/[\s,;]+/).map(bareHost))].filter(h=>/^[a-z0-9.-]+\.[a-z]{2,}$/.test(h)&&!PROFILE_HOSTS.test(h)&&h!==bareHost(v)).slice(0,MAX_RIVALS):[];
   const keyword=document.getElementById('kw').value.replace(/\s+/g,' ').trim();
@@ -800,7 +801,7 @@ document.getElementById('scan').addEventListener('submit',async e=>{
     const healthP=focus.length||!runAi||want.includes('gap')?runHealth(v,s.scan_id,health,out,focus,want):Promise.resolve();
     if(s.scan_id){
       p.classList.remove('show'); // the rank comes first; "Generate my full report" opens the rest
-      compare(s.scan_id,s.site||v,want,engines||['anthropic'],typed,aiP.then(a=>a||null,()=>null),healthP.then(d=>d||null,()=>null),all,keyword);
+      compare(s.scan_id,s.site||v,want,engines||['ai1'],typed,aiP.then(a=>a||null,()=>null),healthP.then(d=>d||null,()=>null),all,keyword);
       window.scrollTo({top:0,behavior:smooth});
     }
     healthP.then(d=>{if(mine===scanRun) showChange(s.previous,d)},()=>{});
@@ -885,7 +886,7 @@ async function runHealth(v,scanId,slot,out,focus=[],want=['ai','gap']){
 // Note: text in this function uses template literals only, so apostrophes can't break the script.
 async function aiCheck(id,site,box,out,want=['ai','gap'],keyword=''){
   const showYou=want.includes('ai'),showGap=want.includes('gap');
-  const engines=enginesOn()?pickedEngines():['anthropic'];
+  const engines=enginesOn()?pickedEngines():['ai1'];
   box.className='ai-box';
   box.innerHTML=`<h3>🤖 Would an AI assistant recommend ${esc(site)}?</h3><div class="scan-load">Asking an AI assistant the question your customers ask, 3 times over (about 15 to 30 seconds)…</div>`;
   try{
@@ -900,21 +901,21 @@ async function aiCheck(id,site,box,out,want=['ai','gap'],keyword=''){
     const list=(a.recommendations||[]).map(x=>`<li class="${x.is_you?'you':''}">${esc(x.name)}${x.website?` <span class="scan-sub">(${esc(x.website)})</span>`:''}${many?` <span class="scan-sub">· named in ${x.count||1} of ${n}</span>`:''}${x.is_you?' ← you':''}</li>`).join('');
     const ans=many?`${n} answers`:`one answer`;
     const verdict=hit===n
-      ?`<div class="verdict yes">✓ Claude mentioned you in ${many?`all ${n} answers`:`its answer`}. A strong start. Answers change over time, so keep checking.</div>`
+      ?`<div class="verdict yes">✓ AI mentioned you in ${many?`all ${n} answers`:`its answer`}. A strong start. Answers change over time, so keep checking.</div>`
       :hit>0
-        ?`<div class="verdict mid">◐ Claude mentioned you in ${hit} of ${n} answers. It mentions you sometimes, but not every time yet.</div>`
+        ?`<div class="verdict mid">◐ AI mentioned you in ${hit} of ${n} answers. It mentions you sometimes, but not every time yet.</div>`
         :(a.recommendations||[]).length
-          ?`<div class="verdict no">✗ Claude didn't mention you in ${many?`any of the ${n} answers`:`this answer`}. It named these businesses instead:</div>`
-          :`<div class="verdict no">✗ Claude didn't mention you, or any other ${esc(a.business_type||`business`)}${a.city?` in ${esc(a.city)}`:``}, in ${ans}.${a.left_out||(a.web_names||[]).length?``:` No competitor was mentioned in that place either.`}</div>`;
-    // The same question, answered from one web search. Shown apart: these are not names Claude gave from memory.
-    const web=(a.web_names||[]).length?`<div><b>With a web search, Claude finds these businesses:</b><ol>${a.web_names.map(x=>`<li class="${x.is_you?'you':''}">${esc(x.name)}${x.website?` <span class="scan-sub">(${esc(x.website)})</span>`:''}${x.is_you?' ← you':''}</li>`).join('')}</ol>
+          ?`<div class="verdict no">✗ AI didn't mention you in ${many?`any of the ${n} answers`:`this answer`}. It named these businesses instead:</div>`
+          :`<div class="verdict no">✗ AI didn't mention you, or any other ${esc(a.business_type||`business`)}${a.city?` in ${esc(a.city)}`:``}, in ${ans}.${a.left_out||(a.web_names||[]).length?``:` No competitor was mentioned in that place either.`}</div>`;
+    // The same question, answered from one web search. Shown apart: these are not names the AI gave from memory.
+    const web=(a.web_names||[]).length?`<div><b>With a web search, AI finds these businesses:</b><ol>${a.web_names.map(x=>`<li class="${x.is_you?'you':''}">${esc(x.name)}${x.website?` <span class="scan-sub">(${esc(x.website)})</span>`:''}${x.is_you?' ← you':''}</li>`).join('')}</ol>
       <div class="scan-sub">Sources: ${(a.web_sources||[]).filter(x=>/^https?:/.test(x.url)).map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener nofollow" style="text-decoration:underline">${esc(x.title||x.url)}</a>`).join(' · ')}</div></div>`:'';
     // Other assistants were asked the same question once each (free text, so only "mentioned you or not").
-    const others=!showYou?[]:(a.providers||[]).filter(p=>p.id==='claude_web'?engines.includes('anthropic'):engines.includes(p.id)&&p.id!=='anthropic')
-      .concat(engines.filter(e=>e!=='anthropic'&&!(a.providers||[]).some(p=>p.id===e)).map(e=>({id:e,label:AI_NAME[e],error:'unavailable'})));
+    const others=!showYou?[]:(a.providers||[]).filter(p=>p.id==='web'?engines.includes('ai1'):engines.includes(p.id)&&p.id!=='ai1')
+      .concat(engines.filter(e=>e!=='ai1'&&!(a.providers||[]).some(p=>p.id===e)).map(e=>({id:e,label:AI_NAME[e],error:'unavailable'})));
     const SHORT=AI_NAME,asked=others.filter(p=>!p.error);
-    // Claude's answers also stand in when none of the ticked assistants could be asked.
-    const claude=!showYou||engines.includes('anthropic')||!asked.length;
+    // The main answers also stand in when none of the ticked assistants could be asked.
+    const claude=!showYou||engines.includes('ai1')||!asked.length;
     const engines_=showYou&&others.length?`<div class="engines"><b>${claude?`Also asked once each:`:`Asked once each:`}</b> ${others.map(p=>`${esc(SHORT[p.id]||p.label)} ${p.error?`<span class="scan-sub">(${p.error==='timeout'?`no answer in time`:`couldn't be asked this time`})</span>`:p.mentioned?`<span class="yes">✓ mentioned you</span>`:`<span class="no">✗ did not mention you</span>`}`).join(` · `)}</div>`:``;
     const named=(claude?hit:0)+asked.filter(p=>p.mentioned).length,total=(claude?n:0)+asked.length;
     if(!total) setScore(out,'ai','–','#b4c1d3','');
@@ -924,14 +925,14 @@ async function aiCheck(id,site,box,out,want=['ai','gap'],keyword=''){
     const raw=(a.answers||[]).map((l,i)=>`<li><b>Answer ${i+1}:</b> ${l.length?l.map(r=>esc(r.name)+(r.is_you?' (you)':'')).join(', '):'no specific businesses named'}</li>`).join('');
     box.innerHTML=`<h3>🤖 Would an AI assistant recommend ${esc(a.brand||site)}?</h3>
       <div class="q">We asked: “${esc(inQuotes(a.question))}”${many?` (${n} times, separately)`:''}</div>
-      ${claude?'':engines_+(list&&showGap?`<div class="verdict">Businesses Claude named for the same question:</div>`:'')}${!claude?'':showYou||!list?(showGap?verdict:verdict.replace(` It named these businesses instead:`,` It named other businesses.`)):`<div class="verdict">Businesses Claude named for this question:</div>`}${showGap&&list?`<ol>${list}</ol>`:''}${showGap?web:''}${a.left_out?`<div class="scan-sub">Claude also named ${a.left_out} ${a.left_out===1?`business`:`businesses`} we left out because ${a.left_out===1?`it isn't`:`they aren't`} ${esc(a.business_type||`the same kind of business`)}${a.city?` in ${esc(a.city)}`:``}.</div>`:''}${a.unverified?`<div class="scan-sub">We left out ${a.unverified} ${a.unverified===1?`name`:`names`} Claude gave only once, with no website, that a web search didn't find either.</div>`:''}${claude?engines_:''}
+      ${claude?'':engines_+(list&&showGap?`<div class="verdict">Businesses AI named for the same question:</div>`:'')}${!claude?'':showYou||!list?(showGap?verdict:verdict.replace(` It named these businesses instead:`,` It named other businesses.`)):`<div class="verdict">Businesses AI named for this question:</div>`}${showGap&&list?`<ol>${list}</ol>`:''}${showGap?web:''}${a.left_out?`<div class="scan-sub">AI also named ${a.left_out} ${a.left_out===1?`business`:`businesses`} we left out because ${a.left_out===1?`it isn't`:`they aren't`} ${esc(a.business_type||`the same kind of business`)}${a.city?` in ${esc(a.city)}`:``}.</div>`:''}${a.unverified?`<div class="scan-sub">We left out ${a.unverified} ${a.unverified===1?`name`:`names`} AI gave only once, with no website, that a web search didn't find either.</div>`:''}${claude?engines_:''}
       <details class="ai-how"><summary>How this was measured</summary><ul>
         <li><b>Question:</b> “${esc(inQuotes(a.question))}”</li>
-        <li><b>Assistant:</b> ${esc(a.model||'Claude')} (Anthropic), via its API on ${esc(when)}. ${web?`The verdict above comes from its answers.`:`The list and verdict above are its answers.`}</li>
-        ${asked.length?`<li><b>Also asked:</b> ${asked.map(p=>`${esc(SHORT[p.id]||p.label)} (${esc(p.model||p.label)})`).join(`, `)}, once each through their APIs, with the same question. Your rank is your position in the list each one gave.</li>`:``}
+        <li><b>Asked:</b> an AI assistant, on ${esc(when)}. ${web?`The verdict above comes from its answers.`:`The list and verdict above are its answers.`}</li>
+        ${asked.length?`<li><b>Also asked:</b> ${asked.map(p=>esc(SHORT[p.id]||p.label)).join(`, `)}, once each, with the same question. Your rank is your position in the list each one gave.</li>`:``}
         <li><b>Location:</b> ${place?`the question names ${esc(place)}; the AI was not given any other location`:`no place in the question; the AI was not given a location`}</li>
-        <li><b>Sources:</b> ${asked.filter(p=>p.id!=='claude_web').length?`the ${n} Claude answers come from what it already knows, without searching the web. Perplexity searches the web; ChatGPT and Gemini answer from what they know.`:`the ${n} main answers come from what Claude already knows, without searching the web, so they cite no pages.`}${web?` Claude also answered once from a web search: that list and its sources are shown separately.`:``}</li>
-        <li><b>Repeats:</b> ${many?`Claude was asked ${n} times; each answer is separate`:`asked once`}.</li>
+        <li><b>Sources:</b> ${asked.filter(p=>p.id!=='web').length?`the ${n} main answers come from what the AI already knows, without searching the web. The others answer from what they know${asked.some(p=>p.id!=='web'&&p.grounded)?`, or search the web`:``}.`:`the ${n} main answers come from what the AI already knows, without searching the web, so they cite no pages.`}${web?` The AI also answered once from a web search: that list and its sources are shown separately.`:``}</li>
+        <li><b>Repeats:</b> ${many?`the AI was asked ${n} times; each answer is separate`:`asked once`}.</li>
         ${raw?`<li><b>Each answer:</b><ul>${raw}</ul></li>`:''}
         <li><b>Uncertainty:</b> this is a small sample on one day. The consumer apps (with memory, personalisation and live web results), other wordings and other days can give different answers. Treat it as a signal, not a verdict.</li>
       </ul></details>
@@ -941,7 +942,7 @@ async function aiCheck(id,site,box,out,want=['ai','gap'],keyword=''){
         <div>→ <b>Every month:</b> we ask AI your customers' questions again and show who it names</div>14-day money-back guarantee.</div>
       <a class="btn primary" style="margin-top:10px" href="/signup?plan=180day&website=${encodeURIComponent(site)}" onclick="window.hrEvent&&hrEvent('begin_checkout',{source:'ai_check'})"><span>Get my AI visibility fixes, ${priceHtml()} for 180 days →</span></a>
       <span class="dfy">Rather not do it yourself? <a href="/pricing#done-for-you" onclick="window.hrEvent&&hrEvent('dfy_click',{from:'result'})">We'll do it for ${dfyPrice()}, live in 7 days →</a></span>
-      <div class="fine">Answers from ${esc(a.model||'an AI assistant')}, ${esc(when)}. No one can guarantee an AI will recommend a business.</div>`;
+      <div class="fine">Answers from an AI assistant, ${esc(when)}. No one can guarantee an AI will recommend a business.</div>`;
     // One main button per result: the paid next step above takes over, the free save becomes the quieter option.
     out.dataset.ai='1'; out.querySelector('.save-cta')?.classList.remove('primary');
     window.hrEvent&&hrEvent('ai_check',{site,engines:engines.join(','),mentioned:!!a.mentioned,mentioned_in:hit,samples:n});
