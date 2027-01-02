@@ -156,9 +156,16 @@ function continueToPayment() {
   location.replace(`/dashboard?welcome=1${w}`);
 }
 
-// Already logged in: no need for a second account.
-fetch("/api/me", { credentials: "same-origin" }).then(r => r.ok ? r.json() : null).then(d => {
-  if (!d) return;
+// Already logged in: no need for a second account. Someone who was logged in on their last visit (assets/account.js
+// remembers that) sees nothing until the answer is in, instead of a sign-up form that then disappears.
+const page = document.querySelector(".auth");
+try { if (localStorage.getItem("hr_in")) page.style.visibility = "hidden"; } catch {}
+fetch("/api/me", { credentials: "same-origin" }).then(r => r.ok ? r.json() : null).catch(() => null).then(d => {
+  if (!d) {
+    page.style.visibility = "";
+    try { localStorage.removeItem("hr_in"); } catch {}
+    return;
+  }
   if (!plan) return location.replace(params.get("website") ? `/dashboard?website=${encodeURIComponent(params.get("website"))}` : "/dashboard");
   document.getElementById("form").classList.add("hidden");
   document.getElementById("plan-note").textContent = `You're logged in as ${d.user.email}. Taking you to payment…`;
