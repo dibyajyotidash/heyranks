@@ -414,3 +414,12 @@ body:has(.site-foot) .preview .ai-box ol li { background: none; padding: 4px 0; 
 .pricing-fine, .w > .fine { max-width: 68ch; font-size: .88rem; color: #b4c1d3; }
 @media (hover: none) { .ft:hover, .partner:hover, .sample-cta:hover, .search .btn:hover { transform: none; } } /* a tap must not leave a card lifted */
 @media (prefers-reduced-motion: no-preference) { .btn:active:not(:disabled) { transform: scale(.98); } }
+
+/* ── The logged-in account in the menu of public pages (assets/account.js swaps it in for "Log in") ── */
+.nav-links a.nav-account { display: inline-flex !important; align-items: center; gap: 8px; min-height: 44px; color: #fff; font-weight: 600; }
+.nav-account .acct-dot { display: grid; place-items: center; width: 30px; height: 30px; flex: none; border-radius: 50%; background: #ffe9df; color: #9a3412; font-size: .8rem; font-weight: 700; }
+.nav-account .acct-name { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 1180px) { .nav-account .acct-name { display: none; } }
+/* No room beside the price and menu buttons on the smallest phones; the home page menu has the same link. */
+@media (max-width: 360px) { .nav-links a.nav-account.keep { display: none !important; } }
+.menu a.menu-account { overflow: hidden; text-overflow: ellipsis; }
